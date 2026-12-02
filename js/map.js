@@ -9687,9 +9687,27 @@ const GameMap = (function () {
       const dy = facciata === 'up' ? -1 : facciata === 'down' ? 1 : 0;
       const dx = facciata === 'left' ? -1 : facciata === 'right' ? 1 : 0;
       if (dx === 0 && dy === 0) { sbloccaMovimento(); return; }   // direzione ignota: non fare nulla
-      const nTile = dy !== 0
-        ? (ev.h > 0 ? Math.max(1, Math.round(ev.h / tileSize)) : 1)
-        : (ev.w > 0 ? Math.max(1, Math.round(ev.w / tileSize)) : 1);
+      // Bug corretto (segnalato da Luca, 2 dic 2026): PRIMA il numero di
+      // caselle da percorrere era sempre e solo altezza/larghezza del
+      // riquadro trigger_cascata, contate dal punto in cui si attiva —
+      // se ci si entrava da dentro il riquadro (non esattamente dal bordo),
+      // quel conteggio fisso non bastava per uscirne, e il giocatore
+      // restava a metà. Riusando Cascata da lì, lo spostava di nuovo dello
+      // STESSO conteggio fisso, mai abbastanza per superarlo. Ora la
+      // destinazione è sempre una casella oltre il lato OPPOSTO del
+      // riquadro nella direzione in cui si è rivolti — da un lato
+      // all'altro, in un solo uso, qualunque sia la cella di partenza.
+      const tx0 = ev.w > 0 ? ev.tx0 : ev.tx;
+      const tx1 = ev.w > 0 ? ev.tx1 : ev.tx;
+      const ty0 = ev.h > 0 ? ev.ty0 : ev.ty;
+      const ty1 = ev.h > 0 ? ev.ty1 : ev.ty;
+      let targetX = posTile.tx, targetY = posTile.ty;
+      if (dy === -1) targetY = ty0 - 1;
+      else if (dy === 1) targetY = ty1 + 1;
+      if (dx === -1) targetX = tx0 - 1;
+      else if (dx === 1) targetX = tx1 + 1;
+      const nTile = Math.max(Math.abs(targetX - posTile.tx), Math.abs(targetY - posTile.ty));
+      if (nTile <= 0) { sbloccaMovimento(); return; }
       for (let i = 0; i < nTile; i++) {
         const nx = posTile.tx + dx, ny = posTile.ty + dy;
         if (nx < 0 || ny < 0 || nx >= mapW || ny >= mapH) break;
@@ -10610,8 +10628,13 @@ const GameMap = (function () {
         // poi (dopo aver catturato Kyogre/Groudon/Rayquaza ecc., storia GdF)
         // → cap 101 (= Pokémon fino a Lv.100). stato.flags.legaVittorie conta le vittorie vere.
         stato.flags.legaVittorie = (stato.flags.legaVittorie || 0) + 1;
-        if (stato.flags.legaVittorie === 1) stato.levelCap = 75;
-        else stato.levelCap = 101;   // i Pokémon si fermano a cap-1: 101 = fino a Lv.100
+        // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun
+        // level cap, mai — resta sempre 101 (= Pokémon fino a Lv.100), non
+        // lo si abbassa/alza più in base alle vittorie in Lega.
+        if (stato.difficolta !== 'facile') {
+          if (stato.flags.legaVittorie === 1) stato.levelCap = 75;
+          else stato.levelCap = 101;   // i Pokémon si fermano a cap-1: 101 = fino a Lv.100
+        }
         if (primaVoltaLega) {
           this._giocaCutscene('lega_finale_remo').then(() => {
             if (typeof salvaPartita === 'function') salvaPartita();
@@ -11667,6 +11690,8 @@ const GameMap = (function () {
         { chiave: 'velocitaTesto', etichetta: 'Velocità testo' },
         { chiave: 'animazioniBattaglia', etichetta: 'Animazioni battaglia' },
         { chiave: 'expCondivisa', etichetta: 'Esperienza condivisa' },
+        { chiave: 'musicaAttiva', etichetta: 'Musica' },
+        { chiave: 'stileLotta', etichetta: 'Stile lotta' },
       ];
       this._cursore = 0;
       const y0 = CH * 0.35;
@@ -11703,6 +11728,7 @@ const GameMap = (function () {
         const chiave = this._voci[i].chiave;
         let testo;
         if (chiave === 'velocitaTesto') testo = OPZIONI_VELOCITA_LABEL[stato.opzioni.velocitaTesto];
+        else if (chiave === 'stileLotta') testo = stato.opzioni.stileLotta === 'set' ? 'Fisso' : 'Scelta';
         else testo = stato.opzioni[chiave] ? 'Sì' : 'No';
         r.valoreTxt.setText(testo);
       });
@@ -11720,8 +11746,19 @@ const GameMap = (function () {
         const idx = OPZIONI_VELOCITA_TESTO.indexOf(stato.opzioni.velocitaTesto);
         const nuovo = (idx + delta + OPZIONI_VELOCITA_TESTO.length) % OPZIONI_VELOCITA_TESTO.length;
         stato.opzioni.velocitaTesto = OPZIONI_VELOCITA_TESTO[nuovo];
+      } else if (chiave === 'stileLotta') {
+        // 'set' = fisso: dopo un KO il gioco manda in campo da solo il
+        // prossimo Pokémon, niente scelta. 'shift' (default) = scelta: si
+        // può decidere ogni volta chi mandare in campo (vedi js/battle.js).
+        stato.opzioni.stileLotta = stato.opzioni.stileLotta === 'set' ? 'shift' : 'set';
       } else {
         stato.opzioni[chiave] = !stato.opzioni[chiave];
+        // Musica on/off: deve avere effetto SUBITO, non solo al prossimo
+        // cambio di traccia (altrimenti sembra "non funzionare" finché non
+        // si cambia mappa).
+        if (chiave === 'musicaAttiva' && typeof Musica !== 'undefined') {
+          Musica.impostaMuto(!stato.opzioni.musicaAttiva);
+        }
       }
       if (typeof salvaPartita === 'function') salvaPartita();
       this._aggiornaValori();

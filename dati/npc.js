@@ -1968,6 +1968,16 @@ const DATI_NPC = {
     dialogo: ['Niente batte i vecchi rimedi di una volta: amari, ma funzionano sempre.'],
     azione: 'apriErboristaColonna',
   },
+  // Mercante delle MT (2 dic 2026, richiesta esplicita di Luca): un NPC
+  // dedicato che vende SEMPRE E SOLO MT, tutte le 56 del gioco in un unico
+  // posto, a prezzo pieno (10.000₽ l'una — vedi js/data.js mk-colonna-mt).
+  // Le MT restano comunque anche nel market normale (mk-colonna) per chi
+  // le trova lì per caso, ma qui c'è la selezione completa garantita.
+  'mercante mt colonna': {
+    sprite: 'NPC 24', nome: 'Collezionista di MT', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Qui dentro ho ogni Mossa Tecnica esistente, non me ne manca una. Certo, non le regalo!'],
+    azione: 'apriMercanteMTColonna',
+  },
 
   /* ── Gate di Colonna 2 (19 ott 2026, richiesta esplicita di Luca): 4 NPC
      piazzati da Luca lungo il bordo nord, condividevano per errore l'id

@@ -160,6 +160,11 @@ let stato = {
   // Laboratorio Rianimazione Fossili di Genzano (5 ott 2026): null finché non
   // si consegna un fossile, poi { fossile, idPokemon, giornoPronto }.
   fossileRianimazione: null,
+  // Opzioni (menu Opzioni, OpzioniScene in js/map.js): valori di default
+  // per una partita NUOVA (una partita caricata da salvataggio li sovrascrive
+  // con la migrazione in caricaPartita() qui sotto). musicaAttiva/stileLotta
+  // aggiunti il 2 dic 2026 (richiesta esplicita di Luca).
+  opzioni: { velocitaTesto: 'normale', animazioniBattaglia: true, expCondivisa: false, musicaAttiva: true, stileLotta: 'shift' },
 };
 
 // ── Salvataggio / caricamento ────────────────────────────────
@@ -260,6 +265,9 @@ async function caricaPartita() {
       if (stato.opzioni.velocitaTesto === undefined) stato.opzioni.velocitaTesto = 'normale';
       if (stato.opzioni.animazioniBattaglia === undefined) stato.opzioni.animazioniBattaglia = true;
       if (stato.opzioni.expCondivisa === undefined) stato.opzioni.expCondivisa = false;
+      // Musica on/off e stile lotta Set/Shift (2 dic 2026, richiesta esplicita di Luca)
+      if (stato.opzioni.musicaAttiva === undefined) stato.opzioni.musicaAttiva = true;
+      if (stato.opzioni.stileLotta === undefined) stato.opzioni.stileLotta = 'shift';
       if (stato.flags.sagra                  === undefined) stato.flags.sagra                  = false;
       if (stato.flags.lugiaScena             === undefined) stato.flags.lugiaScena             = false;
       if (stato.flags.cotralAricciaDebellata === undefined) stato.flags.cotralAricciaDebellata = false;
@@ -270,6 +278,9 @@ async function caricaPartita() {
       // a cap-1), quindi per arrivare davvero a Lv.100 serve 101 (30 ott 2026,
       // richiesta di Luca). Aggiorna anche i salvataggi che hanno già il cap 100.
       if (stato.flags.legaVittorie >= 2 && stato.levelCap === 100) stato.levelCap = 101;
+      // Modalità FACILE (2 dic 2026): nessun level cap, mai — i salvataggi
+      // già in corso con cap ancora basso vengono sbloccati subito al caricamento.
+      if (stato.difficolta === 'facile' && stato.levelCap < 101) stato.levelCap = 101;
       // Migrazione F9.3: Pensione Pokémon
       if (!stato.pensione || typeof stato.pensione !== 'object') {
         stato.pensione = { slot1: null, slot2: null, passiSlot1: null, passiSlot2: null, giornoCoppia: null, uovoPronto: false };
@@ -1873,6 +1884,11 @@ async function _sceltaRivale(chi) {
   stato.flags.difficoltaScelta = true;
   stato.rivale = { nome: dati.nome, idStarter: dati.idStarter, nomeStarter: dati.nomeStarter, gen: dati.gen };
 
+  // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): mai nessun
+  // level cap, da subito — 101 = i Pokémon possono salire fino a Lv.100.
+  // In DIFFICILE il cap resta quello di palestra in palestra (invariato).
+  if (difficolta === 'facile') stato.levelCap = 101;
+
   // Esperienza condivisa (sess. 29 set 2026, richiesta esplicita di Luca):
   // proposta una volta, proprio qui insieme alla scelta della difficoltà,
   // come funzione IN PIÙ se la si vuole — mai obbligatoria. Resta comunque
@@ -2144,7 +2160,11 @@ async function vinciPalestra(palestra) {
   // cap di 60 abbassava il tetto SOTTO l'ultima palestra; vedi anche
   // Via Vittoria/Lega in js/map.js dove la prima vittoria sulla Lega alza
   // il cap a 75, la seconda a 100).
-  stato.levelCap = prossima ? prossima.levelCap : 63;
+  // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun level
+  // cap, mai — resta sempre 101, non lo si abbassa a ogni medaglia.
+  if (stato.difficolta !== 'facile') {
+    stato.levelCap = prossima ? prossima.levelCap : 63;
+  }
 
   // F12: 8ª medaglia → sblocca Via Vittoria
   if (stato.medaglie.length >= 8 && !stato.mn.vittoria) {
@@ -2154,8 +2174,11 @@ async function vinciPalestra(palestra) {
   // Ogni Capopalestra dona anche una MT (stile giochi ufficiali)
   const messaggi = [
     `Hai ottenuto la ${palestra.medaglia || 'medaglia di ' + palestra.comune}! (${stato.medaglie.length}/8)`,
-    `Il level cap sale: ora i tuoi Pokémon possono crescere fino al livello ${stato.levelCap - 1}.`,
   ];
+  // Modalità FACILE: nessun level cap, quindi niente messaggio di rialzo.
+  if (stato.difficolta !== 'facile') {
+    messaggi.push(`Il level cap sale: ora i tuoi Pokémon possono crescere fino al livello ${stato.levelCap - 1}.`);
+  }
   if (palestra.mtDonata && typeof OGGETTI !== 'undefined' && OGGETTI[palestra.mtDonata]) {
     if (!stato.zaino[palestra.mtDonata]) stato.zaino[palestra.mtDonata] = 0;
     stato.zaino[palestra.mtDonata] += 1;
@@ -2603,6 +2626,7 @@ function apriMarketDept5fB() { apriMarketVenditore('mk-dept-5f-rari'); }
 // come secondo venditore, stesso schema "venditore speciale" delle altre città.
 function apriMarketColonna() { apriMarketVenditore('mk-colonna'); }
 function apriErboristaColonna() { apriMarketVenditore('mk-colonna-erborista'); }
+function apriMercanteMTColonna() { apriMarketVenditore('mk-colonna-mt'); }
 
 // Ricercatori "ignari" dell'Osservatorio (sess. 15 set 2026, richiesta
 // esplicita di Luca): a differenza degli altri NON diventano mai grunt —
@@ -6320,11 +6344,23 @@ async function usaOggettoSu(chiave, idx) {
     await avviaEvoluzione(pkm, evo.idEvo);
     return;
   } else if (oggetto.categoria === 'mt') {
+    // Bug segnalato da Luca (2 dic 2026, "alcuni pokemon non imparano un
+    // cazzo di mt"): controllato dati/mt_compatibilita.js (dati REALI
+    // generati da Essentials FRLG/PBS) — la copertura è corretta per le 54
+    // MT vere (ogni mossa risulta compatibile con decine/centinaia di
+    // specie). Le uniche due rotte per DAVVERO sono MT01 (Foglielama/
+    // razor-leaf) e MT02 (Psiconda/psybeam): quelle due mosse non sono mai
+    // state MT vere nella fonte PBS usata, quindi non compaiono in NESSUNA
+    // specie — nessun Pokémon potrebbe mai impararle, anche se te le regala
+    // una palestra. Erano fra le MT "storiche" di questo progetto (prima
+    // ancora del sistema di compatibilità reale), pensate come premi
+    // gratuiti: le si esenta dal controllo così restano sempre insegnabili.
+    const MT_SEMPRE_INSEGNABILI = ['razor-leaf', 'psybeam'];
     // Compatibilità: non tutti i Pokémon imparano tutte le mosse tramite MT
     // (vedi dati/mt_compatibilita.js, generato da Essentials FRLG/PBS). Se il
     // dato di compatibilità manca per qualche motivo (file non caricato), si
     // lascia passare per non rompere il flusso — meglio permissivo che bloccato.
-    if (typeof MT_COMPATIBILITA !== 'undefined') {
+    if (typeof MT_COMPATIBILITA !== 'undefined' && !MT_SEMPRE_INSEGNABILI.includes(oggetto.mossa)) {
       const compatibili = MT_COMPATIBILITA[pkm.id];
       if (compatibili && !compatibili.includes(oggetto.mossa)) {
         mostraToast(`${pkm.nome} non può imparare questa mossa.`);
@@ -7258,6 +7294,13 @@ function chiediNome() {
 
 async function avvia() {
   await caricaPartita();
+
+  // Musica on/off (2 dic 2026): applica subito la preferenza salvata, prima
+  // che qualunque traccia parta (altrimenti il gioco suonerebbe comunque
+  // finché non si apre il menu Opzioni almeno una volta).
+  if (typeof Musica !== 'undefined' && stato.opzioni) {
+    Musica.impostaMuto(stato.opzioni.musicaAttiva === false);
+  }
 
   if (!stato.genere) {
     stato.genere = await scegliGenere();

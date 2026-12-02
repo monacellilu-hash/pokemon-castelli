@@ -163,6 +163,11 @@ const Battle = (function () {
   let mio = null;          // il Pokémon del giocatore in campo
   let nemico = null;       // il Pokémon avversario in campo
   let indiceAttivo = 0;    // posizione di "mio" dentro la squadra
+  // Amomoneta (bug segnalato da Luca, 2 dic 2026): deve funzionare se il
+  // Pokémon che la tiene ha PARTECIPATO alla lotta (è sceso in campo in
+  // qualunque momento), non solo se è quello che sconfigge l'ultimo
+  // Pokémon avversario — quindi si tiene traccia di chi è sceso in campo.
+  let partecipantiBattaglia = new Set();
   let statoGioco = null;   // riferimento allo stato globale (squadra, zaino, levelCap)
   let onFine = null;       // funzione chiamata quando la battaglia termina
   let inCorso = false;
@@ -3888,6 +3893,7 @@ const Battle = (function () {
     }
     indiceAttivo = idx;
     mio = statoGioco.squadra[idx];
+    partecipantiBattaglia.add(idx);
     azzeraModificatori(mio); // gli sbalzi di statistica si resettano al cambio
     mio.inCarica = null; mio.deveRicaricare = false; mio.seminvulnerabile = null; // il cambio annulla carica/ricarica
     mio.furia = null; mio.confusione = 0; mio.protetto = false; mio.protConsecutivi = 0; // MOD 6B
@@ -4044,10 +4050,15 @@ const Battle = (function () {
       await di(`Hai sconfitto ${datiAllenatore.nome}! 🎉`);
       // Ricompensa in denaro (F9.2): l'allenatore paga il vincitore
       if (datiAllenatore.premioSoldi) {
-        // Amomoneta: raddoppia il premio se il Pokémon in campo la tiene
-        const premio = mio.oggetto === 'amomoneta' ? datiAllenatore.premioSoldi * 2 : datiAllenatore.premioSoldi;
+        // Amomoneta: raddoppia il premio se un Pokémon che l'ha tenuta è
+        // SCESO IN CAMPO durante questa lotta (vedi partecipantiBattaglia) —
+        // non solo se è quello ancora in campo alla fine (bug corretto 2 dic
+        // 2026, segnalato da Luca).
+        const amomonetaAttiva = [...partecipantiBattaglia].some(i =>
+          statoGioco.squadra[i] && statoGioco.squadra[i].oggetto === 'amomoneta');
+        const premio = amomonetaAttiva ? datiAllenatore.premioSoldi * 2 : datiAllenatore.premioSoldi;
         statoGioco.soldi = (statoGioco.soldi || 0) + premio;
-        await di(`Hai ricevuto ₽${premio} per la vittoria!` + (mio.oggetto === 'amomoneta' ? ' (Amomoneta! 🪙)' : ''));
+        await di(`Hai ricevuto ₽${premio} per la vittoria!` + (amomonetaAttiva ? ' (Amomoneta! 🪙)' : ''));
       }
       if (datiAllenatore.dialogoSconfitta) {
         // Alcuni allenatori (Superquattro, 22 ott 2026) hanno 2-3 battute in
@@ -4122,8 +4133,15 @@ const Battle = (function () {
       });
       fineBattaglia('sconfitta');
       _teletrasportaCentroPokemon();
+    } else if (statoGioco.opzioni && statoGioco.opzioni.stileLotta === 'set') {
+      // Stile lotta FISSO (opzione "Stile lotta", 2 dic 2026, richiesta
+      // esplicita di Luca): niente scelta, il gioco manda in campo da solo
+      // il primo Pokémon ancora vivo in squadra — stesso ordine della lista
+      // Pokémon, nessuna preferenza particolare.
+      const idxProssimo = statoGioco.squadra.findIndex(p => p.hpAttuale > 0);
+      await cambiaPokemon(idxProssimo, true);
     } else {
-      // C'è ancora qualcuno: scelta obbligatoria del sostituto
+      // Stile lotta SCELTA (default): scelta obbligatoria del sostituto
       mostraMenuSquadra(true);
     }
   }
@@ -4498,6 +4516,7 @@ const Battle = (function () {
       return;
     }
     mio = statoGioco.squadra[indiceAttivo];
+    partecipantiBattaglia = new Set([indiceAttivo]);
     azzeraModificatori(mio); // sbalzi di statistica freschi a inizio lotta
     mio.inCarica = null; mio.deveRicaricare = false; mio.seminvulnerabile = null; // niente carica/ricarica residue
     mio.furia = null; mio.confusione = 0; mio.protetto = false; mio.protConsecutivi = 0; // MOD 6B: stati volatili freschi
