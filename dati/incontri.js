@@ -723,7 +723,7 @@ const DATI_INCONTRI = {
       { id: 247, min: 23, max: 26, rate: 1 },  // Pupitar (Gen2)
       { id: 208, min: 26, max: 26, rate: 6 },   // Steelix (evoluto rarissimo)
       { id: 371, min: 22, max: 25, rate: 1 },   // Bagon (rarissimo, draghi solo nei dungeon)
-      { id: 372, min: 25, max: 26, rate: 1 },   // Shelgon (rarissimo, evoluto)
+      { id: 372, min: 25, max: 26, rate: 80 },   // Shelgon (rarissimo, evoluto)
       { id: 42,  min: 30, max: 33, rate: 22 },  // Golbat
       { id: 75,  min: 31, max: 34, rate: 18 },  // Graveler
       { id: 95,  min: 31, max: 34, rate: 16 },  // Onix
