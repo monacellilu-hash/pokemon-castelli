@@ -1968,7 +1968,9 @@ const DATI_NPC = {
     dialogo: ['Niente batte i vecchi rimedi di una volta: amari, ma funzionano sempre.'],
     azione: 'apriErboristaColonna',
   },
-  // Mercante delle MT (2 dic 2026, richiesta esplicita di Luca): un NPC
+  // Mercante delle MT (2 dic 2026, richiesta esplicita di Luca; dal 3 dic
+  // 2026 sta al Grande Magazzino, 4° piano, non più nel market di Colonna —
+  // l'id 'mercante mt colonna' è rimasto per non rompere i riferimenti): un NPC
   // dedicato che vende SEMPRE E SOLO MT, tutte le 56 del gioco in un unico
   // posto, a prezzo pieno (10.000₽ l'una — vedi js/data.js mk-colonna-mt).
   // Le MT restano comunque anche nel market normale (mk-colonna) per chi

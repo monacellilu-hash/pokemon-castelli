@@ -3532,8 +3532,10 @@ const POKE_MARKET = [
       'becco_rigido', 'cucchiaio_psico', 'polvere_argento', 'pietra_dura', 'sigillo_ombra',
       'zanna_drago', 'lenti_scure', 'foulard_seta'] },
 
-  // Collezionista di MT (2 dic 2026, richiesta esplicita di Luca): un NPC
-  // dedicato, SOLO MT — tutte le 56 esistenti nel gioco, prezzo pieno
+  // Collezionista di MT (2 dic 2026, richiesta esplicita di Luca; il 3 dic
+  // 2026 l'NPC è stato spostato dal Poké Market di Colonna al Grande
+  // Magazzino, 4° piano — mappa celadon_dept_4f.tmj, id 'mercante mt colonna'
+  // rimasto invariato per non toccare i dati): un NPC dedicato, SOLO MT — tutte le 56 esistenti nel gioco, prezzo pieno
   // 10.000₽ l'una (vedi OGGETTI sopra, categoria 'mt' — prezzo alzato da
   // 1800/3000/0 a 10000 per tutte in questa stessa sessione). Comprese
   // quelle a prezzo 0 (pensate come premi di palestra): qui si possono

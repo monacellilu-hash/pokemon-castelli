@@ -3878,7 +3878,11 @@ const Battle = (function () {
     await turnoNemicoEFine();
   }
 
-  async function cambiaPokemon(idx, eraObbligatorio) {
+  // senzaFine (3 dic 2026): usato dallo stile lotta "Scelta" — il cambio
+  // avviene PRIMA che l'allenatore mandi in campo il prossimo Pokémon, quindi
+  // non c'è ancora nessun avversario vivo su cui far scattare le abilità
+  // d'ingresso (le fa il chiamante dopo) e non si apre nessun menu/turno.
+  async function cambiaPokemon(idx, eraObbligatorio, senzaFine) {
     nascondiMenu();
     // Guarigione Naturale (natural-cure, 19 ott 2026): chi ESCE dal campo
     // (non chi KO, quello non ha stati residui da curare) perde ogni stato
@@ -3901,6 +3905,7 @@ const Battle = (function () {
     aggiornaPannelli();
     await animaEntrataPokemon('giocatore');
     await di(`Vai! ${mio.nome}!`);
+    if (senzaFine) return;
     await attivaAbilitaIngresso(mio, mio.nome, nemico, etichettaNemico());
 
     // Il cambio volontario consuma il turno; dopo un KO invece no (come nei giochi)
@@ -4029,6 +4034,12 @@ const Battle = (function () {
     // ANCORA VIVO nella squadra (hpAttuale > 0), in qualsiasi posizione.
     const prossimoIndice = squadraNemica.findIndex(p => p && p.hpAttuale > 0);
     if (modalita === 'allenatore' && prossimoIndice !== -1) {
+      // Stile lotta "Scelta" (default): prima che entri il prossimo avversario
+      // si offre il cambio del proprio Pokémon; "Fisso" salta la domanda.
+      let cambiatoPrima = false;
+      if (!(statoGioco.opzioni && statoGioco.opzioni.stileLotta === 'set')) {
+        cambiatoPrima = await _offriCambioPrimaDelProssimo(squadraNemica[prossimoIndice]);
+      }
       indiceNemico = prossimoIndice;
       nemico = squadraNemica[indiceNemico];
       aggiornaSprite(true);
@@ -4037,6 +4048,11 @@ const Battle = (function () {
       const rimasti = squadraNemica.filter(p => p && p.hpAttuale > 0).length;
       await di(`${datiAllenatore.nome} manda in campo ${nemico.nome}! (gliene restano ${rimasti})`);
       await attivaAbilitaIngresso(nemico, etichettaNemico(), mio, mio.nome);
+      // Se il giocatore ha cambiato prima, le abilità d'ingresso del suo nuovo
+      // Pokémon (es. Prepotenza) scattano ora, contro l'avversario vero.
+      if (cambiatoPrima && mio.hpAttuale > 0) {
+        await attivaAbilitaIngresso(mio, mio.nome, nemico, etichettaNemico());
+      }
       // KO doppio (22 ott 2026): se "mio" è morto nello stesso scambio (es.
       // Autodistruzione), tocca comunque scegliere il sostituto PRIMA di
       // riaprire il menu principale — altrimenti restava in campo a 0 HP.
@@ -4116,6 +4132,51 @@ const Battle = (function () {
     } else {
       GameMap.vaiAMappa('borgata_tuscolana');
     }
+  }
+
+  // Stile lotta "Scelta" (3 dic 2026, segnalato da Luca: "non appare nessun
+  // popup che mi chieda se voglio cambiare Pokémon"): come nei giochi veri,
+  // quando l'allenatore sta per mandare in campo il prossimo Pokémon, prima
+  // di farlo entrare si chiede al giocatore "Vuoi cambiare Pokémon?". Se sì,
+  // sceglie il sostituto dalla squadra (o torna indietro e tiene quello in
+  // campo). Ritorna true se il Pokémon in campo è stato cambiato.
+  async function _offriCambioPrimaDelProssimo(prossimoNemico) {
+    if (typeof mostraScelta !== 'function') return false;
+    if (!mio || mio.hpAttuale <= 0) return false;   // KO doppio: ci pensa gestisciKO
+    const haAltriVivi = statoGioco.squadra.some((p, i) => p.hpAttuale > 0 && i !== indiceAttivo);
+    if (!haAltriVivi) return false;
+
+    await di(`${datiAllenatore.nome} sta per mandare in campo ${prossimoNemico.nome}!`);
+    const risposta = await mostraScelta('Vuoi cambiare Pokémon?', 'Sì', 'No');
+    if (risposta !== 1) return false;
+
+    // Menu Squadra con "Indietro": risolve l'indice scelto, oppure null
+    const idx = await new Promise(resolve => {
+      nascondiMenu();
+      const menu = $('menu-squadra');
+      menu.innerHTML = '';
+      statoGioco.squadra.forEach((pkm, i) => {
+        const btn = document.createElement('button');
+        const stato = pkm.hpAttuale <= 0 ? ' (KO)' : (i === indiceAttivo ? ' (in campo)' : '');
+        btn.innerHTML =
+          `<span class="mossa-nome">${pkm.nome}${stato}</span>` +
+          `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
+        btn.disabled = pkm.hpAttuale <= 0 || i === indiceAttivo;
+        btn.addEventListener('click', () => resolve(i));
+        menu.appendChild(btn);
+      });
+      const indietro = document.createElement('button');
+      indietro.className = 'btn-indietro';
+      indietro.textContent = '↩ Indietro';
+      indietro.addEventListener('click', () => resolve(null));
+      menu.appendChild(indietro);
+      menu.classList.remove('nascosto');
+      resetCursore();
+    });
+    nascondiMenu();
+    if (idx === null) return false;
+    await cambiaPokemon(idx, true, true);
+    return true;
   }
 
   async function gestisciKO() {
