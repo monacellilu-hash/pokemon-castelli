@@ -1089,6 +1089,35 @@
                  "y":421.333333333333
                 }, 
                 {
+                 "height":0,
+                 "id":83,
+                 "name":"mercante mt dept 4f",
+                 "opacity":1,
+                 "point":true,
+                 "properties":[
+                        {
+                         "name":"id",
+                         "type":"string",
+                         "value":"mercante mt colonna"
+                        }, 
+                        {
+                         "name":"direzione",
+                         "type":"string",
+                         "value":"sud"
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"npc"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":240,
+                 "y":144
+                }, 
+                {
                  "height":32,
                  "id":5,
                  "name":"uscita_2",
@@ -1199,7 +1228,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":84,
+ "nextobjectid":85,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
