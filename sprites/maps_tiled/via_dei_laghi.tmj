@@ -3200,7 +3200,7 @@
          "draworder":"topdown",
          "id":6,
          "name":"eventi",
-         "objects":[
+         "objects":[{"height":0,"id":351,"name":"spawn_da_deoxys_lostcave_entrance","point":true,"properties":[{"name":"id","type":"string","value":"da_deoxys_lostcave_entrance"},{"name":"type","type":"string","value":"spawn"},{"name":"nota_origine","type":"string","value":"arrivo davanti alla porta (4 dic 2026)"}],"rotation":0,"type":"","visible":true,"width":0,"x":2352,"y":208},
                 {
                  "height":32,
                  "id":6,
@@ -6409,7 +6409,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":351,
+ "nextobjectid":352,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

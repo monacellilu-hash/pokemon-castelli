@@ -1548,6 +1548,14 @@ const DATI_NPC = {
     nome: 'Adelaide',
     direzione: 'est',
     movimento: 'random',
+    dialoghiCondizionali: [
+      // 4 dic 2026 (richiesta di Luca): solo dopo aver battuto Mewtwo al
+      // Bunkerino si parla di Zapdos, che appare sul Percorso Monte Po 1.
+      { condizione: 'bunkerino_mewtwo_sconfitto', dialogo: [
+        "Hai sentito? Da qualche giorno sul Percorso Monte Po 1 cadono fulmini anche col cielo sereno.",
+        "Mio nonno diceva che è il segno di Zapdos. Io da lì sopra ci starei alla larga!",
+      ] },
+    ],
     dialogo: [
       'Qui a Monte Porzio si vede tutto il Tuscolo, se non c\'è foschia.',
       'Biretta, la Capopalestra, si allena all\'Osservatorio: dice che i lampi le danno la carica.',
@@ -1558,6 +1566,14 @@ const DATI_NPC = {
     nome: 'Ottavio',
     direzione: 'est',
     movimento: 'fisso',
+    dialoghiCondizionali: [
+      // 4 dic 2026 (richiesta di Luca): solo dopo aver battuto Mewtwo al
+      // Bunkerino si parla di Zapdos, che appare sul Percorso Monte Po 1.
+      { condizione: 'bunkerino_mewtwo_sconfitto', dialogo: [
+        "Stanotte dal telescopio dell'Osservatorio hanno visto una sagoma gialla tra i lampi, sopra il Percorso Monte Po 1.",
+        "Dicono che sia Zapdos. Prima non si era mai fatto vedere da queste parti.",
+      ] },
+    ],
     dialogo: [
       'L\'Osservatorio studia il cielo sopra i Castelli da generazioni.',
       'Con gli Elettro serve prontezza: colpiscono per primi, quasi sempre.',
@@ -1578,6 +1594,15 @@ const DATI_NPC = {
     nome: 'Ruggero',
     direzione: 'est',
     movimento: 'fisso',
+    dialoghiCondizionali: [
+      // 4 dic 2026 (richiesta di Luca): solo dopo aver battuto Mewtwo al
+      // Bunkerino si parla di Zapdos, che appare sul Percorso Monte Po 1.
+      { condizione: 'bunkerino_mewtwo_sconfitto', dialogo: [
+        "Ruggero, meteorologo: da quando è finita la storia del Bunkerino, il cielo sopra il Percorso Monte Po 1 è impazzito.",
+        "Fulmini che cadono sempre nello stesso punto, nuvole cariche anche col sole... Non è un temporale normale.",
+        "Secondo me lassù c'è ZAPDOS, l'uccello del tuono. Se hai coraggio, vai a vedere con i tuoi occhi.",
+      ] },
+    ],
     dialogo: [
       'Ruggero, meteorologo: studio i temporali sul colle da vent\'anni.',
       'L\'ultima tempesta è stata... strana. Lampi che non finivano mai, tutti nello stesso punto.',

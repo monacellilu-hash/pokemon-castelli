@@ -6835,16 +6835,28 @@ const GameMap = (function () {
           });
           return;
         }
+        // Dialoghi condizionali (4 dic 2026, richiesta esplicita di Luca —
+        // gli NPC di Monte Porzio parlano di Zapdos SOLO dopo Mewtwo): in
+        // dati/npc.js un NPC può avere
+        //   dialoghiCondizionali: [{ condizione: 'flag_x', dialogo: [...] }, ...]
+        // vince la PRIMA voce la cui condizione è vera (stessa sintassi delle
+        // condizioni Tiled: "flag", "!flag", "a+b", "medaglie>=4"...),
+        // altrimenti resta il "dialogo" normale. Riusabile per qualsiasi NPC.
+        let dialogoNpc = dati && dati.dialogo;
+        if (dati && Array.isArray(dati.dialoghiCondizionali)) {
+          const variante = dati.dialoghiCondizionali.find(v => v && verificaCondizione(v.condizione).ok);
+          if (variante && variante.dialogo) dialogoNpc = variante.dialogo;
+        }
         const haAzione = dati && dati.azione && typeof window[dati.azione] === 'function';
-        const haDialogo = dati && dati.dialogo && dati.dialogo.length > 0;
+        const haDialogo = dialogoNpc && dialogoNpc.length > 0;
         if (haAzione && haDialogo && typeof mostraDialogo === 'function') {
           // Prima il saluto, poi l'azione (es. apertura del negozio).
-          mostraDialogo(nomeNpc, dati.dialogo).then(() => window[dati.azione]());
+          mostraDialogo(nomeNpc, dialogoNpc).then(() => window[dati.azione]());
         } else if (haAzione) {
           window[dati.azione]();
         } else if (haDialogo) {
           if (typeof mostraDialogo === 'function') {
-            mostraDialogo(nomeNpc, dati.dialogo);
+            mostraDialogo(nomeNpc, dialogoNpc);
           }
         } else if (ev.props.dialogo) {
           if (typeof mostraDialogo === 'function') {
