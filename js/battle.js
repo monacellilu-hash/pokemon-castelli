@@ -3737,6 +3737,8 @@ const Battle = (function () {
       if (typeof segnaPokedex === 'function') {
         segnaPokedex(nemico.id, nemico.nome, nemico.sprite && nemico.sprite.fronte, true);
       }
+      // Cattura riuscita: parte il tema di vittoria, come nei giochi veri.
+      if (typeof Musica !== 'undefined') Musica.suonaVittoria('selvatico');
       await di(`Gotcha! ${nemico.nome} è stato catturato! 🎉`);
       if (!giaCatturatoPrima) {
         await di(`${nemico.nome} è stato registrato nel Pokédex!`);
@@ -3974,6 +3976,19 @@ const Battle = (function () {
 
   async function nemicoSconfitto() {
     await di(`${etichettaNemico()} è esausto!`);
+
+    // Tema di vittoria (4 dic 2026, richiesta esplicita di Luca): come nei
+    // giochi veri parte SUBITO, appena cade l'ultimo Pokémon avversario, e
+    // accompagna EXP, nuove mosse, battuta finale e premio — prima partiva
+    // solo a lotta chiusa e durava 3 secondi. Selvatico: è sempre l'ultimo.
+    // Allenatore: solo se non gli resta nessun Pokémon vivo. Serve anche
+    // almeno un tuo Pokémon in piedi (KO doppio sull'ultimo = niente festa).
+    const vittoriaFinale = modalita === 'selvatico' ||
+      !squadraNemica.some(p => p && p.hpAttuale > 0);
+    if (vittoriaFinale && statoGioco.squadra.some(p => p.hpAttuale > 0) &&
+        typeof Musica !== 'undefined') {
+      Musica.suonaVittoria(tipoBattagliaMusica === 'rivale' ? 'allenatore' : tipoBattagliaMusica);
+    }
 
     // KO doppio (22 ott 2026, richiesta esplicita di Luca — caso tipico:
     // Autodistruzione/Esplosione): se "mio" è morto nello stesso scambio che
@@ -4226,16 +4241,10 @@ const Battle = (function () {
   function fineBattaglia(esito) {
     inCorso = false;
     _dissolviBattaglia();
-    if (typeof Musica !== 'undefined') {
-      if (esito === 'vittoria' && tipoBattagliaMusica !== 'rivale') {
-        // Niente jingle di vittoria per il rivale: lì di solito segue
-        // subito una cutscene/dialogo con la sua musica propria.
-        Musica.suonaVittoria(tipoBattagliaMusica);
-        setTimeout(() => Musica.ripristina(), 3000);
-      } else {
-        Musica.ripristina();
-      }
-    }
+    // Musica (4 dic 2026): il tema di vittoria, se c'era, è già partito al
+    // KO finale (nemicoSconfitto) — qui si torna sempre al tema della mappa,
+    // con una dissolvenza lenta (js/musica.js) invece dello stacco netto.
+    if (typeof Musica !== 'undefined') Musica.ripristina();
     if (onFine) onFine(esito);
   }
 

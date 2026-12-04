@@ -8758,6 +8758,7 @@ const GameMap = (function () {
       try {
         bloccaMovimento();
         if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true);
+        this._musicaAvvistamento(dati, st.ev);
         if (!viaInterazione) await this._mostraEsclamazione(st);
         const dirVersoPlayer = this._direzioneTraCaselle(st.tx, st.ty, posTile.tx, posTile.ty);
         st.dir = dirVersoPlayer;
@@ -9022,6 +9023,7 @@ const GameMap = (function () {
       try {
         bloccaMovimento();
         if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true);
+        this._musicaAvvistamento(dati, st.ev);
         await this._mostraEsclamazione(st);
         await this._camminaVersoGiocatore(st, 20);
       } finally {
@@ -10265,18 +10267,95 @@ const GameMap = (function () {
       stato.incontroAttivo = true;
       bloccaMovimento();
       if (typeof Battle !== 'undefined') {
-        Battle.avvia({
-          idPokemon: scelto.id,
-          livello,
-          sfondo: temaBattaglia({ acqua: ev.tipo === 'acqua' || ev.tipo === 'trigger_surf' }),
-          stato,
-          onFine: (esito) => {
-            stato.incontroAttivo = false;
-            sbloccaMovimento();
-            if (typeof salvaPartita === 'function') salvaPartita();
-          },
+        // Come nei giochi veri (4 dic 2026, richiesta esplicita di Luca): la
+        // musica di lotta parte SUBITO, insieme all'effetto a schermo
+        // (lampeggi + bande nere), e solo dopo si apre la schermata di lotta.
+        if (typeof Musica !== 'undefined') Musica.suonaBattaglia('selvatico');
+        this._transizioneIncontroSelvatico().then(() => {
+          Battle.avvia({
+            idPokemon: scelto.id,
+            livello,
+            sfondo: temaBattaglia({ acqua: ev.tipo === 'acqua' || ev.tipo === 'trigger_surf' }),
+            stato,
+            onFine: (esito) => {
+              stato.incontroAttivo = false;
+              sbloccaMovimento();
+              if (typeof salvaPartita === 'function') salvaPartita();
+            },
+          });
+          this._chiudiTransizioneIncontro();
         });
       }
+    }
+
+    // Effetto a schermo dell'incontro selvatico (4 dic 2026, richiesta
+    // esplicita di Luca), sullo stile di Rosso Fuoco/Smeraldo: lo schermo
+    // lampeggia 2 volte, poi bande nere orizzontali entrano alternate da
+    // sinistra e da destra fino a coprire tutto. Il velo nero resta sopra la
+    // schermata di lotta finché non è pronta, poi sfuma
+    // (_chiudiTransizioneIncontro). Con "Animazioni lotta: No" nelle Opzioni
+    // si salta tutto.
+    _transizioneIncontroSelvatico() {
+      return new Promise(resolve => {
+        if (stato && stato.opzioni && stato.opzioni.animazioniBattaglia === false) { resolve(); return; }
+        const vecchio = document.getElementById('transizione-incontro');
+        if (vecchio) vecchio.remove();
+        const velo = document.createElement('div');
+        velo.id = 'transizione-incontro';
+        velo.style.cssText = 'position:fixed;inset:0;z-index:2500;pointer-events:none;overflow:hidden;';
+        const lampo = document.createElement('div');
+        lampo.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0;';
+        velo.appendChild(lampo);
+        const BANDE = 8;
+        const bande = [];
+        for (let i = 0; i < BANDE; i++) {
+          const banda = document.createElement('div');
+          const daSinistra = i % 2 === 0;
+          banda.style.cssText =
+            `position:absolute;left:0;width:100%;top:${(i * 100 / BANDE)}%;` +
+            `height:${(100 / BANDE) + 0.5}%;background:#000;` +
+            `transform:translateX(${daSinistra ? '-100%' : '100%'});` +
+            'transition:transform 420ms ease-in;';
+          velo.appendChild(banda);
+          bande.push(banda);
+        }
+        document.body.appendChild(velo);
+
+        // Fase 1: due lampeggi rapidi (scuro/chiaro), ~600 ms in tutto
+        const passiLampo = [0.75, 0, 0.75, 0];
+        let n = 0;
+        const timerLampo = setInterval(() => {
+          lampo.style.opacity = String(passiLampo[n]);
+          n++;
+          if (n >= passiLampo.length) {
+            clearInterval(timerLampo);
+            // Fase 2: le bande nere si chiudono
+            requestAnimationFrame(() => bande.forEach(b => { b.style.transform = 'translateX(0)'; }));
+            setTimeout(resolve, 470);
+          }
+        }, 150);
+      });
+    }
+
+    // Toglie il velo nero dell'incontro, con una breve sfumatura, quando la
+    // schermata di lotta è già sotto (vedi _transizioneIncontroSelvatico).
+    _chiudiTransizioneIncontro() {
+      const velo = document.getElementById('transizione-incontro');
+      if (!velo) return;
+      // Aspetta che la schermata di lotta sia davvero visibile (i dati del
+      // Pokémon possono metterci un attimo a caricarsi), al massimo 5 s.
+      const t0 = Date.now();
+      const controlla = () => {
+        const lotta = document.getElementById('schermata-battaglia');
+        const pronta = lotta && !lotta.classList.contains('nascosto');
+        if (!pronta && Date.now() - t0 < 5000) { setTimeout(controlla, 60); return; }
+        setTimeout(() => {
+          velo.style.transition = 'opacity 300ms ease-out';
+          velo.style.opacity = '0';
+          setTimeout(() => velo.remove(), 320);
+        }, 200);
+      };
+      controlla();
     }
 
     // Cono visivo dei trainer, controllato ogni frame nella direzione corrente (Fix 4).
@@ -10367,6 +10446,7 @@ const GameMap = (function () {
         bloccaMovimento();
         if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true);
 
+        this._musicaAvvistamento(dati, st.ev);
         await this._mostraEsclamazione(st);
 
         // Cammina in linea retta nella direzione in cui guarda, fino ad essere
@@ -10399,6 +10479,7 @@ const GameMap = (function () {
         bloccaMovimento();
         if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true);
 
+        this._musicaAvvistamento(a.dati, a.st.ev);
         await Promise.all([this._mostraEsclamazione(a.st), this._mostraEsclamazione(b.st)]);
 
         // Avvicinamento in parallelo: entrambi camminano verso il giocatore finché
@@ -10478,6 +10559,17 @@ const GameMap = (function () {
       } else {
         dopoDialoghi();
       }
+    }
+
+    // Musica "un allenatore ti ha visto" (4 dic 2026, richiesta esplicita di
+    // Luca): parte al "!" o quando gli parli, e resta finché non inizia la
+    // lotta (Battle.avvia passa poi alla musica di lotta). Capipalestra,
+    // Superquattro, Campione e rivale ne sono esclusi: hanno già il loro tema.
+    _musicaAvvistamento(dati, ev) {
+      if (typeof Musica === 'undefined' || !dati) return;
+      if (dati.palestraId || dati.superquattro || dati.campioneLega || dati.rivale) return;
+      const sprite = (ev && ev.props && ev.props.sprite) || dati.sprite || '';
+      Musica.suonaIncontroAllenatore(sprite, dati.nome || '');
     }
 
     // Mostra un "!" giallo sopra il trainer per un attimo.
@@ -10825,6 +10917,9 @@ const GameMap = (function () {
     _avviaLottaTrainer(id, dati, ev) {
       stato.incontroAttivo = true;
       bloccaMovimento();
+      // Stesso tema dell'avvistamento anche se gli parli tu (se è già
+      // partito al "!", Musica non lo fa ripartire da capo).
+      this._musicaAvvistamento(dati, ev);
 
       // Meteo forzato nella lotta col capopalestra a difficoltà MASSIMA
       // (richiesta esplicita di Luca, 5 ott 2026): indebolisce il tipo

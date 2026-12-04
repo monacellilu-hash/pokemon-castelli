@@ -2970,6 +2970,35 @@
                 }, 
                 {
                  "height":0,
+                 "id":251,
+                 "name":"pc_box",
+                 "opacity":1,
+                 "point":true,
+                 "properties":[
+                        {
+                         "name":"id",
+                         "type":"string",
+                         "value":"pc_box"
+                        }, 
+                        {
+                         "name":"nota_origine",
+                         "type":"string",
+                         "value":"PC accanto all'infermiera (richiesta di Luca, 4 dic 2026)"
+                        }, 
+                        {
+                         "name":"type",
+                         "type":"string",
+                         "value":"pc"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":560,
+                 "y":304
+                }, 
+                {
+                 "height":0,
                  "id":3,
                  "name":"npc_lega_entrata_superquattro_3",
                  "opacity":1,
@@ -3156,7 +3185,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"da_lega_entrata"
+                         "value":"spawn_da_entrata_lega"
                         }, 
                         {
                          "name":"type",
@@ -3252,7 +3281,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":251,
+ "nextobjectid":252,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
