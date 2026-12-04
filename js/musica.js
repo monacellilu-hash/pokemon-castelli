@@ -33,6 +33,12 @@ const Musica = (function () {
     vittoria_capopalestra: 'Victory (Gym Leader).ogg',
     medaglia:              'Obtained a Badge.ogg',
     evoluzione:            'Evolution.ogg',
+    // Un allenatore ti ha visto (4 dic 2026, richiesta esplicita di Luca):
+    // come nei giochi veri, al "!" parte questo tema finché non inizia la
+    // lotta vera. Tre varianti: ragazzo, ragazza, team cattivo (GdF/CoTrAL).
+    incontro_ragazzo:      "Trainers' Eyes Meet (Boy).ogg",
+    incontro_ragazza:      "Trainers' Eyes Meet (Girl).ogg",
+    incontro_team:         "Trainers' Eyes Meet (Team Rocket).ogg",
     // HP critico (22 ott 2026, richiesta esplicita di Luca): nei giochi
     // veri, sotto una certa soglia di HP la musica di lotta CAMBIA in una
     // variante più urgente (non è un effetto sonoro a parte) — qui
@@ -80,29 +86,108 @@ const Musica = (function () {
     grande_magazzino: 'Game Corner.ogg',
   };
 
+  // ── DISSOLVENZE (4 dic 2026, richiesta esplicita di Luca: "stacco troppo
+  // netto, non c'è dissolvenza nei brani") ──────────────────────────────
+  // Ogni cambio di brano ora fa: il brano vecchio sfuma verso il silenzio
+  // ("uscita"), poi parte il nuovo, che può a sua volta salire piano
+  // ("ingresso"). I tempi cambiano a seconda del caso (vedi le funzioni
+  // pubbliche sotto): lento per i cambi di mappa, rapido per l'inizio di una
+  // lotta o un jingle, che nei giochi veri partono "secchi".
+  //
+  // Il volume passa da un GainNode della Web Audio API quando c'è: su
+  // iPhone/iPad il volume di un elemento <audio> NON si può cambiare da
+  // codice (resta sempre al massimo), quindi senza il GainNode lì le
+  // dissolvenze non si sentirebbero. Se la Web Audio API manca o dà errore,
+  // si ripiega sul volume dell'elemento (funziona su Android e computer).
+  const VOLUME = 0.5;
+  let contesto = null;     // AudioContext
+  let guadagno = null;     // GainNode
+  let livello = 0;         // 0..1, la "manopola" della dissolvenza
+  let rampaAttiva = null;  // { id, fine } della dissolvenza in corso
+  let gettone = 0;         // ogni nuovo cambio di brano annulla quello prima
+
+  function _applicaVolume() {
+    const v = muto ? 0 : VOLUME * livello;
+    if (guadagno) guadagno.gain.value = v;
+    else if (elemento) elemento.volume = Math.max(0, Math.min(1, v));
+  }
+
+  // Il browser tiene l'AudioContext "in pausa" finché il giocatore non tocca
+  // lo schermo o preme un tasto: lo si sveglia a ogni occasione utile.
+  function _svegliaContesto() {
+    if (contesto && contesto.state === 'suspended') contesto.resume().catch(() => {});
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(tipo =>
+    document.addEventListener(tipo, _svegliaContesto, { passive: true }));
+
   function _elem() {
     if (!elemento) {
       elemento = new Audio();
       elemento.loop = true;
-      elemento.volume = muto ? 0 : 0.5;
+      elemento.preload = 'auto';
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          contesto = new AC();
+          const sorgente = contesto.createMediaElementSource(elemento);
+          guadagno = contesto.createGain();
+          sorgente.connect(guadagno);
+          guadagno.connect(contesto.destination);
+          elemento.volume = 1;   // il volume vero lo decide il GainNode
+        }
+      } catch (e) {
+        contesto = null; guadagno = null;   // ripiego: volume dell'elemento
+      }
+      _applicaVolume();
     }
     return elemento;
   }
 
-  // Suona una traccia per CHIAVE (una delle voci di TRACCE sopra). Se è
-  // già quella in corso, non la ri-avvia da capo (niente "scatto" ad ogni
-  // passo quando si resta sulla stessa mappa).
-  function _suona(chiaveTraccia, { aNomediale } = {}) {
+  // Porta il livello a "verso" (0..1) in "ms" millisecondi. Una nuova
+  // dissolvenza interrompe quella in corso e riparte dal livello attuale.
+  function _dissolvenza(verso, ms) {
+    if (rampaAttiva) { clearInterval(rampaAttiva.id); rampaAttiva.fine(); rampaAttiva = null; }
+    return new Promise(resolve => {
+      if (!ms || ms <= 0) { livello = verso; _applicaVolume(); resolve(); return; }
+      const da = livello;
+      const t0 = performance.now();
+      const id = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        livello = da + (verso - da) * k;
+        _applicaVolume();
+        if (k >= 1) { clearInterval(id); rampaAttiva = null; resolve(); }
+      }, 30);
+      rampaAttiva = { id, fine: resolve };
+    });
+  }
+
+  // Suona una traccia per CHIAVE (una delle voci di TRACCE sopra).
+  //   forza:    riparte anche se è già quella in corso
+  //   unaVolta: non in loop (jingle medaglia/evoluzione)
+  //   uscita:   ms di sfumatura del brano vecchio
+  //   ingresso: ms di salita del brano nuovo (0 = parte subito pieno)
+  // Se è già quella in corso e non si forza, non la ri-avvia da capo
+  // (niente "scatto" ad ogni passo quando si resta sulla stessa mappa).
+  async function _suona(chiaveTraccia, { forza = false, unaVolta = false, uscita = 500, ingresso = 0 } = {}) {
     const file = TRACCE[chiaveTraccia];
     if (!file) return;
-    if (tracciaCorrente === chiaveTraccia && !aNomediale) return;
+    if (tracciaCorrente === chiaveTraccia && !forza) return;
     tracciaCorrente = chiaveTraccia;
+    const mio = ++gettone;
     try {
       const el = _elem();
+      _svegliaContesto();
+      // Sfuma il brano vecchio, se se ne sente uno
+      if (!el.paused && livello > 0.01 && uscita > 0) {
+        await _dissolvenza(0, uscita);
+        if (mio !== gettone) return;   // nel frattempo è stato chiesto un altro brano
+      }
+      if (ingresso > 0) { livello = 0; _applicaVolume(); }
       el.src = CARTELLA + encodeURIComponent(file);
-      el.loop = !aNomediale;
+      el.loop = !unaVolta;
       el.currentTime = 0;
       el.play().catch(() => {});  // niente errore bloccante se il browser nega l'autoplay
+      await _dissolvenza(1, ingresso);
     } catch (e) { /* file assente o non ancora caricato: silenzioso */ }
   }
 
@@ -177,7 +262,20 @@ const Musica = (function () {
     const chiaveTraccia = _chiaveDaMappa(chiave);
     if (!chiaveTraccia) return;   // case/condomini: resta il tema attuale
     tracciaOverworldSospesa = chiaveTraccia;
-    _suona(chiaveTraccia);
+    _suona(chiaveTraccia, { uscita: 600, ingresso: 900 });
+  }
+
+  // Un allenatore ti ha visto ("!" sopra la testa, js/map.js). La variante
+  // si sceglie dallo sprite/nome: team cattivo, ragazza o ragazzo.
+  function suonaIncontroAllenatore(sprite, nome) {
+    const testo = `${sprite || ''} ${nome || ''}`;
+    let chiave = 'incontro_ragazzo';
+    if (/grunt|recluta|gdf|cotral|rocket|admin|luogotenente|comandante/i.test(testo)) {
+      chiave = 'incontro_team';
+    } else if (/(_F\b|_F$|lass|girl|lady|beauty|woman|picnicker|aroma|twins|parasol|battle_?girl|nurse|ragazz[ae]|signora|allenatrice|nuotatrice|bella|gemelle)/i.test(testo)) {
+      chiave = 'incontro_ragazza';
+    }
+    _suona(chiave, { uscita: 250 });
   }
 
   // Chiamata da js/battle.js all'inizio di una lotta.
@@ -188,7 +286,7 @@ const Musica = (function () {
       capopalestra: 'battaglia_capopalestra',
       rivale: 'battaglia_rivale',
     };
-    _suona(mappa[tipo] || 'battaglia_allenatore');
+    _suona(mappa[tipo] || 'battaglia_allenatore', { uscita: 250 });
   }
 
   // HP critico in lotta (22 ott 2026): sovrascrive la musica di lotta in
@@ -198,43 +296,53 @@ const Musica = (function () {
   let battagliaSospesaSottoCritico = null;
   function suonaCritico() {
     if (tracciaCorrente === 'battaglia_critico') return;   // già attivo
+    // Solo sopra un tema di LOTTA: mai sopra quello di vittoria (che parte
+    // al KO finale, quando i pannelli HP si aggiornano ancora) o della mappa.
+    if (!String(tracciaCorrente || '').startsWith('battaglia_')) return;
     battagliaSospesaSottoCritico = tracciaCorrente;
-    _suona('battaglia_critico');
+    _suona('battaglia_critico', { uscita: 300, ingresso: 300 });
   }
   function fermaCritico() {
     if (tracciaCorrente !== 'battaglia_critico' || !battagliaSospesaSottoCritico) return;
-    _suona(battagliaSospesaSottoCritico);
+    _suona(battagliaSospesaSottoCritico, { uscita: 300, ingresso: 300 });
     battagliaSospesaSottoCritico = null;
   }
 
-  // Jingle di vittoria (NON in loop, si ferma da solo): dopo la sua durata
-  // (o su chiamata esplicita) torna al tema della mappa sospeso.
+  // Tema di vittoria (4 dic 2026): parte appena cade l'ultimo Pokémon
+  // avversario (js/battle.js) e resta in loop — come nei giochi veri — per
+  // tutta la parte finale della lotta (EXP, nuove mosse, battuta dello
+  // sconfitto, premio). A lotta chiusa ripristina() sfuma verso la mappa.
   function suonaVittoria(tipo) {
     const mappa = {
       selvatico: 'vittoria_selvatico',
       allenatore: 'vittoria_allenatore',
       capopalestra: 'vittoria_capopalestra',
     };
-    _suona(mappa[tipo] || 'vittoria_allenatore', { aNomediale: true });
+    _suona(mappa[tipo] || 'vittoria_allenatore', { uscita: 250 });
   }
 
-  function suonaMedaglia() { _suona('medaglia', { aNomediale: true }); }
-  function suonaEvoluzione() { _suona('evoluzione', { aNomediale: true }); }
+  function suonaMedaglia() { _suona('medaglia', { forza: true, unaVolta: true, uscita: 250 }); }
+  function suonaEvoluzione() { _suona('evoluzione', { forza: true, unaVolta: true, uscita: 250 }); }
 
-  // Torna al tema dell'overworld (dopo una lotta o un jingle one-shot).
+  // Torna al tema dell'overworld (dopo una lotta o un jingle one-shot), con
+  // dissolvenza lenta. Prima usava la vecchia opzione "aNomediale", che
+  // toglieva anche il loop: il tema della mappa, finito una volta, si
+  // fermava e restava il silenzio fino al cambio di mappa successivo.
   function ripristina() {
-    if (tracciaOverworldSospesa) _suona(tracciaOverworldSospesa, { aNomediale: true });
+    if (tracciaOverworldSospesa) _suona(tracciaOverworldSospesa, { forza: true, uscita: 700, ingresso: 1000 });
   }
 
   function impostaMuto(v) {
     muto = !!v;
-    if (elemento) elemento.volume = muto ? 0 : 0.5;
+    _applicaVolume();
   }
 
   function stop() {
+    gettone++;
+    if (rampaAttiva) { clearInterval(rampaAttiva.id); rampaAttiva.fine(); rampaAttiva = null; }
     if (elemento) { try { elemento.pause(); } catch (e) {} }
     tracciaCorrente = null;
   }
 
-  return { suonaPerMappa, suonaBattaglia, suonaCritico, fermaCritico, suonaVittoria, suonaMedaglia, suonaEvoluzione, ripristina, impostaMuto, stop };
+  return { suonaPerMappa, suonaBattaglia, suonaIncontroAllenatore, suonaCritico, fermaCritico, suonaVittoria, suonaMedaglia, suonaEvoluzione, ripristina, impostaMuto, stop };
 })();
