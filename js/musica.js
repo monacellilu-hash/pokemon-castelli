@@ -86,6 +86,34 @@ const Musica = (function () {
     grande_magazzino: 'Game Corner.ogg',
   };
 
+  // ── PUNTI DI RIPETIZIONE (4 dic 2026, richiesta esplicita di Luca) ──────
+  // I file sono presi dalla colonna sonora: introduzione + parte centrale
+  // ripetuta due volte + dissolvenza finale. Col loop semplice, finito il
+  // file ripartiva da capo con l'introduzione d'inizio lotta: in una lotta
+  // lunga si risentivano gli "effetti" dell'incontro. Qui, per ogni brano,
+  // [inizio, fine] in secondi della parte che si ripete: arrivati a "fine"
+  // si torna indietro di (fine - inizio), cioè allo stesso punto musicale
+  // del giro prima, e l'introduzione non si risente più.
+  // Valori MISURATI sui file (confronto della forma d'onda fra un giro e il
+  // successivo, script di analisi della sessione 4 dic 2026), non a orecchio:
+  // se un file in sprites/audio/ viene sostituito, vanno rimisurati.
+  const ANELLI = {
+    battaglia_selvatico:    [14.0, 14.0 + 31.794],
+    battaglia_allenatore:   [15.1, 15.1 + 82.709],
+    battaglia_capopalestra: [3.5,  3.5 + 54.447],
+    battaglia_rivale:       [14.2, 14.2 + 60.274],
+    battaglia_critico:      [3.1,  3.1 + 5.877],
+  };
+
+  function _controllaAnello() {
+    const anello = ANELLI[tracciaCorrente];
+    if (!anello || !elemento || elemento.paused) return;
+    const [inizio, fine] = anello;
+    if (elemento.currentTime >= fine) {
+      elemento.currentTime = elemento.currentTime - (fine - inizio);
+    }
+  }
+
   // ── DISSOLVENZE (4 dic 2026, richiesta esplicita di Luca: "stacco troppo
   // netto, non c'è dissolvenza nei brani") ──────────────────────────────
   // Ogni cambio di brano ora fa: il brano vecchio sfuma verso il silenzio
@@ -125,6 +153,9 @@ const Musica = (function () {
       elemento = new Audio();
       elemento.loop = true;
       elemento.preload = 'auto';
+      // "timeupdate" arriva ~4 volte al secondo: il salto indietro conserva
+      // lo stesso punto musicale, quindi qualche decimo di ritardo non si sente.
+      elemento.addEventListener('timeupdate', _controllaAnello);
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) {
@@ -166,9 +197,10 @@ const Musica = (function () {
   //   unaVolta: non in loop (jingle medaglia/evoluzione)
   //   uscita:   ms di sfumatura del brano vecchio
   //   ingresso: ms di salita del brano nuovo (0 = parte subito pieno)
+  //   partenza: secondo da cui partire (es. inizio della parte ripetuta)
   // Se è già quella in corso e non si forza, non la ri-avvia da capo
   // (niente "scatto" ad ogni passo quando si resta sulla stessa mappa).
-  async function _suona(chiaveTraccia, { forza = false, unaVolta = false, uscita = 500, ingresso = 0 } = {}) {
+  async function _suona(chiaveTraccia, { forza = false, unaVolta = false, uscita = 500, ingresso = 0, partenza = 0 } = {}) {
     const file = TRACCE[chiaveTraccia];
     if (!file) return;
     if (tracciaCorrente === chiaveTraccia && !forza) return;
@@ -185,7 +217,7 @@ const Musica = (function () {
       if (ingresso > 0) { livello = 0; _applicaVolume(); }
       el.src = CARTELLA + encodeURIComponent(file);
       el.loop = !unaVolta;
-      el.currentTime = 0;
+      el.currentTime = partenza;
       // Musica spenta dalle Opzioni: il brano si prepara ma non parte
       // (impostaMuto(false) lo fa partire quando la si riaccende).
       if (!muto) el.play().catch(() => {});  // niente errore bloccante se il browser nega l'autoplay
@@ -306,7 +338,9 @@ const Musica = (function () {
   }
   function fermaCritico() {
     if (tracciaCorrente !== 'battaglia_critico' || !battagliaSospesaSottoCritico) return;
-    _suona(battagliaSospesaSottoCritico, { uscita: 300, ingresso: 300 });
+    // Riprende dalla parte ripetuta, non dall'introduzione d'inizio lotta
+    const anello = ANELLI[battagliaSospesaSottoCritico];
+    _suona(battagliaSospesaSottoCritico, { uscita: 300, ingresso: 300, partenza: anello ? anello[0] : 0 });
     battagliaSospesaSottoCritico = null;
   }
 
