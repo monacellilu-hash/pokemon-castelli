@@ -11805,7 +11805,7 @@ const GameMap = (function () {
       });
       this._aggiornaValori();
 
-      this.add.text(CW / 2, CH - 16, '↑↓ scegli · ←→ cambia · B torna al menu', {
+      this.add.text(CW / 2, CH - 16, '↑↓ scegli · ←→ o A cambia · B torna al menu', {
         fontFamily: 'Arial', fontSize: '12px', color: '#888',
       }).setOrigin(0.5).setDepth(2);
 
@@ -11813,6 +11813,12 @@ const GameMap = (function () {
       this.input.keyboard.on('keydown-DOWN', () => this._muoviCursore(1));
       this.input.keyboard.on('keydown-LEFT', () => this._cambiaValore(-1));
       this.input.keyboard.on('keydown-RIGHT', () => this._cambiaValore(1));
+      // [A] cambia il valore come ▶ (4 dic 2026, segnalato da Luca: "il Sì/No
+      // della musica non va"). Da telefono il tasto A manda "Invio" al menu,
+      // che qui prima non era ascoltato: premendo A sulla voce non succedeva
+      // nulla, si poteva cambiare solo con le frecce ◀ ▶ del D-pad.
+      this.input.keyboard.on('keydown-ENTER', () => this._cambiaValore(1));
+      this.input.keyboard.on('keydown-SPACE', () => this._cambiaValore(1));
       const tornaAlMenu = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
       this.input.keyboard.on('keydown-ESC', tornaAlMenu);
       this.input.keyboard.on('keydown-B', tornaAlMenu);

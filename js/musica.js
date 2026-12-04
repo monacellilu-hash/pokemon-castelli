@@ -186,7 +186,9 @@ const Musica = (function () {
       el.src = CARTELLA + encodeURIComponent(file);
       el.loop = !unaVolta;
       el.currentTime = 0;
-      el.play().catch(() => {});  // niente errore bloccante se il browser nega l'autoplay
+      // Musica spenta dalle Opzioni: il brano si prepara ma non parte
+      // (impostaMuto(false) lo fa partire quando la si riaccende).
+      if (!muto) el.play().catch(() => {});  // niente errore bloccante se il browser nega l'autoplay
       await _dissolvenza(1, ingresso);
     } catch (e) { /* file assente o non ancora caricato: silenzioso */ }
   }
@@ -332,9 +334,23 @@ const Musica = (function () {
     if (tracciaOverworldSospesa) _suona(tracciaOverworldSospesa, { forza: true, uscita: 700, ingresso: 1000 });
   }
 
+  // Musica Sì/No dalle Opzioni (4 dic 2026, segnalato da Luca: "non va").
+  // Prima abbassava solo il volume a 0: su iPhone/iPad il volume di un
+  // <audio> non si può cambiare da codice, quindi lì la musica continuava.
+  // Ora "No" mette proprio in PAUSA il brano e "Sì" lo fa ripartire —
+  // funziona su qualsiasi telefono e browser.
   function impostaMuto(v) {
     muto = !!v;
     _applicaVolume();
+    if (!elemento) return;
+    try {
+      if (muto) {
+        elemento.pause();
+      } else if (tracciaCorrente && !elemento.ended) {
+        _svegliaContesto();
+        elemento.play().catch(() => {});
+      }
+    } catch (e) { /* silenzioso */ }
   }
 
   function stop() {
