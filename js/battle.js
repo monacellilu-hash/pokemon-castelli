@@ -5296,6 +5296,11 @@ const Battle = (function () {
       const all = doppiaBancoCondiviso ? doppiaAllenatori[0] : doppiaAllenatori[s];
       const banco = doppiaBancoCondiviso ? doppiaBanchi[0] : doppiaBanchi[s];
       if (banco.length > 0) {
+        // Stile lotta "Scelta" (4 dic 2026, richiesta esplicita di Luca):
+        // prima che entri il sostituto si offre il cambio, come nel 1v1.
+        if (!(statoGioco.opzioni && statoGioco.opzioni.stileLotta === 'set')) {
+          await _doppiaOffriCambioPrimaDelProssimo(all, banco[0]);
+        }
         const prossimo = banco.shift();
         doppiaNemiciAttivi[s] = prossimo;
         _registraSlotDoppia(prossimo, 'nemico', s);
@@ -5309,6 +5314,63 @@ const Battle = (function () {
         aggiornaPannelli();
       }
     }
+  }
+
+  // "Vuoi cambiare Pokémon?" in doppio, prima che l'avversario mandi in
+  // campo il prossimo. Si può richiamare solo un Pokémon TUO (con un alleato
+  // NPC, lo slot 1 è suo): se ne hai due in campo, prima si sceglie quale
+  // richiamare, poi chi mandare al suo posto (o "Indietro" per non cambiare).
+  async function _doppiaOffriCambioPrimaDelProssimo(allenatore, prossimo) {
+    if (typeof mostraScelta !== 'function' || !prossimo) return;
+    const mieiSlot = [0, 1].filter(s => doppiaMieiAttivi[s] && doppiaMieiAttivi[s].hpAttuale > 0 &&
+      !(modoAlleato && s === 1));
+    if (mieiSlot.length === 0) return;
+    const inPanchina = statoGioco.squadra.some((p, idx) => p.hpAttuale > 0 &&
+      idx !== doppiaMieiIndici[0] && idx !== doppiaMieiIndici[1]);
+    if (!inPanchina) return;
+
+    await di(`${allenatore.nome} sta per mandare in campo ${prossimo.nome}!`);
+    if ((await mostraScelta('Vuoi cambiare Pokémon?', 'Sì', 'No')) !== 1) return;
+
+    let slot = mieiSlot[0];
+    if (mieiSlot.length === 2) {
+      const r = await mostraScelta('Quale Pokémon vuoi richiamare?',
+        doppiaMieiAttivi[0].nome, doppiaMieiAttivi[1].nome);
+      slot = r === 2 ? 1 : 0;
+    }
+
+    // Menu Squadra con "Indietro": risolve l'indice scelto, oppure null
+    const idx = await new Promise(resolve => {
+      nascondiMenu();
+      const menu = $('menu-squadra');
+      menu.innerHTML = '';
+      statoGioco.squadra.forEach((pkm, i) => {
+        const inCampo = i === doppiaMieiIndici[0] || i === doppiaMieiIndici[1];
+        const btn = document.createElement('button');
+        const extra = pkm.hpAttuale <= 0 ? ' (KO)' : inCampo ? ' (in campo)' : '';
+        btn.innerHTML =
+          `<span class="mossa-nome">${pkm.nome}${extra}</span>` +
+          `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
+        btn.disabled = pkm.hpAttuale <= 0 || inCampo;
+        btn.addEventListener('click', () => resolve(i));
+        menu.appendChild(btn);
+      });
+      const indietro = document.createElement('button');
+      indietro.className = 'btn-indietro';
+      indietro.textContent = '↩ Indietro';
+      indietro.addEventListener('click', () => resolve(null));
+      menu.appendChild(indietro);
+      menu.classList.remove('nascosto');
+      resetCursore();
+    });
+    nascondiMenu();
+    if (idx === null) return;
+    // Stesso cambio della sostituzione obbligatoria dopo un KO (non consuma
+    // il turno): _doppiaCambiaPokemon sblocca questa attesa a cambio finito.
+    await new Promise(resolve => {
+      doppiaSostituzioneInCorso = resolve;
+      _doppiaCambiaPokemon(slot, idx, true);
+    });
   }
 
   async function _doppiaControllaFine() {
@@ -5328,6 +5390,10 @@ const Battle = (function () {
     const nemiciTotali = doppiaBanchi[0].length + doppiaBanchi[1].length +
       (doppiaNemiciAttivi[0] ? 1 : 0) + (doppiaNemiciAttivi[1] ? 1 : 0);
     if (nemiciTotali === 0) {
+      // Tema di vittoria subito, come nella lotta singola (vedi nemicoSconfitto)
+      if (typeof Musica !== 'undefined') {
+        Musica.suonaVittoria(tipoBattagliaMusica === 'rivale' ? 'allenatore' : tipoBattagliaMusica);
+      }
       await di('Hai vinto la lotta in doppio! 🎉');
       let premio = 0;
       const dialoghi = [];
@@ -5352,6 +5418,8 @@ const Battle = (function () {
   function fineBattagliaDoppia(esito) {
     inCorso = false;
     modoDoppia = false;
+    // Torna al tema della mappa con dissolvenza (js/musica.js)
+    if (typeof Musica !== 'undefined') Musica.ripristina();
     // Stessa dissolvenza di fineBattaglia() (vedi lì): sfuma invece di
     // sparire di colpo. La classe "doppia" (layout) si toglie insieme a
     // "nascosto" a sfumatura conclusa, non subito, altrimenti il layout
@@ -5400,6 +5468,11 @@ const Battle = (function () {
     doppiaOnFine = opzioni.onFine || null;
     doppiaAllenatori = opzioni.allenatori;
     collegaUI();
+    // Musica di lotta anche in doppio (4 dic 2026, richiesta esplicita di
+    // Luca: prima restava la musica della mappa/dell'avvistamento). Chi
+    // chiama può passare opzioni.tipoMusica ('capopalestra', 'rivale'...).
+    tipoBattagliaMusica = opzioni.tipoMusica || 'allenatore';
+    if (typeof Musica !== 'undefined') Musica.suonaBattaglia(tipoBattagliaMusica);
 
     const meteoMappa = statoGioco && statoGioco.meteo ? statoGioco.meteo.tipo : null;
     meteoBattaglia = METEO_DA_MAPPA[meteoMappa] || null;

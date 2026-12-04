@@ -753,7 +753,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"spawn_via_vittoria_5f"
+                         "value":"spawn_uscita_finale"
                         }, 
                         {
                          "name":"type",

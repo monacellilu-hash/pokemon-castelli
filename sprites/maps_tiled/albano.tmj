@@ -1006,7 +1006,7 @@
          "draworder":"topdown",
          "id":6,
          "name":"eventi",
-         "objects":[
+         "objects":[{"height":0,"id":208,"name":"spawn_da_market_albano","point":true,"properties":[{"name":"id","type":"string","value":"da_market_albano"},{"name":"type","type":"string","value":"spawn"},{"name":"nota_origine","type":"string","value":"arrivo davanti alla porta (4 dic 2026)"}],"rotation":0,"type":"","visible":true,"width":0,"x":272,"y":400},
                 {
                  "height":16,
                  "id":106,
@@ -2508,7 +2508,7 @@
          "y":0
         }],
  "nextlayerid":7,
- "nextobjectid":208,
+ "nextobjectid":209,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

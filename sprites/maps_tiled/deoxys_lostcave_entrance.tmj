@@ -1292,7 +1292,7 @@
    "draworder": "topdown",
    "id": 5,
    "name": "eventi",
-   "objects": [
+   "objects": [{"height":0,"id":77,"name":"spawn_da_via_dei_laghi","point":true,"properties":[{"name":"id","type":"string","value":"da_via_dei_laghi"},{"name":"type","type":"string","value":"spawn"},{"name":"nota_origine","type":"string","value":"arrivo davanti alla porta (4 dic 2026)"}],"rotation":0,"type":"","visible":true,"width":0,"x":176,"y":272},
     {
      "height": 32,
      "id": 1,
@@ -1393,7 +1393,7 @@
   }
  ],
  "nextlayerid": 6,
- "nextobjectid": 77,
+ "nextobjectid":78,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.12.2",
