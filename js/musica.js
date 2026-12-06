@@ -61,6 +61,10 @@ const Musica = (function () {
     genzano:           'Cerulean City.ogg',   // riuso
     castel_gandolfo:   'Vermilion City.ogg',  // riuso
     colonna:           'Lavender Town.ogg',   // riuso
+    // Nemi (6 dic 2026): il paese sul lago usa il tema del lago/acqua; il Tempio di Diana
+    // un brano misterioso mai usato altrove (Pokémon Tower).
+    nemi:              'Cerulean City.ogg',
+    tempio_diana:      'Pokémon Tower.ogg',
     // Percorsi/natura (ruotati per varietà)
     percorso_a: 'Route 1.ogg',
     percorso_b: 'Route 3.ogg',
@@ -231,7 +235,11 @@ const Musica = (function () {
   // resta quella della città in cui ti trovi.
   function _chiaveDaMappa(chiave) {
     const k = String(chiave).toLowerCase();
-    if (k.includes('casa') || k.includes('condominio')) return null;    // niente cambio, resta il tema città
+    if (k.includes('casa') || k.includes('condominio')) return null;
+    // Nemi: paese = tema 'nemi', tempio = tema misterioso, altri interni (palazzo, trattoria, bar) restano col tema del paese
+    if (k === 'nemi_paese') return 'nemi';
+    if (k === 'nemi_tempio_diana') return 'tempio_diana';
+    if (k.startsWith('nemi_') && k !== 'nemi_daycare') return null;    // niente cambio, resta il tema città
     // "safarizone_center"/"safarizone_center_resthouse" (4 nov 2026, bug
     // trovato controllando il registro MAPPE): sono Centri Pokémon veri ma
     // non contengono "pokecenter" nel nome, restavano fuori da questa
@@ -253,7 +261,7 @@ const Musica = (function () {
 
     // Città vere e proprie (chiave esatta nel registro MAPPE)
     const CITTA = ['borgata_tuscolana','frascati','grottaferrata','marino','monteporzio',
-                   'rocca_di_papa','albano','ariccia','genzano','castel_gandolfo','colonna'];
+                   'rocca_di_papa','albano','ariccia','genzano','castel_gandolfo','colonna','nemi'];
 
     // Market (22 ott 2026, bug corretto: "mart_<città>" non era gestito da
     // nessuna regola, finiva sempre nel ripiego generico "percorso_a" —

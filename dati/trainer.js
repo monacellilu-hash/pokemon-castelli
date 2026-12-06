@@ -5606,4 +5606,31 @@ const DATI_TRAINER = {
     premio: 600,
   },
 
+
+  /* ══ NEMI — Tempio di Diana (allenatori dentro il tempio) ══ */
+  'all_nemi_tempio_1': {
+    sprite: 'trainer_PSYCHIC_F', ritratto: 'PSYCHIC_F', vista: 4,
+    classe: 'Sacerdotessa', nome: 'Livia',
+    squadra: [ { id: 177, livello: 29 }, { id: 64, livello: 31 }, { id: 122, livello: 32 } ],
+    dialogo_prima: 'Chi entra nel tempio de Diana deve prima superà la prova de la luna!',
+    dialogo_dopo: 'La dea ha deciso: puoi proseguì. Ma rispetta er silenzio.',
+    premio: 760,
+  },
+  'all_nemi_tempio_2': {
+    sprite: 'trainer_RUINMANIAC', ritratto: 'RUINMANIAC', vista: 4,
+    classe: 'Archeologo', nome: 'Cesare',
+    squadra: [ { id: 28, livello: 30 }, { id: 75, livello: 31 }, { id: 95, livello: 32 } ],
+    dialogo_prima: 'Er tempio è del 400 avanti Cristo e nun me lo tocca nessuno! Prima pero\' battete!',
+    dialogo_dopo: 'Hai ragione tu. Io co\' le rovine ce campo, ma co\' le lotte meno.',
+    premio: 800,
+  },
+  'all_nemi_tempio_3': {
+    sprite: 'trainer_CHANNELER', ritratto: 'CHANNELER', vista: 3,
+    classe: 'Sensitiva', nome: 'Ottavia',
+    squadra: [ { id: 93, livello: 30 }, { id: 200, livello: 31 }, { id: 354, livello: 33 } ],
+    dialogo_prima: 'Le ombre der tempio me sussurrano che sei tu er prescelto… o er prossimo da spaventà.',
+    dialogo_dopo: 'Le ombre ridono. A me me tocca stà zitta.',
+    premio: 660,
+  },
+
 };
