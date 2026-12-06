@@ -1202,6 +1202,29 @@ DATI_INCONTRI['incontri bosco tuscolo'] = {
       { id: 359, min: 59, max: 64, rate: 8 },   // Absol (accento più raro, non "rarissimo")
     ],
   },
+
+};
+
+  // ── NEMI (paese e boschetto del Tempio di Diana, sess. 6 dic 2026) ──
+  // id = "incontri tempio di diana" (rettangolo erba_alta nella mappa di Nemi).
+DATI_INCONTRI['incontri tempio di diana'] = {
+  probabilita: 12,
+  pokemon: [
+    { id: 43,  min: 22, max: 26, rate: 22 },  // Oddish
+    { id: 69,  min: 22, max: 26, rate: 18 },  // Bellsprout
+    { id: 165, min: 22, max: 25, rate: 20 },  // Ledyba
+    { id: 187, min: 22, max: 26, rate: 20 },  // Hoppip
+    { id: 114, min: 24, max: 27, rate: 12 },  // Tangela
+    { id: 70,  min: 25, max: 28, rate: 8  },  // Weepinbell (più raro)
+  ],
+  pokemonNotte: [
+    { id: 43,  min: 22, max: 26, rate: 18 },  // Oddish
+    { id: 92,  min: 23, max: 27, rate: 22 },  // Gastly
+    { id: 167, min: 22, max: 25, rate: 20 },  // Spinarak
+    { id: 200, min: 24, max: 28, rate: 14 },  // Misdreavus
+    { id: 198, min: 24, max: 28, rate: 14 },  // Murkrow
+    { id: 93,  min: 26, max: 29, rate: 6  },  // Haunter (raro)
+  ],
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DATI_INCONTRI;

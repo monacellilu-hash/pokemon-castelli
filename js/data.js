@@ -3450,6 +3450,12 @@ const POKE_MARKET = [
   { id: 'mk-castel-gandolfo-speciale', comune: 'Castel Gandolfo', lat: 41.7476, lon: 12.6500,
     merce: ['rivestimetallo', 'upgrade'] },
 
+  // Market di Nemi (paese sul lago, mappa a parte) + venditore speciale
+  { id: 'mk-nemi', comune: 'Nemi', lat: 41.7200, lon: 12.7180,
+    merce: ['superball', 'ultraball', 'superpozione', 'iperpozione', 'revitalizzante', 'antidoto', 'antiparalisi', 'repellente', 'fune_di_fuga'] },
+  { id: 'mk-nemi-speciale', comune: 'Nemi', lat: 41.7200, lon: 12.7180,
+    merce: ['pietra_luna', 'pietra_foglia', 'etere'] },
+
   { id: 'mk-monte-porzio', comune: 'Monte Porzio Catone', lat: 41.8150, lon: 12.7178,
     merce: ['pokeball', 'superball', 'superpozione', 'iperpozione', 'antidoto', 'antiparalisi', 'antigelo','repellente', 'fune_di_fuga'] },
 

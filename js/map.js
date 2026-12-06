@@ -641,6 +641,77 @@ const GameMap = (function () {
       incontriCostanti: true, incontriId: 'incontri tunnel roccioso 4f',
       latC: 41.7350, lonC: 12.7000,
     },
+    // ── NEMI, paese sul lago (mappa a parte, sess. 6 dic 2026): si entra dalla strada a nord di Lago di Nemi ──
+    'nemi_paese': {
+      file: 'sprites/maps_tiled/nemi_paese.tmj',
+      latC: 41.7200, lonC: 12.7180,
+    },
+    'pokecenter_nemi': {
+      file: 'sprites/maps_tiled/pokecenter_nemi.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'mart_nemi': {
+      file: 'sprites/maps_tiled/mart_nemi.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_palazzo_ruspoli': {
+      file: 'sprites/maps_tiled/nemi_palazzo_ruspoli.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_casa_fragolaia': {
+      file: 'sprites/maps_tiled/nemi_casa_fragolaia.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_casa1': {
+      file: 'sprites/maps_tiled/nemi_casa1.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_casa2': {
+      file: 'sprites/maps_tiled/nemi_casa2.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_casa3': {
+      file: 'sprites/maps_tiled/nemi_casa3.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_casa4': {
+      file: 'sprites/maps_tiled/nemi_casa4.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_trattoria': {
+      file: 'sprites/maps_tiled/nemi_trattoria.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_bar_bosco': {
+      file: 'sprites/maps_tiled/nemi_bar_bosco.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
+    'nemi_tempio_diana': {
+      file: 'sprites/maps_tiled/nemi_tempio_diana.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7200, lonFissa: 12.7180,
+    },
     // ── Lago di Nemi ──
     'lago_nemi': {
       file: 'sprites/maps_tiled/Lago di Nemi.tmj',

@@ -2603,6 +2603,8 @@ function apriMarketMarino() { apriMarketVenditore('mk-marino'); }
 function apriVenditoreSpecialeMarino() { apriMarketVenditore('mk-marino-speciale'); }
 function apriMarketCastelGandolfo() { apriMarketVenditore('mk-castel-gandolfo'); }
 function apriVenditoreSpecialeCastelGandolfo() { apriMarketVenditore('mk-castel-gandolfo-speciale'); }
+function apriMarketNemi() { apriMarketVenditore('mk-nemi'); }
+function apriVenditoreSpecialeNemi() { apriMarketVenditore('mk-nemi-speciale'); }
 
 // Venditore del Market dedicato di Albano Laziale.
 function apriMarketAlbano() { apriMarketVenditore('mk-albano'); }
