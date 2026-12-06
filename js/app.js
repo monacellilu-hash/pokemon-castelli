@@ -2601,6 +2601,40 @@ function registraCampioneLega() {
   });
 }
 
+// ── Albo d'oro MONDIALE (6 dic 2026, richiesta di Luca) ──────────────────
+// Si sblocca con la PRIMA vittoria sulla Lega. Il gioco non scrive mai nel
+// repository (niente chiavi nel browser): apre una pagina "nuova issue" di
+// GitHub già compilata, il giocatore tocca solo "Invia"; un'Action sul
+// repository (.github/workflows/albo-campioni.yml) controlla i dati e li
+// aggiunge a campioni/albo.json, che il gioco poi legge (AlboScene, map.js).
+const GITHUB_REPO = 'monacellilu-hash/pokemon-castelli';
+const URL_ALBO_MONDIALE = `https://raw.githubusercontent.com/${GITHUB_REPO}/master/campioni/albo.json`;
+
+function iscriviCampioneMondiale() {
+  const lista = stato.campioniLega || [];
+  const ultimo = lista[lista.length - 1];
+  if (!ultimo) return false;
+  const dati = {
+    nome: ultimo.giocatore, rivale: ultimo.rivale, difficolta: ultimo.difficolta,
+    vittorie: lista.length, squadra: ultimo.squadra,
+  };
+  const corpo = 'Questa issue è stata preparata dal gioco: tocca solo **Submit new issue** per iscriverti all\'Albo d\'oro.\n' +
+    'Non modificare il blocco qui sotto (viene controllato in automatico).\n\n```json\n' +
+    JSON.stringify(dati, null, 1) + '\n```\n';
+  const url = `https://github.com/${GITHUB_REPO}/issues/new?title=` +
+    encodeURIComponent(`[Campione] ${ultimo.giocatore}`) + '&body=' + encodeURIComponent(corpo);
+  const w = window.open(url, '_blank');
+  if (!w && typeof mostraToast === 'function') mostraToast('Il browser ha bloccato la pagina: riprova dal PC → Albo d\'oro mondiale.', 5000);
+  return true;
+}
+
+// Dopo la PRIMA vittoria sulla Lega: propone l'iscrizione (poi resta sempre
+// disponibile dal PC del Centro Pokémon).
+async function offriIscrizioneAlbo() {
+  const r = await mostraScelta('Vuoi iscrivere il tuo nome all\'Albo d\'oro mondiale dei campioni? Si apre una pagina di GitHub: tocca solo "Submit new issue".', 'Sì', 'No, più tardi');
+  if (r === 1) iscriviCampioneMondiale();
+}
+
 // Apre il Box interagendo col PC di un Centro Pokémon (oggetto Tiled tipo:'pc',
 // vedi js/map.js). Un solo PC per Centro basta: i box sono condivisi in tutto
 // il gioco, non serve un id come per i Market.

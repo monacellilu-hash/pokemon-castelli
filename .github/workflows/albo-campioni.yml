@@ -1,0 +1,35 @@
+# Albo d'oro mondiale: aggiunge un campione quando il gioco apre una issue "[Campione] ..."
+name: Albo dei campioni
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: albo-campioni      # un'iscrizione alla volta, così i commit non si pestano i piedi
+jobs:
+  iscrivi:
+    if: startsWith(github.event.issue.title, '[Campione]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: albo
+        run: node .github/scripts/albo.js
+      - name: Salva nel repository
+        if: steps.albo.outputs.ok == 'true'
+        run: |
+          git config user.name "albo-campioni[bot]"
+          git config user.email "albo-campioni@users.noreply.github.com"
+          git add campioni/albo.json
+          git commit -m "Albo campioni: nuova voce dalla issue #${{ github.event.issue.number }}"
+          git pull --rebase origin master
+          git push origin HEAD:master
+      - name: Rispondi e chiudi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGGIO: ${{ steps.albo.outputs.messaggio }}
+          OK: ${{ steps.albo.outputs.ok }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --body "$MESSAGGIO"
+          gh issue close ${{ github.event.issue.number }} --reason "$([ "$OK" = true ] && echo completed || echo 'not planned')"
