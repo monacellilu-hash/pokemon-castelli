@@ -10803,6 +10803,7 @@ const GameMap = (function () {
         // poi (dopo aver catturato Kyogre/Groudon/Rayquaza ecc., storia GdF)
         // → cap 101 (= Pokémon fino a Lv.100). stato.flags.legaVittorie conta le vittorie vere.
         stato.flags.legaVittorie = (stato.flags.legaVittorie || 0) + 1;
+        if (typeof registraCampioneLega === 'function') registraCampioneLega();   // Sala della Fama
         // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun
         // level cap, mai — resta sempre 101 (= Pokémon fino a Lv.100), non
         // lo si abbassa/alza più in base alle vittorie in Lega.
@@ -10813,6 +10814,8 @@ const GameMap = (function () {
         if (primaVoltaLega) {
           this._giocaCutscene('lega_finale_remo').then(() => {
             if (typeof salvaPartita === 'function') salvaPartita();
+            // Si sblocca l'Albo d'oro mondiale: propone subito l'iscrizione
+            if (typeof offriIscrizioneAlbo === 'function') offriIscrizioneAlbo();
           });
           return true;
         }
@@ -11870,6 +11873,7 @@ const GameMap = (function () {
         { chiave: 'expCondivisa', etichetta: 'Esperienza condivisa' },
         { chiave: 'musicaAttiva', etichetta: 'Musica' },
         { chiave: 'stileLotta', etichetta: 'Stile lotta' },
+        { chiave: 'github', etichetta: 'Account GitHub' },
       ];
       this._cursore = 0;
       const y0 = CH * 0.35;
@@ -11913,6 +11917,7 @@ const GameMap = (function () {
         let testo;
         if (chiave === 'velocitaTesto') testo = OPZIONI_VELOCITA_LABEL[stato.opzioni.velocitaTesto];
         else if (chiave === 'stileLotta') testo = stato.opzioni.stileLotta === 'set' ? 'Fisso' : 'Scelta';
+        else if (chiave === 'github') testo = (typeof githubUtente === 'function' && githubUtente()) ? '@' + githubUtente().slice(0, 14) : 'Accedi';
         else testo = stato.opzioni[chiave] ? 'Sì' : 'No';
         r.valoreTxt.setText(testo);
       });
@@ -11926,6 +11931,10 @@ const GameMap = (function () {
 
     _cambiaValore(delta) {
       const chiave = this._voci[this._cursore].chiave;
+      if (chiave === 'github') {   // apre l'overlay di accesso (non è un valore da ruotare)
+        if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._aggiornaValori());
+        return;
+      }
       if (chiave === 'velocitaTesto') {
         const idx = OPZIONI_VELOCITA_TESTO.indexOf(stato.opzioni.velocitaTesto);
         const nuovo = (idx + delta + OPZIONI_VELOCITA_TESTO.length) % OPZIONI_VELOCITA_TESTO.length;
@@ -13142,10 +13151,12 @@ const GameMap = (function () {
       this._voci = [
         { etichetta: '📦 Box', azione: () => { this.scene.stop(); this.scene.launch('BoxScene'); } },
         { etichetta: '🛏️ Dormi fino alle...', azione: () => { this.scene.stop(); this.scene.launch('DormiScene'); } },
+        { etichetta: '🏆 Lista campioni Lega', azione: () => { this.scene.stop(); this.scene.launch('CampioniScene'); } },
+        ...((typeof stato !== 'undefined' && stato.flags && stato.flags.legaCompletata) ? [{ etichetta: '🌍 Albo d\'oro mondiale', azione: () => { this.scene.stop(); this.scene.launch('CampioniScene', { mondiale: true }); } }] : []),
         { etichetta: '↩ Esci', azione: () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); } },
       ];
       this._cursore = 0;
-      const y0 = CH * 0.45;
+      const y0 = CH * 0.42;
       this._righe = this._voci.map((v, i) => {
         const y = y0 + i * 46;
         const cursoreTxt = this.add.text(CW / 2 - 140, y, '▶', {
@@ -13176,6 +13187,96 @@ const GameMap = (function () {
       this.input.keyboard.on('keydown-B', esci);
     }
   }
+
+  /* ══════════════════════════════════════════════════════════
+     SALA DELLA FAMA — "Lista campioni Lega" (6 dic 2026, richiesta di Luca).
+     Elenca le vittorie sulla Lega salvate in stato.campioniLega, la più
+     recente in alto. ↑↓ scorre, B/ESC torna al menu del PC.
+     ══════════════════════════════════════════════════════════ */
+  class CampioniScene extends Phaser.Scene {
+    constructor() { super({ key: 'CampioniScene' }); }
+
+    init(dati) { this._mondiale = !!(dati && dati.mondiale); }
+
+    create() {
+      this.input.enabled = false;
+      const CW = this.cameras.main.width, CH = this.cameras.main.height;
+      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
+      if (this._mondiale) { this._creaMondiale(CW, CH); return; }
+      const lista = ((typeof stato !== 'undefined' && stato.campioniLega) || []).slice().reverse();
+      // Corpo scorrevole (sotto il titolo)
+      const contenitore = this.add.container(0, 0).setDepth(2);
+      const stile = (px, col) => ({ fontFamily: 'Arial', fontSize: px + 'px', color: col, wordWrap: { width: CW - 40 } });
+      let y = 70;
+      if (!lista.length) {
+        contenitore.add(this.add.text(CW / 2, CH * 0.4, 'Nessun campione, per ora.\nSconfiggi la Lega di Colonna\nper entrare nella Sala della Fama!', { ...stile(15, '#f0f4ff'), align: 'center', wordWrap: { width: CW - 40 } }).setOrigin(0.5));
+      }
+      for (const c of lista) {
+        const d = new Date(c.data);
+        const dataTxt = isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const t1 = this.add.text(20, y, `🏆 N° ${c.n} — ${c.giocatore}`, { ...stile(15, '#ffcb05') });
+        contenitore.add(t1); y += t1.height + 4;
+        const extra = [dataTxt, c.rivale ? 'vs ' + c.rivale : '', c.difficolta].filter(Boolean).join(' · ');
+        if (extra) { const t2 = this.add.text(20, y, extra, stile(12, '#9fb0d8')); contenitore.add(t2); y += t2.height + 4; }
+        const sq = (c.squadra || []).map(p => `${p.nome} Lv${p.livello}`).join(', ');
+        const t3 = this.add.text(20, y, sq, stile(12, '#f0f4ff')); contenitore.add(t3); y += t3.height + 18;
+      }
+      // Titolo fisso sopra al corpo (sfondo pieno per coprire lo scorrimento)
+      this.add.rectangle(CW / 2, 28, CW, 56, 0x0c1840, 1).setDepth(3);
+      this.add.text(CW / 2, 28, '🏆 Campioni della Lega', {
+        fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4,
+      }).setOrigin(0.5).setDepth(4);
+      this.add.text(CW / 2, CH - 14, '↑↓ scorri · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
+
+      const maxScroll = Math.max(0, y - (CH - 40));
+      let scroll = 0;
+      const vai = (d) => { scroll = Math.max(0, Math.min(maxScroll, scroll + d)); contenitore.y = -scroll; };
+      this.input.keyboard.on('keydown-UP', () => vai(-60));
+      this.input.keyboard.on('keydown-DOWN', () => vai(60));
+      const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
+      this.input.keyboard.on('keydown-ESC', indietro);
+      this.input.keyboard.on('keydown-B', indietro);
+      this.input.keyboard.on('keydown-ENTER', indietro);
+      this.input.keyboard.on('keydown-SPACE', indietro);
+    }
+  }
+
+
+  // Albo d'oro MONDIALE: legge campioni/albo.json dal repository (vedi app.js).
+  CampioniScene.prototype._creaMondiale = function (CW, CH) {
+    const stile = (px, col) => ({ fontFamily: 'Arial', fontSize: px + 'px', color: col, wordWrap: { width: CW - 40 } });
+    this.add.text(CW / 2, 28, '🌍 Albo d\'oro mondiale', {
+      fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4,
+    }).setOrigin(0.5).setDepth(4);
+    this.add.text(CW / 2, CH - 14, '↑↓ scorri · A iscriviti / accedi · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
+    const msg = this.add.text(CW / 2, CH * 0.4, 'Carico l\'albo...', { ...stile(15, '#f0f4ff'), align: 'center' }).setOrigin(0.5).setDepth(2);
+    const contenitore = this.add.container(0, 0).setDepth(2);
+    let scroll = 0, maxScroll = 0;
+    const vai = (d) => { scroll = Math.max(0, Math.min(maxScroll, scroll + d)); contenitore.y = -scroll; };
+    this.input.keyboard.on('keydown-UP', () => vai(-60));
+    this.input.keyboard.on('keydown-DOWN', () => vai(60));
+    this.input.keyboard.on('keydown-SPACE', () => { if (typeof iscriviCampioneMondiale === 'function') iscriviCampioneMondiale(); });
+    this.input.keyboard.on('keydown-ENTER', () => { if (typeof iscriviCampioneMondiale === 'function') iscriviCampioneMondiale(); });
+    const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
+    this.input.keyboard.on('keydown-ESC', indietro);
+    this.input.keyboard.on('keydown-B', indietro);
+    fetch(URL_ALBO_MONDIALE, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(albo => {
+      if (!this.sys || !this.sys.isActive()) return;
+      const lista = (albo.campioni || []).slice().reverse();
+      if (!lista.length) { msg.setText('Nessun campione iscritto, per ora.\nSii il primo: premi A!'); return; }
+      msg.destroy();
+      let y = 70;
+      lista.forEach((c, i) => {
+        const t1 = this.add.text(20, y, `🏆 ${lista.length - i}. ${c.nome} (@${c.github})`, stile(15, '#ffcb05')); contenitore.add(t1); y += t1.height + 4;
+        const extra = [c.data, c.rivale ? 'vs ' + c.rivale : '', c.difficolta, c.vittorie > 1 ? c.vittorie + ' vittorie' : ''].filter(Boolean).join(' · ');
+        const t2 = this.add.text(20, y, extra, stile(12, '#9fb0d8')); contenitore.add(t2); y += t2.height + 4;
+        const t3 = this.add.text(20, y, (c.squadra || []).map(p => `${p.nome} Lv${p.livello}`).join(', '), stile(12, '#f0f4ff')); contenitore.add(t3); y += t3.height + 18;
+      });
+      this.add.rectangle(CW / 2, 28, CW, 56, 0x0c1840, 1).setDepth(3);
+      this.add.text(CW / 2, 28, '🌍 Albo d\'oro mondiale', { fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(4);
+      maxScroll = Math.max(0, y - (CH - 40));
+    }).catch(() => { if (this.sys && this.sys.isActive()) msg.setText('Albo non raggiungibile.\nControlla la connessione e riprova.'); });
+  };
 
   /* ══════════════════════════════════════════════════════════
      DORMI — orologio digitale per scegliere l'ora del risveglio
@@ -15409,7 +15510,7 @@ const GameMap = (function () {
       type:            Phaser.AUTO,
       parent:          'mappa',
       backgroundColor: '#000000',
-      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, DormiScene, MappaRegioneScene],
+      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
       scale: {
         mode:       Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
