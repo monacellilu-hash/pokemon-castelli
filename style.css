@@ -1977,7 +1977,7 @@ html, body {
   display: none;
 }
 
-#starter-card, #nome-card {
+#starter-card, #nome-card, #github-card {
   background: #1a2940;
   border: 3px solid #ffcb05;
   border-radius: 16px;
@@ -1989,7 +1989,7 @@ html, body {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
-#starter-card h2, #nome-card h2 {
+#starter-card h2, #nome-card h2, #github-card h2 {
   color: #ffcb05;
   margin: 0 0 18px;
   font-size: 22px;
@@ -2378,3 +2378,15 @@ html, body {
   #btn-b { right: max(78px, calc(env(safe-area-inset-right) + 54px)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 60px)); }
   #controlli-rapidi { right: max(20px, env(safe-area-inset-right)); }
 }
+
+/* Overlay account GitHub (stesso stile dell'overlay nome) */
+#overlay-github { position: absolute; inset: 0; z-index: 1960; background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center; }
+#overlay-github.nascosto, #github-passo2.nascosto { display: none; }
+#github-testo { font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+#github-passo1, #github-passo2 { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+#github-passo1 button, #github-passo2 button { min-width: 240px; }
+#input-github { width: 100%; max-width: 320px; padding: 12px 14px; font-size: 18px; text-align: center;
+  border-radius: 10px; border: 2px solid #ffcb05; background: #10131a; color: #fff; box-sizing: border-box; }
+#input-github:focus { outline: none; border-color: #fff; }
+#github-errore { color: #ff7a7a; font-size: 13px; min-height: 16px; margin: 0; }

@@ -25,6 +25,11 @@ if (!m) esito(false, 'Non trovo il blocco JSON nella issue: usa il pulsante del 
 let d;
 try { d = JSON.parse(m[1]); } catch (e) { esito(false, 'Il blocco JSON non è valido.'); }
 
+// Il nome GitHub dichiarato nel gioco deve essere quello di chi ha aperto la issue:
+// così nessuno può iscrivere un altro account (la issue la apre l'utente loggato).
+if (String(d.github || '').toLowerCase() !== String(issue.user.login).toLowerCase()) {
+  esito(false, 'Il nome GitHub dichiarato nel gioco non coincide con chi ha aperto la issue: accedi nel gioco col tuo account.');
+}
 const nome = pulisci(d.nome, 20);
 if (!nome) esito(false, 'Nome mancante o non valido.');
 const squadra = (Array.isArray(d.squadra) ? d.squadra : []).slice(0, 6).map(p => ({

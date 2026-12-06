@@ -11873,6 +11873,7 @@ const GameMap = (function () {
         { chiave: 'expCondivisa', etichetta: 'Esperienza condivisa' },
         { chiave: 'musicaAttiva', etichetta: 'Musica' },
         { chiave: 'stileLotta', etichetta: 'Stile lotta' },
+        { chiave: 'github', etichetta: 'Account GitHub' },
       ];
       this._cursore = 0;
       const y0 = CH * 0.35;
@@ -11916,6 +11917,7 @@ const GameMap = (function () {
         let testo;
         if (chiave === 'velocitaTesto') testo = OPZIONI_VELOCITA_LABEL[stato.opzioni.velocitaTesto];
         else if (chiave === 'stileLotta') testo = stato.opzioni.stileLotta === 'set' ? 'Fisso' : 'Scelta';
+        else if (chiave === 'github') testo = (typeof githubUtente === 'function' && githubUtente()) ? '@' + githubUtente().slice(0, 14) : 'Accedi';
         else testo = stato.opzioni[chiave] ? 'Sì' : 'No';
         r.valoreTxt.setText(testo);
       });
@@ -11929,6 +11931,10 @@ const GameMap = (function () {
 
     _cambiaValore(delta) {
       const chiave = this._voci[this._cursore].chiave;
+      if (chiave === 'github') {   // apre l'overlay di accesso (non è un valore da ruotare)
+        if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._aggiornaValori());
+        return;
+      }
       if (chiave === 'velocitaTesto') {
         const idx = OPZIONI_VELOCITA_TESTO.indexOf(stato.opzioni.velocitaTesto);
         const nuovo = (idx + delta + OPZIONI_VELOCITA_TESTO.length) % OPZIONI_VELOCITA_TESTO.length;
@@ -13242,7 +13248,7 @@ const GameMap = (function () {
     this.add.text(CW / 2, 28, '🌍 Albo d\'oro mondiale', {
       fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(4);
-    this.add.text(CW / 2, CH - 14, '↑↓ scorri · A iscriviti · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
+    this.add.text(CW / 2, CH - 14, '↑↓ scorri · A iscriviti / accedi · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
     const msg = this.add.text(CW / 2, CH * 0.4, 'Carico l\'albo...', { ...stile(15, '#f0f4ff'), align: 'center' }).setOrigin(0.5).setDepth(2);
     const contenitore = this.add.container(0, 0).setDepth(2);
     let scroll = 0, maxScroll = 0;

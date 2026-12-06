@@ -2611,11 +2611,15 @@ const GITHUB_REPO = 'monacellilu-hash/pokemon-castelli';
 const URL_ALBO_MONDIALE = `https://raw.githubusercontent.com/${GITHUB_REPO}/master/campioni/albo.json`;
 
 function iscriviCampioneMondiale() {
+  if (!githubUtente()) {   // serve l'account: lo chiede, poi riprova
+    chiediGithub(true).then(u => { if (u) iscriviCampioneMondiale(); });
+    return true;
+  }
   const lista = stato.campioniLega || [];
   const ultimo = lista[lista.length - 1];
   if (!ultimo) return false;
   const dati = {
-    nome: ultimo.giocatore, rivale: ultimo.rivale, difficolta: ultimo.difficolta,
+    github: githubUtente(), nome: ultimo.giocatore, rivale: ultimo.rivale, difficolta: ultimo.difficolta,
     vittorie: lista.length, squadra: ultimo.squadra,
   };
   const corpo = 'Questa issue è stata preparata dal gioco: tocca solo **Submit new issue** per iscriverti all\'Albo d\'oro.\n' +
@@ -2631,8 +2635,75 @@ function iscriviCampioneMondiale() {
 // Dopo la PRIMA vittoria sulla Lega: propone l'iscrizione (poi resta sempre
 // disponibile dal PC del Centro Pokémon).
 async function offriIscrizioneAlbo() {
-  const r = await mostraScelta('Vuoi iscrivere il tuo nome all\'Albo d\'oro mondiale dei campioni? Si apre una pagina di GitHub: tocca solo "Submit new issue".', 'Sì', 'No, più tardi');
+  const msg = githubUtente()
+    ? 'Vuoi iscrivere il tuo nome all\'Albo d\'oro mondiale dei campioni? Si apre una pagina di GitHub: tocca solo "Submit new issue".'
+    : 'Vuoi iscrivere il tuo nome all\'Albo d\'oro mondiale dei campioni? Prima devi accedere con GitHub (puoi farlo anche più tardi da Opzioni).';
+  const r = await mostraScelta(msg, 'Sì', 'No, più tardi');
   if (r === 1) iscriviCampioneMondiale();
+}
+
+// ── Account GitHub (6 dic 2026, richiesta di Luca) ───────────────────────
+// ATTENZIONE: un gioco statico non può fare un vero login OAuth (servirebbe un
+// server con un segreto). Qui "accedere" = dichiarare il proprio nome utente
+// GitHub; la verifica vera avviene all'iscrizione all'Albo: la issue la apre
+// l'utente loggato su GitHub e l'Action (.github/scripts/albo.js) controlla
+// che l'autore coincida col nome dichiarato. Salvato sul DISPOSITIVO
+// (localStorage, non nel salvataggio): vale per tutte le partite.
+const CHIAVE_GITHUB = 'pkc_github';           // nome utente ('' = nessuno)
+const CHIAVE_GITHUB_SCELTA = 'pkc_github_scelta';   // 'login' | 'senza' (già deciso)
+function githubUtente() { try { return localStorage.getItem(CHIAVE_GITHUB) || ''; } catch (e) { return ''; } }
+function githubUtenteValido(u) { return /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(u); }
+
+// Mostra l'overlay. daPasso2 = salta la scelta e chiede subito il nome
+// (usato da Opzioni/PC/iscrizione). Ritorna il nome utente scelto, '' se si
+// continua senza accedere/si esce.
+function chiediGithub(daPasso2) {
+  return new Promise(resolve => {
+    const ov = document.getElementById('overlay-github');
+    const p1 = document.getElementById('github-passo1'), p2 = document.getElementById('github-passo2');
+    const input = document.getElementById('input-github'), err = document.getElementById('github-errore');
+    const testo = document.getElementById('github-testo');
+    const bAcc = document.getElementById('btn-github-accedi'), bSalta = document.getElementById('btn-github-salta');
+    const bConf = document.getElementById('btn-github-conferma'), bIndietro = document.getElementById('btn-github-indietro');
+    const mostraPasso2 = () => {
+      p1.classList.add('nascosto'); p2.classList.remove('nascosto'); err.textContent = '';
+      testo.textContent = githubUtente()
+        ? `Account attuale: @${githubUtente()}. Scrivi un altro nome utente per cambiarlo, oppure lascia vuoto per uscire.`
+        : 'Scrivi il tuo nome utente GitHub (lo trovi sul tuo profilo). Quando ti iscrivi, GitHub verifica che sia davvero il tuo.';
+      input.value = githubUtente();
+      setTimeout(() => input.focus(), 50);
+    };
+    const chiudi = (valore) => {
+      ov.classList.add('nascosto');
+      [[bAcc, onAcc], [bSalta, onSalta], [bConf, onConf], [bIndietro, onIndietro]].forEach(([b, f]) => b.removeEventListener('click', f));
+      input.removeEventListener('keydown', onTasto);
+      resolve(valore);
+    };
+    const onAcc = () => mostraPasso2();
+    const onSalta = () => { try { localStorage.setItem(CHIAVE_GITHUB_SCELTA, 'senza'); } catch (e) {} chiudi(''); };
+    const onConf = () => {
+      const u = input.value.trim().replace(/^@/, '');
+      if (!u) {   // vuoto = esci dall'account
+        try { localStorage.setItem(CHIAVE_GITHUB, ''); localStorage.setItem(CHIAVE_GITHUB_SCELTA, 'senza'); } catch (e) {}
+        return chiudi('');
+      }
+      if (!githubUtenteValido(u)) { err.textContent = 'Nome non valido: solo lettere, numeri e trattini.'; return; }
+      try { localStorage.setItem(CHIAVE_GITHUB, u); localStorage.setItem(CHIAVE_GITHUB_SCELTA, 'login'); } catch (e) {}
+      chiudi(u);
+    };
+    const onIndietro = () => chiudi(githubUtente());
+    // I tasti scritti nel campo non devono arrivare al gioco (A/B/frecce di Phaser ascoltano su window)
+    const onTasto = (e) => { e.stopPropagation(); if (e.key === 'Enter') onConf(); };
+    ov.classList.remove('nascosto');
+    if (daPasso2) { mostraPasso2(); bIndietro.textContent = 'Annulla'; }
+    else {
+      p1.classList.remove('nascosto'); p2.classList.add('nascosto'); bIndietro.textContent = 'Indietro';
+      testo.textContent = "Accedi con GitHub per registrare le tue vittorie nell'Albo d'oro dei campioni della Lega. Senza accesso puoi giocare lo stesso, ma non potrai iscriverti alla classifica. Puoi accedere anche più tardi.";
+    }
+    bAcc.addEventListener('click', onAcc); bSalta.addEventListener('click', onSalta);
+    bConf.addEventListener('click', onConf); bIndietro.addEventListener('click', onIndietro);
+    input.addEventListener('keydown', onTasto);
+  });
 }
 
 // Apre il Box interagendo col PC di un Centro Pokémon (oggetto Tiled tipo:'pc',
@@ -7355,6 +7426,12 @@ async function avvia() {
   if (typeof Musica !== 'undefined' && stato.opzioni) {
     Musica.impostaMuto(stato.opzioni.musicaAttiva === false);
   }
+
+  // Schermata account GitHub: solo la prima volta su questo dispositivo
+  // (poi si accede quando si vuole da Opzioni o dall'Albo d'oro).
+  let sceltaGithub = null;
+  try { sceltaGithub = localStorage.getItem(CHIAVE_GITHUB_SCELTA); } catch (e) {}
+  if (!sceltaGithub) await chiediGithub(false);
 
   if (!stato.genere) {
     stato.genere = await scegliGenere();

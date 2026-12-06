@@ -8,7 +8,7 @@
   <!-- F14: font pixel-art GBA (usato per titoli e nomi dialogo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261202a">
+  <link rel="stylesheet" href="style.css?v=20261206d">
 </head>
 <body>
 
@@ -98,6 +98,25 @@
       <h2>Come ti chiami?</h2>
       <input type="text" id="input-nome-pg" maxlength="12" placeholder="Il tuo nome" autocomplete="off">
       <button id="btn-conferma-nome" class="card-starter">Conferma</button>
+    </div>
+  </div>
+
+  <!-- Account GitHub (6 dic 2026): serve solo per iscriversi all'Albo d'oro
+       mondiale. Si può saltare e farlo dopo (Opzioni o PC del Centro). -->
+  <div id="overlay-github" class="nascosto" role="dialog" aria-modal="true">
+    <div id="github-card">
+      <h2>Account GitHub</h2>
+      <p id="github-testo">Accedi con GitHub per registrare le tue vittorie nell'Albo d'oro dei campioni della Lega. Senza accesso puoi giocare lo stesso, ma non potrai iscriverti alla classifica. Puoi accedere anche più tardi.</p>
+      <div id="github-passo1">
+        <button id="btn-github-accedi" class="card-starter">Accedi con GitHub</button>
+        <button id="btn-github-salta" class="card-starter">Continua senza accedere</button>
+      </div>
+      <div id="github-passo2" class="nascosto">
+        <input type="text" id="input-github" maxlength="39" placeholder="Il tuo nome utente GitHub" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <p id="github-errore"></p>
+        <button id="btn-github-conferma" class="card-starter">Conferma</button>
+        <button id="btn-github-indietro" class="card-starter">Indietro</button>
+      </div>
     </div>
   </div>
 
@@ -300,8 +319,8 @@
   <script src="js/pokeapi.js?v=20261202a"></script>
   <script src="js/clusters.js?v=20261202a"></script>
   <script src="js/musica.js?v=20261206a"></script>
-  <script src="js/map.js?v=20261206c"></script>
+  <script src="js/map.js?v=20261206d"></script>
   <script src="js/battle.js?v=20261204b"></script>
-  <script src="js/app.js?v=20261206c"></script>
+  <script src="js/app.js?v=20261206d"></script>
 </body>
 </html>
