@@ -107,6 +107,7 @@ let stato = {
   medaglie:          [],    // id delle palestre battute
   velocita:          1,     // booster di velocità in battaglia: 1, 2 o 3
   rivale:            null,
+  campioniLega:      [],    // Sala della Fama: una voce per ogni vittoria sulla Lega (dic 2026)
   legCatturati:      [],    // F11: ID dei leggendari catturati (permanente)
   legCooldown:       null,  // F11: { id, zonaId } — impedisce il re-trigger immediato
   legRespawn:        {},    // F11: { [id]: { tentativi, giornoRespawn } }
@@ -2582,6 +2583,23 @@ function apriMarketFrascati() { apriMarketVenditore('mk-frascati'); }
 
 // Venditore dell'erboristeria di Lavaridge (Percorso 9, sess. 5 ott 2026).
 function apriMarketErboristeria() { apriMarketVenditore('mk-herbshop'); }
+
+// ── Sala della Fama (6 dic 2026, richiesta di Luca): ogni vittoria sul Campione
+// della Lega aggiunge una voce a stato.campioniLega (si salva col resto della
+// partita). Si consulta dal PC del Centro Pokémon, voce "Lista campioni Lega".
+function registraCampioneLega() {
+  if (!Array.isArray(stato.campioniLega)) stato.campioniLega = [];
+  const squadra = (stato.squadra || []).filter(p => p && !p.uovo)
+    .map(p => ({ id: p.id, nome: p.nome, livello: p.livello }));
+  stato.campioniLega.push({
+    n: stato.campioniLega.length + 1,
+    data: new Date().toISOString(),
+    giocatore: stato.nomeGiocatore || 'Allenatore',
+    rivale: (stato.rivale && stato.rivale.nome) || '',
+    difficolta: stato.difficolta || '',
+    squadra,
+  });
+}
 
 // Apre il Box interagendo col PC di un Centro Pokémon (oggetto Tiled tipo:'pc',
 // vedi js/map.js). Un solo PC per Centro basta: i box sono condivisi in tutto

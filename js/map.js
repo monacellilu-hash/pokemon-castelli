@@ -10803,6 +10803,7 @@ const GameMap = (function () {
         // poi (dopo aver catturato Kyogre/Groudon/Rayquaza ecc., storia GdF)
         // → cap 101 (= Pokémon fino a Lv.100). stato.flags.legaVittorie conta le vittorie vere.
         stato.flags.legaVittorie = (stato.flags.legaVittorie || 0) + 1;
+        if (typeof registraCampioneLega === 'function') registraCampioneLega();   // Sala della Fama
         // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun
         // level cap, mai — resta sempre 101 (= Pokémon fino a Lv.100), non
         // lo si abbassa/alza più in base alle vittorie in Lega.
@@ -13142,10 +13143,11 @@ const GameMap = (function () {
       this._voci = [
         { etichetta: '📦 Box', azione: () => { this.scene.stop(); this.scene.launch('BoxScene'); } },
         { etichetta: '🛏️ Dormi fino alle...', azione: () => { this.scene.stop(); this.scene.launch('DormiScene'); } },
+        { etichetta: '🏆 Lista campioni Lega', azione: () => { this.scene.stop(); this.scene.launch('CampioniScene'); } },
         { etichetta: '↩ Esci', azione: () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); } },
       ];
       this._cursore = 0;
-      const y0 = CH * 0.45;
+      const y0 = CH * 0.42;
       this._righe = this._voci.map((v, i) => {
         const y = y0 + i * 46;
         const cursoreTxt = this.add.text(CW / 2 - 140, y, '▶', {
@@ -13174,6 +13176,56 @@ const GameMap = (function () {
       const esci = () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); };
       this.input.keyboard.on('keydown-ESC', esci);
       this.input.keyboard.on('keydown-B', esci);
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     SALA DELLA FAMA — "Lista campioni Lega" (6 dic 2026, richiesta di Luca).
+     Elenca le vittorie sulla Lega salvate in stato.campioniLega, la più
+     recente in alto. ↑↓ scorre, B/ESC torna al menu del PC.
+     ══════════════════════════════════════════════════════════ */
+  class CampioniScene extends Phaser.Scene {
+    constructor() { super({ key: 'CampioniScene' }); }
+
+    create() {
+      this.input.enabled = false;
+      const CW = this.cameras.main.width, CH = this.cameras.main.height;
+      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
+      const lista = ((typeof stato !== 'undefined' && stato.campioniLega) || []).slice().reverse();
+      // Corpo scorrevole (sotto il titolo)
+      const contenitore = this.add.container(0, 0).setDepth(2);
+      const stile = (px, col) => ({ fontFamily: 'Arial', fontSize: px + 'px', color: col, wordWrap: { width: CW - 40 } });
+      let y = 70;
+      if (!lista.length) {
+        contenitore.add(this.add.text(CW / 2, CH * 0.4, 'Nessun campione, per ora.\nSconfiggi la Lega di Colonna\nper entrare nella Sala della Fama!', { ...stile(15, '#f0f4ff'), align: 'center', wordWrap: { width: CW - 40 } }).setOrigin(0.5));
+      }
+      for (const c of lista) {
+        const d = new Date(c.data);
+        const dataTxt = isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const t1 = this.add.text(20, y, `🏆 N° ${c.n} — ${c.giocatore}`, { ...stile(15, '#ffcb05') });
+        contenitore.add(t1); y += t1.height + 4;
+        const extra = [dataTxt, c.rivale ? 'vs ' + c.rivale : '', c.difficolta].filter(Boolean).join(' · ');
+        if (extra) { const t2 = this.add.text(20, y, extra, stile(12, '#9fb0d8')); contenitore.add(t2); y += t2.height + 4; }
+        const sq = (c.squadra || []).map(p => `${p.nome} Lv${p.livello}`).join(', ');
+        const t3 = this.add.text(20, y, sq, stile(12, '#f0f4ff')); contenitore.add(t3); y += t3.height + 18;
+      }
+      // Titolo fisso sopra al corpo (sfondo pieno per coprire lo scorrimento)
+      this.add.rectangle(CW / 2, 28, CW, 56, 0x0c1840, 1).setDepth(3);
+      this.add.text(CW / 2, 28, '🏆 Campioni della Lega', {
+        fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4,
+      }).setOrigin(0.5).setDepth(4);
+      this.add.text(CW / 2, CH - 14, '↑↓ scorri · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
+
+      const maxScroll = Math.max(0, y - (CH - 40));
+      let scroll = 0;
+      const vai = (d) => { scroll = Math.max(0, Math.min(maxScroll, scroll + d)); contenitore.y = -scroll; };
+      this.input.keyboard.on('keydown-UP', () => vai(-60));
+      this.input.keyboard.on('keydown-DOWN', () => vai(60));
+      const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
+      this.input.keyboard.on('keydown-ESC', indietro);
+      this.input.keyboard.on('keydown-B', indietro);
+      this.input.keyboard.on('keydown-ENTER', indietro);
+      this.input.keyboard.on('keydown-SPACE', indietro);
     }
   }
 
@@ -15409,7 +15461,7 @@ const GameMap = (function () {
       type:            Phaser.AUTO,
       parent:          'mappa',
       backgroundColor: '#000000',
-      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, DormiScene, MappaRegioneScene],
+      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
       scale: {
         mode:       Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
