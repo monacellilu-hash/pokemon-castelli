@@ -29736,6 +29736,11 @@
    "id": 2,
    "name": "eventi",
    "objects": [
+{"height":32,"id":185,"name":"uscita_nemi_paese","properties":[{"name":"type","type":"string","value":"warp"},
+{"name":"destinazione","type":"string","value":"nemi_paese"},
+{"name":"spawn_id","type":"string","value":"da_lago_nemi"}],"rotation":0,"type":"","visible":true,"width":256,"x":1856,"y":0},
+{"height":32,"id":186,"name":"spawn_da_nemi_paese","properties":[{"name":"type","type":"string","value":"spawn"},
+{"name":"id","type":"string","value":"da_nemi_paese"}],"rotation":0,"type":"","visible":true,"width":32,"x":1952,"y":32},
     {
      "height": 78.1613333333335,
      "id": 127,
@@ -30335,7 +30340,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 185,
+ "nextobjectid": 187,
  "orientation": "orthogonal",
  "properties": [
   {

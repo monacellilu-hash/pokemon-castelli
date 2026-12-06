@@ -2638,4 +2638,155 @@ const DATI_NPC = {
       'Solo allora quel passaggio si aprirà da solo.',
     ],
   },
+
+  /* ══ NEMI (paese sul lago, mappa a parte — sess. 6 dic 2026) ══ */
+  // ── all'aperto ──
+  'nemi_fragolaia_piazza': {
+    sprite: 'NPC 28', nome: 'Rosa la fragolara', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Fragoline de Nemi, le più piccole e le più bone!',
+      'Una pe\' te, una pe\' me, una… ndo\' è finita? L\'ha presa er Pokémon.',
+      'Se vòi vedè i fragoleti vai a nord-ovest: la casa mia è quella co\' le piante davanti.'],
+  },
+  'nemi_vecchio_navi': {
+    sprite: 'NPC 17', nome: 'Vecchio di Nemi', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Le navi de Caligola stavano qua sotto, nel lago. Du\' navi grosse come palazzi.',
+      'Le tirarono fuori ner \'28. Poi il museo… vabbè, ora a guardalle ce se ritrova gente strana.',
+      'Io dico solo: der lago nun te fidà mai, specie de notte.'],
+  },
+  'nemi_bimba_scalinata': {
+    sprite: 'NPC 02', nome: 'Bimba', direzione: 'ovest', movimento: 'random',
+    dialogo: ['Io a Nemi faccio le scale tutti i giorni. So\' tantissime!',
+      'In fondo c\'è un bar nel bosco. Mi hanno detto che fanno la crema de fragole. Io je l\'ho solo odorata.'],
+  },
+  'nemi_barista': {
+    sprite: 'NPC 24', nome: 'Aldo', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Sto pijando aria prima del turno de sera.',
+      'Er bar è de mi\' cognato, ma il caffè lo faccio io. Entra, che te scaldi.'],
+  },
+  'nemi_boscaiolo': {
+    sprite: 'NPC 12', nome: 'Boscaiolo', direzione: 'nord', movimento: 'fisso',
+    dialogo: ['Quell\'albero là in fondo me tocca tajallo da du\' settimane, ma nun c\'ho l\'attrezzo giusto.',
+      'Chi sa usà Taglio, passa. Dietro quell\'albero c\'è la strada per il tempio.',
+      'Er tempio de Diana nun è più quello de na vorta, ma l\'erba lì intorno è piena de Pokémon.'],
+  },
+  'nemi_turista': {
+    sprite: 'NPC 19', nome: 'Turista', direzione: 'nord', movimento: 'random',
+    dialogo: ['Che panorama! Er lago sembra uno specchio.',
+      'Dicono che qui ce fosse un santuario dedicato a una dea che aveva un re-sacerdote… e che er re lo diventavi ammazzando er precedente.',
+      'Tranquillo, adesso se fa solo a chi vende più fragole.'],
+  },
+  'nemi_oste': {
+    sprite: 'NPC 09', nome: 'Oste', direzione: 'ovest', movimento: 'fisso',
+    dialogo: ['Du\' passi più giù c\'è la trattoria mia, \'Lo Specchio de Diana\'.',
+      'Porchetta no, qua se magna fettuccine e fragole. Pe\' dessert pure er sorbetto.'],
+  },
+  // ── Centro Pokémon e Market ──
+  'pokemon market venditore nemi': {
+    sprite: 'NPC 21', nome: 'Gino', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Benvenuto al Poké Market de Nemi! Prodotti de montagna e de lago.'],
+    azione: 'apriMarketNemi',
+  },
+  'venditore speciale nemi': {
+    sprite: 'NPC 22', nome: 'Fiammetta', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Pezzi rari dal Museo delle Navi… e dalle bancarelle de Nemi. Guarda pure.'],
+    azione: 'apriVenditoreSpecialeNemi',
+  },
+  // ── Palazzo Ruspoli ──
+  'nemi_ruspoli_principe': {
+    sprite: 'trainer_GENTLEMAN', nome: 'Principe Ruspoli', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Benvenuto a Palazzo Ruspoli. Il castello medievale è il simbolo de Nemi.',
+      'Le mura risalgono al Medioevo; la torre cilindrica sta qua da prima che i tuoi nonni nascessero.',
+      'Da quassù si vede tutto il lago. Ma attento: i miei Pokémon sono più antichi del tuo Pokédex.'],
+  },
+  'nemi_ruspoli_contessa': {
+    sprite: 'NPC 26', nome: 'Contessa', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Ah, un visitatore! Gradisce un tè? No? Peccato.',
+      'Mio marito racconta sempre della dea Diana e del suo bosco. Io preferisco le fragole.'],
+  },
+  'nemi_ruspoli_paggio': {
+    sprite: 'NPC 18', nome: 'Paggio', direzione: 'sud', movimento: 'random',
+    dialogo: ['Pulisco i tappeti da stamattina. Se ce cammini sopra cò le scarpe fangose te sguinzaglio i Houndour.'],
+  },
+  'nemi_ruspoli_guardia': {
+    sprite: 'NPC 20_guards', nome: 'Guardia', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Il piano di sopra è riservato alla famiglia. Qui puoi restare quanto vòi, ma non toccà gnente.'],
+  },
+  // ── Casa della fragolaia ──
+  'nemi_fragolaia_casa': {
+    sprite: 'NPC 28', nome: 'Nonna Teresa', direzione: 'sud', movimento: 'random',
+    dialogo: ['Qua se coltivano fragoline da cent\'anni. Le fanno crescere piccole piccole, ma de un sapore…',
+      'Er segreto? Acqua der lago e ciucciate de Pokémon Erba. Quelli der giardino lavorano gratis.'],
+  },
+  'nemi_fragolaia_nonno': {
+    sprite: 'NPC 05', nome: 'Nonno Adelmo', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Mia moje dice che le fragole fanno bene. Io dico che fa bene tutto, basta che sia de Nemi.'],
+  },
+  'nemi_fragolaia_bimbo': {
+    sprite: 'NPC 02', nome: 'Nipotino', direzione: 'sud', movimento: 'random',
+    dialogo: ['Ne ho mangiate trentadue stamattina. Nonna dice che so\' troppe. Io dico: se contano pure quelle piccole, so\' sedici.'],
+  },
+  // ── Case ──
+  'nemi_casa1_a': {
+    sprite: 'NPC 04', nome: 'Signora Lidia', direzione: 'sud', movimento: 'random',
+    dialogo: ['Da casa mia se vede er lago ogni mattina. Nun me stufo mai.',
+      'Er Surf pe\' arrivà ar museo? Non lo so, io er lago lo guardo solo.'],
+  },
+  'nemi_casa1_b': {
+    sprite: 'NPC 14', nome: 'Signora Clara', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Er tempio de Diana? C\'ero stata pure io, da regazzina. C\'è un custode strambo, ma gentile.'],
+  },
+  'nemi_casa1_c': {
+    sprite: 'NPC 02', nome: 'Bimbo', direzione: 'sud', movimento: 'random',
+    dialogo: ['Mamma dice che nun devo avvicinarme ar lago. Io je dico che c\'ho un Pokémon Acqua. Lei dice che nun cambia.'],
+  },
+  'nemi_casa2_a': {
+    sprite: 'NPC 08', nome: 'Signora Palma', direzione: 'sud', movimento: 'random',
+    dialogo: ['Il mio Pokémon dorme tutto er giorno su quer divano. Io lo capisco.'],
+  },
+  'nemi_casa2_b': {
+    sprite: 'NPC 02', nome: 'Gemelli', direzione: 'sud', movimento: 'random',
+    dialogo: ['Sai che c\'è un posto ndo\' er Pokémon più forte è quello più piccolo? Io dico che è la mia fragola.'],
+  },
+  'nemi_casa2_c': {
+    sprite: 'NPC 10', nome: 'Studente', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Sto a studià la storia de Nemi pe\' l\'esame.',
+      'Dice che Diana veniva chiamata \'Diana Nemorense\' e che er suo bosco era sacro: nessuno poteva tajà un albero.',
+      'Eppure er boscaiolo giù in piazza ce prova ogni giorno. Mah.'],
+  },
+  'nemi_casa3_a': {
+    sprite: 'NPC 11', nome: 'Signora Giulia', direzione: 'sud', movimento: 'random',
+    dialogo: ['Pe\' fa la marmellata de fragole ce vole un mestolo de pazienza. Io ce n\'ho un barile.'],
+  },
+  'nemi_casa3_b': {
+    sprite: 'NPC 06', nome: 'Marco', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Pensa che er lago è un cratere de vulcano. Er Pokémon più forte de Nemi è pure vulcanologo? Boh.'],
+  },
+  'nemi_casa4_a': {
+    sprite: 'NPC 16', nome: 'Signora Pia', direzione: 'sud', movimento: 'random',
+    dialogo: ['Ar piano de sopra ce sta mi\' marito. Ar piano de sotto ce sto io. Ar centro der lago ce sta er silenzio.'],
+  },
+  'nemi_casa4_b': {
+    sprite: 'NPC 13', nome: 'Pensionato', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['La via più veloce pe\' scendè ar lago? Er sentiero a sud. Ma te consiglio le scale, che er sentiero è pieno de allenatori.'],
+  },
+  // ── Trattoria e bar ──
+  'nemi_trattoria_cliente': {
+    sprite: 'NPC 07', nome: 'Cliente', direzione: 'sud', movimento: 'random',
+    dialogo: ['Fettuccine ai funghi e fragole de bosco. Cucina povera? Er sapore è ricchissimo.',
+      'Er lago da qui sembra un\'altra cosa. Specie de sera.'],
+  },
+  'nemi_bar_barista': {
+    sprite: 'NPC 24', nome: 'Barista', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Benvenuto a \'Il Bosco de Diana\'! Offre la casa: crema de fragole.',
+      'I Pokémon er caffè nun lo bevono, ma la crema je piace. Occhio che se ne affezzionano.'],
+  },
+  // ── Tempio di Diana ──
+  'nemi_tempio_custode': {
+    sprite: 'NPC 25', nome: 'Custode del Tempio', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Benvenuto al Tempio de Diana Nemorense. Qui se venerava la dea der bosco e della luna.',
+      'Dicono che quando la luna è piena er lago riflette il volto de Diana. Io, de notte, nun ce passo.',
+      'Il re del bosco, er \'Rex Nemorensis\', doveva custodì un albero sacro. Chi voleva er posto doveva staccà un ramo e batte er re.',
+      'Una brutta tradizione. Oggi ce se limita a battagliare coi Pokémon, per fortuna.'],
+  },
+
 };

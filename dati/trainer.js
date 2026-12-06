@@ -5571,4 +5571,39 @@ const DATI_TRAINER = {
     dialogo_dopo: 'Mo\' sì che la Villa è tutta tua. Complimenti davero.',
     premio: 2100,
   },
+
+  /* ══ NEMI (allenatori del paese, sess. 6 dic 2026) ══ */
+  'all_nemi_1': {
+    sprite: 'trainer_PICNICKER', ritratto: 'PICNICKER', vista: 4,
+    classe: 'Gitante', nome: 'Fragolina',
+    squadra: [ { id: 43, livello: 27 }, { id: 69, livello: 28 }, { id: 114, livello: 30 } ],
+    dialogo_prima: 'Le fragole de Nemi so\' pe\' chi ce sa fa! Famo \'na lotta, daje!',
+    dialogo_dopo: 'Eh vabbè, mo\' me tocca raccogliene altre.',
+    premio: 700,
+  },
+  'all_nemi_2': {
+    sprite: 'trainer_GENTLEMAN', ritratto: 'GENTLEMAN', vista: 5,
+    classe: 'Gentiluomo', nome: 'Arnaldo',
+    squadra: [ { id: 58, livello: 29 }, { id: 77, livello: 30 }, { id: 228, livello: 31 } ],
+    dialogo_prima: 'Er mio casato sta a Nemi da generazioni. Vediamo se er tuo Pokémon è all\'altezza.',
+    dialogo_dopo: 'Complimenti. La nobiltà se vede dalla sconfitta serena.',
+    premio: 940,
+  },
+  'all_nemi_3': {
+    sprite: 'trainer_CHANNELER', ritratto: 'CHANNELER', vista: 3,
+    classe: 'Sensitiva', nome: 'Diana',
+    squadra: [ { id: 92, livello: 28 }, { id: 93, livello: 30 }, { id: 200, livello: 31 } ],
+    dialogo_prima: 'Sento gli spiriti der tempio… e m\'hanno detto che sei qui per sfidarmi.',
+    dialogo_dopo: 'Gli spiriti se so\' calmati. Anche stavolta hai vinto tu.',
+    premio: 620,
+  },
+  'all_nemi_4': {
+    sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 3,
+    classe: 'Campeggiatore', nome: 'Mauro',
+    squadra: [ { id: 165, livello: 27 }, { id: 167, livello: 28 }, { id: 204, livello: 30 } ],
+    dialogo_prima: 'Scalinate, boschi e insetti: io de questo vivo! Pronto?',
+    dialogo_dopo: 'Nun è giornata, nemmeno pe\' gli insetti.',
+    premio: 600,
+  },
+
 };
