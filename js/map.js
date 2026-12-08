@@ -5725,6 +5725,30 @@ const GameMap = (function () {
     }
 
     _posizionaPlayer(tx, ty) {
+      // Anti-blocco (8 dic 2026, segnalato da Luca: dopo la rigenerazione del Tuscolo il
+      // salvataggio lo lasciava dentro una roccia): se la casella di arrivo è una collisione
+      // vera, il giocatore viene spostato sulla casella libera più vicina (ricerca a onde).
+      if (collGrid && collGrid[ty] && collGrid[ty][tx] === 1) {
+        const vis = new Set([tx + ',' + ty]);
+        let coda = [[tx, ty]];
+        let trovata = null;
+        while (coda.length && !trovata) {
+          const prossima = [];
+          for (const [cx, cy] of coda) {
+            for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+              const nx = cx + dx, ny = cy + dy;
+              const k = nx + ',' + ny;
+              if (nx < 0 || ny < 0 || nx >= mapW || ny >= mapH || vis.has(k)) continue;
+              vis.add(k);
+              if (!(collGrid[ny] && collGrid[ny][nx] === 1)) { trovata = [nx, ny]; break; }
+              prossima.push([nx, ny]);
+            }
+            if (trovata) break;
+          }
+          coda = prossima;
+        }
+        if (trovata) { tx = trovata[0]; ty = trovata[1]; spawnGuard = { tx, ty }; }
+      }
       posTile = { tx, ty };
       // Sicurezza anti-"volo sull'acqua" (richiesta di Luca, 3 settembre 2026):
       // se la casella di arrivo è acqua surfabile, il Surf si attiva SEMPRE
