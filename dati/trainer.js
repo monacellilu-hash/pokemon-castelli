@@ -185,6 +185,128 @@ const DATI_TRAINER = {
     premio: 360,
   },
 
+  /* ── Percorso 1b: nuovi allenatori della tasca delle MT e del giardino segreto ── */
+  'trainer path 1b_9': {
+    sprite: 'trainer_HIKER',
+    ritratto: 'HIKER',
+    vista: 5,
+    classe: 'Escursionista',
+    nome: 'Ottavio',
+    squadra: [
+      { id: 74, livello: 7 },
+      { id: 27, livello: 8 },
+    ],
+    dialogo_prima: 'Hai spaccato le rocce per arrivare fin qui? Allora sei tosto. Vediamo quanto!',
+    dialogo_dopo: 'Le rocce le spacchi meglio dei miei Pokémon.',
+    premio: 440,
+  },
+
+  'trainer path 1b_10': {
+    sprite: 'trainer_CAMPER',
+    ritratto: 'CAMPER',
+    vista: 4,
+    classe: 'Campeggiatore',
+    nome: 'Renzo',
+    squadra: [
+      { id: 41, livello: 7 },
+      { id: 263, livello: 8 },
+    ],
+    dialogo_prima: 'Questo angolo era il mio segreto! Se lo vuoi, passa da me.',
+    dialogo_dopo: 'Va bene, ti lascio le MT. Non dirlo a nessuno.',
+    premio: 400,
+  },
+
+  'trainer path 1b_11': {
+    sprite: 'trainer_LASS',
+    ritratto: 'LASS',
+    vista: 4,
+    classe: 'Ragazza',
+    nome: 'Pierina',
+    squadra: [
+      { id: 43, livello: 6 },
+      { id: 69, livello: 7 },
+    ],
+    dialogo_prima: 'Curo questo giardino da sola. Niente calpestare le aiuole, eh!',
+    dialogo_dopo: 'Almeno hai calpestato con rispetto.',
+    premio: 360,
+  },
+
+  'trainer path 1_5': {
+    sprite: 'trainer_HIKER',
+    ritratto: 'HIKER',
+    vista: 5,
+    classe: 'Escursionista',
+    nome: 'Gustavo',
+    squadra: [
+      { id: 74, livello: 6 },
+      { id: 27, livello: 6 },
+    ],
+    dialogo_prima: 'Questo sentiero lo conosco a memoria. Tu no, vero?',
+    dialogo_dopo: 'Ok, ok. Il sentiero è tuo.',
+    premio: 340,
+  },
+
+  'trainer path 1_6': {
+    sprite: 'trainer_LASS',
+    ritratto: 'LASS',
+    vista: 5,
+    classe: 'Ragazza',
+    nome: 'Marisa',
+    squadra: [
+      { id: 43, livello: 5 },
+      { id: 16, livello: 6 },
+    ],
+    dialogo_prima: 'Passeggio qui tutte le mattine. Una lotta prima di colazione!',
+    dialogo_dopo: 'Mi hai levato pure l\'appetito.',
+    premio: 320,
+  },
+
+  'trainer path 1_7': {
+    sprite: 'trainer_CAMPER',
+    ritratto: 'CAMPER',
+    vista: 5,
+    classe: 'Campeggiatore',
+    nome: 'Fabrizio',
+    squadra: [
+      { id: 41, livello: 6 },
+      { id: 19, livello: 6 },
+      { id: 21, livello: 7 },
+    ],
+    dialogo_prima: 'Ho piantato la tenda proprio qui. Ti sfido!',
+    dialogo_dopo: 'La tenda l\'ho piantata male, la lotta pure.',
+    premio: 380,
+  },
+
+  'trainer path 1b_12': {
+    sprite: 'trainer_HIKER',
+    ritratto: 'HIKER',
+    vista: 5,
+    classe: 'Escursionista',
+    nome: 'Tullio',
+    squadra: [
+      { id: 95, livello: 7 },
+      { id: 74, livello: 7 },
+    ],
+    dialogo_prima: 'Sul giro ad anello non si passa senza lottare!',
+    dialogo_dopo: 'Giro finito. Per me.',
+    premio: 400,
+  },
+
+  'trainer path 1b_13': {
+    sprite: 'trainer_CAMPER',
+    ritratto: 'CAMPER',
+    vista: 5,
+    classe: 'Campeggiatore',
+    nome: 'Ivano',
+    squadra: [
+      { id: 46, livello: 7 },
+      { id: 41, livello: 7 },
+    ],
+    dialogo_prima: 'Dal molo vedo tutto: anche te che arrivi!',
+    dialogo_dopo: 'Non l\'avevo previsto.',
+    premio: 400,
+  },
+
   'trainer path 1b_8': {
     sprite: 'trainer_TAMER',
     ritratto: 'TAMER',
