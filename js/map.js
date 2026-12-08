@@ -1449,6 +1449,11 @@ const GameMap = (function () {
       file: 'sprites/maps_tiled/tuscolo_interno_1.tmj',
       latC: 41.7960, lonC: 12.7330,
     },
+    // Versante est del Tuscolo (8 dic 2026): prato di montagna a sud-est, si scende dall'interno
+    'tuscolo_versante': {
+      file: 'sprites/maps_tiled/tuscolo_versante.tmj',
+      latC: 41.7930, lonC: 12.7400,
+    },
     // Rovine di Tuscolo (antico insediamento romano)
     'tuscolo_rovine': {
       file: 'sprites/maps_tiled/tuscolo_rovine.tmj',
@@ -10252,7 +10257,7 @@ const GameMap = (function () {
 
     // Mappe dei Boschi del Tuscolo dove Celebi può apparire
     _inBoschiTuscolo() {
-      return ['tuscolo_ingresso', 'tuscolo_interno', 'tuscolo_rovine',
+      return ['tuscolo_ingresso', 'tuscolo_interno', 'tuscolo_versante', 'tuscolo_rovine',
               'tuscolo_profondo', 'boschetto_segreto'].includes(mappaCorrente);
     }
 

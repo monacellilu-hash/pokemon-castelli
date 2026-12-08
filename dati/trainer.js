@@ -1762,6 +1762,22 @@ const DATI_TRAINER = {
     premio: 620,
   },
 
+  // Versante est del Tuscolo (8 dic 2026, mappa nuova tuscolo_versante.tmj)
+  'all-bosco-20': {
+    classe: 'Escursionista', nome: 'Gaspare',
+    squadra: [{ id: 74, livello: 19 }, { id: 95, livello: 20 }],
+    dialogo_prima: 'Ho salito il versante con tre panini e due Pokémon di roccia. Dai, un incontro prima di pranzo!',
+    dialogo_dopo: 'Mi hai tolto pure l\'appetito.',
+    premio: 640,
+  },
+  'all-bosco-21': {
+    classe: 'Pastorella', nome: 'Ornella',
+    squadra: [{ id: 179, livello: 19 }, { id: 183, livello: 20 }],
+    dialogo_prima: 'Qui sul prato alto le mie pecorelle stanno benissimo. Vieni a conoscerle!',
+    dialogo_dopo: 'Sei forte. Come il vento del Tuscolo.',
+    premio: 660,
+  },
+
   /* ── BOSCHETTO SEGRETO (post-Lega) — allenatori FORTI (Lv 58-62) ── */
   /* ── FAMIGLIA DEL RISTORANTE DI VIA DEI LAGHI (sess. 5 ott 2026) — sfida
      a 4 consecutivi stile Grotta del Vulcano (catena "prossimaLotta", stesso
