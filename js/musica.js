@@ -252,7 +252,7 @@ const Musica = (function () {
     if (k.includes('bosch') && k.includes('tuscolo')) return 'boschi_tuscolo';
     // Tuscolo ingresso/interno/rovine (8 dic 2026, richiesta di Luca): stessa traccia dell'ingresso,
     // prima ognuna cadeva su una variante "percorso" diversa (scelta a caso dal nome).
-    if (k === 'tuscolo_ingresso' || k === 'tuscolo_interno' || k === 'tuscolo_rovine') return 'percorso_a';
+    if (k === 'tuscolo_ingresso' || k === 'tuscolo_interno' || k === 'tuscolo_versante' || k === 'tuscolo_rovine') return 'percorso_a';
     if (k.includes('vulcano')) return 'grotta_vulcano';
     if (k.includes('gdf_marino') || k.includes('rifugio')) return 'rifugio_gdf';
     if (k.includes('cotral')) return 'cotral';
