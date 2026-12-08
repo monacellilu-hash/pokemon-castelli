@@ -31,7 +31,7 @@ const CLUSTERS = {
     nome: 'Castelli_prima',
     mappe: {
       percorso_1b: { offsetX: 305, offsetY: 40, w: 36, h: 52 },
-      borgata_tuscolana: { offsetX: 276, offsetY: 144, w: 79, h: 20 },
+      borgata_tuscolana: { offsetX: 276, offsetY: 144, w: 80, h: 40 },
       percorso_tuscolana: { offsetX: 282, offsetY: 92, w: 60, h: 52 },
     }
   },
