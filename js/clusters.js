@@ -76,7 +76,6 @@ const CLUSTERS = {
     nome: 'tuscolo',
     mappe: {
       tuscolo_interno: { offsetX: 39, offsetY: 2, w: 76, h: 76 },
-      tuscolo_ingresso: { offsetX: 7, offsetY: 78, w: 80, h: 56 },
       tuscolo_versante: { offsetX: 87, offsetY: 78, w: 28, h: 56 },
     }
   },
