@@ -1899,6 +1899,77 @@ const DATI_TRAINER = {
     dialogo_dopo: 'Sei forte. Come il vento del Tuscolo.',
     premio: 660,
   },
+  // Sentiero del Trekking per la Croce (Rovine del Tuscolo, montagna): allenatori in salita
+  'all-bosco-22': {
+    classe: 'Escursionista', nome: 'Gianni',
+    squadra: [{ id: 74, livello: 21 }, { id: 95, livello: 22 }],
+    dialogo_prima: 'Il trekking per la Croce comincia qui. E finisce con una lotta!',
+    dialogo_dopo: 'Va bene, passa pure.',
+    premio: 700,
+  },
+  'all-bosco-23': {
+    classe: 'Escursionista', nome: 'Sandra',
+    squadra: [{ id: 66, livello: 21 }, { id: 75, livello: 22 }],
+    dialogo_prima: 'Ho le gambe allenate da mille scale. E i miei Pokémon pure!',
+    dialogo_dopo: 'Che fiato che hai.',
+    premio: 700,
+  },
+  'all-bosco-24': {
+    classe: 'Boscaiolo', nome: 'Tullio',
+    squadra: [{ id: 104, livello: 22 }, { id: 111, livello: 23 }],
+    dialogo_prima: 'Taglio legna da una vita. Ora taglio anche te!',
+    dialogo_dopo: 'Il mio ascia non basta.',
+    premio: 720,
+  },
+  'all-bosco-25': {
+    classe: 'Pastore', nome: 'Nando',
+    squadra: [{ id: 179, livello: 22 }, { id: 84, livello: 23 }],
+    dialogo_prima: 'Le pecore salgono fin quassù. E io con loro!',
+    dialogo_dopo: 'Brava gente, questi forestieri.',
+    premio: 720,
+  },
+  'all-bosco-26': {
+    classe: 'Escursionista', nome: 'Mirko',
+    squadra: [{ id: 27, livello: 22 }, { id: 104, livello: 23 }],
+    dialogo_prima: "Mi hanno detto che in cima c'è una grotta. Ti fermo io!",
+    dialogo_dopo: 'Allora sali pure.',
+    premio: 740,
+  },
+  'all-bosco-27': {
+    classe: 'Escursionista', nome: 'Fiorella',
+    squadra: [{ id: 41, livello: 22 }, { id: 42, livello: 23 }],
+    dialogo_prima: 'Il sentiero è lungo, ma ogni gradone ha il suo allenatore.',
+    dialogo_dopo: 'Un gradone in meno per te.',
+    premio: 740,
+  },
+  'all-bosco-28': {
+    classe: 'Alpinista', nome: 'Bruno',
+    squadra: [{ id: 75, livello: 23 }, { id: 95, livello: 24 }],
+    dialogo_prima: 'Roccia e fatica: la mia vita. Preparati!',
+    dialogo_dopo: 'Mi hai scalato in un attimo.',
+    premio: 760,
+  },
+  'all-bosco-29': {
+    classe: 'Alpinista', nome: 'Greta',
+    squadra: [{ id: 74, livello: 23 }, { id: 185, livello: 24 }],
+    dialogo_prima: 'Da qui si vede tutta Roma. Ma tu guarda me!',
+    dialogo_dopo: 'Quanta grinta.',
+    premio: 760,
+  },
+  'all-bosco-30': {
+    classe: 'Eremita', nome: 'Fra\' Gelso',
+    squadra: [{ id: 96, livello: 24 }, { id: 97, livello: 25 }],
+    dialogo_prima: 'Medito qui da anni. Il silenzio si rompe solo con una lotta.',
+    dialogo_dopo: 'Pace sia con te.',
+    premio: 780,
+  },
+  'all-bosco-31': {
+    classe: 'Custode della croce', nome: 'Alfio',
+    squadra: [{ id: 105, livello: 25 }, { id: 68, livello: 26 }],
+    dialogo_prima: 'Chi arriva alla grotta deve prima battere me!',
+    dialogo_dopo: 'La croce è tua. Entra pure.',
+    premio: 900,
+  },
 
   /* ── BOSCHETTO SEGRETO (post-Lega) — allenatori FORTI (Lv 58-62) ── */
   /* ── FAMIGLIA DEL RISTORANTE DI VIA DEI LAGHI (sess. 5 ott 2026) — sfida
