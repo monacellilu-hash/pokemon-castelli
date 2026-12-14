@@ -385,7 +385,7 @@
                         {
                          "name":"livello",
                          "type":"string",
-                         "value":"50"
+                         "value":"54"
                         }, 
                         {
                          "name":"sprite",

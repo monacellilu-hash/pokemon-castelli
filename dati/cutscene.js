@@ -517,7 +517,7 @@ CUTSCENE['via_vittoria_due_rivali_facile'] = [
     'Ci siamo affrontati un bel po\' di volte, lungo la strada. E non hai mai smesso di sorprenderci.',
     'Io sono pronta ad affrontare il Superquattro. Ma prima, voglio un\'ultima lotta con te.',
   ] },
-  { tipo: 'battaglia', trainer: 'rivale2_via_vittoria', rivaleDinamico: true, tappa: 6, assoLivello: 62, rivaleRif: 'altroRivale' },
+  { tipo: 'battaglia', trainer: 'rivale2_via_vittoria', rivaleDinamico: true, tappa: 6, assoLivello: 69, rivaleRif: 'altroRivale' },
   { tipo: 'guarda_reciproco', npc: 'rivale_via_vittoria' },
   { tipo: 'dialogo', nome: 'Green', testo: [
     'Bene, sei pronto.',
@@ -545,7 +545,7 @@ CUTSCENE['via_vittoria_due_rivali_difficile'] = [
     'Ci siamo affrontati un bel po\' di volte, lungo la strada. E non hai mai smesso di sorprenderci.',
     'Io sono pronto ad affrontare il Superquattro. Ma prima, voglio un\'ultima lotta con te.',
   ] },
-  { tipo: 'battaglia', trainer: 'rivale_via_vittoria', rivaleDinamico: true, tappa: 6, assoLivello: 62, rivaleRif: 'altroRivale' },
+  { tipo: 'battaglia', trainer: 'rivale_via_vittoria', rivaleDinamico: true, tappa: 6, assoLivello: 69, rivaleRif: 'altroRivale' },
   { tipo: 'guarda_reciproco', npc: 'rivale2_via_vittoria' },
   { tipo: 'dialogo', nome: 'Blue', testo: [
     'Bene, sei pronto.',

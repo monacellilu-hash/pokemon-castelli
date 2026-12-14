@@ -6619,6 +6619,74 @@
    "name": "eventi",
    "objects": [
     {
+     "height": 32,
+     "id": 45,
+     "name": "cancello_tuscolo",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "medaglia:monte-porzio"
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "cancello_condizione"
+      }
+     ],
+     "rotation": 0,
+     "type": "cancello_condizione",
+     "visible": true,
+     "width": 352,
+     "x": 448,
+     "y": 704
+    },
+    {
+     "height": 32,
+     "id": 46,
+     "name": "npc",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "medaglia:monte-porzio"
+      },
+      {
+       "name": "direzione",
+       "type": "string",
+       "value": "sud"
+      },
+      {
+       "name": "gate",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "fra_nord_guardia_tuscolo"
+      },
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "trainer_POKEMONRANGER_M"
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "npc"
+      }
+     ],
+     "rotation": 0,
+     "type": "npc",
+     "visible": true,
+     "width": 32,
+     "x": 608,
+     "y": 704
+    },
+    {
      "height": 24,
      "id": 2,
      "name": "cartello",
@@ -6991,7 +7059,7 @@
   }
  ],
  "nextlayerid": 21,
- "nextobjectid": 45,
+ "nextobjectid": 47,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.12.2",

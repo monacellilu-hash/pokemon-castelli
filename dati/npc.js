@@ -16,6 +16,19 @@ const SPRITE_CENCIARELS = 'Scenziato_donna';
 
 const DATI_NPC = {
 
+  /* ── Guardia del Tuscolo (14 dic 2026, ritaratura livelli): blocca la strada
+     di Frascati Nord verso il Tuscolo finché non hai la Medaglia Stella (4ª,
+     Monte Porzio). Gli allenatori del Tuscolo sono tarati sul cap di quel
+     momento. Sparisce da sola quando la condizione (gate:true + condizione
+     sull'oggetto Tiled) è vera. ── */
+  'fra_nord_guardia_tuscolo': {
+    sprite: 'trainer_POKEMONRANGER_M', nome: 'Guardaboschi', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Alt! Il Tuscolo è area protetta: lassù i Pokémon e gli allenatori sono troppo forti per te, per ora.',
+      'Torna quando avrai battuto il Capopalestra di Monte Porzio e la Medaglia Stella ti brillerà sul petto. Allora ti lascio passare.',
+    ],
+  },
+
   /* ── Indizio su Villa Aldobrandini (richiesta esplicita di Luca, 4 nov
      2026): compare solo dopo la Lega (stesso flag che apre il cancello
      della Villa, vedi "villa aldobrandini" su frascati_centro.tmj), vicino
@@ -42,7 +55,7 @@ const DATI_NPC = {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Dopo Frascati la strada porta dritta a Grottaferrata.',
-      'Se vuoi, dai un\'occhiata al Tuscolo qui a nord — ma ci ripasserai comunque più avanti, non perderci troppo tempo adesso.',
+      'Il Tuscolo, qui a nord, per ora è chiuso: il guardaboschi ti lascia passare solo con la Medaglia Stella di Monte Porzio.',
     ],
   },
   // Duplicato del precedente (richiesta 3 nov 2026), più avanti sulla
@@ -51,7 +64,7 @@ const DATI_NPC = {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Questa strada va dritta a Grottaferrata, non c\'è da sbagliare.',
-      'Il Tuscolo è là a nord, se hai voglia — ma puoi tornarci con comodo più avanti.',
+      'Il Tuscolo è là a nord, ma il guardaboschi non ti fa entrare senza la Medaglia Stella: tornaci più avanti.',
     ],
   },
   'npc_hint_marino1': {

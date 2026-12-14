@@ -133,7 +133,7 @@ const PALESTRE = [
     luogo: 'Villa Torlonia',
     lat: 41.8036, lon: 12.6796,
     tipo: 'Erba',
-    levelCap: 14,
+    levelCap: 16,
     descrizione: 'Tra i giardini e le vigne tuscolane, il Capopalestra coltiva Pokémon di tipo Erba.',
     medaglia: 'Medaglia Vigna',
     mtDonata: 'mt01',
@@ -142,10 +142,10 @@ const PALESTRE = [
       premioSoldi: 1400,  // ricompensa in Pokéyen alla sconfitta
       // L'asso (Roselia) è al livello del level cap pre-palestra: 14
       squadra: [
-        { id: 43,  livello: 13 },  // Oddish
-        { id: 285, livello: 14 },  // Shroomish
-        { id: 44,  livello: 15 },  // Gloom (già evoluto: BST 395)
-        { id: 315, livello: 16 },  // Roselia (l'asso, BST 400)
+        { id: 43,  livello: 15 },  // Oddish
+        { id: 285, livello: 16 },  // Shroomish
+        { id: 44,  livello: 17 },  // Gloom (già evoluto: BST 395)
+        { id: 315, livello: 18 },  // Roselia (l'asso, BST 400)
       ],
       dialogoIntro: [
         'Benvenuto a Villa Torlonia, giovane sfidante!',
@@ -158,19 +158,19 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-frasc-1', classe: 'Vendemmiatore', nome: 'Aldo',
-        squadra: [{ id: 43, livello: 9 }, { id: 69, livello: 10 }],
+        squadra: [{ id: 43, livello: 10 }, { id: 69, livello: 11 }],
         premioSoldi: 200,
         dialogoIntro: ['Tra questi filari ho allenato i miei Pokémon Erba fin da quando erano semini. Guarda che radici!'],
         dialogoSconfitta: 'Annata storta per me.',
         dialogoDopo: ['Il Capopalestra è ancora più forte, sappilo.'] },
       { id: 'greg-frasc-2', classe: 'Botanica', nome: 'Fiamma',
-        squadra: [{ id: 187, livello: 11 }, { id: 285, livello: 12 }],
+        squadra: [{ id: 187, livello: 12 }, { id: 285, livello: 14 }],
         premioSoldi: 240,
         dialogoIntro: ['Studio le piante di Villa Torlonia da anni. I miei Pokémon assorbono la luce come le vigne!'],
         dialogoSconfitta: 'Ci vuole ancora un po\' di sole.',
         dialogoDopo: ['Le vigne in autunno sono bellissime. Torna a vederle.'] },
       { id: 'greg-frasc-3', classe: 'Orticoltore', nome: 'Bruno',
-        squadra: [{ id: 44, livello: 12 }, { id: 69, livello: 13 }],
+        squadra: [{ id: 44, livello: 14 }, { id: 69, livello: 15 }],
         premioSoldi: 280,
         dialogoIntro: ['Servo la palestra di Donnie da tre stagioni. Vedrai, il Capopalestra ha radici più profonde delle mie!'],
         dialogoSconfitta: 'La mia vigna ha bisogno di cure.',
@@ -184,7 +184,7 @@ const PALESTRE = [
     luogo: 'Abbazia di San Nilo',
     lat: 41.7858, lon: 12.6668,
     tipo: 'Psico',
-    levelCap: 21,
+    levelCap: 23,
     descrizione: "Nell'antica abbazia millenaria, la meditazione potenzia i Pokémon di tipo Psico.",
     medaglia: 'Medaglia Icona',
     mtDonata: 'mt02',
@@ -192,11 +192,11 @@ const PALESTRE = [
       nome: 'Igino',
       premioSoldi: 2100,
       squadra: [
-        { id: 177, livello: 20 },  // Natu
-        { id: 325, livello: 21 },  // Spoink
-        { id: 64,  livello: 22 },  // Kadabra (BST 400)
-        { id: 97,  livello: 23 },  // Hypno (BST 483)
-        { id: 326, livello: 24 },  // Grumpig (l'asso, BST 470)
+        { id: 177, livello: 22 },  // Natu
+        { id: 325, livello: 23 },  // Spoink
+        { id: 64,  livello: 24 },  // Kadabra (BST 400)
+        { id: 97,  livello: 25 },  // Hypno (BST 483)
+        { id: 326, livello: 26 },  // Grumpig (l'asso, BST 470)
       ],
       dialogoIntro: [
         'Benvenuto all\'Abbazia di San Nilo, pellegrino.',
@@ -207,25 +207,25 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-grott-1', classe: 'Monaco', nome: "Fra' Matteo",
-        squadra: [{ id: 177, livello: 15 }, { id: 96, livello: 16 }],
+        squadra: [{ id: 177, livello: 17 }, { id: 96, livello: 18 }],
         premioSoldi: 300,
         dialogoIntro: ['La pace della mente non è debolezza. È la forza che non si vede. Ora dimostramelo!'],
         dialogoSconfitta: 'La tua determinazione è forte. Medita su questo.',
         dialogoDopo: ['La quiete è ancora qui. Torna quando hai bisogno di silenzio.'] },
       { id: 'greg-grott-2', classe: 'Studioso', nome: 'Renato',
-        squadra: [{ id: 63, livello: 17 }, { id: 177, livello: 17 }],
+        squadra: [{ id: 63, livello: 19 }, { id: 177, livello: 19 }],
         premioSoldi: 340,
         dialogoIntro: ['Analizzo le strategie di battaglia come i testi antichi. La tua è già esposta!'],
         dialogoSconfitta: 'Ho sottovalutato le variabili.',
         dialogoDopo: ['Studio ancora. Tu pure non smettere.'] },
       { id: 'greg-grott-3', classe: 'Meditante', nome: 'Chiara',
-        squadra: [{ id: 325, livello: 17 }, { id: 280, livello: 18 }],
+        squadra: [{ id: 325, livello: 19 }, { id: 280, livello: 20 }],
         premioSoldi: 360,
         dialogoIntro: ['Nei miei Pokémon riverso ogni ora di meditazione. Sentirai il peso della mente!'],
         dialogoSconfitta: 'Devo approfondire la mia pratica.',
         dialogoDopo: ['Sei concentrato. È una qualità rara.'] },
       { id: 'greg-grott-4', classe: 'Allievo', nome: 'Dario',
-        squadra: [{ id: 64, livello: 18 }, { id: 325, livello: 19 }],
+        squadra: [{ id: 64, livello: 20 }, { id: 325, livello: 21 }],
         premioSoldi: 400,
         dialogoIntro: ['Sono l\'allievo avanzato di Igino. Prima di parlare col maestro, rispondi a me!'],
         dialogoSconfitta: 'Il maestro avrà da ridire.',
@@ -239,7 +239,7 @@ const PALESTRE = [
     luogo: 'Fontana dei Quattro Mori',
     lat: 41.7686, lon: 12.6624,
     tipo: 'Acqua',
-    levelCap: 28,
+    levelCap: 30,
     descrizione: "Dalla fontana che alla Sagra dell'Uva versa vino, sgorgano Pokémon di tipo Acqua.",
     medaglia: 'Medaglia Fontana',
     mtDonata: 'mt03',
@@ -247,11 +247,11 @@ const PALESTRE = [
       nome: 'Matilde',
       premioSoldi: 2800,
       squadra: [
-        { id: 279, livello: 28 },  // Pelipper (BST 440)
-        { id: 119, livello: 29 },  // Seaking (BST 450)
-        { id: 195, livello: 29 },  // Quagsire (BST 430)
-        { id: 184, livello: 30 },  // Azumarill (BST 420)
-        { id: 130, livello: 31 },  // Gyarados (l'asso, BST 540!)
+        { id: 279, livello: 30 },  // Pelipper (BST 440)
+        { id: 119, livello: 31 },  // Seaking (BST 450)
+        { id: 195, livello: 31 },  // Quagsire (BST 430)
+        { id: 184, livello: 32 },  // Azumarill (BST 420)
+        { id: 130, livello: 34 },  // Gyarados (l'asso, BST 540!)
       ],
       dialogoIntro: [
         'Ehilà! Sono Matilde, come i Quattro Mori della nostra fontana!',
@@ -262,31 +262,31 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-marino-1', classe: 'Pescatore', nome: 'Lello',
-        squadra: [{ id: 60, livello: 22 }, { id: 118, livello: 23 }],
+        squadra: [{ id: 60, livello: 24 }, { id: 118, livello: 25 }],
         premioSoldi: 400,
         dialogoIntro: ['Pesco da trent\'anni nel lago. I miei Pokémon Acqua sanno come si combatte in acqua alta!'],
         dialogoSconfitta: 'Stavolta il pesce grosso sei tu.',
         dialogoDopo: ['Matilde ama il Gyarados. Attento alle onde alte.'] },
       { id: 'greg-marino-2', classe: 'Nuotatrice', nome: 'Giada',
-        squadra: [{ id: 72, livello: 23 }, { id: 183, livello: 24 }],
+        squadra: [{ id: 72, livello: 25 }, { id: 183, livello: 26 }],
         premioSoldi: 420,
         dialogoIntro: ['Nuoto nel Lago Albano ogni mattina. I miei Pokémon Acqua hanno resistenza da vendere!'],
         dialogoSconfitta: 'Corrente troppo forte, stavolta.',
         dialogoDopo: ['Il lago in estate è bellissimo. Torna con il Surf!'] },
       { id: 'greg-marino-3', classe: 'Bagnino', nome: 'Marco',
-        squadra: [{ id: 60, livello: 24 }, { id: 54, livello: 25 }],
+        squadra: [{ id: 60, livello: 26 }, { id: 54, livello: 27 }],
         premioSoldi: 440,
         dialogoIntro: ['Salvo i bagnanti dal mare. Salverò pure me da questa sconfitta!'],
         dialogoSconfitta: 'SOS: ho bisogno di aiuto.',
         dialogoDopo: ['Occhio al Gyarados di Matilde: è la prima a uscire.'] },
       { id: 'greg-marino-4', classe: 'Sommozzatore', nome: 'Enzo',
-        squadra: [{ id: 86, livello: 25 }, { id: 116, livello: 26 }],
+        squadra: [{ id: 86, livello: 27 }, { id: 116, livello: 28 }],
         premioSoldi: 460,
         dialogoIntro: ['Ho esplorato il fondo del lago. Laggiù ci sono cose che non si possono dire. E Pokémon fortissimi!'],
         dialogoSconfitta: 'Risalgo a fare pratica.',
         dialogoDopo: ['Sotto il lago Albano… ci dorme qualcosa. Non è un Pokémon qualunque.'] },
       { id: 'greg-marino-5', classe: 'Velista', nome: 'Corinna',
-        squadra: [{ id: 279, livello: 25 }, { id: 183, livello: 26 }],
+        squadra: [{ id: 279, livello: 27 }, { id: 183, livello: 28 }],
         premioSoldi: 480,
         dialogoIntro: ['Vado a vela sul lago da vent\'anni. Il vento è con me, oggi!'],
         dialogoSconfitta: 'Vento contrario.',
@@ -300,7 +300,7 @@ const PALESTRE = [
     luogo: "Centro storico (Osservatorio)",
     lat: 41.8164, lon: 12.7153,
     tipo: 'Elettro',
-    levelCap: 34,
+    levelCap: 37,
     descrizione: "L'osservatorio astronomico sul colle alimenta Pokémon di tipo Elettro.",
     medaglia: 'Medaglia Stella',
     mtDonata: 'mt04',
@@ -308,11 +308,11 @@ const PALESTRE = [
       nome: 'Biretta',
       premioSoldi: 3400,
       squadra: [
-        { id: 26,  livello: 35 },  // Raichu (BST 485)
-        { id: 101, livello: 36 },  // Electrode (BST 490)
-        { id: 82,  livello: 36 },  // Magneton (BST 465)
-        { id: 310, livello: 37 },  // Manectric (BST 475)
-        { id: 181, livello: 38 },  // Ampharos (l'asso, BST 510)
+        { id: 26,  livello: 38 },  // Raichu (BST 485)
+        { id: 101, livello: 39 },  // Electrode (BST 490)
+        { id: 82,  livello: 39 },  // Magneton (BST 465)
+        { id: 310, livello: 41 },  // Manectric (BST 475)
+        { id: 181, livello: 42 },  // Ampharos (l'asso, BST 510)
       ],
       dialogoIntro: [
         'Ciao! Sono Biretta, astronoma dell\'Osservatorio di Monte Porzio.',
@@ -323,37 +323,37 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-mporzio-1', classe: 'Tecnico', nome: 'Fausto',
-        squadra: [{ id: 81, livello: 28 }, { id: 100, livello: 29 }],
+        squadra: [{ id: 81, livello: 30 }, { id: 100, livello: 31 }],
         premioSoldi: 500,
         dialogoIntro: ['Mantengo i telescopi dell\'osservatorio. I miei Pokémon Elettro alimentano tutto!'],
         dialogoSconfitta: 'Cortocircuito.',
         dialogoDopo: ['Biretta ha Ampharos. Quella coda brilla forte.'] },
       { id: 'greg-mporzio-2', classe: 'Astrofila', nome: 'Dora',
-        squadra: [{ id: 25, livello: 29 }, { id: 170, livello: 30 }],
+        squadra: [{ id: 25, livello: 31 }, { id: 170, livello: 32 }],
         premioSoldi: 520,
         dialogoIntro: ['Studio le stelle dall\'osservatorio. L\'elettricità dei miei Pokémon accende i sogni!'],
         dialogoSconfitta: 'La mia stella ha perso luminosità.',
         dialogoDopo: ['Nei giorni di temporale qui l\'elettricità nell\'aria è palpabile.'] },
       { id: 'greg-mporzio-3', classe: 'Meteorologa', nome: 'Ines',
-        squadra: [{ id: 311, livello: 30 }, { id: 312, livello: 31 }],
+        squadra: [{ id: 311, livello: 32 }, { id: 312, livello: 34 }],
         premioSoldi: 540,
         dialogoIntro: ['Prevedo i temporali. Oggi prevedo anche la tua sconfitta!'],
         dialogoSconfitta: 'Previsione errata.',
         dialogoDopo: ['Tra qualche giorno forse piove. E quando piove qui…'] },
       { id: 'greg-mporzio-4', classe: 'Fisico', nome: 'Aurelio',
-        squadra: [{ id: 82, livello: 31 }, { id: 101, livello: 32 }],
+        squadra: [{ id: 82, livello: 34 }, { id: 101, livello: 35 }],
         premioSoldi: 560,
         dialogoIntro: ['La fisica quantistica dice che hai il 30% di probabilità di vincere. Oggi.'],
         dialogoSconfitta: 'Il 30% ha vinto. Interessante.',
         dialogoDopo: ['Biretta è brava con le equazioni. E con i Pokémon.'] },
       { id: 'greg-mporzio-5', classe: 'Ingegnere', nome: 'Livio',
-        squadra: [{ id: 100, livello: 31 }, { id: 180, livello: 32 }],
+        squadra: [{ id: 100, livello: 34 }, { id: 180, livello: 35 }],
         premioSoldi: 560,
         dialogoIntro: ['Ho progettato il sistema elettrico di questo osservatorio. E la mia squadra!'],
         dialogoSconfitta: 'Sistema in sovraccarico.',
         dialogoDopo: ['L\'Ampharos di Biretta ha la coda che illumina la notte intera.'] },
       { id: 'greg-mporzio-6', classe: 'Ricercatrice', nome: 'Nadia',
-        squadra: [{ id: 309, livello: 32 }, { id: 82, livello: 33 }],
+        squadra: [{ id: 309, livello: 35 }, { id: 82, livello: 36 }],
         premioSoldi: 580,
         dialogoIntro: ['Sono la ricercatrice senior di questo osservatorio. Superare me non è dato a tutti!'],
         dialogoSconfitta: 'Devo riscrivere i dati.',
@@ -367,7 +367,7 @@ const PALESTRE = [
     luogo: 'Centro storico (sotto Monte Cavo)',
     lat: 41.7608, lon: 12.7096,
     tipo: 'Lotta',
-    levelCap: 40,
+    levelCap: 44,
     descrizione: 'Sul fianco del vulcano laziale, chi si allena scalando la roccia viva diventa duro di corpo: Baso ne ha fatto una palestra di tipo Lotta.',
     medaglia: 'Medaglia Pigna',
     mtDonata: 'mt06',
@@ -375,11 +375,11 @@ const PALESTRE = [
       nome: 'Baso',
       premioSoldi: 4000,
       squadra: [
-        { id: 107, livello: 40 },  // Hitmonchan (BST 455)
-        { id: 106, livello: 41 },  // Hitmonlee (BST 455)
-        { id: 286, livello: 42 },  // Breloom (BST 460)
-        { id: 308, livello: 43 },  // Medicham (BST 410)
-        { id: 68,  livello: 44 },  // Machamp (l'asso, BST 505)
+        { id: 107, livello: 44 },  // Hitmonchan (BST 455)
+        { id: 106, livello: 45 },  // Hitmonlee (BST 455)
+        { id: 286, livello: 46 },  // Breloom (BST 460)
+        { id: 308, livello: 47 },  // Medicham (BST 410)
+        { id: 68,  livello: 48 },  // Machamp (l'asso, BST 505)
       ],
       dialogoIntro: [
         'Fermo lì! Sono Baso di Rocca di Papa, e qui ci si allena scalando la pietra viva del Vulcano Laziale!',
@@ -390,43 +390,43 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-rocca-1', classe: 'Speleologo', nome: 'Dante',
-        squadra: [{ id: 66, livello: 34 }, { id: 67, livello: 35 }],
+        squadra: [{ id: 66, livello: 37 }, { id: 67, livello: 38 }],
         premioSoldi: 700,
         dialogoIntro: ['Ho esplorato le grotte del Vulcano Laziale. Duro come la roccia che scalo, sono!'],
         dialogoSconfitta: 'La presa cede, stavolta.',
         dialogoDopo: ['Baso ama i Pokémon che colpiscono come macigni.'] },
       { id: 'greg-rocca-2', comune: 'Rocca di Papa', classe: 'Gestore', nome: 'Ubaldo',
-        squadra: [{ id: 56, livello: 35 }, { id: 57, livello: 35 }],
+        squadra: [{ id: 56, livello: 38 }, { id: 57, livello: 38 }],
         premioSoldi: 720,
         dialogoIntro: ['Gestisco l\'accesso alla palestra. Nessuno passa senza una buona lotta!'],
         dialogoSconfitta: 'Accesso concesso.',
         dialogoDopo: ['Avanti, ma attento: Baso è un\'altra storia.'] },
       { id: 'greg-rocca-3', classe: 'Rocciatore', nome: 'Emilio',
-        squadra: [{ id: 236, livello: 35 }, { id: 66, livello: 36 }],
+        squadra: [{ id: 236, livello: 38 }, { id: 66, livello: 39 }],
         premioSoldi: 740,
         dialogoIntro: ['Scalo le pareti del vulcano per allenamento. I miei Pokémon Lotta sono come me: inscalfibili!'],
         dialogoSconfitta: 'Scivolato.',
         dialogoDopo: ['Tyrogue punta sempre in alto. Orientati e prosegui.'] },
       { id: 'greg-rocca-4', classe: 'Minatore', nome: 'Siro',
-        squadra: [{ id: 296, livello: 36 }, { id: 67, livello: 37 }],
+        squadra: [{ id: 296, livello: 39 }, { id: 67, livello: 41 }],
         premioSoldi: 760,
         dialogoIntro: ['Scavo nel ventre del vulcano. La mia squadra colpisce più duro del peperino!'],
         dialogoSconfitta: 'Il filone era più sottile del previsto.',
         dialogoDopo: ['Il Machamp di Baso è massiccio. Preparati.'] },
       { id: 'greg-rocca-5', classe: 'Arrampicatrice', nome: 'Mirta',
-        squadra: [{ id: 307, livello: 37 }, { id: 237, livello: 38 }],
+        squadra: [{ id: 307, livello: 41 }, { id: 237, livello: 42 }],
         premioSoldi: 780,
         dialogoIntro: ['Scalo senza corda ogni mattina. I miei Pokémon hanno l\'agilità della roccia!'],
         dialogoSconfitta: 'Mi sono calata troppo in basso.',
         dialogoDopo: ['Brava arrampicata! Baso ti vede già.'] },
       { id: 'greg-rocca-6', classe: 'Guida', nome: 'Arnaldo',
-        squadra: [{ id: 297, livello: 38 }, { id: 57, livello: 38 }],
+        squadra: [{ id: 297, livello: 42 }, { id: 57, livello: 42 }],
         premioSoldi: 800,
         dialogoIntro: ['Porto i turisti sul Monte Cavo. Ma gli sfidanti della palestra li fermo io!'],
         dialogoSconfitta: 'Itinerario imprevisto.',
         dialogoDopo: ['La Via Sacra è bellissima. Se hai tempo, fai un giro.'] },
       { id: 'greg-rocca-7', classe: 'Vulcanologo', nome: 'Furio',
-        squadra: [{ id: 67, livello: 38 }, { id: 296, livello: 39 }],
+        squadra: [{ id: 67, livello: 42 }, { id: 296, livello: 43 }],
         premioSoldi: 820,
         dialogoIntro: ['Studio l\'attività vulcanica del Lazio. Eruzioni come queste non si vedono tutti i giorni!'],
         dialogoSconfitta: 'Eruzione inaspettata.',
@@ -440,7 +440,7 @@ const PALESTRE = [
     luogo: 'Piazza Mazzini',
     lat: 41.7310, lon: 12.6560,
     tipo: 'Roccia',
-    levelCap: 46,
+    levelCap: 50,
     descrizione: "Le mura dei Castra Albana sono scavate nella pietra viva: Giorgia ne ha fatto una palestra di tipo Roccia.",
     medaglia: 'Medaglia Scudo',
     mtDonata: 'mt05',
@@ -448,11 +448,11 @@ const PALESTRE = [
       nome: 'Giorgia',
       premioSoldi: 4600,
       squadra: [
-        { id: 28,  livello: 46 },  // Sandslash (BST 450)
-        { id: 305, livello: 47 },  // Lairon (BST 430)
-        { id: 76,  livello: 48 },  // Golem (BST 495)
-        { id: 112, livello: 49 },  // Rhydon (BST 485)
-        { id: 306, livello: 50 },  // Aggron (l'asso, BST 530)
+        { id: 28,  livello: 50 },  // Sandslash (BST 450)
+        { id: 305, livello: 51 },  // Lairon (BST 430)
+        { id: 76,  livello: 52 },  // Golem (BST 495)
+        { id: 112, livello: 53 },  // Rhydon (BST 485)
+        { id: 306, livello: 54 },  // Aggron (l'asso, BST 530)
       ],
       dialogoIntro: [
         'ALT! Chi entra nei Castra Albana deve dimostrare il proprio valore!',
@@ -463,49 +463,49 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-albano-1', classe: 'Legionario', nome: 'Decio',
-        squadra: [{ id: 74, livello: 40 }, { id: 95, livello: 41 }],
+        squadra: [{ id: 74, livello: 44 }, { id: 95, livello: 45 }],
         premioSoldi: 900,
         dialogoIntro: ['AVE! Primo ostacolo: il legionario Decio. Nessuno passa senza combattere!'],
         dialogoSconfitta: 'Ritirata tattica.',
         dialogoDopo: ['Hai il ritmo del legionario. Avanza!'] },
       { id: 'greg-albano-2', classe: 'Gladiatrice', nome: 'Fulva',
-        squadra: [{ id: 75, livello: 41 }, { id: 185, livello: 41 }],
+        squadra: [{ id: 75, livello: 45 }, { id: 185, livello: 45 }],
         premioSoldi: 920,
         dialogoIntro: ['Nell\'arena non si danno sconti. Manco qui!'],
         dialogoSconfitta: 'Pollice verso. Hai vinto.',
         dialogoDopo: ['I Castra Albana non perdonano i deboli.'] },
       { id: 'greg-albano-3', classe: 'Centurione', nome: 'Marco',
-        squadra: [{ id: 95, livello: 42 }, { id: 299, livello: 42 }],
+        squadra: [{ id: 95, livello: 46 }, { id: 299, livello: 46 }],
         premioSoldi: 940,
         dialogoIntro: ['Comando la terza coorte di questa palestra. A me si risponde con la forza della pietra!'],
         dialogoSconfitta: 'La coorte si ritira.',
         dialogoDopo: ['Avanti verso il tribuno. Il peggio deve ancora venire.'] },
       { id: 'greg-albano-4', classe: 'Veterana', nome: 'Cesira',
-        squadra: [{ id: 74, livello: 43 }, { id: 213, livello: 43 }],
+        squadra: [{ id: 74, livello: 47 }, { id: 213, livello: 47 }],
         premioSoldi: 960,
         dialogoIntro: ['Vent\'anni di servizio nei Castra Albana. Sfida ogni legionario che trova!'],
         dialogoSconfitta: 'Rispetto per il vincitore.',
         dialogoDopo: ['Giorgia ha cinque Pokémon. Sii pronto a tutto.'] },
       { id: 'greg-albano-5', classe: 'Campione', nome: 'Tertio',
-        squadra: [{ id: 222, livello: 43 }, { id: 347, livello: 43 }],
+        squadra: [{ id: 222, livello: 47 }, { id: 347, livello: 47 }],
         premioSoldi: 960,
         dialogoIntro: ['Sono il campione dei giochi gladiatori di Albano. Preparati a difenderti!'],
         dialogoSconfitta: 'Sconfitta onorevole.',
         dialogoDopo: ['I tuoi Pokémon combattono con onore. Vai avanti.'] },
       { id: 'greg-albano-6', classe: 'Tribuno', nome: 'Vibio',
-        squadra: [{ id: 185, livello: 44 }, { id: 348, livello: 44 }],
+        squadra: [{ id: 185, livello: 48 }, { id: 348, livello: 48 }],
         premioSoldi: 980,
         dialogoIntro: ['Come tribuno mi spetta l\'ultima parola prima del Capopalestra. Dimostrami di valere!'],
         dialogoSconfitta: 'Parola data: passi.',
         dialogoDopo: ['Giorgia è avanti. AVE!'] },
       { id: 'greg-albano-7', classe: 'Optio', nome: 'Lucio',
-        squadra: [{ id: 299, livello: 44 }, { id: 75, livello: 45 }],
+        squadra: [{ id: 299, livello: 48 }, { id: 75, livello: 49 }],
         premioSoldi: 1000,
         dialogoIntro: ['L\'optio è il braccio destro del centurione. Io sono il braccio destro di Giorgia!'],
         dialogoSconfitta: 'Il braccio ha ceduto.',
         dialogoDopo: ["L'Aggron di Giorgia è massiccio. Preparati."] },
       { id: 'greg-albano-8', classe: 'Pretoriano', nome: 'Pio',
-        squadra: [{ id: 348, livello: 45 }, { id: 213, livello: 45 }],
+        squadra: [{ id: 348, livello: 49 }, { id: 213, livello: 49 }],
         premioSoldi: 1020,
         dialogoIntro: ['Proteggo il Capopalestra. Nessuno entra senza battere me. NESSUNO!'],
         dialogoSconfitta: 'La guardia è caduta.',
@@ -519,7 +519,7 @@ const PALESTRE = [
     luogo: 'Piazza di Corte',
     lat: 41.7212, lon: 12.6720,
     tipo: 'Buio',
-    levelCap: 52,
+    levelCap: 56,
     descrizione: 'Tra le fraschette di notte e il viadotto misterioso, dominano i Pokémon di tipo Buio.',
     medaglia: 'Medaglia Fraschetta',
     mtDonata: 'mt07',
@@ -530,12 +530,12 @@ const PALESTRE = [
       nome: 'Isa',
       premioSoldi: 5200,
       squadra: [
-        { id: 262, livello: 52 },  // Mightyena (BST 420)
-        { id: 319, livello: 53 },  // Sharpedo (BST 460)
-        { id: 275, livello: 54 },  // Shiftry (BST 480)
-        { id: 342, livello: 54 },  // Crawdaunt (BST 468)
-        { id: 359, livello: 55 },  // Absol (BST 465)
-        { id: 229, livello: 56 },  // Houndoom (l'asso, BST 500)
+        { id: 262, livello: 56 },  // Mightyena (BST 420)
+        { id: 319, livello: 57 },  // Sharpedo (BST 460)
+        { id: 275, livello: 57 },  // Shiftry (BST 480)
+        { id: 342, livello: 57 },  // Crawdaunt (BST 468)
+        { id: 359, livello: 58 },  // Absol (BST 465)
+        { id: 229, livello: 58 },  // Houndoom (l'asso, BST 500)
       ],
       dialogoIntro: [
         'Shhh… benvenuto ad Ariccia, dove la notte è padrona.',
@@ -546,55 +546,55 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-ariccia-1', classe: 'Oste notturno', nome: 'Tonino',
-        squadra: [{ id: 261, livello: 46 }, { id: 198, livello: 47 }],
+        squadra: [{ id: 261, livello: 50 }, { id: 198, livello: 51 }],
         premioSoldi: 1100,
         dialogoIntro: ['La fraschetta di notte è un altro mondo. I miei Pokémon Buio si sentono a casa!'],
         dialogoSconfitta: 'Luci accese per te, stanotte.',
         dialogoDopo: ['Isa ti aspetta al buio. Portati una torcia... no, anzi, non farlo.'] },
       { id: 'greg-ariccia-2', classe: 'Porchettaro', nome: 'Sergio',
-        squadra: [{ id: 262, livello: 47 }, { id: 228, livello: 47 }],
+        squadra: [{ id: 262, livello: 51 }, { id: 228, livello: 51 }],
         premioSoldi: 1120,
         dialogoIntro: ['Porchetta e Pokémon Buio: la mia vita. E ora te li metto in campo entrambi!'],
         dialogoSconfitta: 'Porchetta amara, stavolta.',
         dialogoDopo: ['Il Houndoom di Isa ama il fumo della porchetta. Occhio.'] },
       { id: 'greg-ariccia-3', classe: 'Ombra', nome: 'Nera',
-        squadra: [{ id: 302, livello: 48 }, { id: 215, livello: 48 }],
+        squadra: [{ id: 302, livello: 52 }, { id: 215, livello: 52 }],
         premioSoldi: 1140,
         dialogoIntro: ['Sono l\'ombra che si muove senza fare rumore. E i miei Pokémon pure!'],
         dialogoSconfitta: 'L\'ombra svanisce.',
         dialogoDopo: ['Di notte sul ponte le ombre si muovono davvero. Non fare il coraggioso.'] },
       { id: 'greg-ariccia-4', classe: 'Fantasma', nome: 'Fantasio',
-        squadra: [{ id: 261, livello: 48 }, { id: 359, livello: 49 }],
+        squadra: [{ id: 261, livello: 52 }, { id: 359, livello: 53 }],
         premioSoldi: 1160,
         dialogoIntro: ['Vengo dal passato di questo ponte. E il mio Absol porta notizie oscure!'],
         dialogoSconfitta: 'Sparisco nella nebbia.',
         dialogoDopo: ['L\'Absol porta sfortuna? No, porta notizie. Ascoltalo.'] },
       { id: 'greg-ariccia-5', classe: 'Vedetta del ponte', nome: 'Carla',
-        squadra: [{ id: 262, livello: 49 }, { id: 228, livello: 49 }],
+        squadra: [{ id: 262, livello: 53 }, { id: 228, livello: 53 }],
         premioSoldi: 1180,
         dialogoIntro: ['Guardo il ponte giorno e notte. Di notte ci sono cose che è meglio non vedere… e tu sei una di quelle!'],
         dialogoSconfitta: 'Non lo vedo più arrivare nessuno.',
         dialogoDopo: ['Il ponte di notte è spettacolare. E inquietante.'] },
       { id: 'greg-ariccia-6', classe: 'Noctambulo', nome: 'Orfeo',
-        squadra: [{ id: 198, livello: 49 }, { id: 229, livello: 50 }],
+        squadra: [{ id: 198, livello: 53 }, { id: 229, livello: 54 }],
         premioSoldi: 1180,
         dialogoIntro: ['Vivo di notte. I miei Pokémon Buio sbocciano sotto la luna!'],
         dialogoSconfitta: 'Il sole sorge anche per me.',
         dialogoDopo: ['Houndoom e la luna piena: bello e terribile.'] },
       { id: 'greg-ariccia-7', classe: 'Spettro', nome: 'Omberto',
-        squadra: [{ id: 302, livello: 50 }, { id: 262, livello: 50 }],
+        squadra: [{ id: 302, livello: 54 }, { id: 262, livello: 54 }],
         premioSoldi: 1200,
         dialogoIntro: ['Non mi vedi finché non voglio. E quando voglio, è troppo tardi!'],
         dialogoSconfitta: 'Mi hai visto davvero.',
         dialogoDopo: ['Isa si nasconde tra le ombre. Avanza piano.'] },
       { id: 'greg-ariccia-8', classe: 'Ombra', nome: 'Marina',
-        squadra: [{ id: 319, livello: 50 }, { id: 228, livello: 51 }],
+        squadra: [{ id: 319, livello: 54 }, { id: 228, livello: 55 }],
         premioSoldi: 1210,
         dialogoIntro: ['I Pokémon Buio che allevo sono affilati come lame. Provami!'],
         dialogoSconfitta: 'La lama si è spuntata.',
         dialogoDopo: ['Sei quasi arrivato. Isa è li.'] },
       { id: 'greg-ariccia-9', classe: 'Notturno', nome: 'Giorgione',
-        squadra: [{ id: 229, livello: 51 }, { id: 359, livello: 51 }],
+        squadra: [{ id: 229, livello: 55 }, { id: 359, livello: 55 }],
         premioSoldi: 1220,
         dialogoIntro: ['Ultimo ostacolo prima di Isa. Supera me se ne sei capace!'],
         dialogoSconfitta: 'La notte ti appartiene.',
@@ -608,7 +608,7 @@ const PALESTRE = [
     luogo: 'Centro storico (Infiorata)',
     lat: 41.7068, lon: 12.6898,
     tipo: 'Fuoco',
-    levelCap: 63,  // alzato da Luca, 10 ott 2026 (squadra di Camilla aggiornata)
+    levelCap: 62,  // ritarato 14 dic 2026: capopalestra = cap+5..+7 in difficile (vedi livelloPalestraDifficile, app.js)
     descrizione: "Sulla via dell'Infiorata, il calore che sale dal sottosuolo vulcanico fa sbocciare i fiori migliori: Camilla coltiva anche Pokémon di tipo Fuoco.",
     medaglia: 'Medaglia Lava',
     mtDonata: 'mt08',
@@ -619,12 +619,12 @@ const PALESTRE = [
       nome: 'Camilla',
       premioSoldi: 5800,
       squadra: [
-        { id: 38,  livello: 55 },  // Ninetales (BST 505)
-        { id: 126, livello: 56 },  // Magmar (BST 495)
-        { id: 323, livello: 56 },  // Camerupt (BST 460)
-        { id: 324, livello: 57 },  // Torkoal (BST 470)
-        { id: 136, livello: 58 },  // Flareon (BST 525)
-        { id: 59,  livello: 59 },  // Arcanine (l'asso, BST 555)
+        { id: 38,  livello: 58 },  // Ninetales (BST 505)
+        { id: 126, livello: 58 },  // Magmar (BST 495)
+        { id: 323, livello: 58 },  // Camerupt (BST 460)
+        { id: 324, livello: 59 },  // Torkoal (BST 470)
+        { id: 136, livello: 59 },  // Flareon (BST 525)
+        { id: 59,  livello: 60 },  // Arcanine (l'asso, BST 555)
       ],
       dialogoIntro: [
         'Benvenuto a Genzano, dove ogni giugno la via si copre di petali per l\'Infiorata!',
@@ -635,61 +635,61 @@ const PALESTRE = [
     },
     gregari: [
       { id: 'greg-genz-1', classe: 'Fioraio', nome: 'Petalino',
-        squadra: [{ id: 4, livello: 52 }, { id: 5, livello: 53 }],
+        squadra: [{ id: 4, livello: 56 }, { id: 5, livello: 57 }],
         premioSoldi: 1300,
         dialogoIntro: ['I fiori parlano a chi sa ascoltare. E i miei Pokémon di Fuoco li scaldano dalle radici!'],
         dialogoSconfitta: 'Un petalo caduto.',
         dialogoDopo: ['Camilla ama i fiori più dei Pokémon. Quasi.'] },
       { id: 'greg-genz-2', classe: 'Artista', nome: 'Fiamma',
-        squadra: [{ id: 37, livello: 53 }, { id: 58, livello: 54 }],
+        squadra: [{ id: 37, livello: 57 }, { id: 58, livello: 57 }],
         premioSoldi: 1320,
         dialogoIntro: ['Dipingo per l\'Infiorata ogni anno. E i miei Pokémon sono il mio capolavoro vivente!'],
         dialogoSconfitta: 'Un quadro incompiuto.',
         dialogoDopo: ['I Pokémon di Camilla sembrano fatti di brace sotto i petali. Occhio: scottano.'] },
       { id: 'greg-genz-3', classe: 'Giardiniera', nome: 'Rosa',
-        squadra: [{ id: 77, livello: 54 }, { id: 218, livello: 54 }],
+        squadra: [{ id: 77, livello: 57 }, { id: 218, livello: 57 }],
         premioSoldi: 1340,
         dialogoIntro: ['Ho piantato ogni fiore di questa palestra. E allevo i Pokémon di Fuoco come li coltivo: con pazienza!'],
         dialogoSconfitta: 'Il gelo ha preso il giardino.',
         dialogoDopo: ['Slugma sembra pigro. Invece scioglie qualunque avversario. Quasi.'] },
       { id: 'greg-genz-4', classe: 'Pittrice dei fiori', nome: 'Elisa',
-        squadra: [{ id: 155, livello: 54 }, { id: 255, livello: 55 }],
+        squadra: [{ id: 155, livello: 57 }, { id: 255, livello: 58 }],
         premioSoldi: 1360,
         dialogoIntro: ['Ogni Infiorata è un capolavoro effimero. Come questa lotta: la perderai in un attimo!'],
         dialogoSconfitta: 'Il capolavoro è tuo.',
         dialogoDopo: ['Torchic zampetta sempre in cerchio qui dentro. È di buon auspicio.'] },
       { id: 'greg-genz-5', classe: 'Infioritrice', nome: 'Elena',
-        squadra: [{ id: 156, livello: 55 }, { id: 219, livello: 55 }],
+        squadra: [{ id: 156, livello: 58 }, { id: 219, livello: 58 }],
         premioSoldi: 1380,
         dialogoIntro: ['Conosco ogni tecnica dell\'Infiorata. E dei Pokémon di Fuoco pure!'],
         dialogoSconfitta: 'I petali si disperdono.',
         dialogoDopo: ['Quilava scalda la terra intorno. Tienila d\'occhio.'] },
       { id: 'greg-genz-6', classe: 'Custode del braciere', nome: 'Dino',
-        squadra: [{ id: 78, livello: 55 }, { id: 256, livello: 56 }],
+        squadra: [{ id: 78, livello: 58 }, { id: 256, livello: 58 }],
         premioSoldi: 1380,
         dialogoIntro: ['Tengo in ordine questa palestra. E tengo in ordine anche i rivali scomodi!'],
         dialogoSconfitta: 'Disordine.',
         dialogoDopo: ['Combusken scalcia. Sembrano mosse di danza ma fanno male.'] },
       { id: 'greg-genz-7', classe: 'Fatina della brace', nome: 'Titania',
-        squadra: [{ id: 219, livello: 56 }, { id: 322, livello: 56 }],
+        squadra: [{ id: 219, livello: 58 }, { id: 322, livello: 58 }],
         premioSoldi: 1400,
         dialogoIntro: ['I miei Pokémon di Fuoco sono benedetti dal calore dell\'Infiorata. Non hai scampo!'],
         dialogoSconfitta: 'La magia si è infranta.',
         dialogoDopo: ['Camerupt porta il vulcano sulla schiena. Doppio pericolo.'] },
       { id: 'greg-genz-8', classe: 'Custode delle Fiamme', nome: 'Mirko',
-        squadra: [{ id: 218, livello: 56 }, { id: 156, livello: 57 }],
+        squadra: [{ id: 218, livello: 58 }, { id: 156, livello: 59 }],
         premioSoldi: 1420,
         dialogoIntro: ['Conosco l\'arte antica del fuoco che nutre. La imparo dai vecchi libri dell\'Infiorata!'],
         dialogoSconfitta: 'L\'incantesimo si è rotto.',
         dialogoDopo: ['Quilava è quasi pronta per evolvere in Typhlosion. È terrificante.'] },
       { id: 'greg-genz-9', classe: 'Cantastorie', nome: 'Orazio',
-        squadra: [{ id: 126, livello: 57 }, { id: 324, livello: 57 }],
+        squadra: [{ id: 126, livello: 59 }, { id: 324, livello: 59 }],
         premioSoldi: 1440,
         dialogoIntro: ['Racconto le leggende dell\'Infiorata ai bambini. Ma stasera racconto la tua sconfitta!'],
         dialogoSconfitta: 'Questa storia non me la aspettavo.',
         dialogoDopo: ['Magmar e Torkoal: la coppia più strana e più forte. Poi c\'è Camilla.'] },
       { id: 'greg-genz-10', classe: 'Gran Maga della Brace', nome: 'Ninfa',
-        squadra: [{ id: 59, livello: 57 }, { id: 38, livello: 57 }],
+        squadra: [{ id: 59, livello: 59 }, { id: 38, livello: 59 }],
         premioSoldi: 1460,
         dialogoIntro: ['Sono la custode dei segreti dell\'Infiorata. L\'ultima porta prima di Camilla: aprila solo se sei pronto!'],
         dialogoSconfitta: 'Il segreto è tuo ora.',
@@ -709,10 +709,10 @@ const RIVALE_TAPPE = [
     primaDiOrdine: 3, // davanti alla palestra di Marino (cap 28)
     premioSoldi: 2800,
     squadra: [
-      { id: 17,  livello: 25 },         // Pidgeotto (BST 349)
-      { id: 262, livello: 26 },         // Mightyena (BST 420)
-      { id: 64,  livello: 26 },         // Kadabra (BST 400)
-      { id: 'starter1', livello: 28 },  // starter evoluto (l'asso, al cap!)
+      { id: 17,  livello: 27 },         // Pidgeotto (BST 349)
+      { id: 262, livello: 28 },         // Mightyena (BST 420)
+      { id: 64,  livello: 28 },         // Kadabra (BST 400)
+      { id: 'starter1', livello: 30 },  // starter evoluto (l'asso, al cap!)
     ],
     dialogoIntro: [
       'Ehi ehi, guarda chi si rivede! Ti stavo aspettando davanti alla fontana!',
@@ -734,11 +734,11 @@ const RIVALE_TAPPE = [
     primaDiOrdine: 6, // davanti alla palestra di Albano (cap 46)
     premioSoldi: 4600,
     squadra: [
-      { id: 18,  livello: 43 },         // Pidgeot (BST 479)
-      { id: 65,  livello: 43 },         // Alakazam (BST 500)
-      { id: 262, livello: 44 },         // Mightyena
-      { id: 330, livello: 44 },         // Flygon (BST 520)
-      { id: 'starter2', livello: 46 },  // starter forma finale (l'asso, al cap!)
+      { id: 18,  livello: 47 },         // Pidgeot (BST 479)
+      { id: 65,  livello: 47 },         // Alakazam (BST 500)
+      { id: 262, livello: 48 },         // Mightyena
+      { id: 330, livello: 48 },         // Flygon (BST 520)
+      { id: 'starter2', livello: 50 },  // starter forma finale (l'asso, al cap!)
     ],
     dialogoIntro: [
       'Fermo lì! Pensavi di sfidare la Legione senza prima passare su di me?',
@@ -760,12 +760,12 @@ const RIVALE_TAPPE = [
     primaDiOrdine: 8, // davanti alla palestra di Genzano (cap 58)
     premioSoldi: 5800,
     squadra: [
-      { id: 18,  livello: 54 },         // Pidgeot
-      { id: 65,  livello: 55 },         // Alakazam
-      { id: 359, livello: 55 },         // Absol (BST 465)
-      { id: 330, livello: 56 },         // Flygon
-      { id: 143, livello: 56 },         // Snorlax (BST 540)
-      { id: 'starter2', livello: 58 },  // starter forma finale (l'asso, al cap!)
+      { id: 18,  livello: 57 },         // Pidgeot
+      { id: 65,  livello: 58 },         // Alakazam
+      { id: 359, livello: 58 },         // Absol (BST 465)
+      { id: 330, livello: 58 },         // Flygon
+      { id: 143, livello: 58 },         // Snorlax (BST 540)
+      { id: 'starter2', livello: 59 },  // starter forma finale (l'asso, al cap!)
     ],
     dialogoIntro: [
       'Eccoci all\'ultima palestra… e all\'ultima occasione per fermarti!',
@@ -1007,7 +1007,7 @@ const ALLENATORI = [
   {
     id: 'all-frasc-1', classe: 'Vendemmiatore', nome: 'Bacco', zona: 'Vigne di Frascati',
     lat: 41.8000, lon: 12.6940, premioSoldi: 480,
-    squadra: [{ id: 43, livello: 7 }, { id: 69, livello: 8 }], // Oddish, Bellsprout
+    squadra: [{ id: 43, livello: 7 }, { id: 69, livello: 9 }], // Oddish, Bellsprout
     dialogoIntro: ['Tra un filare e l\'altro alleno Pokémon Erba. Come il Frascati, prima t\'inganno e poi te frego!'],
     dialogoSconfitta: 'Annata storta, questa.',
     dialogoDopo: ['Assaggia un acino, va\', che te lo meriti.']
@@ -1015,7 +1015,7 @@ const ALLENATORI = [
   {
     id: 'all-frasc-2', classe: 'Contadina', nome: 'Rosa', zona: 'Vigne di Frascati',
     lat: 41.8045, lon: 12.6985, premioSoldi: 540,
-    squadra: [{ id: 187, livello: 8 }, { id: 43, livello: 9 }], // Hoppip, Oddish
+    squadra: [{ id: 187, livello: 9 }, { id: 43, livello: 10 }], // Hoppip, Oddish
     dialogoIntro: ['I miei Pokémon crescono col sole dei Castelli. Forti e testardi, come me!'],
     dialogoSconfitta: 'Mannaggia ar trattore.',
     dialogoDopo: ['Le vigne le curo io, mica i turisti!']
@@ -1025,7 +1025,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-1', classe: 'Coleotterista', nome: 'Bruco', zona: 'Boschi del Tuscolo',
     lat: 41.7920, lon: 12.7350, premioSoldi: 540,
-    squadra: [{ id: 10, livello: 8 }, { id: 11, livello: 9 }, { id: 14, livello: 9 }], // Caterpie, Metapod, Kakuna
+    squadra: [{ id: 10, livello: 9 }, { id: 11, livello: 10 }, { id: 14, livello: 10 }], // Caterpie, Metapod, Kakuna
     dialogoIntro: ['Shhh! Stavo osservando un Metapod. Ma una bella lotta non si rifiuta mai!'],
     dialogoSconfitta: 'I miei insetti hanno ancora da crescere.',
     dialogoDopo: ['Nel bosco i coleotteri si nascondono tra le foglie. Cercali!']
@@ -1033,7 +1033,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-2', classe: 'Scout', nome: 'Tito', zona: 'Boschi del Tuscolo',
     lat: 41.7900, lon: 12.7395, premioSoldi: 600,
-    squadra: [{ id: 13, livello: 9 }, { id: 14, livello: 10 }, { id: 69, livello: 10 }], // Weedle, Kakuna, Bellsprout
+    squadra: [{ id: 13, livello: 10 }, { id: 14, livello: 11 }, { id: 69, livello: 11 }], // Weedle, Kakuna, Bellsprout
     dialogoIntro: ['Conosco ogni sentiero di questo bosco. E ogni allenatore che ci passa lo sfido!'],
     dialogoSconfitta: 'Mi sono perso... nella tua strategia.',
     dialogoDopo: ['Le rovine del Tuscolo sono da quella parte. Roba antica.']
@@ -1041,7 +1041,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-3', classe: 'Archeologa', nome: 'Livia', zona: 'Boschi del Tuscolo',
     lat: 41.7945, lon: 12.7360, premioSoldi: 660,
-    squadra: [{ id: 74, livello: 10 }, { id: 46, livello: 11 }], // Geodude, Paras
+    squadra: [{ id: 74, livello: 11 }, { id: 46, livello: 12 }], // Geodude, Paras
     dialogoIntro: ['Scavo tra i ruderi del Tuscolo. Sotto la terra dei Castelli c\'è di tutto… anche guai!'],
     dialogoSconfitta: 'Reperti intatti, orgoglio in frantumi.',
     dialogoDopo: ['Dicono che tra queste rovine appaia un Pokémon verde, ogni tanto…']
@@ -1049,7 +1049,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-4', classe: 'Eremita', nome: 'Silvio', zona: 'Boschi del Tuscolo',
     lat: 41.7905, lon: 12.7330, premioSoldi: 720,
-    squadra: [{ id: 43, livello: 10 }, { id: 69, livello: 11 }, { id: 44, livello: 12 }], // Oddish, Bellsprout, Gloom
+    squadra: [{ id: 43, livello: 11 }, { id: 69, livello: 12 }, { id: 44, livello: 14 }], // Oddish, Bellsprout, Gloom
     dialogoIntro: ['Vivo nel bosco da anni. I miei Pokémon Erba sono la mia famiglia. Mostrami rispetto… in battaglia!'],
     dialogoSconfitta: 'La natura sceglie il più forte. Oggi sei tu.',
     dialogoDopo: ['Il silenzio del bosco insegna più di mille palestre.']
@@ -1059,7 +1059,7 @@ const ALLENATORI = [
   {
     id: 'all-marino-1', classe: 'Sommelier', nome: 'Otello', zona: 'Vigne di Marino',
     lat: 41.7560, lon: 12.6710, premioSoldi: 600,
-    squadra: [{ id: 43, livello: 9 }, { id: 44, livello: 10 }], // Oddish, Gloom
+    squadra: [{ id: 43, livello: 10 }, { id: 44, livello: 11 }], // Oddish, Gloom
     dialogoIntro: ['Riconosco un\'annata da un sorso e un allenatore da uno sguardo. Tu sei… ancora acerbo!'],
     dialogoSconfitta: 'Retrogusto amaro, questa sconfitta.',
     dialogoDopo: ['Alla Sagra dell\'Uva la fontana versa vino. Giuro!']
@@ -1067,7 +1067,7 @@ const ALLENATORI = [
   {
     id: 'all-marino-2', classe: 'Monello', nome: 'Ciccio', zona: 'Vigne di Marino',
     lat: 41.7588, lon: 12.6748, premioSoldi: 480,
-    squadra: [{ id: 165, livello: 8 }, { id: 10, livello: 9 }], // Ledyba, Caterpie
+    squadra: [{ id: 165, livello: 9 }, { id: 10, livello: 10 }], // Ledyba, Caterpie
     dialogoIntro: ['Ho trovato una coccinella gigante tra le viti! Te la faccio assaggià!'],
     dialogoSconfitta: 'Uffa, ho perso pure oggi.',
     dialogoDopo: ['Mamma dice che devo studià invece de lottà. Bah.']
@@ -1077,7 +1077,7 @@ const ALLENATORI = [
   {
     id: 'all-boschetto-1', classe: 'Boscaiolo', nome: 'Silvano', zona: 'Boschetto Segreto',
     lat: 41.7832, lon: 12.6758, premioSoldi: 840,
-    squadra: [{ id: 44, livello: 13 }, { id: 70, livello: 13 }, { id: 114, livello: 14 }], // Gloom, Weepinbell, Tangela
+    squadra: [{ id: 44, livello: 15 }, { id: 70, livello: 15 }, { id: 114, livello: 16 }], // Gloom, Weepinbell, Tangela
     dialogoIntro: ['Sei riuscito a tagliare l\'alberello, eh? Allora sei degno di sfidarmi qui dentro!'],
     dialogoSconfitta: 'Hai la stoffa del taglialegna.',
     dialogoDopo: ['Pochi conoscono questo boschetto. Tienilo per te.']
@@ -1087,7 +1087,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-1', classe: 'Speleologo', nome: 'Igor', zona: 'Grotta del Vulcano',
     lat: 41.7490, lon: 12.7150, premioSoldi: 1020,
-    squadra: [{ id: 41, livello: 17 }, { id: 74, livello: 18 }, { id: 66, livello: 18 }], // Zubat, Geodude, Machop
+    squadra: [{ id: 41, livello: 19 }, { id: 74, livello: 20 }, { id: 66, livello: 20 }], // Zubat, Geodude, Machop
     dialogoIntro: ['Esploro le viscere del Vulcano Laziale. Qui sotto fa caldo… e si lotta forte!'],
     dialogoSconfitta: 'Mi hai mandato al tappeto, nel buio.',
     dialogoDopo: ['Più giù dicono che dorma qualcosa di enorme. Non scendo da solo.']
@@ -1095,7 +1095,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-2', classe: 'Minatore', nome: 'Pino', zona: 'Grotta del Vulcano',
     lat: 41.7478, lon: 12.7128, premioSoldi: 1200,
-    squadra: [{ id: 74, livello: 19 }, { id: 75, livello: 20 }, { id: 95, livello: 20 }], // Geodude, Graveler, Onix
+    squadra: [{ id: 74, livello: 21 }, { id: 75, livello: 22 }, { id: 95, livello: 22 }], // Geodude, Graveler, Onix
     dialogoIntro: ['Picconata dopo picconata, i miei Pokémon Roccia sono diventati duri come il peperino!'],
     dialogoSconfitta: 'Hai sfondato la mia parete.',
     dialogoDopo: ['Occhio ai massi: certi si muovono da soli, quaggiù.']
@@ -1103,7 +1103,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-3', classe: 'Piromane', nome: 'Cenere', zona: 'Grotta del Vulcano',
     lat: 41.7502, lon: 12.7126, premioSoldi: 1200,
-    squadra: [{ id: 218, livello: 19 }, { id: 322, livello: 20 }], // Slugma, Numel
+    squadra: [{ id: 218, livello: 21 }, { id: 322, livello: 22 }], // Slugma, Numel
     dialogoIntro: ['Il calore del vulcano è il mio elemento. I miei Pokémon di Fuoco ti inceneriranno!'],
     dialogoSconfitta: 'La mia fiamma… si è spenta.',
     dialogoDopo: ['Quel bagliore rosso in fondo alla grotta… meglio non avvicinarsi.']
@@ -1113,7 +1113,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-1', classe: 'Alpinista', nome: 'Vetta', zona: 'Monte Cavo',
     lat: 41.7400, lon: 12.7050, premioSoldi: 2520,
-    squadra: [{ id: 67, livello: 40 }, { id: 75, livello: 41 }, { id: 227, livello: 42 }], // Machoke, Graveler, Skarmory
+    squadra: [{ id: 67, livello: 44 }, { id: 75, livello: 45 }, { id: 227, livello: 46 }], // Machoke, Graveler, Skarmory
     dialogoIntro: ['Sono salito fin quassù a piedi. Chi non regge l\'altura, non regge la mia squadra!'],
     dialogoSconfitta: 'In cima ci arrivi davvero. Complimenti.',
     dialogoDopo: ['Da quassù la Lega di Colonna sembra vicina. Ma è dura.']
@@ -1121,7 +1121,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-2', classe: 'Veterano', nome: 'Aquilio', zona: 'Monte Cavo',
     lat: 41.7555, lon: 12.7000, premioSoldi: 2640,
-    squadra: [{ id: 22, livello: 42 }, { id: 76, livello: 43 }, { id: 112, livello: 44 }], // Fearow, Golem, Rhydon
+    squadra: [{ id: 22, livello: 46 }, { id: 76, livello: 47 }, { id: 112, livello: 48 }], // Fearow, Golem, Rhydon
     dialogoIntro: ['Ne ho viste di battaglie su queste cime. Tu sei solo l\'ultima. Fammi divertire!'],
     dialogoSconfitta: 'Una nuova generazione avanza. Bene così.',
     dialogoDopo: ['Allenati ancora: alla Via Vittoria non si fanno sconti.']
@@ -1149,7 +1149,7 @@ const ALLENATORI = [
   {
     id: 'all-frasc-3', classe: 'Giardiniera', nome: 'Iride', zona: 'Vigne di Frascati',
     lat: 41.8035, lon: 12.6975, premioSoldi: 540,
-    squadra: [{ id: 69, livello: 8 }, { id: 187, livello: 8 }, { id: 43, livello: 9 }], // Bellsprout, Hoppip, Oddish
+    squadra: [{ id: 69, livello: 9 }, { id: 187, livello: 9 }, { id: 43, livello: 10 }], // Bellsprout, Hoppip, Oddish
     dialogoIntro: ['Curo i giardini di Villa Aldobrandini. I miei Pokémon Erba sono fioriti apposta per te!'],
     dialogoSconfitta: 'Hai colto la vittoria come un fiore.',
     dialogoDopo: ['Di notte, tra le fontane, dicono si veda qualcosa di rosa…']
@@ -1159,7 +1159,7 @@ const ALLENATORI = [
   {
     id: 'all-marino-3', classe: 'Allevatrice', nome: 'Lina', zona: 'Vigne di Marino',
     lat: 41.7565, lon: 12.6745, premioSoldi: 600,
-    squadra: [{ id: 183, livello: 9 }, { id: 270, livello: 10 }], // Marill, Lotad
+    squadra: [{ id: 183, livello: 10 }, { id: 270, livello: 11 }], // Marill, Lotad
     dialogoIntro: ['Cresco i miei Pokémon con l\'acqua di sorgente di Marino. Sani e forti!'],
     dialogoSconfitta: 'Bravo, li hai cresciuti meglio tu.',
     dialogoDopo: ['Alla Sagra dell\'Uva torna: si fa festa per tutti!']
@@ -1169,7 +1169,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-1', classe: 'Ranger', nome: 'Albio', zona: 'Campagna dei Castelli',
     lat: 41.7270, lon: 12.6640, premioSoldi: 1860,
-    squadra: [{ id: 262, livello: 30 }, { id: 264, livello: 31 }, { id: 277, livello: 31 }], // Mightyena, Linoone, Swellow
+    squadra: [{ id: 262, livello: 32 }, { id: 264, livello: 34 }, { id: 277, livello: 34 }], // Mightyena, Linoone, Swellow
     dialogoIntro: ['Pattuglio la campagna dei Castelli. Da qui in poi i Pokémon selvatici non scherzano: e nemmeno io!'],
     dialogoSconfitta: 'Territorio tuo, ormai. Passa pure.',
     dialogoDopo: ['Verso Genzano la strada sale di livello. Occhio.']
@@ -1177,7 +1177,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-2', classe: 'Domatrice', nome: 'Clelia', zona: 'Campagna dei Castelli',
     lat: 41.7180, lon: 12.6800, premioSoldi: 2040,
-    squadra: [{ id: 59, livello: 33 }, { id: 128, livello: 34 }], // Arcanine, Tauros
+    squadra: [{ id: 59, livello: 36 }, { id: 128, livello: 37 }], // Arcanine, Tauros
     dialogoIntro: ['I miei Pokémon sono bestioni veri, non peluche. Pronto a domarli?'],
     dialogoSconfitta: 'Hai polso. Mi sa che sei tu il domatore.',
     dialogoDopo: ['Un Tauros imbizzarrito vale più di mille parole.']
@@ -1185,7 +1185,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-3', classe: 'Lottatore', nome: 'Brenno', zona: 'Campagna dei Castelli',
     lat: 41.7120, lon: 12.6850, premioSoldi: 2280,
-    squadra: [{ id: 57, livello: 37 }, { id: 67, livello: 37 }, { id: 128, livello: 38 }], // Primeape, Machoke, Tauros
+    squadra: [{ id: 57, livello: 41 }, { id: 67, livello: 41 }, { id: 128, livello: 42 }], // Primeape, Machoke, Tauros
     dialogoIntro: ['Mi alleno per la Lega da anni. Considerami il tuo riscaldamento prima di Colonna!'],
     dialogoSconfitta: 'Sei pronto per la Via Vittoria, lo vedo.',
     dialogoDopo: ['Alla Lega ci vediamo… se ci arrivi!']
@@ -1193,7 +1193,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-4', classe: 'Asso', nome: 'Furio', zona: 'Campagna dei Castelli',
     lat: 41.7030, lon: 12.6980, premioSoldi: 2400,
-    squadra: [{ id: 18, livello: 39 }, { id: 59, livello: 40 }, { id: 330, livello: 40 }], // Pidgeot, Arcanine, Flygon
+    squadra: [{ id: 18, livello: 43 }, { id: 59, livello: 44 }, { id: 330, livello: 44 }], // Pidgeot, Arcanine, Flygon
     dialogoIntro: ['Ultimo ostacolo prima di Genzano e della Via Vittoria. Dimostra di valere il viaggio!'],
     dialogoSconfitta: 'Niente male! La Lega ti aspetta.',
     dialogoDopo: ['Cura la squadra a Genzano prima della Via Vittoria.']
@@ -1203,7 +1203,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-5', classe: 'Veterana', nome: 'Selene', zona: 'Campagna dei Castelli',
     lat: 41.7240, lon: 12.6720, premioSoldi: 2160,
-    squadra: [{ id: 197, livello: 38 }, { id: 228, livello: 38 }], // Umbreon, Houndour
+    squadra: [{ id: 197, livello: 42 }, { id: 228, livello: 42 }], // Umbreon, Houndour
     dialogoIntro: ['Questa campagna la percorro al tramonto ogni giorno. Il buio mi appartiene!'],
     dialogoSconfitta: 'Tramonto amaro.',
     dialogoDopo: ['Verso Genzano i sentieri si fanno fiocosi. Attento ai petali.']
@@ -1211,7 +1211,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-6', classe: 'Pastore', nome: 'Ottavio', zona: 'Campagna dei Castelli',
     lat: 41.7180, lon: 12.6760, premioSoldi: 2220,
-    squadra: [{ id: 128, livello: 39 }, { id: 111, livello: 40 }], // Tauros, Rhyhorn
+    squadra: [{ id: 128, livello: 43 }, { id: 111, livello: 44 }], // Tauros, Rhyhorn
     dialogoIntro: ['Porto le greggi ai pascoli ogni mattina. I miei Pokémon sono bestioni veri!'],
     dialogoSconfitta: 'Le greggi si sono disperse.',
     dialogoDopo: ['La campagna dei Castelli è selvaggia. Rispettala.']
@@ -1219,7 +1219,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-7', classe: 'Cacciatore', nome: 'Nestore', zona: 'Campagna dei Castelli',
     lat: 41.7140, lon: 12.6810, premioSoldi: 2340,
-    squadra: [{ id: 22, livello: 41 }, { id: 262, livello: 42 }], // Fearow, Mightyena
+    squadra: [{ id: 22, livello: 45 }, { id: 262, livello: 46 }], // Fearow, Mightyena
     dialogoIntro: ['Caccio in questa campagna da vent\'anni. Oggi la preda sei tu!'],
     dialogoSconfitta: 'Mi sono perso il colpo.',
     dialogoDopo: ['Genzano è vicina. Attento ai Pokémon di Fuoco di Camilla: sembrano fiori, scottano forte.']
@@ -1227,7 +1227,7 @@ const ALLENATORI = [
   {
     id: 'all-camp-8', classe: 'Contadino', nome: 'Ercolino', zona: 'Campagna dei Castelli',
     lat: 41.7090, lon: 12.6870, premioSoldi: 2400,
-    squadra: [{ id: 59, livello: 42 }, { id: 76, livello: 42 }], // Arcanine, Golem
+    squadra: [{ id: 59, livello: 46 }, { id: 76, livello: 46 }], // Arcanine, Golem
     dialogoIntro: ['Lavoro questa terra da quarant\'anni. E nessun allenatore mi batte sul campo!'],
     dialogoSconfitta: 'Il campo mi è stato arato da te.',
     dialogoDopo: ['Genzano in vista. Poi la Via Vittoria. Sei sicuro di essere pronto?']
@@ -1271,7 +1271,7 @@ const ALLENATORI = [
   {
     id: 'all-fg-1', classe: 'Escursionista', nome: 'Graziella', zona: 'Via Frascati-Grottaferrata',
     lat: 41.8000, lon: 12.6785, premioSoldi: 380,
-    squadra: [{ id: 16, livello: 7 }, { id: 19, livello: 8 }], // Pidgey, Rattata
+    squadra: [{ id: 16, livello: 7 }, { id: 19, livello: 9 }], // Pidgey, Rattata
     dialogoIntro: ['Scendo da Frascati a Grottaferrata a piedi ogni giorno. Tu fai lo stesso? Allora sfida!'],
     dialogoSconfitta: 'Sentiero libero.',
     dialogoDopo: ['Grottaferrata è vicina. L\'abbazia è bellissima.']
@@ -1279,7 +1279,7 @@ const ALLENATORI = [
   {
     id: 'all-fg-2', classe: 'Raccoglitrice', nome: 'Iva', zona: 'Via Frascati-Grottaferrata',
     lat: 41.7975, lon: 12.6768, premioSoldi: 400,
-    squadra: [{ id: 43, livello: 8 }, { id: 187, livello: 8 }], // Oddish, Hoppip
+    squadra: [{ id: 43, livello: 9 }, { id: 187, livello: 9 }], // Oddish, Hoppip
     dialogoIntro: ['Raccolgo olive e castagne su questa collina. E alleno Pokémon Erba tra un raccolto e l\'altro!'],
     dialogoSconfitta: 'Raccolta magra.',
     dialogoDopo: ['I Boschi del Tuscolo sono lì a est. Ci si perde facilmente.']
@@ -1287,7 +1287,7 @@ const ALLENATORI = [
   {
     id: 'all-fg-3', classe: 'Paesaggista', nome: 'Erminio', zona: 'Via Frascati-Grottaferrata',
     lat: 41.7950, lon: 12.6740, premioSoldi: 420,
-    squadra: [{ id: 163, livello: 9 }, { id: 69, livello: 9 }], // Hoothoot, Bellsprout
+    squadra: [{ id: 163, livello: 10 }, { id: 69, livello: 10 }], // Hoothoot, Bellsprout
     dialogoIntro: ['Dipingo i paesaggi dei Castelli. Questo tratto è bellissimo. Tu invece sei un ostacolo!'],
     dialogoSconfitta: 'Aggiunto alla tela come vincitore.',
     dialogoDopo: ['Il panorama da qui è stupendo. Alzati gli occhi ogni tanto.']
@@ -1295,7 +1295,7 @@ const ALLENATORI = [
   {
     id: 'all-fg-4', classe: 'Ciclista', nome: 'Pia', zona: 'Via Frascati-Grottaferrata',
     lat: 41.7920, lon: 12.6715, premioSoldi: 440,
-    squadra: [{ id: 163, livello: 10 }, { id: 16, livello: 10 }], // Hoothoot, Pidgey
+    squadra: [{ id: 163, livello: 11 }, { id: 16, livello: 11 }], // Hoothoot, Pidgey
     dialogoIntro: ['Scendo in bici! Non frenare, sfida!'],
     dialogoSconfitta: 'Frenata d\'emergenza.',
     dialogoDopo: ['In discesa si va forte. Attento alle curve.']
@@ -1303,7 +1303,7 @@ const ALLENATORI = [
   {
     id: 'all-fg-5', classe: 'Contadina', nome: 'Assuntina', zona: 'Via Frascati-Grottaferrata',
     lat: 41.7895, lon: 12.6695, premioSoldi: 460,
-    squadra: [{ id: 43, livello: 10 }, { id: 44, livello: 11 }], // Oddish, Gloom
+    squadra: [{ id: 43, livello: 11 }, { id: 44, livello: 12 }], // Oddish, Gloom
     dialogoIntro: ['Coltivo questo terreno da una vita. E alleno Pokémon Erba come coltivo: con amore e forza!'],
     dialogoSconfitta: 'Il campo cede.',
     dialogoDopo: ['Grottaferrata è quassù a sinistra. L\'abbazia si vede da lontano.']
@@ -1311,7 +1311,7 @@ const ALLENATORI = [
   {
     id: 'all-fg-6', classe: 'Turista con mappa', nome: 'Rudolf', zona: 'Via Frascati-Grottaferrata',
     lat: 41.7875, lon: 12.6677, premioSoldi: 480,
-    squadra: [{ id: 161, livello: 11 }, { id: 263, livello: 11 }], // Sentret, Zigzagoon
+    squadra: [{ id: 161, livello: 12 }, { id: 263, livello: 12 }], // Sentret, Zigzagoon
     dialogoIntro: ['Sto cercando l\'Abbazia di San Nilo sulla mappa. Mentre aspetto ti sfido!'],
     dialogoSconfitta: 'Almeno ho trovato un\'altra cosa.',
     dialogoDopo: ['L\'abbazia è quella là. Finalmente.']
@@ -1321,7 +1321,7 @@ const ALLENATORI = [
   {
     id: 'all-frasc-4', classe: 'Potatore', nome: 'Quintilio', zona: 'Vigne di Frascati',
     lat: 41.8050, lon: 12.7000, premioSoldi: 520,
-    squadra: [{ id: 285, livello: 8 }, { id: 43, livello: 9 }], // Shroomish, Oddish
+    squadra: [{ id: 285, livello: 9 }, { id: 43, livello: 10 }], // Shroomish, Oddish
     dialogoIntro: ['Potato le viti ogni primavera. I miei Pokémon crescono come i tralci: lenti ma inesorabili!'],
     dialogoSconfitta: 'Taglio mal riuscito.',
     dialogoDopo: ['Il Frascati DOC viene da qui. Annata ottima.']
@@ -1329,7 +1329,7 @@ const ALLENATORI = [
   {
     id: 'all-frasc-5', classe: 'Enologa', nome: 'Chiara', zona: 'Vigne di Frascati',
     lat: 41.8060, lon: 12.6980, premioSoldi: 540,
-    squadra: [{ id: 187, livello: 9 }, { id: 44, livello: 9 }], // Hoppip, Gloom
+    squadra: [{ id: 187, livello: 10 }, { id: 44, livello: 10 }], // Hoppip, Gloom
     dialogoIntro: ['Analizzare i vini e gli avversari: la stessa cosa. Già vedo i tuoi punti deboli!'],
     dialogoSconfitta: 'Analisi sbagliata.',
     dialogoDopo: ['Il Frascati Cannellino è il più pregiato. Come Donnie.']
@@ -1337,7 +1337,7 @@ const ALLENATORI = [
   {
     id: 'all-frasc-6', classe: 'Fattore', nome: 'Aurelio', zona: 'Vigne di Frascati',
     lat: 41.8030, lon: 12.6970, premioSoldi: 540,
-    squadra: [{ id: 69, livello: 9 }, { id: 187, livello: 10 }], // Bellsprout, Hoppip
+    squadra: [{ id: 69, livello: 10 }, { id: 187, livello: 11 }], // Bellsprout, Hoppip
     dialogoIntro: ['Gestisco questa tenuta per la famiglia Torlonia. E difendo il territorio!'],
     dialogoSconfitta: 'Il territorio è tuo.',
     dialogoDopo: ['Donnie ti aspetta alla Villa. Sei pronto per i suoi Pokémon Erba?']
@@ -1347,7 +1347,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-5', classe: 'Botanico', nome: 'Fabio', zona: 'Boschi del Tuscolo',
     lat: 41.7930, lon: 12.7380, premioSoldi: 580,
-    squadra: [{ id: 10, livello: 9 }, { id: 46, livello: 10 }], // Caterpie, Paras
+    squadra: [{ id: 10, livello: 10 }, { id: 46, livello: 11 }], // Caterpie, Paras
     dialogoIntro: ['Catalogo le piante di questi boschi. E i Pokémon che ci vivono!'],
     dialogoSconfitta: 'Nuova voce nel catalogo: ho perso.',
     dialogoDopo: ['Le rovine di Tuscolo sono al centro del bosco. Roba antica.']
@@ -1355,7 +1355,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-6', classe: 'Ranger del parco', nome: 'Saveria', zona: 'Boschi del Tuscolo',
     lat: 41.7940, lon: 12.7390, premioSoldi: 600,
-    squadra: [{ id: 13, livello: 10 }, { id: 285, livello: 10 }], // Weedle, Shroomish
+    squadra: [{ id: 13, livello: 11 }, { id: 285, livello: 11 }], // Weedle, Shroomish
     dialogoIntro: ['Proteggo questo bosco come parte del Parco Regionale. Ogni visitatore viene "testato"!'],
     dialogoSconfitta: 'Il test l\'hai superato.',
     dialogoDopo: ['Rispetta il bosco e il bosco ti rispetta. Vale anche coi Pokémon.']
@@ -1363,7 +1363,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-7', classe: 'Lumacaio', nome: 'Gelsomino', zona: 'Boschi del Tuscolo',
     lat: 41.7950, lon: 12.7370, premioSoldi: 600,
-    squadra: [{ id: 43, livello: 10 }, { id: 13, livello: 11 }], // Oddish, Weedle
+    squadra: [{ id: 43, livello: 11 }, { id: 13, livello: 12 }], // Oddish, Weedle
     dialogoIntro: ['Colleziono lumache e Pokémon lenti ma potenti!'],
     dialogoSconfitta: 'Sono rimasto indietro.',
     dialogoDopo: ['Lento ma determinato, come una lumaca che sale.']
@@ -1371,7 +1371,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-8', classe: 'Studente di storia', nome: 'Agostino', zona: 'Boschi del Tuscolo',
     lat: 41.7960, lon: 12.7360, premioSoldi: 620,
-    squadra: [{ id: 74, livello: 10 }, { id: 10, livello: 11 }], // Geodude, Caterpie
+    squadra: [{ id: 74, livello: 11 }, { id: 10, livello: 12 }], // Geodude, Caterpie
     dialogoIntro: ['Studio le rovine di Tuscolo per la mia tesi. Ogni pietra ha una storia… come questa lotta!'],
     dialogoSconfitta: 'Capitolo difficile.',
     dialogoDopo: ['Il teatro romano è ancora visibile. Tremila anni di storia.']
@@ -1379,7 +1379,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-9', classe: 'Apicoltore', nome: 'Ciro', zona: 'Boschi del Tuscolo',
     lat: 41.7930, lon: 12.7360, premioSoldi: 640,
-    squadra: [{ id: 13, livello: 10 }, { id: 14, livello: 11 }, { id: 10, livello: 11 }], // Weedle, Kakuna, Caterpie
+    squadra: [{ id: 13, livello: 11 }, { id: 14, livello: 12 }, { id: 10, livello: 12 }], // Weedle, Kakuna, Caterpie
     dialogoIntro: ['Le mie api raccolgono il polline in questi boschi. I miei Pokémon Coleottero sono altrettanto laboriosi!'],
     dialogoSconfitta: 'Le api sono tornate senza miele.',
     dialogoDopo: ['Il miele del Tuscolo è speciale. Le erbe antiche lo profumano.']
@@ -1387,7 +1387,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-10', classe: 'Naturalista', nome: 'Palma', zona: 'Boschi del Tuscolo',
     lat: 41.7915, lon: 12.7380, premioSoldi: 640,
-    squadra: [{ id: 285, livello: 11 }, { id: 46, livello: 11 }], // Shroomish, Paras
+    squadra: [{ id: 285, livello: 12 }, { id: 46, livello: 12 }], // Shroomish, Paras
     dialogoIntro: ['Studio l\'ecosistema dei boschi tuscolani da cinque anni. I Pokémon funghi sono i miei preferiti!'],
     dialogoSconfitta: 'L\'equilibrio si è rotto.',
     dialogoDopo: ['I funghi qui crescono enorimi. Merito dei Paras selvatici.']
@@ -1395,7 +1395,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-11', classe: 'Gitante domenicale', nome: 'Ermete', zona: 'Boschi del Tuscolo',
     lat: 41.7910, lon: 12.7345, premioSoldi: 660,
-    squadra: [{ id: 43, livello: 11 }, { id: 161, livello: 11 }], // Oddish, Sentret
+    squadra: [{ id: 43, livello: 12 }, { id: 161, livello: 12 }], // Oddish, Sentret
     dialogoIntro: ['Ogni domenica vengo qui a passeggiare. E ogni domenica sfido chi trovo!'],
     dialogoSconfitta: 'Domenica storta.',
     dialogoDopo: ['Le rovine sono a 10 minuti di cammino. Vai.']
@@ -1403,7 +1403,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-12', classe: 'Cercatore di funghi', nome: 'Oreste', zona: 'Boschi del Tuscolo',
     lat: 41.7925, lon: 12.7340, premioSoldi: 680,
-    squadra: [{ id: 46, livello: 11 }, { id: 285, livello: 12 }], // Paras, Shroomish
+    squadra: [{ id: 46, livello: 12 }, { id: 285, livello: 14 }], // Paras, Shroomish
     dialogoIntro: ['I funghi più rari crescono vicino ai Pokémon. E io li trovo tutti!'],
     dialogoSconfitta: 'Fungo avvelenato.',
     dialogoDopo: ['Sotto le radici di quella quercia c\'è un Paras enorme. Non disturbarla.']
@@ -1411,7 +1411,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-13', classe: 'Arrampicatore di rovine', nome: 'Ezio', zona: 'Boschi del Tuscolo',
     lat: 41.7935, lon: 12.7395, premioSoldi: 680,
-    squadra: [{ id: 74, livello: 11 }, { id: 13, livello: 12 }], // Geodude, Weedle
+    squadra: [{ id: 74, livello: 12 }, { id: 13, livello: 14 }], // Geodude, Weedle
     dialogoIntro: ['Salgo sulle mura del teatro romano ogni giorno. Sono il re di queste rovine!'],
     dialogoSconfitta: 'Sono caduto.',
     dialogoDopo: ['Il teatro romano ha ancora la scena in piedi. Incredibile.']
@@ -1419,7 +1419,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-14', classe: 'Fotografa naturalistica', nome: 'Serafina', zona: 'Boschi del Tuscolo',
     lat: 41.7945, lon: 12.7385, premioSoldi: 700,
-    squadra: [{ id: 10, livello: 12 }, { id: 11, livello: 12 }], // Caterpie, Metapod
+    squadra: [{ id: 10, livello: 14 }, { id: 11, livello: 14 }], // Caterpie, Metapod
     dialogoIntro: ['Fotografo i Pokémon selvatici di questo bosco. E quando non trovo soggetti, sfido gli allenatori!'],
     dialogoSconfitta: 'Foto mossa.',
     dialogoDopo: ['Ho visto un Pokémon verde tra le rovine. Non era un selvatico normale.']
@@ -1428,7 +1428,7 @@ const ALLENATORI = [
     id: 'all-bosco-15', classe: 'Studente universitario', nome: 'Viterbese',
     zona: 'Boschi del Tuscolo',
     lat: 41.7960, lon: 12.7375, premioSoldi: 700,
-    squadra: [{ id: 43, livello: 12 }, { id: 187, livello: 12 }], // Oddish, Hoppip
+    squadra: [{ id: 43, livello: 14 }, { id: 187, livello: 14 }], // Oddish, Hoppip
     dialogoIntro: ['Faccio tesi sulle rovine del Tuscolo. Ho scoperto che alcuni Pokémon vivono nelle rovine stesse!'],
     dialogoSconfitta: 'La tesi si complica.',
     dialogoDopo: ['Le mura del foro romano ospitano famiglie di Geodude. Tremila anni di pace.']
@@ -1436,7 +1436,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-16', classe: 'Guardia del parco', nome: 'Timoteo', zona: 'Boschi del Tuscolo',
     lat: 41.7920, lon: 12.7395, premioSoldi: 720,
-    squadra: [{ id: 74, livello: 11 }, { id: 46, livello: 12 }, { id: 13, livello: 12 }], // Geodude, Paras, Weedle
+    squadra: [{ id: 74, livello: 12 }, { id: 46, livello: 14 }, { id: 13, livello: 14 }], // Geodude, Paras, Weedle
     dialogoIntro: ['Sorvegliate! Questo bosco è protetto. E i Pokémon che vivono qui pure!'],
     dialogoSconfitta: 'Il parco è tuo ora.',
     dialogoDopo: ['Tratta bene i Pokémon selvatici. Sono parte dell\'ecosistema.']
@@ -1444,7 +1444,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-17', classe: 'Avventuriero', nome: 'Brenno', zona: 'Boschi del Tuscolo',
     lat: 41.7905, lon: 12.7355, premioSoldi: 720,
-    squadra: [{ id: 44, livello: 12 }, { id: 11, livello: 12 }], // Gloom, Metapod
+    squadra: [{ id: 44, livello: 14 }, { id: 11, livello: 14 }], // Gloom, Metapod
     dialogoIntro: ['Esploro questi boschi in cerca di segreti. E ogni tanto trovo un allenatore valido!'],
     dialogoSconfitta: 'Il segreto oggi eri tu.',
     dialogoDopo: ['C\'è una radura nascosta tra le rovine. Se la trovi, capisci perché.']
@@ -1452,7 +1452,7 @@ const ALLENATORI = [
   {
     id: 'all-bosco-18', classe: 'Druida', nome: 'Quirino', zona: 'Boschi del Tuscolo',
     lat: 41.7895, lon: 12.7340, premioSoldi: 740,
-    squadra: [{ id: 46, livello: 12 }, { id: 44, livello: 12 }, { id: 285, livello: 12 }], // Paras, Gloom, Shroomish
+    squadra: [{ id: 46, livello: 14 }, { id: 44, livello: 14 }, { id: 285, livello: 14 }], // Paras, Gloom, Shroomish
     dialogoIntro: ['Questi boschi sono sacri. Sono il guardiano delle rovine del Tuscolo. Dovrai superare me!'],
     dialogoSconfitta: 'Le rovine ti riconoscono.',
     dialogoDopo: ['Va\'. Il Tuscolo ha visto i suoi eroi. Forse sei uno di loro.']
@@ -1462,7 +1462,7 @@ const ALLENATORI = [
   {
     id: 'all-gm-1', classe: 'Ciclista', nome: 'Pasquale', zona: 'Via Grottaferrata-Marino',
     lat: 41.7830, lon: 12.6650, premioSoldi: 480,
-    squadra: [{ id: 43, livello: 9 }, { id: 16, livello: 10 }], // Oddish, Pidgey
+    squadra: [{ id: 43, livello: 10 }, { id: 16, livello: 11 }], // Oddish, Pidgey
     dialogoIntro: ['Scendo da Grottaferrata a Marino ogni sera. Velocità e forza!'],
     dialogoSconfitta: 'In discesa si va più veloci.',
     dialogoDopo: ['Marino è in fondo alla discesa. Matilde ti aspetta alla fontana.']
@@ -1470,7 +1470,7 @@ const ALLENATORI = [
   {
     id: 'all-gm-2', classe: 'Agricoltore', nome: 'Egidio', zona: 'Via Grottaferrata-Marino',
     lat: 41.7800, lon: 12.6635, premioSoldi: 500,
-    squadra: [{ id: 69, livello: 10 }, { id: 43, livello: 11 }], // Bellsprout, Oddish
+    squadra: [{ id: 69, livello: 11 }, { id: 43, livello: 12 }], // Bellsprout, Oddish
     dialogoIntro: ['Coltivo i campi tra i due paesi. E alleno i miei Pokémon tra un solco e l\'altro!'],
     dialogoSconfitta: 'Il raccolto va male.',
     dialogoDopo: ['A Marino la fontana versa VINO alla Sagra. Giuro.']
@@ -1478,7 +1478,7 @@ const ALLENATORI = [
   {
     id: 'all-gm-3', classe: 'Camminatore', nome: 'Renata', zona: 'Via Grottaferrata-Marino',
     lat: 41.7770, lon: 12.6618, premioSoldi: 520,
-    squadra: [{ id: 161, livello: 11 }, { id: 187, livello: 11 }], // Sentret, Hoppip
+    squadra: [{ id: 161, livello: 12 }, { id: 187, livello: 12 }], // Sentret, Hoppip
     dialogoIntro: ['Cammino su e giù per questi sentieri tutta la giornata. Le gambe son forti e i Pokémon pure!'],
     dialogoSconfitta: 'Un passo falso.',
     dialogoDopo: ['Il panorama tra i due paesi è bellissimo. Goditi la camminata.']
@@ -1486,7 +1486,7 @@ const ALLENATORI = [
   {
     id: 'all-gm-4', classe: 'Venditore ambulante', nome: 'Carmine', zona: 'Via Grottaferrata-Marino',
     lat: 41.7742, lon: 12.6603, premioSoldi: 540,
-    squadra: [{ id: 70, livello: 12 }, { id: 44, livello: 12 }], // Weepinbell, Gloom
+    squadra: [{ id: 70, livello: 14 }, { id: 44, livello: 14 }], // Weepinbell, Gloom
     dialogoIntro: ['Vendo verdure tra Grottaferrata e Marino. E regalo qualche lotta!'],
     dialogoSconfitta: 'Merce persa.',
     dialogoDopo: ['A Marino si trova di tutto al mercato. E alla fontana si beve gratis.']
@@ -1494,7 +1494,7 @@ const ALLENATORI = [
   {
     id: 'all-gm-5', classe: 'Veterana', nome: 'Amelia', zona: 'Via Grottaferrata-Marino',
     lat: 41.7715, lon: 12.6588, premioSoldi: 560,
-    squadra: [{ id: 44, livello: 13 }, { id: 187, livello: 13 }], // Gloom, Hoppip
+    squadra: [{ id: 44, livello: 15 }, { id: 187, livello: 15 }], // Gloom, Hoppip
     dialogoIntro: ['Alleno da vent\'anni su questa strada. Ogni allenatore che passa è un test!'],
     dialogoSconfitta: 'Il test l\'hai passato.',
     dialogoDopo: ['Marino è a un chilometro. Stai attento all\'Acqua di Matilde.']
@@ -1504,7 +1504,7 @@ const ALLENATORI = [
   {
     id: 'all-marino-4', classe: 'Vendemmiatore', nome: 'Ovidio', zona: 'Vigne di Marino',
     lat: 41.7540, lon: 12.6730, premioSoldi: 560,
-    squadra: [{ id: 69, livello: 8 }, { id: 43, livello: 9 }], // Bellsprout, Oddish
+    squadra: [{ id: 69, livello: 9 }, { id: 43, livello: 10 }], // Bellsprout, Oddish
     dialogoIntro: ['Le vigne di Marino sono le più ricche dei Castelli. E i miei Pokémon pure!'],
     dialogoSconfitta: 'Vendemmia anticipata.',
     dialogoDopo: ['Questa uva finirà alla Sagra. Fontana di vino, capisci?']
@@ -1512,7 +1512,7 @@ const ALLENATORI = [
   {
     id: 'all-marino-5', classe: 'Giardiniera', nome: 'Simonetta', zona: 'Vigne di Marino',
     lat: 41.7520, lon: 12.6750, premioSoldi: 580,
-    squadra: [{ id: 270, livello: 9 }, { id: 43, livello: 9 }], // Lotad, Oddish
+    squadra: [{ id: 270, livello: 10 }, { id: 43, livello: 10 }], // Lotad, Oddish
     dialogoIntro: ['Curo le siepi tra i filari. Tutto deve essere perfetto come il vino!'],
     dialogoSconfitta: 'Una siepe tagliata male.',
     dialogoDopo: ['Il Lotad cresce vicino all\'acqua. Qualcosa di umido sta sotto queste vigne.']
@@ -1520,7 +1520,7 @@ const ALLENATORI = [
   {
     id: 'all-marino-6', classe: 'Trattorista', nome: 'Memmo', zona: 'Vigne di Marino',
     lat: 41.7550, lon: 12.6770, premioSoldi: 580,
-    squadra: [{ id: 188, livello: 10 }, { id: 165, livello: 10 }], // Skiploom, Ledyba
+    squadra: [{ id: 188, livello: 11 }, { id: 165, livello: 11 }], // Skiploom, Ledyba
     dialogoIntro: ['Passo con il trattore e spazzo via gli avversari. Vieni!'],
     dialogoSconfitta: 'Il trattore è andato a vuoto.',
     dialogoDopo: ['Le vigne di Marino producono il vino della Sagra. Assaggialo se ci vai.']
@@ -1530,7 +1530,7 @@ const ALLENATORI = [
   {
     id: 'all-bosch-2', classe: 'Botanica', nome: 'Artemide', zona: 'Boschetto Segreto',
     lat: 41.7840, lon: 12.6760, premioSoldi: 880,
-    squadra: [{ id: 70, livello: 13 }, { id: 188, livello: 13 }], // Weepinbell, Skiploom
+    squadra: [{ id: 70, livello: 15 }, { id: 188, livello: 15 }], // Weepinbell, Skiploom
     dialogoIntro: ['Finalmente qualcuno con la MN Taglio! Ero sola qui da settimane.'],
     dialogoSconfitta: 'Bene! Ci sarà compagnia qui!',
     dialogoDopo: ['Il boschetto cresce indisturbato. I Pokémon qui sono rari.']
@@ -1538,7 +1538,7 @@ const ALLENATORI = [
   {
     id: 'all-bosch-3', classe: 'Avventrice', nome: 'Lavinia', zona: 'Boschetto Segreto',
     lat: 41.7850, lon: 12.6775, premioSoldi: 900,
-    squadra: [{ id: 102, livello: 14 }, { id: 234, livello: 14 }], // Exeggcute, Stantler
+    squadra: [{ id: 102, livello: 16 }, { id: 234, livello: 16 }], // Exeggcute, Stantler
     dialogoIntro: ['Ho sentito che qui ci sono specie rare. E nel frattempo sfido chi trova!'],
     dialogoSconfitta: 'Specie rara: il vincitore.',
     dialogoDopo: ['Ho visto uno Stantler tra le felci. Bellissimo.']
@@ -1546,7 +1546,7 @@ const ALLENATORI = [
   {
     id: 'all-bosch-4', classe: 'Esperto di piante', nome: 'Lamberto', zona: 'Boschetto Segreto',
     lat: 41.7835, lon: 12.6770, premioSoldi: 920,
-    squadra: [{ id: 114, livello: 14 }, { id: 48, livello: 15 }], // Tangela, Venonat
+    squadra: [{ id: 114, livello: 16 }, { id: 48, livello: 17 }], // Tangela, Venonat
     dialogoIntro: ['La vegetazione qui è diversa da tutto il resto. Come i miei Pokémon!'],
     dialogoSconfitta: 'La vegetazione mi ha sorpreso.',
     dialogoDopo: ['Più in fondo c\'è una radura strana. Luci che cambiano colore.']
@@ -1556,7 +1556,7 @@ const ALLENATORI = [
   {
     id: 'all-mmp-1', classe: 'Ciclista', nome: 'Oronzo', zona: 'Via Marino-Monte Porzio',
     lat: 41.7760, lon: 12.6720, premioSoldi: 620,
-    squadra: [{ id: 17, livello: 12 }, { id: 161, livello: 13 }], // Pidgeotto, Sentret
+    squadra: [{ id: 17, livello: 14 }, { id: 161, livello: 15 }], // Pidgeotto, Sentret
     dialogoIntro: ['Salgo verso Monte Porzio in bici ogni mattina. In salita alleno la forza!'],
     dialogoSconfitta: 'In salita si fa più fatica.',
     dialogoDopo: ['Monte Porzio è lassù. Biretta studia le stelle di notte e vince di giorno.']
@@ -1564,7 +1564,7 @@ const ALLENATORI = [
   {
     id: 'all-mmp-2', classe: 'Tecnico del gas', nome: 'Ferrucci', zona: 'Via Marino-Monte Porzio',
     lat: 41.7830, lon: 12.6830, premioSoldi: 660,
-    squadra: [{ id: 81, livello: 14 }, { id: 100, livello: 14 }], // Magnemite, Voltorb
+    squadra: [{ id: 81, livello: 16 }, { id: 100, livello: 16 }], // Magnemite, Voltorb
     dialogoIntro: ['Controllo i contatori lungo questo percorso. E ogni tanto trovo l\'energia giusta per una lotta!'],
     dialogoSconfitta: 'Corrente interrotta.',
     dialogoDopo: ['L\'osservatorio usa molta corrente. Tutta dagli Elettro.']
@@ -1572,7 +1572,7 @@ const ALLENATORI = [
   {
     id: 'all-mmp-3', classe: 'Giovane allenatore', nome: 'Amerigo', zona: 'Via Marino-Monte Porzio',
     lat: 41.7900, lon: 12.6930, premioSoldi: 700,
-    squadra: [{ id: 100, livello: 15 }, { id: 170, livello: 15 }], // Voltorb, Chinchou
+    squadra: [{ id: 100, livello: 17 }, { id: 170, livello: 17 }], // Voltorb, Chinchou
     dialogoIntro: ['Mi alleno verso l\'osservatorio ogni giorno. Biretta mi ha detto: "Prima vinci i percorsi, poi sfida me!"'],
     dialogoSconfitta: 'Esercizio utile.',
     dialogoDopo: ['L\'osservatorio è in vista. Ma Biretta è tosta, preparati bene.']
@@ -1580,7 +1580,7 @@ const ALLENATORI = [
   {
     id: 'all-mmp-4', classe: 'Insegnante', nome: 'Agnese', zona: 'Via Marino-Monte Porzio',
     lat: 41.7990, lon: 12.7000, premioSoldi: 740,
-    squadra: [{ id: 25, livello: 16 }, { id: 81, livello: 16 }], // Pikachu, Magnemite
+    squadra: [{ id: 25, livello: 18 }, { id: 81, livello: 18 }], // Pikachu, Magnemite
     dialogoIntro: ['Insegno scienze al liceo di Monte Porzio. E uso Pokémon Elettro come esempio in classe!'],
     dialogoSconfitta: 'Lezione di umiltà.',
     dialogoDopo: ['A scuola spiego i tipi Elettro. Biretta è la mia ispirazione.']
@@ -1588,7 +1588,7 @@ const ALLENATORI = [
   {
     id: 'all-mmp-5', classe: 'Astrofilo', nome: 'Reginaldo', zona: 'Via Marino-Monte Porzio',
     lat: 41.8070, lon: 12.7095, premioSoldi: 780,
-    squadra: [{ id: 82, livello: 17 }, { id: 311, livello: 17 }], // Magneton, Plusle
+    squadra: [{ id: 82, livello: 19 }, { id: 311, livello: 19 }], // Magneton, Plusle
     dialogoIntro: ['Studio le stelle dal mio terrazzo vicino all\'osservatorio. E studia anche i miei avversari!'],
     dialogoSconfitta: 'Galassia scoperta: la mia sconfitta.',
     dialogoDopo: ['L\'osservatorio INAF è lassù. Biretta lavora là ogni notte.']
@@ -1598,7 +1598,7 @@ const ALLENATORI = [
   {
     id: 'all-mpr-1', classe: 'Geologo', nome: 'Teodosio', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.8110, lon: 12.7160, premioSoldi: 860,
-    squadra: [{ id: 74, livello: 17 }, { id: 95, livello: 18 }], // Geodude, Onix
+    squadra: [{ id: 74, livello: 19 }, { id: 95, livello: 20 }], // Geodude, Onix
     dialogoIntro: ['Studio la geologia del Vulcano Laziale. E ogni campione di roccia mi ha insegnato a combattere!'],
     dialogoSconfitta: 'Faglia imprevista.',
     dialogoDopo: ['Il peperino di questi monti dura millenni. Chiedi alla famiglia di Baso: ci scalano sopra da generazioni.']
@@ -1606,7 +1606,7 @@ const ALLENATORI = [
   {
     id: 'all-mpr-2', classe: 'Escursionista', nome: 'Matilde', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.8030, lon: 12.7140, premioSoldi: 900,
-    squadra: [{ id: 111, livello: 19 }, { id: 74, livello: 19 }], // Rhyhorn, Geodude
+    squadra: [{ id: 111, livello: 21 }, { id: 74, livello: 21 }], // Rhyhorn, Geodude
     dialogoIntro: ['Percorro questo sentiero ogni sabato. È impervio come i miei Pokémon Roccia!'],
     dialogoSconfitta: 'Sentiero troppo ripido.',
     dialogoDopo: ['Rocca di Papa è in vista. Il paese è arroccato sulla roccia, come dice il nome.']
@@ -1614,7 +1614,7 @@ const ALLENATORI = [
   {
     id: 'all-mpr-3', classe: 'Alpinista junior', nome: 'Bartolo', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7950, lon: 12.7130, premioSoldi: 940,
-    squadra: [{ id: 246, livello: 20 }, { id: 75, livello: 20 }], // Larvitar, Graveler
+    squadra: [{ id: 246, livello: 22 }, { id: 75, livello: 22 }], // Larvitar, Graveler
     dialogoIntro: ['Mi alleno per scalare il Monte Cavo. Per ora mi basta scalare questa classifica!'],
     dialogoSconfitta: 'Quota raggiunta: la mia sconfitta.',
     dialogoDopo: ['Il Larvitar un giorno diventerà Tyranitar. Poi rido io.']
@@ -1624,7 +1624,7 @@ const ALLENATORI = [
   {
     id: 'all-vinci-nonno', classe: 'Nonno Vinci', nome: 'Aniceto', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7920, lon: 12.7143, premioSoldi: 960,
-    squadra: [{ id: 55, livello: 24 }, { id: 28, livello: 25 }], // Golduck, Sandslash
+    squadra: [{ id: 55, livello: 26 }, { id: 28, livello: 27 }], // Golduck, Sandslash
     dialogoIntro: ['Sono il capofamiglia Vinci! Nessuno batte la nostra famiglia in battaglia!'],
     dialogoSconfitta: 'La famiglia Vinci si inchina.',
     dialogoDopo: ['Beh. La famiglia ha parlato. Sei degno di sfidare gli altri Vinci!']
@@ -1632,7 +1632,7 @@ const ALLENATORI = [
   {
     id: 'all-vinci-nonna', classe: 'Nonna Vinci', nome: 'Pia', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7910, lon: 12.7135, premioSoldi: 880,
-    squadra: [{ id: 36, livello: 23 }], // Clefable
+    squadra: [{ id: 36, livello: 25 }], // Clefable
     dialogoIntro: ['Faccio i cannelloni meglio di tutti e vinco le lotte meglio di tutti!'],
     dialogoSconfitta: 'Mio nipote aveva ragione. Sei forte.',
     dialogoDopo: ['Sei forte come i cannelloni della nonna. Questo è il massimo dei complimenti.']
@@ -1640,7 +1640,7 @@ const ALLENATORI = [
   {
     id: 'all-vinci-papa', classe: 'Papà Vinci', nome: 'Reginaldo', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7902, lon: 12.7128, premioSoldi: 1020,
-    squadra: [{ id: 59, livello: 26 }, { id: 76, livello: 26 }], // Arcanine, Golem
+    squadra: [{ id: 59, livello: 28 }, { id: 76, livello: 28 }], // Arcanine, Golem
     dialogoIntro: ['Papà Vinci protegge la famiglia! Devi battere me prima degli altri!'],
     dialogoSconfitta: 'Figlio mio, guarda questo ragazzo!',
     dialogoDopo: ['La famiglia Vinci si batteva per il Re di Roma. Oggi ci battiamo per il divertimento.']
@@ -1648,7 +1648,7 @@ const ALLENATORI = [
   {
     id: 'all-vinci-mamma', classe: 'Mamma Vinci', nome: 'Rossana', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7895, lon: 12.7122, premioSoldi: 980,
-    squadra: [{ id: 197, livello: 24 }, { id: 184, livello: 25 }], // Umbreon, Azumarill
+    squadra: [{ id: 197, livello: 26 }, { id: 184, livello: 27 }], // Umbreon, Azumarill
     dialogoIntro: ['Allevo i miei Pokémon come allevo i figli: con amore e disciplina!'],
     dialogoSconfitta: 'Bravo! Vieni a cena. Ho fatto l\'amatriciana.',
     dialogoDopo: ['I figli Vinci sono li. Preparati.']
@@ -1656,7 +1656,7 @@ const ALLENATORI = [
   {
     id: 'all-vinci-figlio', classe: 'Figlio Vinci', nome: 'Romoletto', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7888, lon: 12.7115, premioSoldi: 900,
-    squadra: [{ id: 26, livello: 22 }, { id: 57, livello: 23 }], // Raichu, Primeape
+    squadra: [{ id: 26, livello: 24 }, { id: 57, livello: 25 }], // Raichu, Primeape
     dialogoIntro: ['Sono Romoletto Vinci! Papà dice che sono il più forte della famiglia. Proviamolo!'],
     dialogoSconfitta: 'Papà aveva torto.',
     dialogoDopo: ['Mia sorella è peggio. Attento.']
@@ -1664,7 +1664,7 @@ const ALLENATORI = [
   {
     id: 'all-vinci-figlia', classe: 'Figlia Vinci', nome: 'Romolina', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7882, lon: 12.7108, premioSoldi: 940,
-    squadra: [{ id: 282, livello: 22 }, { id: 59, livello: 24 }], // Gardevoir, Arcanine
+    squadra: [{ id: 282, livello: 24 }, { id: 59, livello: 26 }], // Gardevoir, Arcanine
     dialogoIntro: ['Romolina Vinci, la migliore della famiglia! Non mio fratello: IO!'],
     dialogoSconfitta: 'Ok ok, forse non la migliore.',
     dialogoDopo: ['La famiglia ti ha valutato. Sei approvato. Ora vai a Rocca.']
@@ -1674,7 +1674,7 @@ const ALLENATORI = [
   {
     id: 'all-mpr-4', classe: 'Camionista', nome: 'Ubaldo', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7850, lon: 12.7117, premioSoldi: 980,
-    squadra: [{ id: 95, livello: 21 }, { id: 111, livello: 22 }], // Onix, Rhyhorn
+    squadra: [{ id: 95, livello: 23 }, { id: 111, livello: 24 }], // Onix, Rhyhorn
     dialogoIntro: ['Porto materiali da costruzione su questa strada ogni giorno. E non mi fermo mai!'],
     dialogoSconfitta: 'Stop forzato.',
     dialogoDopo: ['Rocca di Papa è quasi sopra. È un borgo arroccato sulla roccia, letteralmente.']
@@ -1682,7 +1682,7 @@ const ALLENATORI = [
   {
     id: 'all-mpr-5', classe: 'Guardia forestale', nome: 'Settimia', zona: 'Via Monte Porzio-Rocca di Papa',
     lat: 41.7808, lon: 12.7112, premioSoldi: 1020,
-    squadra: [{ id: 22, livello: 22 }, { id: 246, livello: 23 }], // Fearow, Larvitar
+    squadra: [{ id: 22, livello: 24 }, { id: 246, livello: 25 }], // Fearow, Larvitar
     dialogoIntro: ['Sorvegliente questo bosco sul versante del vulcano. Nessuno passa senza il mio controllo!'],
     dialogoSconfitta: 'Il bosco ti appartiene.',
     dialogoDopo: ['Rocca di Papa è a 200 metri. L\'ingresso alla palestra è al centro del borgo.']
@@ -1692,7 +1692,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-4', classe: 'Volcanista', nome: 'Flaminia', zona: 'Grotta del Vulcano',
     lat: 41.7480, lon: 12.7140, premioSoldi: 1100,
-    squadra: [{ id: 218, livello: 19 }, { id: 41, livello: 20 }], // Slugma, Zubat
+    squadra: [{ id: 218, livello: 21 }, { id: 41, livello: 22 }], // Slugma, Zubat
     dialogoIntro: ['Studio le lave solidificate di questi cunicoli. I miei Pokémon di Fuoco li illuminano!'],
     dialogoSconfitta: 'La lava si è raffreddata.',
     dialogoDopo: ['Più in profondità fa caldissimo. Porta acqua.']
@@ -1700,7 +1700,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-5', classe: 'Speleologo jr', nome: 'Fabrizio', zona: 'Grotta del Vulcano',
     lat: 41.7490, lon: 12.7155, premioSoldi: 1140,
-    squadra: [{ id: 74, livello: 20 }, { id: 50, livello: 20 }], // Geodude, Diglett
+    squadra: [{ id: 74, livello: 22 }, { id: 50, livello: 22 }], // Geodude, Diglett
     dialogoIntro: ['Prima grotta da solo! Sono emozionato. E anche un po\' aggressivo.'],
     dialogoSconfitta: 'Esperienza guadagnata.',
     dialogoDopo: ['Non andare oltre il terzo cunicolo da solo. Dico sul serio.']
@@ -1708,7 +1708,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-6', classe: 'Cercatore di cristalli', nome: 'Osvalda', zona: 'Grotta del Vulcano',
     lat: 41.7500, lon: 12.7160, premioSoldi: 1160,
-    squadra: [{ id: 95, livello: 20 }, { id: 75, livello: 21 }], // Onix, Graveler
+    squadra: [{ id: 95, livello: 22 }, { id: 75, livello: 23 }], // Onix, Graveler
     dialogoIntro: ['Cerco cristalli vulcanici in questa grotta. E ogni tanto trovo avversari preziosi!'],
     dialogoSconfitta: 'Trovata la gemma più preziosa: la sconfitta.',
     dialogoDopo: ['I cristalli qui brillano come Electrode. Ma sono più stabili.']
@@ -1716,7 +1716,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-7', classe: 'Tecnico minerario', nome: 'Alvaro', zona: 'Grotta del Vulcano',
     lat: 41.7510, lon: 12.7158, premioSoldi: 1180,
-    squadra: [{ id: 322, livello: 21 }, { id: 218, livello: 22 }], // Numel, Slugma
+    squadra: [{ id: 322, livello: 23 }, { id: 218, livello: 24 }], // Numel, Slugma
     dialogoIntro: ['Cartografo delle gallerie vulcaniche. Ogni curva la conosco a memoria. E ogni avversario pure!'],
     dialogoSconfitta: 'Curva imprevista.',
     dialogoDopo: ['C\'è una camera più in basso dove il calore diventa insopportabile. Vai se hai coraggio.']
@@ -1724,7 +1724,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-8', classe: 'Ingegnere minerario', nome: 'Desiderio', zona: 'Grotta del Vulcano',
     lat: 41.7482, lon: 12.7135, premioSoldi: 1200,
-    squadra: [{ id: 41, livello: 21 }, { id: 74, livello: 22 }, { id: 50, livello: 22 }], // Zubat, Geodude, Diglett
+    squadra: [{ id: 41, livello: 23 }, { id: 74, livello: 24 }, { id: 50, livello: 24 }], // Zubat, Geodude, Diglett
     dialogoIntro: ['Ho costruito le gallerie di accesso. Nessuno conosce questo posto come me!'],
     dialogoSconfitta: 'Struttura portante: te.',
     dialogoDopo: ['Le gallerie più profonde portano a una stanza rossa. Non è il tramonto.']
@@ -1732,7 +1732,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-9', classe: 'Speleologa', nome: 'Eleonora', zona: 'Grotta del Vulcano',
     lat: 41.7475, lon: 12.7128, premioSoldi: 1220,
-    squadra: [{ id: 75, livello: 22 }, { id: 42, livello: 22 }], // Graveler, Golbat
+    squadra: [{ id: 75, livello: 24 }, { id: 42, livello: 24 }], // Graveler, Golbat
     dialogoIntro: ['Ho mappato metà di questa grotta. L\'altra metà mi spaventa ancora. Ma tu no!'],
     dialogoSconfitta: 'Aggiunto alla mappa.',
     dialogoDopo: ['I Golbat qui sono enormi. Qualcosa li ha fatti crescere.']
@@ -1740,7 +1740,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-10', classe: 'Vulcanologo senior', nome: 'Tiberio', zona: 'Grotta del Vulcano',
     lat: 41.7468, lon: 12.7140, premioSoldi: 1260,
-    squadra: [{ id: 323, livello: 23 }, { id: 95, livello: 23 }], // Camerupt, Onix
+    squadra: [{ id: 323, livello: 25 }, { id: 95, livello: 25 }], // Camerupt, Onix
     dialogoIntro: ['Vent\'anni di vulcanologia. Il Vulcano Laziale mi ha riservato ancora sorprese. Come te!'],
     dialogoSconfitta: 'Eruzione imprevedibile.',
     dialogoDopo: ['Il Camerupt è caldo. Letteralmente. Non toccarlo.']
@@ -1748,7 +1748,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-11', classe: 'Minatore esperto', nome: 'Gesualdo', zona: 'Grotta del Vulcano',
     lat: 41.7472, lon: 12.7152, premioSoldi: 1280,
-    squadra: [{ id: 76, livello: 23 }, { id: 75, livello: 24 }], // Golem, Graveler
+    squadra: [{ id: 76, livello: 25 }, { id: 75, livello: 26 }], // Golem, Graveler
     dialogoIntro: ['Cinquant\'anni di piccone. I miei Pokémon Roccia sono vecchi come me e forti il doppio!'],
     dialogoSconfitta: 'Il più vecchio ha imparato qualcosa di nuovo.',
     dialogoDopo: ['La roccia qua in fondo è diversa. Quasi… si muove.']
@@ -1756,7 +1756,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-12', classe: 'Guardiano del nucleo', nome: 'Incendio', zona: 'Grotta del Vulcano',
     lat: 41.7485, lon: 12.7165, premioSoldi: 1300,
-    squadra: [{ id: 323, livello: 24 }, { id: 218, livello: 24 }], // Camerupt, Slugma
+    squadra: [{ id: 323, livello: 26 }, { id: 218, livello: 26 }], // Camerupt, Slugma
     dialogoIntro: ['Il nucleo del vulcano è protetto. Da me. E dai miei Pokémon di Fuoco!'],
     dialogoSconfitta: 'Il nucleo si raffredda.',
     dialogoDopo: ['Laggiù in fondo… sento la terra che respira. Qualcosa dorme là.']
@@ -1764,7 +1764,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-13', classe: 'Ricercatore del calore', nome: 'Fiamma', zona: 'Grotta del Vulcano',
     lat: 41.7498, lon: 12.7168, premioSoldi: 1320,
-    squadra: [{ id: 126, livello: 24 }, { id: 322, livello: 25 }], // Magmar, Numel
+    squadra: [{ id: 126, livello: 26 }, { id: 322, livello: 27 }], // Magmar, Numel
     dialogoIntro: ['Il calore di questa grotta è energia pura. I miei Pokémon lo assorbono!'],
     dialogoSconfitta: 'Energia dispersa.',
     dialogoDopo: ['Il Groudon dorme in fondo. Lo sentono solo i sensitivi.']
@@ -1772,7 +1772,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-14', classe: 'Speleologa veterana', nome: 'Margherita', zona: 'Grotta del Vulcano',
     lat: 41.7505, lon: 12.7162, premioSoldi: 1340,
-    squadra: [{ id: 42, livello: 25 }, { id: 76, livello: 25 }], // Golbat, Golem
+    squadra: [{ id: 42, livello: 27 }, { id: 76, livello: 27 }], // Golbat, Golem
     dialogoIntro: ['Ho esplorato le grotte di tutta Italia. Questa è la più strana e la più bella!'],
     dialogoSconfitta: 'La grotta più bella, anche nella sconfitta.',
     dialogoDopo: ['C\'è un corridoio segnato in rosso sulla mia mappa. Non so cosa c\'è oltre.']
@@ -1780,7 +1780,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-15', classe: 'Piromane evoluto', nome: 'Ardea', zona: 'Grotta del Vulcano',
     lat: 41.7512, lon: 12.7148, premioSoldi: 1360,
-    squadra: [{ id: 219, livello: 25 }, { id: 323, livello: 25 }], // Magcargo, Camerupt
+    squadra: [{ id: 219, livello: 27 }, { id: 323, livello: 27 }], // Magcargo, Camerupt
     dialogoIntro: ['Ah, finalmente qualcuno che arriva fin qui! Ora vediamo se meriti di restare!'],
     dialogoSconfitta: 'Meriti di stare qui. Va\' oltre.',
     dialogoDopo: ['Il bagliore rosso in fondo non è lava. È qualcosa di antico.']
@@ -1788,7 +1788,7 @@ const ALLENATORI = [
   {
     id: 'all-grotta-16', classe: 'Custode delle profondità', nome: 'Vulcano', zona: 'Grotta del Vulcano',
     lat: 41.7495, lon: 12.7142, premioSoldi: 1380,
-    squadra: [{ id: 126, livello: 24 }, { id: 76, livello: 25 }, { id: 219, livello: 25 }], // Magmar, Golem, Magcargo
+    squadra: [{ id: 126, livello: 26 }, { id: 76, livello: 27 }, { id: 219, livello: 27 }], // Magmar, Golem, Magcargo
     dialogoIntro: ['Sei arrivato al centro della grotta. Meraviglia. E terrore. Puoi andare oltre solo se batti me!'],
     dialogoSconfitta: 'Il centro è tuo.',
     dialogoDopo: ['Là in fondo, oltre la lava… la terra trema ogni tanto. Non svegliarlo.']
@@ -1798,7 +1798,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-3', classe: 'Corridore in quota', nome: 'Telesforo', zona: 'Monte Cavo',
     lat: 41.7450, lon: 12.7060, premioSoldi: 2280,
-    squadra: [{ id: 227, livello: 40 }, { id: 22, livello: 41 }], // Skarmory, Fearow
+    squadra: [{ id: 227, livello: 44 }, { id: 22, livello: 45 }], // Skarmory, Fearow
     dialogoIntro: ['Corro in quota ogni mattina. A 949 metri sul mare si respira diverso e si lotta diverso!'],
     dialogoSconfitta: 'Respiro corto.',
     dialogoDopo: ['Lugia vola su queste cime. Se sei fortunato, lo vedi da qui.']
@@ -1806,7 +1806,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-4', classe: 'Pellegrino della Via Sacra', nome: 'Arsenio', zona: 'Monte Cavo',
     lat: 41.7480, lon: 12.7070, premioSoldi: 2340,
-    squadra: [{ id: 76, livello: 41 }, { id: 208, livello: 42 }], // Golem, Steelix
+    squadra: [{ id: 76, livello: 45 }, { id: 208, livello: 46 }], // Golem, Steelix
     dialogoIntro: ['Cammino sulla Via Sacra come i romani. E loro non si fermavano davanti a nessuno!'],
     dialogoSconfitta: 'La Via Sacra ha molte strade.',
     dialogoDopo: ['La Via Sacra portava al tempio di Giove in cima. Ora porta alla Lega.']
@@ -1814,7 +1814,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-5', classe: 'Cacciatore di nuvole', nome: 'Celeste', zona: 'Monte Cavo',
     lat: 41.7510, lon: 12.7080, premioSoldi: 2400,
-    squadra: [{ id: 22, livello: 43 }, { id: 227, livello: 43 }], // Fearow, Skarmory
+    squadra: [{ id: 22, livello: 47 }, { id: 227, livello: 47 }], // Fearow, Skarmory
     dialogoIntro: ['In quota le nuvole le tocchi con mano. E i Pokémon Volante sono nel loro elemento!'],
     dialogoSconfitta: 'Nuvola persa.',
     dialogoDopo: ['Ho visto qualcosa di enorme volare di notte. Non era un Fearow.']
@@ -1822,7 +1822,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-6', classe: 'Escursionista esperto', nome: 'Cosimo', zona: 'Monte Cavo',
     lat: 41.7540, lon: 12.7090, premioSoldi: 2460,
-    squadra: [{ id: 112, livello: 44 }, { id: 22, livello: 44 }], // Rhydon, Fearow
+    squadra: [{ id: 112, livello: 48 }, { id: 22, livello: 48 }], // Rhydon, Fearow
     dialogoIntro: ['Ho percorso ogni sentiero del Monte Cavo. Questo è il più bello e il più difficile!'],
     dialogoSconfitta: 'Un sentiero nuovo.',
     dialogoDopo: ['Dalla cima si vede Roma. E la Lega di Colonna, lontana ma vicina.']
@@ -1830,7 +1830,7 @@ const ALLENATORI = [
   {
     id: 'all-cavo-7', classe: 'Guardiano della cima', nome: 'Dionisio', zona: 'Monte Cavo',
     lat: 41.7560, lon: 12.7010, premioSoldi: 2520,
-    squadra: [{ id: 208, livello: 44 }, { id: 112, livello: 45 }, { id: 227, livello: 45 }], // Steelix, Rhydon, Skarmory
+    squadra: [{ id: 208, livello: 48 }, { id: 112, livello: 49 }, { id: 227, livello: 49 }], // Steelix, Rhydon, Skarmory
     dialogoIntro: ['Presidio la cima del Monte Cavo da anni. Chi vuole passare, lotta!'],
     dialogoSconfitta: 'La cima è tua.',
     dialogoDopo: ['Sei il primo ad arrivare quassù questo mese. Il vento porta notizie strane. Vai a Colonna.']
@@ -1840,7 +1840,7 @@ const ALLENATORI = [
   {
     id: 'all-rpa-1', classe: 'Camminatore di montagna', nome: 'Anacleto', zona: 'Via Rocca-Albano',
     lat: 41.7580, lon: 12.7060, premioSoldi: 1080,
-    squadra: [{ id: 56, livello: 27 }, { id: 74, livello: 28 }], // Mankey, Geodude
+    squadra: [{ id: 56, livello: 29 }, { id: 74, livello: 30 }], // Mankey, Geodude
     dialogoIntro: ['Scendo dalla Rocca verso Albano ogni mattina. E sfido ogni allenatore sulla via!'],
     dialogoSconfitta: 'In discesa sono più veloce.',
     dialogoDopo: ['Albano è in vista. Giorgia e i suoi legionari aspettano.']
@@ -1848,7 +1848,7 @@ const ALLENATORI = [
   {
     id: 'all-rpa-2', classe: 'Mugnaio', nome: 'Terenzio', zona: 'Via Rocca-Albano',
     lat: 41.7530, lon: 12.7000, premioSoldi: 1140,
-    squadra: [{ id: 57, livello: 29 }, { id: 111, livello: 30 }], // Primeape, Rhyhorn
+    squadra: [{ id: 57, livello: 31 }, { id: 111, livello: 32 }], // Primeape, Rhyhorn
     dialogoIntro: ['Macino il grano qui vicino. La forza che ci vuole è la stessa che uso in lotta!'],
     dialogoSconfitta: 'Macinato.',
     dialogoDopo: ['La strada per Albano passa per i Castelli Romani. Bellissima ma impegnativa.']
@@ -1856,7 +1856,7 @@ const ALLENATORI = [
   {
     id: 'all-rpa-3', classe: 'Soldato in congedo', nome: 'Asterio', zona: 'Via Rocca-Albano',
     lat: 41.7480, lon: 12.6940, premioSoldi: 1200,
-    squadra: [{ id: 67, livello: 31 }, { id: 57, livello: 32 }], // Machoke, Primeape
+    squadra: [{ id: 67, livello: 34 }, { id: 57, livello: 35 }], // Machoke, Primeape
     dialogoIntro: ['Ho servito nella Seconda Legione come Giorgia. Ora sono in congedo ma combatto ancora!'],
     dialogoSconfitta: 'Il veterano è battuto.',
     dialogoDopo: ['Giorgia è la degna erede della tradizione legionaria. Rispettala.']
@@ -1864,7 +1864,7 @@ const ALLENATORI = [
   {
     id: 'all-rpa-4', classe: 'Guida storica', nome: 'Leopoldina', zona: 'Via Rocca-Albano',
     lat: 41.7430, lon: 12.6870, premioSoldi: 1260,
-    squadra: [{ id: 297, livello: 33 }, { id: 307, livello: 33 }], // Hariyama, Meditite
+    squadra: [{ id: 297, livello: 36 }, { id: 307, livello: 36 }], // Hariyama, Meditite
     dialogoIntro: ['Porto i turisti ai Castra Albana. E li preparo anche per la palestra!'],
     dialogoSconfitta: 'Tour inaspettato.',
     dialogoDopo: ['I Castra Albana ospitavano diecimila legionari. Giorgia ne ha cinque Pokémon. Abbastanza.']
@@ -1872,7 +1872,7 @@ const ALLENATORI = [
   {
     id: 'all-rpa-5', classe: 'Lottatore', nome: 'Brutus', zona: 'Via Rocca-Albano',
     lat: 41.7380, lon: 12.6800, premioSoldi: 1320,
-    squadra: [{ id: 68, livello: 34 }, { id: 308, livello: 35 }], // Machamp, Medicham
+    squadra: [{ id: 68, livello: 37 }, { id: 308, livello: 38 }], // Machamp, Medicham
     dialogoIntro: ['Bruto è il mio nome. E bruto è il mio stile di lotta. Attento!'],
     dialogoSconfitta: 'Il bruto battuto.',
     dialogoDopo: ['Albano è avanti. Giorgia aspetta. "AVE!", come diciamo noi.']
@@ -1882,7 +1882,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-1', classe: 'Ricercatore', nome: 'Edoardo', zona: 'Lab CoTrAL #1',
     lat: 41.7720, lon: 12.6550, premioSoldi: 960,
-    squadra: [{ id: 81, livello: 22 }, { id: 100, livello: 22 }], // Magnemite, Voltorb
+    squadra: [{ id: 81, livello: 24 }, { id: 100, livello: 24 }], // Magnemite, Voltorb
     dialogoIntro: ['Lavoro in questo laboratorio per il progetto di ricerca. Non sono abituato agli intrusi!'],
     dialogoSconfitta: 'Dati anomali rilevati.',
     dialogoDopo: ['Questo è solo un laboratorio di ricerca. Non c\'è niente da vedere qui.']
@@ -1890,7 +1890,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-2', classe: 'Tecnica', nome: 'Floriana', zona: 'Lab CoTrAL #1',
     lat: 41.7730, lon: 12.6558, premioSoldi: 980,
-    squadra: [{ id: 100, livello: 23 }, { id: 82, livello: 23 }], // Voltorb, Magneton
+    squadra: [{ id: 100, livello: 25 }, { id: 82, livello: 25 }], // Voltorb, Magneton
     dialogoIntro: ['Mantengo in funzione i macchinari del lab. E mantengo lontani gli intrusi!'],
     dialogoSconfitta: 'Macchinario in errore.',
     dialogoDopo: ['Non so cosa faccio qui. Solo che mi pagano bene.']
@@ -1898,7 +1898,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-3', classe: 'Assistente di ricerca', nome: 'Massimiliano', zona: 'Lab CoTrAL #1',
     lat: 41.7740, lon: 12.6558, premioSoldi: 1000,
-    squadra: [{ id: 64, livello: 24 }, { id: 81, livello: 24 }], // Kadabra, Magnemite
+    squadra: [{ id: 64, livello: 26 }, { id: 81, livello: 26 }], // Kadabra, Magnemite
     dialogoIntro: ['Sono l\'assistente del responsabile. Non posso far passare nessuno!'],
     dialogoSconfitta: 'Il responsabile non sarà contento.',
     dialogoDopo: ['Il progetto vero è al piano di sotto. Non ci sono mai sceso.']
@@ -1906,7 +1906,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-4', classe: 'Ingegnere di sistema', nome: 'Cornelio', zona: 'Lab CoTrAL #1',
     lat: 41.7730, lon: 12.6563, premioSoldi: 1020,
-    squadra: [{ id: 101, livello: 24 }, { id: 64, livello: 25 }], // Electrode, Kadabra
+    squadra: [{ id: 101, livello: 26 }, { id: 64, livello: 27 }], // Electrode, Kadabra
     dialogoIntro: ['I sistemi di sicurezza li ho progettati io. Ma non ho previsto te.'],
     dialogoSconfitta: 'Sistema in crash.',
     dialogoDopo: ['C\'è una stanza sigillata qui. La chiave ce l\'ha solo il direttore.']
@@ -1914,7 +1914,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-5', classe: 'Biologa', nome: 'Cristiana', zona: 'Lab CoTrAL #1',
     lat: 41.7720, lon: 12.6568, premioSoldi: 1040,
-    squadra: [{ id: 97, livello: 25 }, { id: 100, livello: 25 }], // Hypno, Voltorb
+    squadra: [{ id: 97, livello: 27 }, { id: 100, livello: 27 }], // Hypno, Voltorb
     dialogoIntro: ['Studio il DNA dei Pokémon. Un lavoro nobile. E intimo. Vattene!'],
     dialogoSconfitta: 'Campione inutilizzabile.',
     dialogoDopo: ['Ho visto dati strani. Sequenze che non tornano. Come se stessero cercando qualcosa di specifico.']
@@ -1922,7 +1922,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-6', classe: 'Guardia notturna', nome: 'Ortensio', zona: 'Lab CoTrAL #1',
     lat: 41.7710, lon: 12.6565, premioSoldi: 1060,
-    squadra: [{ id: 198, livello: 25 }, { id: 197, livello: 25 }], // Murkrow, Umbreon
+    squadra: [{ id: 198, livello: 27 }, { id: 197, livello: 27 }], // Murkrow, Umbreon
     dialogoIntro: ['Faccio la guardia di notte. E di giorno pure. Non dormo mai.'],
     dialogoSconfitta: 'Sonnambulo.',
     dialogoDopo: ['Di notte arrivano dei furgoni. Non hanno logo. Non hanno targa.']
@@ -1930,7 +1930,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-7', classe: 'Chimico', nome: 'Vespasiano', zona: 'Lab CoTrAL #1',
     lat: 41.7735, lon: 12.6555, premioSoldi: 1080,
-    squadra: [{ id: 101, livello: 26 }, { id: 82, livello: 26 }], // Electrode, Magneton
+    squadra: [{ id: 101, livello: 28 }, { id: 82, livello: 28 }], // Electrode, Magneton
     dialogoIntro: ['Analizzo le sostanze estratte dai Pokémon. Lavoro delicatissimo e pericolosissimo!'],
     dialogoSconfitta: 'Reazione inattesa.',
     dialogoDopo: ['Ho sentito che stanno cercando un Pokémon leggendario. Non so quale. Spero sia solo una voce.']
@@ -1938,7 +1938,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-8', classe: 'Ricercatrice senior', nome: 'Brunella', zona: 'Lab CoTrAL #1',
     lat: 41.7725, lon: 12.6555, premioSoldi: 1100,
-    squadra: [{ id: 65, livello: 27 }, { id: 101, livello: 27 }], // Alakazam, Electrode
+    squadra: [{ id: 65, livello: 29 }, { id: 101, livello: 29 }], // Alakazam, Electrode
     dialogoIntro: ['Dieci anni di ricerca qui. Non ho mai perso contro un intruso. Fino a oggi, forse.'],
     dialogoSconfitta: 'Una prima volta per tutto.',
     dialogoDopo: ['Il direttore parla spesso di "acqua" e "terra". Non mi ha mai spiegato cosa intende.']
@@ -1946,7 +1946,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-9', classe: 'Tecnico di laboratorio', nome: 'Patrizio', zona: 'Lab CoTrAL #1',
     lat: 41.7715, lon: 12.6560, premioSoldi: 1120,
-    squadra: [{ id: 64, livello: 27 }, { id: 196, livello: 28 }], // Kadabra, Espeon
+    squadra: [{ id: 64, livello: 29 }, { id: 196, livello: 30 }], // Kadabra, Espeon
     dialogoIntro: ['Lavoro qui da sei mesi. Ancora non capisco cosa produciamo, ma si paga bene!'],
     dialogoSconfitta: 'Cambio di carriera in arrivo.',
     dialogoDopo: ['Ho visto dei dati su "Kyogre" e "Groudon". Sono Pokémon leggendari, vero?']
@@ -1954,7 +1954,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-10', classe: 'Direttore aggiunto', nome: 'Crasso jr', zona: 'Lab CoTrAL #1',
     lat: 41.7705, lon: 12.6555, premioSoldi: 1200,
-    squadra: [{ id: 55, livello: 28 }, { id: 65, livello: 29 }], // Golduck, Alakazam
+    squadra: [{ id: 55, livello: 30 }, { id: 65, livello: 31 }], // Golduck, Alakazam
     dialogoIntro: ['Sono il direttore aggiunto di questo laboratorio. Non sei autorizzato ad essere qui!'],
     dialogoSconfitta: 'Autorizzo il tuo passaggio.',
     dialogoDopo: ['Il progetto vero è altrove. Questo è solo un avamposto. Vai.']
@@ -1962,7 +1962,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-11', classe: 'Guardia armata', nome: 'Sesto', zona: 'Lab CoTrAL #1',
     lat: 41.7722, lon: 12.6545, premioSoldi: 1140,
-    squadra: [{ id: 262, livello: 28 }, { id: 101, livello: 28 }], // Mightyena, Electrode
+    squadra: [{ id: 262, livello: 30 }, { id: 101, livello: 30 }], // Mightyena, Electrode
     dialogoIntro: ['Sono la sicurezza di questo laboratorio. E non sono qui per scherzare!'],
     dialogoSconfitta: 'Sicurezza compromessa.',
     dialogoDopo: ['Non so chi sei o cosa vuoi. Ma gli ordini vengono dall\'alto. E dall\'alto arrivano cose strane.']
@@ -1970,7 +1970,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-12', classe: 'Ricercatore di campo', nome: 'Galeazzo', zona: 'Lab CoTrAL #1',
     lat: 41.7732, lon: 12.6545, premioSoldi: 1160,
-    squadra: [{ id: 55, livello: 29 }, { id: 82, livello: 29 }], // Golduck, Magneton
+    squadra: [{ id: 55, livello: 31 }, { id: 82, livello: 31 }], // Golduck, Magneton
     dialogoIntro: ['Raccolgo campioni sul territorio. E difendo il laboratorio dagli intrusi!'],
     dialogoSconfitta: 'Campione difettoso.',
     dialogoDopo: ['Ho trovato tracce strane vicino al lago. Come se qualcosa si fosse mosso in profondità.']
@@ -1978,7 +1978,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-13', classe: 'Scienziata psicotica', nome: 'Lucrezia', zona: 'Lab CoTrAL #1',
     lat: 41.7742, lon: 12.6550, premioSoldi: 1180,
-    squadra: [{ id: 97, livello: 29 }, { id: 65, livello: 29 }], // Hypno, Alakazam
+    squadra: [{ id: 97, livello: 31 }, { id: 65, livello: 31 }], // Hypno, Alakazam
     dialogoIntro: ['La scienza richiede sacrifici. E io sono disposta a tutto! ANCHE A BUTTARTI FUORI!'],
     dialogoSconfitta: 'Esperimento fallito.',
     dialogoDopo: ['Il progetto è avanzato. Sento vibrazioni sotto i piedi. Non è il trattore.']
@@ -1986,7 +1986,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-14', classe: 'Capo della sicurezza', nome: 'Settimio', zona: 'Lab CoTrAL #1',
     lat: 41.7712, lon: 12.6548, premioSoldi: 1220,
-    squadra: [{ id: 229, livello: 30 }, { id: 262, livello: 30 }], // Houndoom, Mightyena
+    squadra: [{ id: 229, livello: 32 }, { id: 262, livello: 32 }], // Houndoom, Mightyena
     dialogoIntro: ['Ho gestito la sicurezza di tre laboratori. Non ho mai avuto violazioni. FINO A ORA.'],
     dialogoSconfitta: 'Prima violazione in carriera.',
     dialogoDopo: ['Non so cosa cercate qui. Ma se avete trovato qualcosa, scappate prima che arrivi il Comandante.']
@@ -1994,7 +1994,7 @@ const ALLENATORI = [
   {
     id: 'all-lab1-15', classe: 'Responsabile progetto', nome: 'Admin Fulvia', zona: 'Lab CoTrAL #1',
     lat: 41.7700, lon: 12.6550, premioSoldi: 1400,
-    squadra: [{ id: 130, livello: 30 }, { id: 55, livello: 29 }, { id: 65, livello: 30 }], // Gyarados, Golduck, Alakazam
+    squadra: [{ id: 130, livello: 32 }, { id: 55, livello: 31 }, { id: 65, livello: 32 }], // Gyarados, Golduck, Alakazam
     dialogoIntro: ['Io sono Fulvia. L\'acqua è il mio elemento. E questo laboratorio è il mio territorio!'],
     dialogoSconfitta: 'L\'acqua ritratta.',
     dialogoDopo: ['Il Comandante Crasso non sarà contento. Ma noi siamo già un passo avanti. Kyogre ci aspetta.']
@@ -2004,7 +2004,7 @@ const ALLENATORI = [
   {
     id: 'all-aa-1', classe: 'Runner notturno', nome: 'Callisto', zona: 'Via Albano-Ariccia',
     lat: 41.7290, lon: 12.6620, premioSoldi: 1560,
-    squadra: [{ id: 228, livello: 36 }, { id: 261, livello: 37 }], // Houndour, Poochyena
+    squadra: [{ id: 228, livello: 39 }, { id: 261, livello: 41 }], // Houndour, Poochyena
     dialogoIntro: ['Corro di notte su questa strada. Il buio è il mio habitat!'],
     dialogoSconfitta: 'Notte fonda.',
     dialogoDopo: ['Ariccia di sera è magia. Il ponte è inquietante. Ma bellissimo.']
@@ -2012,7 +2012,7 @@ const ALLENATORI = [
   {
     id: 'all-aa-2', classe: 'Custode del Ponte', nome: 'Orfeo', zona: 'Via Albano-Ariccia',
     lat: 41.7260, lon: 12.6640, premioSoldi: 1620,
-    squadra: [{ id: 262, livello: 38 }, { id: 302, livello: 38 }], // Mightyena, Sableye
+    squadra: [{ id: 262, livello: 42 }, { id: 302, livello: 42 }], // Mightyena, Sableye
     dialogoIntro: ['Guardo il Ponte di Ariccia da anni. Di notte non si passa senza lottare!'],
     dialogoSconfitta: 'Il ponte ti appartiene.',
     dialogoDopo: ['Di notte le ombre del ponte sembrano muoversi. Non sono solo effetti visivi.']
@@ -2020,7 +2020,7 @@ const ALLENATORI = [
   {
     id: 'all-aa-3', classe: 'Contrabbandiere', nome: 'Oreste', zona: 'Via Albano-Ariccia',
     lat: 41.7240, lon: 12.6660, premioSoldi: 1680,
-    squadra: [{ id: 215, livello: 39 }, { id: 229, livello: 39 }], // Sneasel, Houndoom
+    squadra: [{ id: 215, livello: 43 }, { id: 229, livello: 43 }], // Sneasel, Houndoom
     dialogoIntro: ['Passo di qui di notte con i miei carichi. E non ti faccio domande se non me le fai!'],
     dialogoSconfitta: 'Carico perso.',
     dialogoDopo: ['Tieni gli occhi aperti sul ponte. Non tutto quello che si vede è reale. E non tutto quello che è reale si vede.']
@@ -2028,7 +2028,7 @@ const ALLENATORI = [
   {
     id: 'all-aa-4', classe: 'Turista avventuroso', nome: 'Franz', zona: 'Via Albano-Ariccia',
     lat: 41.7225, lon: 12.6690, premioSoldi: 1720,
-    squadra: [{ id: 197, livello: 40 }, { id: 261, livello: 40 }], // Umbreon, Poochyena
+    squadra: [{ id: 197, livello: 44 }, { id: 261, livello: 44 }], // Umbreon, Poochyena
     dialogoIntro: ['Ho attraversato i boschi di notte in Germania, in Scozia… ora Ariccia. Magnifico!'],
     dialogoSconfitta: 'La migliore avventura fin qui.',
     dialogoDopo: ['Il ponte monumentale di Ariccia è del 1847. I Pokémon Buio ci abitano da più tempo.']
@@ -2036,7 +2036,7 @@ const ALLENATORI = [
   {
     id: 'all-aa-5', classe: 'Fotografo notturno', nome: 'Corrado', zona: 'Via Albano-Ariccia',
     lat: 41.7215, lon: 12.6710, premioSoldi: 1780,
-    squadra: [{ id: 262, livello: 41 }, { id: 359, livello: 42 }], // Mightyena, Absol
+    squadra: [{ id: 262, livello: 45 }, { id: 359, livello: 46 }], // Mightyena, Absol
     dialogoIntro: ['Fotografo i Pokémon di notte. Sul ponte di Ariccia si vedono cose bellissime e inquietanti!'],
     dialogoSconfitta: 'Scatto perfetto: la mia sconfitta.',
     dialogoDopo: ['Ho fotografato un Absol sul ponte. Poi mi è venuta la rogna per tre giorni. Coincidenza, forse.']
@@ -2046,7 +2046,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-1', classe: 'Tecnico senior', nome: 'Teodoro', zona: 'Lab CoTrAL #2',
     lat: 41.7350, lon: 12.6490, premioSoldi: 1800,
-    squadra: [{ id: 82, livello: 40 }, { id: 101, livello: 41 }], // Magneton, Electrode
+    squadra: [{ id: 82, livello: 44 }, { id: 101, livello: 45 }], // Magneton, Electrode
     dialogoIntro: ['Laboratorio di secondo livello. Sicurezza massima. Devi andartene subito!'],
     dialogoSconfitta: 'Sicurezza perforata.',
     dialogoDopo: ['Non avrei dovuto farti passare. Ma ti sei guadagnato il diritto.']
@@ -2054,7 +2054,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-2', classe: 'Scienziata', nome: 'Lavinia', zona: 'Lab CoTrAL #2',
     lat: 41.7360, lon: 12.6500, premioSoldi: 1840,
-    squadra: [{ id: 65, livello: 41 }, { id: 103, livello: 42 }], // Alakazam, Exeggutor
+    squadra: [{ id: 65, livello: 45 }, { id: 103, livello: 46 }], // Alakazam, Exeggutor
     dialogoIntro: ['Studio i Pokémon psichici per estrarne le capacità genetiche. Vattene prima che ti studii!'],
     dialogoSconfitta: 'Soggetto inatteso.',
     dialogoDopo: ['Il "Progetto 150" non è quello che sembra. È più grande. E più pericoloso.']
@@ -2062,7 +2062,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-3', classe: 'Guardia d\'élite', nome: 'Caio', zona: 'Lab CoTrAL #2',
     lat: 41.7345, lon: 12.6505, premioSoldi: 1880,
-    squadra: [{ id: 229, livello: 42 }, { id: 330, livello: 42 }], // Houndoom, Flygon
+    squadra: [{ id: 229, livello: 46 }, { id: 330, livello: 46 }], // Houndoom, Flygon
     dialogoIntro: ['Guardia d\'élite: i migliori Pokémon, i migliori riflessi, nessuna pietà!'],
     dialogoSconfitta: 'Élite sconfitta.',
     dialogoDopo: ['Non entri nei laboratori profondi. Ma hai già visto troppo.']
@@ -2070,7 +2070,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-4', classe: 'Ricercatore di genetica', nome: 'Publio', zona: 'Lab CoTrAL #2',
     lat: 41.7335, lon: 12.6498, premioSoldi: 1920,
-    squadra: [{ id: 201, livello: 43 }, { id: 65, livello: 43 }], // Unown, Alakazam
+    squadra: [{ id: 201, livello: 47 }, { id: 65, livello: 47 }], // Unown, Alakazam
     dialogoIntro: ['Leggo la sequenza genetica dei Pokémon come un libro. Il tuo parla di potere!'],
     dialogoSconfitta: 'Capitolo inatteso.',
     dialogoDopo: ['Gli Unown custodiscono segreti antichi. Li usiamo per decodificare i geni dei leggendari.']
@@ -2078,7 +2078,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-5', classe: 'Chimico organico', nome: 'Arnoldo', zona: 'Lab CoTrAL #2',
     lat: 41.7340, lon: 12.6510, premioSoldi: 1960,
-    squadra: [{ id: 101, livello: 43 }, { id: 82, livello: 44 }], // Electrode, Magneton
+    squadra: [{ id: 101, livello: 47 }, { id: 82, livello: 48 }], // Electrode, Magneton
     dialogoIntro: ['Sintetizzo sostanze che amplificano i poteri dei Pokémon. Attento: esplodono.'],
     dialogoSconfitta: 'Reazione esplosiva imprevista.',
     dialogoDopo: ['Hai resistito all\'esplosione. Sei più resistente di quanto pensassi.']
@@ -2086,7 +2086,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-6', classe: 'Progettista di laboratorio', nome: 'Tito', zona: 'Lab CoTrAL #2',
     lat: 41.7355, lon: 12.6508, premioSoldi: 2000,
-    squadra: [{ id: 55, livello: 44 }, { id: 120, livello: 45 }], // Golduck, Staryu
+    squadra: [{ id: 55, livello: 48 }, { id: 120, livello: 49 }], // Golduck, Staryu
     dialogoIntro: ['Ho progettato questo laboratorio per essere impenetrabile. E quasi ci sono riuscito!'],
     dialogoSconfitta: 'Un difetto nel progetto.',
     dialogoDopo: ['Sotto questo laboratorio c\'è un\'altra struttura. Non l\'ho progettata io.']
@@ -2094,7 +2094,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-7', classe: 'Neuroscienziata', nome: 'Filomena', zona: 'Lab CoTrAL #2',
     lat: 41.7365, lon: 12.6512, premioSoldi: 2040,
-    squadra: [{ id: 97, livello: 44 }, { id: 199, livello: 45 }], // Hypno, Slowking
+    squadra: [{ id: 97, livello: 48 }, { id: 199, livello: 49 }], // Hypno, Slowking
     dialogoIntro: ['Studio i pattern cerebrali dei Pokémon Psico per replicarli. La mente è il confine!'],
     dialogoSconfitta: 'Pattern anomalo rilevato: te.',
     dialogoDopo: ['Il "soggetto 150" ha un pattern che non riusciamo a replicare. Come se fosse… impossibile.']
@@ -2102,7 +2102,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-8', classe: 'Soldato CoTrAL', nome: 'Aculeo', zona: 'Lab CoTrAL #2',
     lat: 41.7328, lon: 12.6502, premioSoldi: 2080,
-    squadra: [{ id: 262, livello: 45 }, { id: 359, livello: 45 }], // Mightyena, Absol
+    squadra: [{ id: 262, livello: 49 }, { id: 359, livello: 49 }], // Mightyena, Absol
     dialogoIntro: ['Il Team CoTrAL protegge il futuro. E il futuro non include te!'],
     dialogoSconfitta: 'Il futuro è incerto.',
     dialogoDopo: ['Siamo una cooperativa di trasporti. Fermamente. Non fare domande.']
@@ -2110,7 +2110,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-9', classe: 'Ingegnere genetica', nome: 'Servilia', zona: 'Lab CoTrAL #2',
     lat: 41.7372, lon: 12.6495, premioSoldi: 2120,
-    squadra: [{ id: 103, livello: 46 }, { id: 65, livello: 46 }], // Exeggutor, Alakazam
+    squadra: [{ id: 103, livello: 50 }, { id: 65, livello: 50 }], // Exeggutor, Alakazam
     dialogoIntro: ['Modifico la sequenza genetica dei Pokémon per potenziarli. E potenzio anche la mia lotta!'],
     dialogoSconfitta: 'Sequenza modificata dalla sconfitta.',
     dialogoDopo: ['Il "Progetto 150" usa DNA di un Pokémon… non so quale. Ma so che è leggendario.']
@@ -2118,7 +2118,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-10', classe: 'Supervisore di reparto', nome: 'Marcello', zona: 'Lab CoTrAL #2',
     lat: 41.7338, lon: 12.6512, premioSoldi: 2160,
-    squadra: [{ id: 310, livello: 46 }, { id: 101, livello: 47 }], // Manectric, Electrode
+    squadra: [{ id: 310, livello: 50 }, { id: 101, livello: 51 }], // Manectric, Electrode
     dialogoIntro: ['Supervisionò tre reparti simultaneamente. E combatto su tre fronti!'],
     dialogoSconfitta: 'Un fronte ceduto.',
     dialogoDopo: ['I reparti profondi sono blindati. Solo i vertici entrano. Il direttore non vedo da settimane.']
@@ -2126,7 +2126,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-11', classe: 'Veterana del progetto', nome: 'Violante', zona: 'Lab CoTrAL #2',
     lat: 41.7362, lon: 12.6500, premioSoldi: 2200,
-    squadra: [{ id: 229, livello: 47 }, { id: 55, livello: 47 }], // Houndoom, Golduck
+    squadra: [{ id: 229, livello: 51 }, { id: 55, livello: 51 }], // Houndoom, Golduck
     dialogoIntro: ['Lavoro al Progetto 150 dall\'inizio. Ho visto cose che non posso raccontare. Ma posso lottare!'],
     dialogoSconfitta: 'Una cosa in più che non posso raccontare.',
     dialogoDopo: ['Il soggetto al piano più basso è… cambiato. Non risponde più agli ordini. Scappate.']
@@ -2134,7 +2134,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-12', classe: 'Tecnico di sicurezza', nome: 'Brennio', zona: 'Lab CoTrAL #2',
     lat: 41.7330, lon: 12.6506, premioSoldi: 2240,
-    squadra: [{ id: 302, livello: 47 }, { id: 262, livello: 48 }], // Sableye, Mightyena
+    squadra: [{ id: 302, livello: 51 }, { id: 262, livello: 52 }], // Sableye, Mightyena
     dialogoIntro: ['Sistemi di sicurezza al massimo. Non si passa!'],
     dialogoSconfitta: 'Override del sistema.',
     dialogoDopo: ['Sei il primo a sfondare la sicurezza. Forse sei abbastanza forte per capire cosa c\'è là in fondo.']
@@ -2142,7 +2142,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-13', classe: 'Dottoressa', nome: 'Sempronia', zona: 'Lab CoTrAL #2',
     lat: 41.7370, lon: 12.6504, premioSoldi: 2280,
-    squadra: [{ id: 65, livello: 48 }, { id: 103, livello: 48 }], // Alakazam, Exeggutor
+    squadra: [{ id: 65, livello: 52 }, { id: 103, livello: 52 }], // Alakazam, Exeggutor
     dialogoIntro: ['Dottorata in biologia dei Pokémon Psico. Il mio curriculum vale più della tua avventura!'],
     dialogoSconfitta: 'Il curriculum si aggiorna.',
     dialogoDopo: ['Ho estratto DNA da un Pokémon che non esiste in natura. Il Progetto 150 è avanzato troppo.']
@@ -2150,7 +2150,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-14', classe: 'Admin Tarcisio', nome: 'Tarcisio', zona: 'Lab CoTrAL #2',
     lat: 41.7320, lon: 12.6498, premioSoldi: 2400,
-    squadra: [{ id: 383, livello: 49 }, { id: 323, livello: 48 }, { id: 76, livello: 48 }], // Groudon, Camerupt, Golem
+    squadra: [{ id: 383, livello: 53 }, { id: 323, livello: 52 }, { id: 76, livello: 52 }], // Groudon, Camerupt, Golem
     dialogoIntro: ['Io sono Tarcisio, Admin del Team GdF! La terra è il mio potere! NON PUOI VINCERE!'],
     dialogoSconfitta: 'La terra cede.',
     dialogoDopo: ['Crasso… Crasso non si aspettava di essere fermato. Troverai le Sfere. Vai.']
@@ -2158,7 +2158,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-15', classe: 'Comandante GdF', nome: 'Crasso', zona: 'Lab CoTrAL #2',
     lat: 41.7315, lon: 12.6494, premioSoldi: 2800,
-    squadra: [{ id: 130, livello: 50 }, { id: 383, livello: 50 }, { id: 65, livello: 49 }], // Gyarados, Groudon, Alakazam
+    squadra: [{ id: 130, livello: 54 }, { id: 383, livello: 54 }, { id: 65, livello: 53 }], // Gyarados, Groudon, Alakazam
     dialogoIntro: [
       'Comandante Crasso del Team GdF. Kyogre e Groudon risponderanno a ME.',
       'Ho le Sfere di Nemi. Ho i laboratori. Ho gli Admin. Tu cosa hai?',
@@ -2179,7 +2179,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-16', classe: 'Guardia residua', nome: 'Terzo', zona: 'Lab CoTrAL #2',
     lat: 41.7342, lon: 12.6518, premioSoldi: 2000,
-    squadra: [{ id: 229, livello: 48 }, { id: 262, livello: 48 }], // Houndoom, Mightyena
+    squadra: [{ id: 229, livello: 52 }, { id: 262, livello: 52 }], // Houndoom, Mightyena
     dialogoIntro: ['Anche se il Comandante è caduto, io resto al mio posto!'],
     dialogoSconfitta: 'La fedeltà ha un limite.',
     dialogoDopo: ['Il Lab è sgomberato. Ma il vero pericolo era altrove. E forse è ancora là.']
@@ -2187,7 +2187,7 @@ const ALLENATORI = [
   {
     id: 'all-lab2-17', classe: 'Agente GdF', nome: 'Quarto', zona: 'Lab CoTrAL #2',
     lat: 41.7335, lon: 12.6520, premioSoldi: 2100,
-    squadra: [{ id: 310, livello: 47 }, { id: 229, livello: 48 }], // Manectric, Houndoom
+    squadra: [{ id: 310, livello: 51 }, { id: 229, livello: 52 }], // Manectric, Houndoom
     dialogoIntro: ['I resti del Team GdF non si arrendono facilmente!'],
     dialogoSconfitta: 'Resa.',
     dialogoDopo: ['Il GdF è finito. Ma c\'è un\'altra organizzazione nell\'ombra. Si chiama CoTrAL.']
@@ -2197,7 +2197,7 @@ const ALLENATORI = [
   {
     id: 'all-neve-1', classe: 'Alpinista invernale', nome: 'Gelindo', zona: 'Sentiero Innevato',
     lat: 41.7470, lon: 12.7120, premioSoldi: 1800,
-    squadra: [{ id: 86, livello: 36 }, { id: 220, livello: 37 }], // Seel, Swinub
+    squadra: [{ id: 86, livello: 39 }, { id: 220, livello: 41 }], // Seel, Swinub
     dialogoIntro: ['Scala quassù in inverno fa un freddo da morire. I miei Pokémon di Ghiaccio si sentono a casa!'],
     dialogoSconfitta: 'Freddo pungente.',
     dialogoDopo: ['Più su fa ancora più freddo. Porta un cappotto.']
@@ -2205,7 +2205,7 @@ const ALLENATORI = [
   {
     id: 'all-neve-2', classe: 'Sciatore', nome: 'Olimpia', zona: 'Sentiero Innevato',
     lat: 41.7480, lon: 12.7135, premioSoldi: 1860,
-    squadra: [{ id: 87, livello: 38 }, { id: 124, livello: 38 }], // Dewgong, Jynx
+    squadra: [{ id: 87, livello: 42 }, { id: 124, livello: 42 }], // Dewgong, Jynx
     dialogoIntro: ['Scio su questi pendii d\'estate! Con i Pokémon Ghiaccio, naturalmente.'],
     dialogoSconfitta: 'Fuoripista.',
     dialogoDopo: ['Jynx porta il gelo. E il gelo porta Articuno, dice la leggenda.']
@@ -2213,7 +2213,7 @@ const ALLENATORI = [
   {
     id: 'all-neve-3', classe: 'Ricercatore glaciale', nome: 'Oreste', zona: 'Sentiero Innevato',
     lat: 41.7490, lon: 12.7148, premioSoldi: 1940,
-    squadra: [{ id: 215, livello: 39 }, { id: 87, livello: 40 }], // Sneasel, Dewgong
+    squadra: [{ id: 215, livello: 43 }, { id: 87, livello: 44 }], // Sneasel, Dewgong
     dialogoIntro: ['Studio i ghiacciai del Maschio delle Faete. Incredibile trovarne uno in Lazio!'],
     dialogoSconfitta: 'Campione scivolato.',
     dialogoDopo: ['Il gelo qui è artificiale. Come se qualcosa di potente lo generasse.']
@@ -2221,7 +2221,7 @@ const ALLENATORI = [
   {
     id: 'all-neve-4', classe: 'Guida montana', nome: 'Annibale', zona: 'Sentiero Innevato',
     lat: 41.7505, lon: 12.7155, premioSoldi: 2020,
-    squadra: [{ id: 220, livello: 40 }, { id: 215, livello: 41 }], // Swinub, Sneasel
+    squadra: [{ id: 220, livello: 44 }, { id: 215, livello: 45 }], // Swinub, Sneasel
     dialogoIntro: ['Porto le escursioni in quota. E chiunque supera il passo, lotta con me!'],
     dialogoSconfitta: 'Il passo è aperto.',
     dialogoDopo: ['In cima il cielo è cristallino. E di notte si sente un vento che non sembra naturale.']
@@ -2229,7 +2229,7 @@ const ALLENATORI = [
   {
     id: 'all-neve-5', classe: 'Esploratore polare', nome: 'Sigfrido', zona: 'Sentiero Innevato',
     lat: 41.7520, lon: 12.7158, premioSoldi: 2120,
-    squadra: [{ id: 225, livello: 41 }, { id: 87, livello: 42 }], // Delibird, Dewgong
+    squadra: [{ id: 225, livello: 45 }, { id: 87, livello: 46 }], // Delibird, Dewgong
     dialogoIntro: ['Ho esplorato l\'Antartide. Questo è troppo piccolo per me. Ma i Pokémon sono forti!'],
     dialogoSconfitta: 'Piccolo ma potente.',
     dialogoDopo: ['Lassù in cima vive qualcosa di antico. Porta una Poké Ball di Alta qualità.']
@@ -2237,7 +2237,7 @@ const ALLENATORI = [
   {
     id: 'all-neve-6', classe: 'Custode del gelo', nome: 'Isolde', zona: 'Sentiero Innevato',
     lat: 41.7535, lon: 12.7165, premioSoldi: 2260,
-    squadra: [{ id: 124, livello: 42 }, { id: 225, livello: 43 }, { id: 86, livello: 43 }], // Jynx, Delibird, Seel
+    squadra: [{ id: 124, livello: 46 }, { id: 225, livello: 47 }, { id: 86, livello: 47 }], // Jynx, Delibird, Seel
     dialogoIntro: ['Custodisco questo sentiero innevato. Chi vuole raggiungere la cima, supera me!'],
     dialogoSconfitta: 'Il gelo ti appartiene.',
     dialogoDopo: ['Articuno vive in cima. Non disturbarla se non sei pronto. E non portare Pokémon di Fuoco: è scortese.']
@@ -2247,7 +2247,7 @@ const ALLENATORI = [
   {
     id: 'gdf-grunt-1', classe: 'Agente GdF', nome: 'Verdi', zona: 'Sentiero verso Nemi',
     lat: 41.7238, lon: 12.7074, premioSoldi: 1200,
-    squadra: [{ id: 130, livello: 24 }, { id: 60, livello: 23 }], // Gyarados, Poliwag
+    squadra: [{ id: 130, livello: 26 }, { id: 60, livello: 25 }], // Gyarados, Poliwag
     dialogoIntro: [
       'Alto là! Zona di sicurezza del Team GdF!',
       'Le Sfere sono in mani sicure. Muoviti.',
@@ -2258,7 +2258,7 @@ const ALLENATORI = [
   {
     id: 'gdf-grunt-2', classe: 'Agente GdF', nome: 'Rossi', zona: 'Nei pressi del Lago di Nemi',
     lat: 41.7180, lon: 12.7150, premioSoldi: 1240,
-    squadra: [{ id: 55, livello: 25 }, { id: 271, livello: 24 }], // Golduck, Lombre
+    squadra: [{ id: 55, livello: 27 }, { id: 271, livello: 26 }], // Golduck, Lombre
     dialogoIntro: [
       'Il Lago di Nemi è proprietà del Team GdF!',
       'Le Sfere che stavano nel Museo sono al sicuro con noi.',
@@ -2269,7 +2269,7 @@ const ALLENATORI = [
   {
     id: 'gdf-grunt-3', classe: 'Operativa GdF', nome: 'Bianchi', zona: 'Campagna verso Marino',
     lat: 41.7456, lon: 12.6784, premioSoldi: 1280,
-    squadra: [{ id: 55, livello: 26 }, { id: 61, livello: 27 }], // Golduck, Poliwhirl
+    squadra: [{ id: 55, livello: 28 }, { id: 61, livello: 29 }], // Golduck, Poliwhirl
     dialogoIntro: [
       'L\'Admin Fulvia mi ha ordinato di presidiare questo percorso.',
       'Nessuno entra al laboratorio senza passare per me!',
@@ -2280,7 +2280,7 @@ const ALLENATORI = [
   {
     id: 'gdf-grunt-4', classe: 'Agente GdF', nome: 'Neri', zona: 'Strada Albano-Lab',
     lat: 41.7400, lon: 12.6620, premioSoldi: 1560,
-    squadra: [{ id: 130, livello: 34 }, { id: 95, livello: 35 }], // Gyarados, Onix
+    squadra: [{ id: 130, livello: 37 }, { id: 95, livello: 38 }], // Gyarados, Onix
     dialogoIntro: [
       'L\'Admin Tarcisio ha detto di non far passare nessuno!',
       'Le Sfere vengono attivate tra poco. Kyogre e Groudon si sveglieranno.',
@@ -2291,7 +2291,7 @@ const ALLENATORI = [
   {
     id: 'gdf-grunt-5', classe: 'Cecchino GdF', nome: 'Marino', zona: 'Avamposto GdF — Genzano',
     lat: 41.7068, lon: 12.6930, premioSoldi: 1800,
-    squadra: [{ id: 229, livello: 38 }, { id: 197, livello: 38 }], // Houndoom, Umbreon
+    squadra: [{ id: 229, livello: 42 }, { id: 197, livello: 42 }], // Houndoom, Umbreon
     dialogoIntro: [
       'Il Comandante Crasso ha stabilito un avamposto qui a Genzano.',
       'Il piano meteo è quasi completo. Tu non puoi fermarlo!',
@@ -2304,7 +2304,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-1', classe: 'Guardia d\'élite', nome: 'Manlio', zona: 'Via Vittoria',
     lat: 41.7962, lon: 12.7558, premioSoldi: 5500,
-    squadra: [{ id: 93, livello: 55 }, { id: 94, livello: 55 }], // Haunter, Gengar
+    squadra: [{ id: 93, livello: 58 }, { id: 94, livello: 58 }], // Haunter, Gengar
     dialogoIntro: ['Chi entra nella Via Vittoria sfida il limite. Io sono quel limite.'],
     dialogoSconfitta: 'Il limite è stato superato.',
     dialogoDopo: ['Vai avanti. Gli altri ti aspettano.'],
@@ -2312,7 +2312,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-2', classe: 'Speleologo esperto', nome: 'Calepodio', zona: 'Via Vittoria',
     lat: 41.7977, lon: 12.7572, premioSoldi: 5600,
-    squadra: [{ id: 208, livello: 56 }, { id: 42, livello: 55 }, { id: 75, livello: 55 }], // Steelix, Golbat, Graveler
+    squadra: [{ id: 208, livello: 58 }, { id: 42, livello: 58 }, { id: 75, livello: 58 }], // Steelix, Golbat, Graveler
     dialogoIntro: ['Ho mappato ogni galleria di questa Via. E ogni avversario che ci è entrato.'],
     dialogoSconfitta: 'Punto cieco sulla mappa.',
     dialogoDopo: ['La Via si restringe più avanti. Occhio alla testa.'],
@@ -2320,7 +2320,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-3', classe: 'Guerriera', nome: 'Claudia', zona: 'Via Vittoria',
     lat: 41.7990, lon: 12.7585, premioSoldi: 5700,
-    squadra: [{ id: 68, livello: 56 }, { id: 76, livello: 56 }], // Machamp, Golem
+    squadra: [{ id: 68, livello: 58 }, { id: 76, livello: 58 }], // Machamp, Golem
     dialogoIntro: ['Ho sconfitto chiunque abbia provato a passare. Tu sei il prossimo.'],
     dialogoSconfitta: 'Forza riconosciuta.',
     dialogoDopo: ['La forza bruta non basta qui. Ma la tua è qualcosa di più.'],
@@ -2328,7 +2328,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-4', classe: 'Ranger della Via', nome: 'Vipsania', zona: 'Via Vittoria',
     lat: 41.8000, lon: 12.7600, premioSoldi: 5800,
-    squadra: [{ id: 59, livello: 57 }, { id: 78, livello: 56 }], // Arcanine, Rapidash
+    squadra: [{ id: 59, livello: 59 }, { id: 78, livello: 58 }], // Arcanine, Rapidash
     dialogoIntro: ['Pattuglio questa Via da anni. Conosco ogni curva e ogni pericolo.'],
     dialogoSconfitta: 'Pattuglia fallita.',
     dialogoDopo: ['Troverai Golbat enormi più avanti. Portati gli Antidoti.'],
@@ -2336,7 +2336,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-5', classe: 'Tecnico del vuoto', nome: 'Orazio', zona: 'Via Vittoria',
     lat: 41.8010, lon: 12.7612, premioSoldi: 5900,
-    squadra: [{ id: 121, livello: 57 }, { id: 101, livello: 56 }, { id: 82, livello: 56 }], // Starmie, Electrode, Magneton
+    squadra: [{ id: 121, livello: 59 }, { id: 101, livello: 58 }, { id: 82, livello: 58 }], // Starmie, Electrode, Magneton
     dialogoIntro: ['Energia elettrica e acqua: i miei elementi. In questa pietraia li amplifico.'],
     dialogoSconfitta: 'Cortocircuito.',
     dialogoDopo: ['Le pareti della Via sono conduttive. Forse è per questo che la pioggia qui dà i brividi.'],
@@ -2344,7 +2344,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-6', classe: 'Maga dei cristalli', nome: 'Elfrida', zona: 'Via Vittoria',
     lat: 41.8022, lon: 12.7622, premioSoldi: 6000,
-    squadra: [{ id: 65, livello: 57 }, { id: 282, livello: 57 }], // Alakazam, Gardevoir
+    squadra: [{ id: 65, livello: 59 }, { id: 282, livello: 59 }], // Alakazam, Gardevoir
     dialogoIntro: ['In questi cunicoli la mente vaga. La mia è invece ferma come l\'acciaio.'],
     dialogoSconfitta: 'Cristallo infranto.',
     dialogoDopo: ['Una mente limpida è l\'arma migliore contro la Lega.'],
@@ -2352,7 +2352,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-7', classe: 'Lottatore veterano', nome: 'Trasimeno', zona: 'Via Vittoria',
     lat: 41.8032, lon: 12.7636, premioSoldi: 6100,
-    squadra: [{ id: 68, livello: 58 }, { id: 76, livello: 57 }, { id: 130, livello: 57 }], // Machamp, Golem, Gyarados
+    squadra: [{ id: 68, livello: 59 }, { id: 76, livello: 59 }, { id: 130, livello: 59 }], // Machamp, Golem, Gyarados
     dialogoIntro: ['Trent\'anni di lotta. Non ho ancora incontrato nessuno in grado di battermi.'],
     dialogoSconfitta: 'Prima volta. Me lo ricorderò.',
     dialogoDopo: ['Sei il primo. Meriti di arrivare in fondo.'],
@@ -2360,7 +2360,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-8', classe: 'Dominatore', nome: 'Cesare', zona: 'Via Vittoria',
     lat: 41.8015, lon: 12.7648, premioSoldi: 6200,
-    squadra: [{ id: 248, livello: 58 }, { id: 59, livello: 58 }], // Tyranitar, Arcanine
+    squadra: [{ id: 248, livello: 59 }, { id: 59, livello: 59 }], // Tyranitar, Arcanine
     dialogoIntro: ['Veni, vidi, vici — ma non con te. Questa volta devo davvero combattere.'],
     dialogoSconfitta: 'Vici — tu.',
     dialogoDopo: ['I Superquattro ti faranno a pezzi se non sei concentrato. Io li ho visti.'],
@@ -2368,7 +2368,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-9', classe: 'Campionessa regionale', nome: 'Galla', zona: 'Via Vittoria',
     lat: 41.8002, lon: 12.7642, premioSoldi: 6300,
-    squadra: [{ id: 149, livello: 58 }, { id: 121, livello: 59 }, { id: 101, livello: 58 }], // Dragonite, Starmie, Electrode
+    squadra: [{ id: 149, livello: 59 }, { id: 121, livello: 60 }, { id: 101, livello: 59 }], // Dragonite, Starmie, Electrode
     dialogoIntro: ['Sono la campionessa in carica dei Castelli del Nord. Qui nella Via decido chi merita di andare oltre.'],
     dialogoSconfitta: 'Decido: tu meriti.',
     dialogoDopo: ['Tieni squadra curata. La Lega non dà respiri.'],
@@ -2376,7 +2376,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-10', classe: 'Veterano dei Castelli', nome: 'Romolo', zona: 'Via Vittoria',
     lat: 41.7988, lon: 12.7630, premioSoldi: 6400,
-    squadra: [{ id: 112, livello: 59 }, { id: 59, livello: 59 }, { id: 130, livello: 59 }], // Rhydon, Arcanine, Gyarados
+    squadra: [{ id: 112, livello: 60 }, { id: 59, livello: 60 }, { id: 130, livello: 60 }], // Rhydon, Arcanine, Gyarados
     dialogoIntro: ['Mio nonno ha costruito parte di questa Via. Io la difendo. Tu devi guadagnartela.'],
     dialogoSconfitta: 'Il lascito si trasferisce.',
     dialogoDopo: ['La Lega di Colonna è stata fondata sessant\'anni fa. Non è mai stata battuta da qualcuno solo.'],
@@ -2384,7 +2384,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-11', classe: 'Mago del tempo', nome: 'Ortensia', zona: 'Via Vittoria',
     lat: 41.7970, lon: 12.7618, premioSoldi: 6500,
-    squadra: [{ id: 94, livello: 59 }, { id: 65, livello: 59 }, { id: 121, livello: 59 }], // Gengar, Alakazam, Starmie
+    squadra: [{ id: 94, livello: 60 }, { id: 65, livello: 60 }, { id: 121, livello: 60 }], // Gengar, Alakazam, Starmie
     dialogoIntro: ['In questa Via il tempo scorre diverso. Ho aspettato un avversario come te per anni.'],
     dialogoSconfitta: 'Il tempo era dalla tua parte oggi.',
     dialogoDopo: ['L\'uscita è in fondo. E poi... Colonna.'],
@@ -2392,7 +2392,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-12', classe: 'Campionessa dell\'arena', nome: 'Valeria', zona: 'Via Vittoria',
     lat: 41.7955, lon: 12.7608, premioSoldi: 6600,
-    squadra: [{ id: 149, livello: 60 }, { id: 68, livello: 59 }, { id: 128, livello: 59 }], // Dragonite, Machamp, Tauros
+    squadra: [{ id: 149, livello: 60 }, { id: 68, livello: 60 }, { id: 128, livello: 60 }], // Dragonite, Machamp, Tauros
     dialogoIntro: ['Ho vinto trecento incontri consecutivi nell\'arena. Qui è il trecentounesiomo.'],
     dialogoSconfitta: 'Trecentouno sconfitte. Perfetto.',
     dialogoDopo: ['Dragonite è il più forte che abbia mai allenato. Il tuo rivale ne ha uno pure lui.'],
@@ -2400,7 +2400,7 @@ const ALLENATORI = [
   {
     id: 'all-vv-13', classe: 'Duellante', nome: 'Lucrezio', zona: 'Via Vittoria',
     lat: 41.7972, lon: 12.7636, premioSoldi: 6700,
-    squadra: [{ id: 76, livello: 59 }, { id: 130, livello: 60 }, { id: 59, livello: 59 }], // Golem, Gyarados, Arcanine
+    squadra: [{ id: 76, livello: 60 }, { id: 130, livello: 60 }, { id: 59, livello: 60 }], // Golem, Gyarados, Arcanine
     dialogoIntro: ['Il duello è la forma più alta di rispetto. Iniziamo.'],
     dialogoSconfitta: 'Rispetto massimo.',
     dialogoDopo: ['Non c\'è più niente che ti fermi, ormai.'],
@@ -2431,7 +2431,7 @@ const ALLENATORI = [
   {
     id: 'cotral-ariccia-1', classe: 'Agente CoTrAL', nome: 'Flavia', zona: 'Campagna Ariccia-Genzano',
     lat: 41.7212, lon: 12.6620, premioSoldi: 2400,
-    squadra: [{ id: 229, livello: 50 }, { id: 262, livello: 51 }],
+    squadra: [{ id: 229, livello: 54 }, { id: 262, livello: 55 }],
     dialogoIntro: ['La Sagra della Porchetta è la copertura perfetta per le nostre operazioni. Non intralciare!'],
     dialogoSconfitta: 'Il piano è compromesso!',
     dialogoDopo: ['Maledetto. Ma siamo in tanti. Vedrai.']
@@ -2439,7 +2439,7 @@ const ALLENATORI = [
   {
     id: 'cotral-ariccia-2', classe: 'Agente CoTrAL', nome: 'Brenno', zona: 'Campagna Ariccia-Genzano',
     lat: 41.7225, lon: 12.6698, premioSoldi: 2440,
-    squadra: [{ id: 197, livello: 51 }, { id: 302, livello: 51 }],
+    squadra: [{ id: 197, livello: 55 }, { id: 302, livello: 55 }],
     dialogoIntro: ['Il Ponte di Ariccia è il nostro punto di controllo. Non andare oltre!'],
     dialogoSconfitta: 'Il ponte è libero. Per ora.',
     dialogoDopo: ['Ci vediamo al Bunkerino. Se ci arrivi.']
@@ -2447,7 +2447,7 @@ const ALLENATORI = [
   {
     id: 'cotral-ariccia-3', classe: 'Ricercatrice CoTrAL', nome: 'Ersilia', zona: 'Campagna Ariccia-Genzano',
     lat: 41.7198, lon: 12.6712, premioSoldi: 2480,
-    squadra: [{ id: 65, livello: 52 }, { id: 103, livello: 52 }],
+    squadra: [{ id: 65, livello: 56 }, { id: 103, livello: 56 }],
     dialogoIntro: ['Studio i DNA dei Pokémon leggendari per il Progetto 150. Vattene!'],
     dialogoSconfitta: 'Il Progetto è a rischio!',
     dialogoDopo: ['Avete interrotto mesi di lavoro. Non è finita.']
@@ -2455,7 +2455,7 @@ const ALLENATORI = [
   {
     id: 'cotral-ariccia-4', classe: 'Comandante locale', nome: 'Spurinna', zona: 'Campagna Ariccia-Genzano',
     lat: 41.7188, lon: 12.6655, premioSoldi: 2600,
-    squadra: [{ id: 229, livello: 53 }, { id: 330, livello: 53 }, { id: 359, livello: 54 }],
+    squadra: [{ id: 229, livello: 57 }, { id: 330, livello: 57 }, { id: 359, livello: 57 }],
     dialogoIntro: ['Sono il comandante di questa cellula. Non passerete!'],
     dialogoSconfitta: 'La cellula di Ariccia è perduta. Ma il Bunkerino vi aspetta…',
     dialogoDopo: ['Il Bunkerino di Colonna. È lì che tutto finisce.'],
@@ -2466,7 +2466,7 @@ const ALLENATORI = [
   {
     id: 'bunkerino-grunt-1', classe: 'Guardiano CoTrAL', nome: 'Numerio', zona: 'Bunkerino',
     lat: 41.8302, lon: 12.7542, premioSoldi: 3000,
-    squadra: [{ id: 262, livello: 58 }, { id: 229, livello: 59 }],
+    squadra: [{ id: 262, livello: 59 }, { id: 229, livello: 60 }],
     dialogoIntro: ['Chi entra nel Bunkerino non ne esce. È una promessa!'],
     dialogoSconfitta: 'Promessa infranta.',
     dialogoDopo: ['Il laboratorio è più in fondo. Non so cosa troverai.']
@@ -2474,7 +2474,7 @@ const ALLENATORI = [
   {
     id: 'bunkerino-grunt-2', classe: 'Scienziato CoTrAL', nome: 'Demetrio', zona: 'Bunkerino',
     lat: 41.8298, lon: 12.7548, premioSoldi: 3200,
-    squadra: [{ id: 103, livello: 59 }, { id: 65, livello: 60 }],
+    squadra: [{ id: 103, livello: 60 }, { id: 65, livello: 60 }],
     dialogoIntro: ['Il Progetto 150 è quasi completato. Non puoi fermarlo ora!'],
     dialogoSconfitta: 'Non è possibile…',
     dialogoDopo: ['Il soggetto è al piano di sotto, davanti al camino. E non obbedisce più a nessuno.']
@@ -2490,7 +2490,7 @@ const ALLENATORI = [
   {
     id: 'bunkerino-grunt-4', classe: 'Élite CoTrAL', nome: 'Faustina', zona: 'Bunkerino',
     lat: 41.8305, lon: 12.7555, premioSoldi: 3600,
-    squadra: [{ id: 330, livello: 62 }, { id: 359, livello: 62 }, { id: 197, livello: 62 }],
+    squadra: [{ id: 330, livello: 61 }, { id: 359, livello: 61 }, { id: 197, livello: 61 }],
     dialogoIntro: ['L\'élite di CoTrAL non si arrende mai!'],
     dialogoSconfitta: 'L\'élite ha ceduto.',
     dialogoDopo: ['Scappa. Davanti a quel camino c\'è qualcosa che non ho parole per descrivere.']
@@ -2498,7 +2498,7 @@ const ALLENATORI = [
   {
     id: 'bunkerino-boss', classe: 'Direttore Scientifico', nome: 'Lucio', zona: 'Bunkerino',
     lat: 41.8308, lon: 12.7552, premioSoldi: 5000,
-    squadra: [{ id: 65, livello: 63 }, { id: 199, livello: 63 }, { id: 103, livello: 63 }, { id: 229, livello: 65 }],
+    squadra: [{ id: 65, livello: 69 }, { id: 199, livello: 69 }, { id: 103, livello: 69 }, { id: 229, livello: 71 }],
     dialogoIntro: [
       'Sono il Direttore Lucio. Vent\'anni di vita al Progetto 150.',
       'Da DNA di Mew abbiamo creato la vita perfetta. Un Pokémon senza eguali.',
@@ -2559,7 +2559,7 @@ const ANFRATTI_REGI = [
     id: 'anfratto-regirock',
     nomeAnfratto: 'Antro del Foro',
     legId: 377,
-    livello: 45,
+    livello: 49,
     tipoRichiesto: 'ground',
     tipoNome: 'Terra',
     iscrizione: 'TERRA FUNDAMENTUM OMNIUM.',
@@ -2570,7 +2570,7 @@ const ANFRATTI_REGI = [
     id: 'anfratto-registeel',
     nomeAnfratto: 'Antro del Teatro',
     legId: 379,
-    livello: 45,
+    livello: 49,
     tipoRichiesto: 'flying',
     tipoNome: 'Volante',
     iscrizione: 'QUI CAELUM TANGIT INTRAT.',
@@ -2581,7 +2581,7 @@ const ANFRATTI_REGI = [
     id: 'anfratto-regice',
     nomeAnfratto: "Antro dell'Anfiteatro",
     legId: 378,
-    livello: 45,
+    livello: 49,
     tipoRichiesto: 'dark',
     tipoNome: 'Buio',
     iscrizione: 'UMBRA OMNIA TEGIT.',
@@ -2681,7 +2681,7 @@ const SUPERQUATTRO = [
     id: 'sq-captain',
     nome: 'Captain',
     classe: 'Superquattro',
-    livMin: 60, livMax: 62,
+    livMin: 70, livMax: 72,
     premioSoldi: 12000,
     // Tipi: Lotta / Roccia / Buio / Terra
     // Pool aggiornato 20 ott 2026 (modifiche dirette di Luca su
@@ -2718,7 +2718,7 @@ const SUPERQUATTRO = [
     id: 'sq-pres',
     nome: 'Pres',
     classe: 'Superquattro',
-    livMin: 61, livMax: 63,
+    livMin: 71, livMax: 73,
     premioSoldi: 13000,
     // Tipi: Drago / Elettro / Acqua
     // Pool aggiornato 20 ott 2026: Salamence, Altaria, Ampharos, Jolteon,
@@ -2749,7 +2749,7 @@ const SUPERQUATTRO = [
     id: 'sq-dema',
     nome: 'Dema',
     classe: 'Superquattro',
-    livMin: 61, livMax: 63,
+    livMin: 71, livMax: 73,
     premioSoldi: 13000,
     // Tipi: Folletto / Volante / Psico
     // Pool aggiornato 20 ott 2026: Alakazam, Espeon, Gengar, Mr. Mime, Crobat,
@@ -2780,7 +2780,7 @@ const SUPERQUATTRO = [
     id: 'sq-marcuois',
     nome: 'Marcuois',
     classe: 'Superquattro',
-    livMin: 62, livMax: 64,
+    livMin: 72, livMax: 74,
     premioSoldi: 14000,
     // Tipi: Acqua / Acciaio / Psico
     // Pool aggiornato 20 ott 2026: Venusaur, Scizor, Lapras, Blastoise,
@@ -2829,7 +2829,7 @@ const REMO_LEGA = {
   id: 'campione-remo',
   nome: 'Green',   // fallback difensivo: il nome VERO è sempre stato.rivale.nome (dinamico)
   classe: 'Campione',
-  livMin: 64, livMax: 66,
+  livMin: 75, livMax: 77,
   premioSoldi: 20000,
   // Pool aggiornato 20 ott 2026 (modifiche dirette di Luca): Pidgeot,
   // Alakazam, Snorlax, Ampharos, Gengar, Salamence, Dragonite, Lapras — 8
@@ -3609,7 +3609,7 @@ const POKE_MARKET = [
 
 // Level cap iniziale: prima di battere la Palestra 1 (Frascati)
 // i Pokémon del giocatore non superano il livello 14.
-const LEVEL_CAP_INIZIALE = 14;
+const LEVEL_CAP_INIZIALE = 16;
 
 /* ----------------------------------------------------------
    OGGETTI CHIAVE — non consumabili, non acquistabili, cambiano la trama.

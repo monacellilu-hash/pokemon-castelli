@@ -101,16 +101,16 @@ pokemon-castelli/
 Si parte da **Roma** (Borgata Tuscolana) sulla **Via Tuscolana** verso i Castelli. Ordine guidato da **gate delle MN** e **level cap** progressivo:
 0. **BORGATA TUSCOLANA** (Roma) — Prof. **Castagno**, starter (scelta gen + starter), Pokédex, Ball, Pozioni. Il tuo rivale (Green o Blue, scelto qui) sfida subito.
 1. **Percorso Tuscolana** (tutorial) →
-2. **FRASCATI** — P1 **Erba** (Vinicio) · cap **14** · Medaglia Vigna
-3. **GROTTAFERRATA** — P2 **Psico** (Igino) · cap **21** · Medaglia Icona
-4. **MARINO** — P3 **Acqua** (Matilde) · cap **28** · Medaglia Fontana
-5. **MONTE PORZIO CATONE** — P4 **Elettro** (Biretta) · cap **34** · Medaglia Stella
-6. **ROCCA DI PAPA** — P5 **Lotta** (Baso) · cap **40** · Medaglia Pigna
-7. **ALBANO LAZIALE** — P6 **Roccia** (Giorgia) · cap **46** · Medaglia Scudo
-8. **ARICCIA** — P7 **Buio** (Isa) · cap **52** · Medaglia Fraschetta
-9. **GENZANO** — P8 **Fuoco** (Camilla) · cap **58** · Medaglia Lava
-10. **VIA VITTORIA** · cap **60**
-11. **COLONNA — LEGA POKÉMON** · Superquattro + Campione (il tuo rivale, `stato.rivale` — vedi REGOLA CAMPIONE) · livelli **60-66**
+2. **FRASCATI** — P1 **Erba** (Vinicio) · cap **16** · Medaglia Vigna
+3. **GROTTAFERRATA** — P2 **Psico** (Igino) · cap **23** · Medaglia Icona
+4. **MARINO** — P3 **Acqua** (Matilde) · cap **30** · Medaglia Fontana
+5. **MONTE PORZIO CATONE** — P4 **Elettro** (Biretta) · cap **37** · Medaglia Stella
+6. **ROCCA DI PAPA** — P5 **Lotta** (Baso) · cap **44** · Medaglia Pigna
+7. **ALBANO LAZIALE** — P6 **Roccia** (Giorgia) · cap **50** · Medaglia Scudo
+8. **ARICCIA** — P7 **Buio** (Isa) · cap **56** · Medaglia Fraschetta
+9. **GENZANO** — P8 **Fuoco** (Camilla) · cap **62** · Medaglia Lava
+10. **VIA VITTORIA** · cap **69** (cap dopo l'8ª medaglia)
+11. **COLONNA — LEGA POKÉMON** · Superquattro + Campione (il tuo rivale, `stato.rivale` — vedi REGOLA CAMPIONE) · livelli **70-77** (Superquattro 70-74, Campione 75-77)
 
 > **Non è del tutto lineare, di proposito** (scelta esplicita dell'utente, non un errore da correggere):
 > alcuni tratti richiedono di tornare indietro. Es.: Marino ha una **biforcazione verso il Percorso 5**
@@ -120,8 +120,16 @@ Si parte da **Roma** (Borgata Tuscolana) sulla **Via Tuscolana** verso i Castell
 > proprio per non rompere il level cap. Vedi `docs-nogithub/BIBBIA-NARRATIVA.md` (arco Rocca di Papa/CoTrAL) e
 > `docs-nogithub/TODO.md` per i dettagli e i punti ancora aperti.
 
-## LEVEL CAP
-Ogni palestra alza il tetto di livello al livello dell'asso del Capopalestra. L'EXP si blocca al cap finché non ottieni la medaglia successiva.
+## LEVEL CAP E TARATURA (ritarati il 14 dicembre 2026 — vale questa sezione, non le vecchie)
+Cap prima di ogni palestra: **16, 23, 30, 37, 44, 50, 56, 62**; dopo l'8ª medaglia **69**; dopo la 1ª vittoria alla Lega **82**
+(`PALESTRE[].levelCap` in js/data.js, `CAP_DOPO_OTTAVA_PALESTRA` in js/app.js). I Pokémon del giocatore si fermano a cap-1.
+- **Difficile, capopalestra**: il Pokémon più debole = cap+5, l'asso = cap+7 (Frascati +2/+4 e Grottaferrata +3/+5, attenuato). Gregari: da cap a cap+4
+  (Frascati cap-2..cap+1, Grottaferrata cap..cap+2). Calcolato a runtime da `livelloPalestraDifficile` (js/app.js), NON dai livelli scritti nei dati.
+- **Facile**: nessun cap, livelli scritti nei dati (già ritarati) e -2 (battle.js).
+- Gli allenatori di percorso/dungeon in `dati/trainer.js` e gli incontri in `dati/incontri.js` seguono la stessa curva (per un livello nuovo scegli un valore coerente con
+  la fascia: tra la palestra N e N+1 resta tra cap N e cap N+1).
+- **Tuscolo** (Ingresso/Interno/Versante/Rovine/Profondo): chiuso da una guardia a Frascati Nord finché non hai la **4ª medaglia** (Stella); allenatori 36-43.
+- **Via Vittoria** 63-68 · **Lega** Superquattro 70-74, Campione 75-77 (75-77+ vedi `SUPERQUATTRO`/`REMO_LEGA`) · **post-Lega** (Bunkerino, Grotta del Vulcano, Villa Aldobrandini, Deoxys) 76-81.
 
 ## IL TEMPO (giorno/notte + conta-giorni) — meccanica
 `stato.tempo = { giorno, minuti }`. Scorre **coi passi** (~+1 min/passo, da tarare).
