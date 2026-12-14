@@ -1141,7 +1141,7 @@
                         {
                          "name":"livello",
                          "type":"string",
-                         "value":"70"
+                         "value":"76"
                         }, 
                         {
                          "name":"pokemon_id",

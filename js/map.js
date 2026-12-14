@@ -8892,7 +8892,7 @@ const GameMap = (function () {
       // Sess. 14 ott 2026 (richiesta esplicita di Luca): l'alleato deve
       // avere SEMPRE almeno 3 Pokémon da far lottare, non 2 — rischiava di
       // restarti a combattere da solo troppo presto in una doppia lunga.
-      const alleatoCamilla = { nome: 'Camilla', squadra: [ { id: 59, livello: 55 }, { id: 38, livello: 54 }, { id: 157, livello: 54 } ] };
+      const alleatoCamilla = { nome: 'Camilla', squadra: [ { id: 59, livello: 58 }, { id: 38, livello: 57 }, { id: 157, livello: 57 } ] };
       const esito = await this._battagliaDoppiaAlleato(alleatoCamilla, [
         { nome: dati.nome, squadra: dati.squadra, premioSoldi: dati.premio || 0 },
       ]);
@@ -9084,7 +9084,7 @@ const GameMap = (function () {
       // Sess. 14 ott 2026 (richiesta esplicita di Luca): l'alleato deve
       // avere SEMPRE almeno 3 Pokémon da far lottare, non 2 — rischiava di
       // restarti a combattere da solo troppo presto in una doppia lunga.
-      const alleatoCamilla = { nome: 'Camilla', squadra: [ { id: 59, livello: 55 }, { id: 38, livello: 54 }, { id: 157, livello: 54 } ] };
+      const alleatoCamilla = { nome: 'Camilla', squadra: [ { id: 59, livello: 58 }, { id: 38, livello: 57 }, { id: 157, livello: 57 } ] };
       let esito = 'vittoria';
       if (grunt1 && grunt2) {
         // Niente dialogoSconfitta qui (punto 5, stesso motivo del
@@ -9281,7 +9281,7 @@ const GameMap = (function () {
       //    giocatore VS i 2 grunt "forti" (più tosti dei 6 gregari già in
       //    giro per la stanza).
       // Sess. 14 ott 2026 (richiesta esplicita di Luca): almeno 3 Pokémon.
-      const alleatoBaso = { nome: 'Baso', squadra: [ { id: 68, livello: 40 }, { id: 308, livello: 39 }, { id: 297, livello: 39 } ] };
+      const alleatoBaso = { nome: 'Baso', squadra: [ { id: 68, livello: 44 }, { id: 308, livello: 43 }, { id: 297, livello: 43 } ] };
       const grunt1 = (typeof DATI_TRAINER !== 'undefined') ? DATI_TRAINER['cotral_grunt_forte_1'] : null;
       const grunt2 = (typeof DATI_TRAINER !== 'undefined') ? DATI_TRAINER['cotral_grunt_forte_2'] : null;
       if (grunt1 && grunt2) {
@@ -10827,7 +10827,7 @@ const GameMap = (function () {
         // Grotta del Vulcano qui sotto.
         const primaVoltaLega = !stato.flags.legaCompletata;
         // Level cap della Lega (richiesta esplicita di Luca, 20 ott 2026):
-        // prima vittoria → cap 75 (sblocca anche il rifugio GdF di Marino,
+        // prima vittoria → cap 82 (era 75, ritarato 14 dic 2026; sblocca anche il rifugio GdF di Marino,
         // vedi _controllaPasswordRifugio sopra); dalla seconda vittoria in
         // poi (dopo aver catturato Kyogre/Groudon/Rayquaza ecc., storia GdF)
         // → cap 101 (= Pokémon fino a Lv.100). stato.flags.legaVittorie conta le vittorie vere.
@@ -10837,7 +10837,7 @@ const GameMap = (function () {
         // level cap, mai — resta sempre 101 (= Pokémon fino a Lv.100), non
         // lo si abbassa/alza più in base alle vittorie in Lega.
         if (stato.difficolta !== 'facile') {
-          if (stato.flags.legaVittorie === 1) stato.levelCap = 75;
+          if (stato.flags.legaVittorie === 1) stato.levelCap = 82;
           else stato.levelCap = 101;   // i Pokémon si fermano a cap-1: 101 = fino a Lv.100
         }
         if (primaVoltaLega) {
@@ -11089,6 +11089,24 @@ const GameMap = (function () {
         if (membro) squadra = estraiTeamSuperquattro(membro);
       } else if (dati.campioneLega && typeof estraiTeamRemo === 'function') {
         squadra = estraiTeamRemo();
+      }
+      // Palestre in modalità DIFFICILE (14 dic 2026, richiesta di Luca): livelli dal
+      // level cap della palestra — capopalestra cap+5..+7, gregari cap..cap+4
+      // (valori attenuati per Frascati/Grottaferrata), vedi livelloPalestraDifficile in app.js.
+      if (typeof livelloPalestraDifficile === 'function') {
+        if (dati.palestraId) {
+          squadra = livelloPalestraDifficile(squadra, dati.palestraId, 'capo');
+        } else {
+          const mg = /^gregario \d+ palestra (.+)$/i.exec(id || '');
+          const PAL_DA_SUFFISSO = { 'frascati': 'frascati', 'grottaferrata': 'grottaferrata', 'marino': 'marino', 'monteporzio': 'monte-porzio',
+            'rocca di papa': 'rocca-di-papa', 'albano': 'albano', 'ariccia': 'ariccia', 'genzano': 'genzano' };
+          const palId = mg && PAL_DA_SUFFISSO[mg[1].toLowerCase()];
+          if (palId) {
+            const tutti = Object.keys(DATI_TRAINER).filter(k => new RegExp('^gregario \\d+ palestra ' + mg[1] + '$', 'i').test(k))
+              .flatMap(k => (DATI_TRAINER[k].squadra || []).map(v => v.livello));
+            squadra = livelloPalestraDifficile(squadra, palId, 'gregari', tutti);
+          }
+        }
       }
       // Protezione condivisa (22 ott 2026, richiesta esplicita di Luca):
       // Superquattro/Campione non devono MAI scendere in campo con più di 6

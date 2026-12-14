@@ -279,6 +279,16 @@ async function caricaPartita() {
       // a cap-1), quindi per arrivare davvero a Lv.100 serve 101 (30 ott 2026,
       // richiesta di Luca). Aggiorna anche i salvataggi che hanno già il cap 100.
       if (stato.flags.legaVittorie >= 2 && stato.levelCap === 100) stato.levelCap = 101;
+      // Ritaratura livelli (14 dic 2026): i cap delle palestre sono cambiati. Un
+      // salvataggio in corso (difficile) ricalcola il cap dalle medaglie che ha già,
+      // così non resta bloccato al vecchio valore. Dopo la Lega il cap non si tocca.
+      if (stato.difficolta !== 'facile' && !stato.flags.legaVittorie && !stato.flags.capRitarato1214) {
+        const nMed = (stato.medaglie || []).length;
+        const pr = PALESTRE.find(p => p.ordine === nMed + 1);
+        stato.levelCap = pr ? pr.levelCap : CAP_DOPO_OTTAVA_PALESTRA;
+        stato.flags.capRitarato1214 = true;
+      }
+      if (stato.flags.legaVittorie === 1 && stato.levelCap === 75 && !stato.flags.capRitarato1214) { stato.levelCap = 82; stato.flags.capRitarato1214 = true; }
       // Modalità FACILE (2 dic 2026): nessun level cap, mai — i salvataggi
       // già in corso con cap ancora basso vengono sbloccati subito al caricamento.
       if (stato.difficolta === 'facile' && stato.levelCap < 101) stato.levelCap = 101;
@@ -2075,7 +2085,7 @@ async function interagisciPalestra(idPalestra) {
     Battle.avvia({
       allenatore: {
         nome: `${gregario.classe} ${gregario.nome}`,
-        squadra: gregario.squadra,
+        squadra: livelloPalestraDifficile(gregario.squadra, palestra.id, 'gregari', gregari.flatMap(x => x.squadra.map(v => v.livello))),
         premioSoldi: gregario.premioSoldi,
         dialogoSconfitta: gregario.dialogoSconfitta,
       },
@@ -2118,7 +2128,7 @@ async function interagisciPalestra(idPalestra) {
   Battle.avvia({
     allenatore: {
       nome: palestra.capopalestra.nome,
-      squadra: palestra.capopalestra.squadra,
+      squadra: livelloPalestraDifficile(palestra.capopalestra.squadra, palestra.id, 'capo'),
       premioSoldi: palestra.capopalestra.premioSoldi,
       dialogoSconfitta: palestra.capopalestra.dialogoSconfitta,
     },
@@ -2151,6 +2161,31 @@ function _concediOggettoMN(nomeMN) {
   }
 }
 
+// ── LEVEL CAP E TARATURA (14 dic 2026, richiesta di Luca) ──────────────────
+// Modalità DIFFICILE: i Pokémon dei capopalestra e dei loro gregari non usano i
+// livelli scritti nei dati, ma si calcolano dal level cap della palestra:
+//   capopalestra: il più debole = cap+5, l'asso = cap+7 (Frascati +2/+4 e
+//   Grottaferrata +3/+5, regola attenuata per le prime due palestre);
+//   gregari: da cap fino a cap+4 (Frascati cap-2..cap+1, Grottaferrata cap..cap+2).
+// In FACILE restano i livelli scritti nei dati (poi -2 come sempre, in battle.js).
+const CAP_DOPO_OTTAVA_PALESTRA = 69;
+const FASCE_PALESTRA_DIFFICILE = {
+  1: { capo: [2, 4], gregari: [-2, 1] },
+  2: { capo: [3, 5], gregari: [0, 2] },
+};
+function livelloPalestraDifficile(squadra, palestraId, ruolo, gruppoLivelli) {
+  if (typeof stato === 'undefined' || stato.difficolta !== 'difficile' || !Array.isArray(squadra) || !squadra.length) return squadra;
+  const pal = (typeof PALESTRE !== 'undefined') ? PALESTRE.find(p => p.id === palestraId) : null;
+  if (!pal) return squadra;
+  const f = FASCE_PALESTRA_DIFFICILE[pal.ordine];
+  const [da, a] = ruolo === 'capo' ? (f ? f.capo : [5, 7]) : (f ? f.gregari : [0, 4]);
+  const lo = pal.levelCap + da, hi = pal.levelCap + a;
+  // intervallo "vecchio" su cui ripartire: quello del gruppo (tutti i gregari della palestra) o della sola squadra
+  const livs = (gruppoLivelli && gruppoLivelli.length ? gruppoLivelli : squadra.map(v => v.livello));
+  const mn = Math.min(...livs), mx = Math.max(...livs);
+  return squadra.map(v => ({ ...v, livello: mx === mn ? hi : Math.round(lo + (v.livello - mn) * (hi - lo) / (mx - mn)) }));
+}
+
 async function vinciPalestra(palestra) {
   if (!stato.medaglie.includes(palestra.id)) stato.medaglie.push(palestra.id);
 
@@ -2164,7 +2199,7 @@ async function vinciPalestra(palestra) {
   // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun level
   // cap, mai — resta sempre 101, non lo si abbassa a ogni medaglia.
   if (stato.difficolta !== 'facile') {
-    stato.levelCap = prossima ? prossima.levelCap : 63;
+    stato.levelCap = prossima ? prossima.levelCap : CAP_DOPO_OTTAVA_PALESTRA;
   }
 
   // F12: 8ª medaglia → sblocca Via Vittoria
@@ -4474,7 +4509,7 @@ function livelliLegaPerMembro(membro) {
   if (f.legaCompletata) {
     const pulita = f.cenciarelsSquadraPulita ||
       (f.cenciarelsMissioni && f.cenciarelsMissioni.cenciarels_squadra_pulita);
-    return pulita ? { min: 95, max: 100 } : { min: 75, max: 79 };
+    return pulita ? { min: 95, max: 100 } : { min: 82, max: 86 };
   }
   return { min: membro.livMin, max: membro.livMax };
 }
@@ -4551,9 +4586,12 @@ function altroRivale() {
 // richiesta esplicita: asso lv 32 invece del lv 38 che darebbe la tappa 3).
 // rivaleRif (opzionale): il rivale giusto (vedi rivaleDaSprite) — se assente
 // ripiega su stato.rivale, come prima di questa sessione.
+// Livello dell'asso del rivale per ogni tappa (ritaratura livelli, 14 dic 2026):
+// stessa curva di tutto il gioco (vedi CLAUDE.md, "LEVEL CAP E TARATURA").
+const ASSO_RIVALE_PER_TAPPA = [16, 28, 41, 54, 62, 80];
 function costruisciSquadraRivale(tappa, assoLivelloOverride, rivaleRif) {
   tappa = Math.max(1, Math.min(6, parseInt(tappa, 10) || 1));
-  const aceLv = (assoLivelloOverride > 0) ? assoLivelloOverride : (2 + tappa * 12);  // 14, 26, 38, 50, 62, 74
+  const aceLv = (assoLivelloOverride > 0) ? assoLivelloOverride : ASSO_RIVALE_PER_TAPPA[tappa - 1];  // 16, 28, 41, 54, 62, 80 (ritarati 14 dic 2026)
   const lv = (g) => Math.max(5, aceLv - g);
   const rif = rivaleRif || stato.rivale;
   const base = (rif && rif.idStarter) || 1;
@@ -6962,7 +7000,7 @@ async function inizializzaSquadraTest() {
   // non trovava mai Surf/Volo/ecc. da insegnare. Vedi _concediOggettoMN sopra.
   ['taglio', 'surf', 'volo', 'forza', 'cascata', 'spaccaroccia', 'sub'].forEach(_concediOggettoMN);
   // Level cap max
-  stato.levelCap = 66;
+  stato.levelCap = 82;
 
   salvaPartita();
   GameMap.sbloccaMovimento();

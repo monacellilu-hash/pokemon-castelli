@@ -973,7 +973,7 @@
                         {
                          "name":"asso_livello",
                          "type":"int",
-                         "value":62
+                         "value":69
                         }, 
                         {
                          "name":"direzione",
@@ -1022,7 +1022,7 @@
                         {
                          "name":"asso_livello",
                          "type":"int",
-                         "value":62
+                         "value":69
                         }, 
                         {
                          "name":"direzione",
