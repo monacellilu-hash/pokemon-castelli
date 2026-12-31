@@ -3689,6 +3689,7 @@ const GameMap = (function () {
       // tasto fisico B, vedi premiB in app.js).
       const btnB = document.getElementById('btn-b');
       if (btnB) {
+        let bPremuto = false;
         const libero = () => !bloccato &&
           !(typeof stato !== 'undefined' && stato.incontroAttivo) &&
           !(typeof dialogoInCorso !== 'undefined' && dialogoInCorso);
@@ -3706,10 +3707,16 @@ const GameMap = (function () {
         // trova in quel punto dello schermo nel menu aperto sopra.
         btnB.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
+          bPremuto = true;
           if (libero()) corsaTouchAttiva = true;
         });
+        // Su touch, alzando il dito arrivano DUE eventi (pointerup e subito dopo
+        // pointerleave): senza questo controllo ogni tocco di [B] valeva doppio
+        // e nei menu si tornava indietro di due schermate.
         const rilasciaB = (e) => {
           if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (!bPremuto) return;
+          bPremuto = false;
           if (corsaTouchAttiva) { corsaTouchAttiva = false; return; }
           if (typeof premiB === 'function') premiB();
         };
@@ -11639,76 +11646,81 @@ const GameMap = (function () {
     constructor() { super({ key: 'TrainerCardScene' }); }
 
     preload() {
-      if (!this.textures.exists('ui-card-m')) this.load.image('ui-card-m', 'sprites/ui/trainercard/card.png');
-      if (!this.textures.exists('ui-card-f')) this.load.image('ui-card-f', 'sprites/ui/trainercard/card_f.png');
-      if (!this.textures.exists('ui-card-badges')) this.load.image('ui-card-badges', 'sprites/ui/trainercard/icon_badges.png');
+      const carica = (k, url) => { if (!this.textures.exists(k)) this.load.image(k, url); };
+      carica('ui-card-badges', 'sprites/ui/trainercard/icon_badges.png');
+      carica('ui-card-eroe-M', 'sprites/Tiles per claude/POKEMONTRAINER_Red.png');
+      carica('ui-card-eroe-F', 'sprites/Tiles per claude/POKEMONTRAINER_Leaf.png');
     }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const scala = Math.min(CW / UI_CARD_W, CH / UI_CARD_H);
-      const offX = (CW - UI_CARD_W * scala) / 2, offY = (CH - UI_CARD_H * scala) / 2;
-
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x2a2018, 1).setDepth(0);
-      const layer = this.add.container(offX, offY).setScale(scala).setDepth(1);
-
-      const femmina = typeof stato !== 'undefined' && stato.genere === 'F';
-      layer.add(this.add.image(0, 0, femmina ? 'ui-card-f' : 'ui-card-m').setOrigin(0, 0));
-
-      const nome = (typeof stato !== 'undefined' && stato.nomeGiocatore) || (femmina ? 'Rossa' : 'Rosso');
-      const testoStile = { fontFamily: 'Arial', fontSize: '14px', color: '#484848', fontStyle: 'bold' };
-
-      const riga = (etichetta, valore, y) => {
-        const et = this.add.text(34, y, etichetta, testoStile).setOrigin(0, 0.5);
-        const val = this.add.text(302, y, valore, testoStile).setOrigin(1, 0.5);
-        layer.add(et); layer.add(val);
-      };
-      // Riga passi/ora/soldi/zona: prima vivevano nell'HUD sempre in
-      // sovraimpressione in alto a sinistra ("non voglio che sia presente a
-      // schermo", richiesta esplicita di Luca) — ora stanno solo qui, nella
-      // Scheda Allenatore. Sulla mappa resta solo il popup col nome del
-      // luogo al cambio mappa (mostraNomeMappa), niente più HUD fisso. Il
-      // livello degli incontri selvatici non compare da nessuna parte qui:
-      // era legato al vecchio motore a coordinate reali (World.trovaZona),
-      // non ha corrispettivo sul motore Tiled.
-      const orario = (typeof stato.tempo === 'object' && typeof formatOrario === 'function')
-        ? `${formatOrario(stato.tempo.minuti)} ${typeof iconaFascia === 'function' ? iconaFascia(fasciaOraria(stato.tempo.minuti)) : ''}`
-        : '';
-      riga('Nome', nome, 70);
-      riga('Denaro', `₽ ${(stato.soldi || 0).toLocaleString('it-IT')}`, 106);
-      riga('Passi', String(stato.passi || 0), 142);
-      riga('Giorno', `${(stato.tempo && stato.tempo.giorno) || 1} · ${orario}`, 178);
-      riga('Zona', nomeVisualizzatoMappa(mappaCorrente) || '—', 214);
-
-      // Medaglie: 8 caselle (72 + i*48, y=310), icona reale solo per quelle
-      // ottenute — stessa griglia di icon_badges.png (32×32 per medaglia).
-      const medaglie = stato.medaglie || [];
-      PALESTRE.forEach((pal, i) => {
-        if (!medaglie.includes(pal.id)) return;
-        const x = 72 + i * 48;
-        const icona = this.add.image(x, 310, 'ui-card-badges').setOrigin(0, 0)
-          .setCrop(i * 32, 0, 32, 32);
-        layer.add(icona);
-      });
-      const contMedaglie = this.add.text(302, 262, `${medaglie.length}/8 medaglie`, testoStile).setOrigin(1, 0.5);
-      layer.add(contMedaglie);
-
-      this.add.text(CW / 2, CH * 0.95, 'B torna al menu  ·  → Riepilogo', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#ccc',
-      }).setOrigin(0.5).setDepth(2);
-
-      const tornaAlMenu = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
-      // Seconda pagina (sess. 5 set): il Riepilogo (passi/medaglie/MN/stato
-      // dei team — non esiste nell'originale) non è più una voce a sé del
-      // menu Start, è diventato "l'altra pagina" della Scheda Allenatore,
-      // come lo sono davvero le pagine di dettaglio nei giochi veri.
-      const vaiAlRiepilogo = () => { this.scene.stop(); this.scene.launch('RecapScene'); };
-      this.input.keyboard.on('keydown-RIGHT', vaiAlRiepilogo);
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const vai = (scena) => () => { this.scene.stop(); this.scene.launch(scena); };
+      ['ESC', 'B'].forEach(k => this.input.keyboard.on(`keydown-${k}`, vai('PauseMenuScene')));
+      ['LEFT', 'RIGHT'].forEach(k => this.input.keyboard.on(`keydown-${k}`, vai('RecapScene')));
     }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, femmina = stato.genere === 'F';
+      const p = _cartaAllenatore(t, 0), su = t.verticale;
+      const r = { x: p.x + 12, y: p.y + 12, w: p.w - 24, h: p.h - 24 };
+      const meta = su ? r.w : r.w * 0.5;
+      // Ritratto + nome.
+      const lato = su ? 128 : 96;
+      t.rett(r.x, r.y, lato, lato, '#a9cdf0', 8);
+      t.immagine(`ui-card-eroe-${femmina ? 'F' : 'M'}`, r.x, r.y, lato, lato);
+      const xn = r.x + lato + 14, wn = r.x + meta - xn;
+      t.testo('ALLENATORE', xn, r.y + 14, { dim: 8, colore: C.testoDebole, max: wn });
+      t.testo(stato.nomeGiocatore || (femmina ? 'Rossa' : 'Rosso'), xn, r.y + 34, { dim: 15, max: wn });
+      t.testo('DENARO', xn, r.y + (su ? 78 : 62), { dim: 8, colore: C.testoDebole });
+      t.testo(`₽ ${(stato.soldi || 0).toLocaleString('it-IT')}`, xn, r.y + (su ? 97 : 80), { dim: 12, max: wn });
+      const giorno = (stato.tempo && stato.tempo.giorno) || 1;
+      const yRighe = r.y + lato + 8, hMed = su ? Math.min(170, r.h - lato - 8 - 84) : r.h;
+      t.righe([
+        ['Zona', nomeVisualizzatoMappa(mappaCorrente) || '—'],
+        ['Giorno', `${giorno}, ore ${formatOrario(stato.tempo.minuti)}`],
+        ['Passi', (stato.passi || 0).toLocaleString('it-IT')],
+      ], { x: r.x, y: yRighe, w: su ? r.w : meta - 6, h: su ? r.h - lato - hMed - 16 : r.h - lato - 8 });
+
+      // Medaglie: 2 file da 4 (vedi sotto _disegnaMedaglia).
+      const m = su ? { x: r.x, y: r.y + r.h - hMed, w: r.w, h: hMed } : { x: r.x + meta + 6, y: r.y, w: r.w - meta - 6, h: r.h };
+      t.rett(m.x, m.y, m.w, m.h, C.cartaScura, 8);
+      const prese = stato.medaglie || [];
+      t.testo('MEDAGLIE', m.x + 10, m.y + 14, { dim: 9 });
+      t.testo(`${prese.length}/8`, m.x + m.w - 10, m.y + 14, { dim: 9, allinea: 'right' });
+      const wc = (m.w - 8) / 4, hc = (m.h - 28) / 2;
+      PALESTRE.forEach((pal, i) => {
+        const x = m.x + 4 + (i % 4) * wc, y = m.y + 26 + Math.floor(i / 4) * hc;
+        const presa = prese.includes(pal.id), d = Math.min(48, hc - 18, wc - 6);
+        this._disegnaMedaglia(t, i, pal, presa, x + wc / 2 - d / 2, y + (hc - 14 - d) / 2, d);
+        t.testo(presa ? pal.medaglia.replace('Medaglia ', '') : '?', x + wc / 2, y + hc - 8, { dim: 7, allinea: 'center', max: wc - 4, colore: presa ? C.testo : C.testoDebole });
+      });
+    }
+
+    // Le medaglie originali sono grigie: si colorano col tipo della palestra.
+    // Quelle non ancora vinte restano una sagoma chiara.
+    _disegnaMedaglia(t, i, pal, presa, x, y, d) {
+      const src = t._sorgente('ui-card-badges');
+      if (!src) return;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 32;
+      const c = cv.getContext('2d');
+      c.drawImage(src, i * 32, 0, 32, 32, 0, 0, 32, 32);
+      const tipo = Object.keys(TIPO_NOMI).find(k => TIPO_NOMI[k] === pal.tipo);
+      c.globalCompositeOperation = presa ? 'multiply' : 'source-in';
+      c.fillStyle = presa ? (TIPO_COLORI[tipo] || '#ffd84a') : '#c9c3ab';
+      c.fillRect(0, 0, 32, 32);
+      c.globalCompositeOperation = 'destination-in'; // il colore resta dentro la sagoma
+      c.drawImage(src, i * 32, 0, 32, 32, 0, 0, 32, 32);
+      t.ctx.drawImage(cv, x, y, d, d);
+    }
+  }
+
+  // Cornice con le due linguette Scheda / Progressi. Ritorna il riquadro chiaro.
+  function _cartaAllenatore(t, attiva) {
+    const z = t.cornice('ALLENATORE', '', [['◀▶', 'Pagina'], ['B', 'Indietro']]);
+    return t.linguette(['SCHEDA', 'PROGRESSI'], attiva, z);
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -11724,104 +11736,109 @@ const GameMap = (function () {
      ══════════════════════════════════════════════════════════ */
 
   const POKEDEX_ID_MAX = 386;
-  const POKEDEX_RIGHE_PAGINA = 14;
+  const POKEDEX_RIGHE_PAGINA = 10;
+
+  // Carica le immagini che mancano ([chiave, percorso]) e poi richiama "poi"
+  // (per ridisegnare). Se ci sono già tutte non fa nulla.
+  function _caricaMancanti(scena, elenco, poi) {
+    const mancanti = elenco.filter(([k, url]) => k && url && !scena.textures.exists(k));
+    if (!mancanti.length) return;
+    mancanti.forEach(([k, url]) => scena.load.image(k, url));
+    scena.load.once('complete', poi);
+    if (!scena.load.isLoading()) scena.load.start();
+  }
 
   class PokedexScene extends Phaser.Scene {
     constructor() { super({ key: 'PokedexScene' }); }
 
-    // Richiesta di Luca (9 ott 2026): tornando dalla scheda di un Pokémon
-    // (PokedexDetailScene, tornaAllaLista) la lista deve restare dov'era,
-    // non ripartire sempre da pagina 1 — datiRipristino {pagina,cursore}
-    // arriva da lì (scene.launch con quei dati), omesso al primo ingresso
-    // dal menu (si parte da pagina 0/cursore 0 come sempre).
+    preload() {
+      if (!this.textures.exists('ui-party-ball')) this.load.image('ui-party-ball', 'sprites/ui/party/icon_ball.png');
+    }
+
+    // datiRipristino {pagina, cursore}: tornando dalla scheda di un Pokémon la
+    // lista resta dov'era (richiesta di Luca, 9 ott 2026).
     create(datiRipristino) {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      this.add.text(CW / 2, 26, 'POKÉDEX', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '18px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-
-      const visti = Object.values(stato.pokedex || {}).filter(v => v.visto).length;
-      const catturati = Object.values(stato.pokedex || {}).filter(v => v.catturato).length;
-      this.add.text(CW / 2, 56, `Visti: ${visti}/${POKEDEX_ID_MAX}   ·   Catturati: ${catturati}/${POKEDEX_ID_MAX}`, {
-        fontFamily: 'Arial', fontSize: '14px', color: '#f0f4ff',
-      }).setOrigin(0.5).setDepth(2);
-
-      this.add.text(CW / 2, CH - 16, '↑↓ scegli · ←→ pagina · A apre · B torna al menu', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
+      this.input.enabled = false; // solo tasti, vedi PartyScene
       this._pagina = (datiRipristino && datiRipristino.pagina) || 0;
       this._cursore = (datiRipristino && datiRipristino.cursore) || 0;
       this._numPagine = Math.ceil(POKEDEX_ID_MAX / POKEDEX_RIGHE_PAGINA);
-      this._righeTxt = [];
-      const yIniziale = 84;
-      for (let i = 0; i < POKEDEX_RIGHE_PAGINA; i++) {
-        const txt = this.add.text(CW / 2 - 220, yIniziale + i * 28, '', {
-          fontFamily: "'Press Start 2P', monospace", fontSize: '13px', color: '#f0f4ff',
-        }).setOrigin(0, 0.5).setDepth(2);
-        this._righeTxt.push(txt);
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._aggiorna();
+
+      const tasti = this.input.keyboard;
+      tasti.on('keydown-UP', () => this._vaiA(this._idScelto() - 1));
+      tasti.on('keydown-DOWN', () => this._vaiA(this._idScelto() + 1));
+      tasti.on('keydown-LEFT', () => this._vaiA(this._idScelto() - POKEDEX_RIGHE_PAGINA));
+      tasti.on('keydown-RIGHT', () => this._vaiA(this._idScelto() + POKEDEX_RIGHE_PAGINA));
+      const apri = () => {
+        const id = this._idScelto(), voce = stato.pokedex && stato.pokedex[id];
+        if (!voce || !voce.visto) return; // mai visto: niente da aprire
+        this.scene.stop();
+        this.scene.launch('PokedexDetailScene', { id, tornaA: { pagina: this._pagina, cursore: this._cursore } });
+      };
+      tasti.on('keydown-ENTER', apri);
+      tasti.on('keydown-SPACE', apri);
+      const indietro = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
+      tasti.on('keydown-ESC', indietro);
+      tasti.on('keydown-B', indietro);
+    }
+
+    _idScelto() { return this._pagina * POKEDEX_RIGHE_PAGINA + this._cursore + 1; }
+
+    _vaiA(id) {
+      id = Phaser.Math.Clamp(id, 1, POKEDEX_ID_MAX);
+      this._pagina = Math.floor((id - 1) / POKEDEX_RIGHE_PAGINA);
+      this._cursore = (id - 1) % POKEDEX_RIGHE_PAGINA;
+      this._aggiorna();
+    }
+
+    _aggiorna() {
+      this._tela.ridisegna();
+      const id = this._idScelto(), voce = stato.pokedex && stato.pokedex[id];
+      if (voce && voce.visto && voce.spriteFronte) {
+        _caricaMancanti(this, [[`pokedex-sprite-${id}`, voce.spriteFronte]], () => this._tela.ridisegna());
       }
-      this._paginaTxt = this.add.text(CW / 2, CH - 44, '', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#ccc',
-      }).setOrigin(0.5).setDepth(2);
-
-      this._disegnaPagina();
-
-      this.input.keyboard.on('keydown-UP', () => this._muoviCursore(-1));
-      this.input.keyboard.on('keydown-DOWN', () => this._muoviCursore(1));
-      this.input.keyboard.on('keydown-LEFT', () => this._cambiaPagina(-1));
-      this.input.keyboard.on('keydown-RIGHT', () => this._cambiaPagina(1));
-      this.input.keyboard.on('keydown-ENTER', () => this._apri());
-      this.input.keyboard.on('keydown-SPACE', () => this._apri());
-      const tornaAlMenu = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
     }
 
-    _idPerRiga(i) { return this._pagina * POKEDEX_RIGHE_PAGINA + i + 1; }
+    _disegna(t) {
+      const C = TelaMenu.COLORI, dex = stato.pokedex || {};
+      const visti = Object.values(dex).filter(v => v.visto).length;
+      const presi = Object.values(dex).filter(v => v.catturato).length;
+      const z = t.cornice('POKÉDEX', `Pag. ${this._pagina + 1}/${this._numPagine}`,
+        [['▲▼', 'Scegli'], ['◀▶', 'Pagina'], ['A', 'Apri'], ['B', 'Esci']]);
 
-    _disegnaPagina() {
+      // Riquadro del Pokémon scelto: sopra la lista, o a sinistra in orizzontale.
+      const su = t.verticale;
+      const a = su ? { x: z.x, y: z.y, w: z.w, h: 108 } : { x: z.x, y: z.y, w: z.w * 0.36, h: z.h };
+      const b = su ? { x: z.x, y: z.y + 114, w: z.w, h: z.h - 114 } : { x: a.x + a.w + 6, y: z.y, w: z.w - a.w - 6, h: z.h };
+      t.rett(a.x, a.y, a.w, a.h, C.carta, 8);
+      const id = this._idScelto(), voce = dex[id] || {};
+      const lato = 96, sx = su ? a.x + 6 : a.x + a.w / 2 - lato / 2, sy = a.y + 6;
+      t.rett(sx, sy, lato, lato, '#cfe3d0', 8);
+      if (voce.visto) t.sprite(`pokedex-sprite-${id}`, sx + 6, sy + 6, lato - 12, lato - 12);
+      else t.testo('?', sx + lato / 2, sy + lato / 2 + 2, { dim: 40, allinea: 'center', colore: '#9fbba4' });
+      const x = su ? sx + lato + 14 : a.x + 10, w = a.x + a.w - 10 - x, y = su ? a.y + 20 : sy + lato + 14;
+      t.testo(`N. ${String(id).padStart(3, '0')}`, x, y, { dim: 9, colore: C.testoDebole });
+      t.testo(voce.visto ? voce.nome : '??????', x, y + 19, { dim: 13, max: w });
+      t.testo(voce.catturato ? 'Catturato' : voce.visto ? 'Visto' : 'Mai visto', x, y + 38, { dim: 9, colore: voce.catturato ? C.sale : C.testoDebole });
+      t.testo(su ? `Visti ${visti}  Presi ${presi}` : `Visti ${visti}`, x, y + 67, { dim: 9, max: w });
+      if (!su) t.testo(`Presi ${presi}`, x, y + 82, { dim: 9, max: w });
+
+      // Lista: Ball (catturato) o cerchietto (visto), numero, nome — in colonna.
+      t.rett(b.x, b.y, b.w, b.h, C.carta, 8);
+      const h = (b.h - 12) / POKEDEX_RIGHE_PAGINA;
       for (let i = 0; i < POKEDEX_RIGHE_PAGINA; i++) {
-        const id = this._idPerRiga(i);
-        const txt = this._righeTxt[i];
-        if (id > POKEDEX_ID_MAX) { txt.setText(''); continue; }
-        const voce = stato.pokedex && stato.pokedex[id];
-        const marcatore = voce && voce.catturato ? '●' : (voce && voce.visto ? '○' : ' ');
-        const nome = voce && voce.visto ? voce.nome : '??????';
-        const numero = String(id).padStart(3, '0');
-        txt.setText(`${marcatore} Nº${numero} ${nome}`);
-        txt.setColor(i === this._cursore ? '#ffcb05' : '#f0f4ff');
+        const n = this._pagina * POKEDEX_RIGHE_PAGINA + i + 1;
+        if (n > POKEDEX_ID_MAX) break;
+        const v = dex[n] || {}, yr = b.y + 6 + i * h, yc = yr + h / 2;
+        if (i === this._cursore) t.rett(b.x + 5, yr + 1, b.w - 10, h - 2, C.giallo, 5);
+        else if (i % 2) t.rett(b.x + 5, yr + 1, b.w - 10, h - 2, '#ece7d4', 5);
+        if (v.catturato) t.ball(b.x + 22, yc, 7);
+        else if (v.visto) { t.ctx.beginPath(); t.ctx.arc(b.x + 22, yc, 5, 0, 7); t.ctx.lineWidth = 2; t.ctx.strokeStyle = C.testoDebole; t.ctx.stroke(); }
+        const colore = v.visto ? C.testo : i === this._cursore ? '#7a6200' : '#a09a86';
+        t.testo(String(n).padStart(3, '0'), b.x + 42, yc + 0.5, { dim: 10, colore });
+        t.testo(v.visto ? v.nome : '??????', b.x + 90, yc + 0.5, { dim: 10, colore, max: b.w - 104 });
       }
-      this._paginaTxt.setText(`Pagina ${this._pagina + 1}/${this._numPagine}`);
-    }
-
-    _muoviCursore(delta) {
-      const nuovo = this._cursore + delta;
-      const idNuovo = this._idPerRiga(nuovo);
-      if (nuovo < 0) { this._cambiaPagina(-1, POKEDEX_RIGHE_PAGINA - 1); return; }
-      if (nuovo >= POKEDEX_RIGHE_PAGINA || idNuovo > POKEDEX_ID_MAX) { this._cambiaPagina(1, 0); return; }
-      this._cursore = nuovo;
-      this._disegnaPagina();
-    }
-
-    _cambiaPagina(delta, cursoreFisso) {
-      const nuovaPagina = this._pagina + delta;
-      if (nuovaPagina < 0 || nuovaPagina >= this._numPagine) return;
-      this._pagina = nuovaPagina;
-      this._cursore = cursoreFisso !== undefined ? cursoreFisso : 0;
-      this._disegnaPagina();
-    }
-
-    _apri() {
-      const id = this._idPerRiga(this._cursore);
-      const voce = stato.pokedex && stato.pokedex[id];
-      if (!voce || !voce.visto) return; // "??????": non c'è niente da aprire
-      this.scene.stop();
-      this.scene.launch('PokedexDetailScene', { id, tornaA: { pagina: this._pagina, cursore: this._cursore } });
     }
   }
 
@@ -11831,63 +11848,45 @@ const GameMap = (function () {
     init(dati) { this._id = dati.id; this._tornaA = dati.tornaA; }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      const voce = stato.pokedex[this._id] || {};
-
-      this.add.text(CW / 2, 26, `Nº${String(this._id).padStart(3, '0')}  ${voce.nome || '??????'}`, {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '16px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-
-      this._corpoTxt = this.add.text(CW / 2, CH / 2 + 40, 'Caricamento...', {
-        fontFamily: 'Arial', fontSize: '14px', color: '#f0f4ff', align: 'center',
-        wordWrap: { width: Math.min(CW - 80, 480) },
-      }).setOrigin(0.5, 0).setDepth(2);
-
-      this.add.text(CW / 2, CH - 16, 'B torna alla lista', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      // Sprite: URL già noto (salvato da segnaPokedex), caricato al volo con
-      // una chiave dedicata — non fa parte del preload perché non sappiamo
-      // in anticipo quale specie si aprirà.
-      if (voce.spriteFronte) {
-        const chiave = 'pokedex-sprite-' + this._id;
-        if (this.textures.exists(chiave)) {
-          this._mostraSprite(chiave, CW, CH);
-        } else {
-          this.load.image(chiave, voce.spriteFronte);
-          this.load.once('complete', () => this._mostraSprite(chiave, CW, CH));
-          this.load.start();
-        }
-      }
-
-      PokeAPI.getPokedexEntry(this._id).then(entry => {
-        const righe = [];
-        if (entry.categoria) righe.push(entry.categoria);
-        if (entry.altezza) righe.push(`Altezza: ${entry.altezza.toFixed(1)} m`);
-        if (entry.peso) righe.push(`Peso: ${entry.peso.toFixed(1)} kg`);
-        if (entry.descrizione) righe.push('', entry.descrizione);
-        this._corpoTxt.setText(righe.join('\n'));
-      }).catch(err => {
-        this._corpoTxt.setText('Dati non disponibili (connessione assente).');
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._voce = stato.pokedex[this._id] || {};
+      this._dati = null;
+      this._avviso = 'Caricamento...';
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const ridisegna = () => this._tela.ridisegna();
+      _caricaMancanti(this, [[`pokedex-sprite-${this._id}`, this._voce.spriteFronte]], ridisegna);
+      PokeAPI.getPokedexEntry(this._id).then(d => { this._dati = d; }).catch(err => {
+        this._avviso = 'Dati non disponibili (connessione assente).';
         console.warn('[Pokédex] Errore scheda:', err.message);
-      });
-
-      const tornaAllaLista = () => {
-        this.scene.stop();
-        this.scene.launch('PokedexScene', this._tornaA);
-      };
-      this.input.keyboard.on('keydown-ESC', tornaAllaLista);
-      this.input.keyboard.on('keydown-B', tornaAllaLista);
+      }).then(ridisegna);
+      const indietro = () => { this.scene.stop(); this.scene.launch('PokedexScene', this._tornaA); };
+      this.input.keyboard.on('keydown-ESC', indietro);
+      this.input.keyboard.on('keydown-B', indietro);
     }
 
-    _mostraSprite(chiave, CW, CH) {
-      this.add.image(CW / 2, CH / 2 - 40, chiave).setScale(2).setDepth(2)
-        .setOrigin(0.5).setTexture(chiave);
+    _disegna(t) {
+      const C = TelaMenu.COLORI, d = this._dati, su = t.verticale;
+      const z = t.cornice((this._voce.nome || '??????').toUpperCase(), `N. ${String(this._id).padStart(3, '0')}`, [['B', 'Torna alla lista']]);
+      t.rett(z.x, z.y, z.w, z.h, C.carta, 8);
+      const wa = su ? z.w : z.w * 0.46, ha = su ? 184 : z.h - 20;
+      t.rett(z.x + 10, z.y + 10, wa - 20, ha, '#cfe3d0', 8);
+      t.sprite(`pokedex-sprite-${this._id}`, z.x + 20, z.y + 20, wa - 40, ha - 20, 2.5);
+      if (this._voce.catturato) t.ball(z.x + 28, z.y + 28, 9);
+      const x = su ? z.x + 14 : z.x + wa, w = z.x + z.w - 14 - x;
+      let y = su ? z.y + 214 : z.y + 24;
+      if (!d) { t.paragrafo(this._avviso, x, y, w, { dim: 9 }); return; }
+      if (d.categoria) { t.testo(d.categoria, x, y, { dim: 10, max: w, colore: C.testoDebole }); y += 18; }
+      const righe = [];
+      if (d.altezza) righe.push(['Altezza', `${d.altezza.toFixed(1)} m`.replace('.', ',')]);
+      if (d.peso) righe.push(['Peso', `${d.peso.toFixed(1)} kg`.replace('.', ',')]);
+      righe.forEach(([n, v]) => {
+        t.testo(n, x, y + 6, { dim: 10, colore: C.testoDebole });
+        t.testo(v, x + w, y + 6, { dim: 10, allinea: 'right' });
+        t.rett(x, y + 17, w, 1, C.linea);
+        y += 25;
+      });
+      if (d.descrizione) t.paragrafo(d.descrizione, x, y + 10, w, { dim: 9, passo: 17, maxAltezza: z.y + z.h - y - 14 });
     }
   }
 
@@ -12038,737 +12037,283 @@ const GameMap = (function () {
     }
 
     preload() {
-      const base = 'sprites/ui/party/';
-      const carica = (key, file) => { if (!this.textures.exists(key)) this.load.image(key, base + file); };
-      carica('ui-party-bg', 'bg.png');
+      const carica = (key, file) => { if (!this.textures.exists(key)) this.load.image(key, `sprites/ui/party/${file}`); };
+      // Pannelli e Poké Ball originali: "round" per il primo della squadra,
+      // "rect" per gli altri, in tutte le varianti (scelto, KO, in scambio).
       ['round', 'rect'].forEach(forma => {
-        carica(`ui-party-panel-${forma}`, `panel_${forma}.png`);
-        carica(`ui-party-panel-${forma}_sel`, `panel_${forma}_sel.png`);
-        carica(`ui-party-panel-${forma}_faint`, `panel_${forma}_faint.png`);
-        carica(`ui-party-panel-${forma}_faint_sel`, `panel_${forma}_faint_sel.png`);
-        carica(`ui-party-panel-${forma}_swap`, `panel_${forma}_swap.png`);
-        carica(`ui-party-panel-${forma}_swap_sel`, `panel_${forma}_swap_sel.png`);
-        carica(`ui-party-panel-${forma}_swap_sel2`, `panel_${forma}_swap_sel2.png`);
+        ['', '_sel', '_faint', '_faint_sel', '_swap', '_swap_sel', '_swap_sel2'].forEach(v =>
+          carica(`ui-party-panel-${forma}${v}`, `panel_${forma}${v}.png`));
       });
       carica('ui-party-panel-blank', 'panel_blank.png');
       carica('ui-party-ball', 'icon_ball.png');
       carica('ui-party-ball-sel', 'icon_ball_sel.png');
-      carica('ui-party-hpback', 'overlay_hp_back.png');
-      carica('ui-party-hpback-faint', 'overlay_hp_back_faint.png');
-      carica('ui-party-hpback-swap', 'overlay_hp_back_swap.png');
-      carica('ui-party-hpbar', 'overlay_hp.png');
-      carica('ui-party-lv', 'overlay_lv.png');
-      carica('ui-party-cancel', 'icon_cancel.png');
-      carica('ui-party-cancel-sel', 'icon_cancel_sel.png');
       carica('ui-party-item', 'icon_item.png');
-      carica('ui-statuses', 'sprites/ui/statuses.png');
-      if (!this.textures.exists('ui-statuses')) this.load.image('ui-statuses', 'sprites/ui/statuses.png');
-    }
-
-    create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const scala = Math.min(CW / UI_PARTY_W, CH / UI_PARTY_H);
-      const offX = (CW - UI_PARTY_W * scala) / 2, offY = (CH - UI_PARTY_H * scala) / 2;
-      this._scala = scala; this._offX = offX; this._offY = offY;
-      // Converte coordinate schermo (pointer) in coordinate virtuali locali
-      // al Container (usato per l'hit-test del trascinamento).
-      this._puntoVirtuale = (px, py) => ({ x: (px - offX) / scala, y: (py - offY) / scala });
-      // Converte coordinate virtuali in coordinate schermo (usato per
-      // posizionare il menu a tendina, che resta fuori dal Container per
-      // restare leggibile a qualunque fattore di scala).
-      this._puntoSchermo = (vx, vy) => ({ x: offX + vx * scala, y: offY + vy * scala });
-
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x000000, 1).setDepth(0);
-      this._layer = this.add.container(offX, offY).setScale(scala).setDepth(1);
-      this._layer.add(this.add.image(0, 0, 'ui-party-bg').setOrigin(0, 0));
-
-      // Sfondo cliccabile a schermo intero (fuori dal Container, per
-      // intercettare i click ovunque): chiude il menu a tendina se aperto.
-      const fondoClic = this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x000000, 0).setDepth(0.5).setInteractive();
-      fondoClic.on('pointerdown', () => { if (this._menuBox) this._chiudiMenuCarta(); });
-
-      // Niente titolo "SQUADRA" sovrapposto: lo sfondo reale di Essentials
-      // (bg.png) copre già tutto lo schermo fin dall'alto, un titolo qui
-      // finirebbe sopra il pannello del primo Pokémon (slot 0 parte da y=0).
-      this.add.text(CW / 2, CH * 0.97, '↑↓←→ scegli · A apre il menu · B torna al menu', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(30);
-
-      // Stato di riordino (richiesta di Luca, sessione successiva): _cursore
-      // per la navigazione a tastiera, _modoOrdina = idx del Pokémon "preso in
-      // mano" in attesa di scambio (stesso schema "prendi/posa" già usato per
-      // il Box), _menuBox/_menuIdx per il menu a tendina Info/Ordina aperto su
-      // una card, _celle per l'hit-test del trascinamento col mouse.
-      const squadraIniziale = this._squadraAttuale();
-      this._cursore = squadraIniziale.findIndex(p => p);
-      if (this._cursore < 0) this._cursore = 0;
-      this._modoOrdina = null;
-      this._menuBox = null;
-      this._menuIdx = null;
-      this._celle = [];
-      this._cardObjs = [];
-      this._dragOrigine = null;
-      this._dragHover = null;
-      this._justDragged = false;
-
-      if (squadraIniziale.length === 0) {
-        this.add.text(CW / 2, CH / 2, 'Non hai ancora nessun Pokémon.', {
-          fontFamily: 'Arial', fontSize: '16px', color: '#ccc',
-        }).setOrigin(0.5).setDepth(30);
-      } else {
-        // Icone piccole dedicate (sprites/pokemon_icons/, stessa cartella e
-        // stessa chiave `pkm-icon-<NOME>` già usate dal Box — non lo sprite
-        // grande di battaglia: prima veniva usato `pkm.sprite.fronte`
-        // rimpicciolito a forza a 56×56, richiesta di Luca di usare invece
-        // una vera icona come nel Box, 3 settembre 2026).
-        let daCaricare = 0;
-        squadraIniziale.forEach((pkm) => {
-          if (!pkm) return;
-          const chiave = chiaveIconaPokemon(pkm.nome);
-          const key = `pkm-icon-${chiave}`;
-          if (!this.textures.exists(key)) {
-            this.load.image(key, `sprites/pokemon_icons/${chiave}.png`);
-            daCaricare++;
-          }
-        });
-        if (daCaricare > 0) {
-          this.load.once('complete', () => this._disegnaGriglia(this._squadraAttuale()));
-          this.load.start();
-        } else {
-          this._disegnaGriglia(squadraIniziale);
-        }
-      }
-
-      // Navigazione a croce direzionale (griglia 2 colonne). Se il menu a
-      // tendina Info/Ordina è aperto, ↑/↓ muovono invece il suo cursore
-      // interno (2 voci) — un cursore vero anche lì, non solo il mouse.
-      const COLS = 2;
-      const muoviCursore = (dRow, dCol) => {
-        if (this._menuBox) {
-          if (dRow !== 0 && this._menuVoci) {
-            this._menuCursore = (this._menuCursore + dRow + this._menuVoci.length) % this._menuVoci.length;
-            this._aggiornaMenuCarta();
-          }
-          return;
-        }
-        const squadraOra = this._squadraAttuale();
-        const validi = [];
-        squadraOra.forEach((p, i) => { if (p) validi.push(i); });
-        if (validi.length === 0) return;
-        const col = Phaser.Math.Clamp((this._cursore % COLS) + dCol, 0, COLS - 1);
-        const rigaBersaglio = Math.floor(this._cursore / COLS) + dRow;
-        const target = rigaBersaglio * COLS + col;
-        // Se la casella di destinazione è vuota (squadra dispari), scegli la
-        // carta valida più vicina invece di restare bloccati.
-        let nuovo = validi.includes(target) ? target : validi.reduce(
-          (migliore, i) => Math.abs(i - target) < Math.abs(migliore - target) ? i : migliore, validi[0]
-        );
-        this._cursore = nuovo;
-        this._disegnaGriglia(squadraOra);
-      };
-      this.input.keyboard.on('keydown-UP',    () => muoviCursore(-1, 0));
-      this.input.keyboard.on('keydown-DOWN',  () => muoviCursore(1, 0));
-      this.input.keyboard.on('keydown-LEFT',  () => muoviCursore(0, -1));
-      this.input.keyboard.on('keydown-RIGHT', () => muoviCursore(0, 1));
-
-      const confermaA = () => {
-        if (this._menuBox) {
-          const v = this._menuVoci && this._menuVoci[this._menuCursore];
-          if (v) v.onClick();
-          return;
-        }
-        this._alSelezionaCarta(this._cursore);
-      };
-      this.input.keyboard.on('keydown-ENTER', confermaA);
-      this.input.keyboard.on('keydown-SPACE', confermaA);
-
-      // Eventi diretti (non polling in update, vedi PauseMenuScene): B/Esc
-      // chiude il menu a tendina, poi annulla l'ordinamento in corso, poi
-      // (solo se nessuno dei due era attivo) torna alla lista del menu.
-      const tornaAlMenu = () => {
-        if (this._menuBox) { this._chiudiMenuCarta(); return; }
-        if (this._modoOrdina !== null) {
-          this._modoOrdina = null;
-          this._disegnaGriglia(this._squadraAttuale());
-          if (typeof mostraToast === 'function') mostraToast('Ordinamento annullato.', 2000);
-          return;
-        }
-        this.scene.stop();
-        this.scene.launch('PauseMenuScene');
-      };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
-
-      // Bottone "CANCEL" reale di Essentials (icon_cancel), stessa posizione
-      // dello script originale (398,328) — via alternativa al tasto B.
-      const cancelBtn = this.add.image(398, 328, 'ui-party-cancel').setOrigin(0, 0)
-        .setInteractive({ useHandCursor: true });
-      cancelBtn.on('pointerover', () => cancelBtn.setTexture('ui-party-cancel-sel'));
-      cancelBtn.on('pointerout',  () => cancelBtn.setTexture('ui-party-cancel'));
-      cancelBtn.on('pointerdown', () => tornaAlMenu());
-      this._layer.add(cancelBtn);
-    }
-
-    // Un Pokémon è stato "selezionato" (click sulla card, o A da tastiera):
-    // se si è in modalità Ordina, questa selezione è il bersaglio dello
-    // scambio (o l'annullamento, se si riseleziona lo stesso); altrimenti
-    // apre il menu a tendina Info/Ordina.
-    _alSelezionaCarta(idx) {
-      if (this._modoOrdina !== null) {
-        if (idx === this._modoOrdina) {
-          this._modoOrdina = null;
-          this._disegnaGriglia(this._squadraAttuale());
-          if (typeof mostraToast === 'function') mostraToast('Ordinamento annullato.', 2000);
-        } else {
-          this._scambia(this._modoOrdina, idx);
-        }
-        return;
-      }
-      this._mostraMenuCarta(idx);
-    }
-
-    // Scambia due posizioni in squadra (usato sia dal flusso Ordina/A, sia
-    // dal trascinamento col mouse) — stessa idea "prendi/posa" già usata nel
-    // Box, applicata alla sola squadra.
-    _scambia(i, j) {
-      const squadraOra = this._squadraAttuale();
-      const a = squadraOra[i], b = squadraOra[j];
-      if (!a || !b) return;
-      squadraOra[i] = b;
-      squadraOra[j] = a;
-      if (typeof salvaPartita === 'function') salvaPartita();
-      this._modoOrdina = null;
-      this._cursore = j;
-      this._disegnaGriglia(squadraOra);
-      if (typeof mostraToast === 'function') {
-        mostraToast(`🔄 Scambiati ${a.nome} e ${b.nome}.`, 2200);
-      }
-    }
-
-    // Menu a tendina Info/Ordina, ancorato accanto alla card scelta (clamp
-    // dentro lo schermo). Chiuso da _chiudiMenuCarta() (click fuori, B, o
-    // selezione di una voce).
-    _mostraMenuCarta(idx) {
-      this._chiudiMenuCarta();
-      const cella = this._celle.find(c => c.idx === idx);
-      if (!cella) return;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      // Il menu resta fuori dal Container scalato (testo sempre leggibile):
-      // la posizione della card (coordinate virtuali, angolo in alto a
-      // sinistra + dimensioni) va convertita in coordinate schermo.
-      const bordoDestro = this._puntoSchermo(cella.x + cella.cellW, cella.y + cella.cellH / 2);
-      const bordoSinistro = this._puntoSchermo(cella.x, cella.y + cella.cellH / 2);
-      const w = 150, h = 90;
-      let x = bordoDestro.x + 6 + w / 2;
-      if (x + w / 2 > CW - 8) x = bordoSinistro.x - 6 - w / 2;
-      const y = Phaser.Math.Clamp(bordoDestro.y, h / 2 + 8, CH - h / 2 - 8);
-
-      const box = [];
-      const bg = this.add.rectangle(x, y, w, h, 0x0d1220, 0.98)
-        .setStrokeStyle(2, 0xffcb05).setDepth(20).setInteractive();
-      box.push(bg);
-
-      const attivaInfo = () => {
-        this._chiudiMenuCarta();
-        this.scene.stop();
-        this.scene.launch('PartyDetailScene', { idx });
-      };
-      const infoBtn = this.add.text(x, y - h / 4, 'ℹ️ Info', {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff',
-      }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
-      infoBtn.on('pointerover', () => { this._menuCursore = 0; this._aggiornaMenuCarta(); });
-      infoBtn.on('pointerdown', attivaInfo);
-      box.push(infoBtn);
-
-      const separatore = this.add.rectangle(x, y, w - 20, 1, 0x3a3a4a).setDepth(21);
-      box.push(separatore);
-
-      const attivaOrdina = () => {
-        this._chiudiMenuCarta();
-        this._modoOrdina = idx;
-        this._cursore = idx;
-        this._disegnaGriglia(this._squadraAttuale());
-        if (typeof mostraToast === 'function') {
-          mostraToast('🔀 Scegli un altro Pokémon (freccette + A, o clicca) per scambiarlo di posto. B per annullare.', 5000);
-        }
-      };
-      const ordinaBtn = this.add.text(x, y + h / 4, '🔀 Ordina', {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff',
-      }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
-      ordinaBtn.on('pointerover', () => { this._menuCursore = 1; this._aggiornaMenuCarta(); });
-      ordinaBtn.on('pointerdown', attivaOrdina);
-      box.push(ordinaBtn);
-
-      this._menuBox = box;
-      this._menuIdx = idx;
-      // Voci navigabili con ↑↓ + A/Invio (vedi keydown-UP/DOWN/ENTER/SPACE in
-      // create()) — un cursore vero anche sul menu a tendina, non solo il
-      // click del mouse, richiesta esplicita di Luca.
-      this._menuVoci = [
-        { btn: infoBtn, onClick: attivaInfo },
-        { btn: ordinaBtn, onClick: attivaOrdina },
-      ];
-      this._menuCursore = 0;
-      this._aggiornaMenuCarta();
-    }
-
-    _aggiornaMenuCarta() {
-      if (!this._menuVoci) return;
-      this._menuVoci.forEach((v, i) => {
-        v.btn.setColor(i === this._menuCursore ? '#ffcb05' : '#fff');
+      this._squadraAttuale().forEach(p => {
+        if (!p) return;
+        const chiave = chiaveIconaPokemon(p.nome);
+        if (!this.textures.exists(`pkm-icon-${chiave}`)) this.load.image(`pkm-icon-${chiave}`, `sprites/pokemon_icons/${chiave}.png`);
       });
     }
 
-    _chiudiMenuCarta() {
-      if (this._menuBox) { this._menuBox.forEach(o => o.destroy()); this._menuBox = null; this._menuIdx = null; this._menuVoci = null; }
+    // dati.cursore: tornando dalla scheda di un Pokémon si resta su di lui.
+    create(dati) {
+      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo
+      // tasti (freccette + A/Invio/Spazio = conferma, B/Esc = indietro).
+      this.input.enabled = false;
+      const squadra = this._squadraAttuale();
+      this._cursore = dati && squadra[dati.cursore] ? dati.cursore : Math.max(0, squadra.findIndex(p => p));
+      this._modoOrdina = null;    // posizione del Pokémon "preso in mano"
+      this._menuCursore = null;   // null = menu Info/Ordina chiuso
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+
+      const muovi = (dRiga, dCol) => {
+        if (this._menuCursore !== null) {
+          if (dRiga) { this._menuCursore = 1 - this._menuCursore; this._tela.ridisegna(); }
+          return;
+        }
+        const sq = this._squadraAttuale(), cols = this._colonne;
+        const col = Phaser.Math.Clamp((this._cursore % cols) + dCol, 0, cols - 1);
+        const riga = Phaser.Math.Clamp(Math.floor(this._cursore / cols) + dRiga, 0, 6 / cols - 1);
+        const validi = sq.map((p, i) => (p ? i : -1)).filter(i => i >= 0);
+        if (!validi.length) return;
+        // Casella vuota (squadra non al completo): va alla scheda più vicina.
+        const voluto = riga * cols + col;
+        this._cursore = validi.reduce((m, i) => (Math.abs(i - voluto) < Math.abs(m - voluto) ? i : m), validi[0]);
+        this._tela.ridisegna();
+      };
+      this.input.keyboard.on('keydown-UP',    () => muovi(-1, 0));
+      this.input.keyboard.on('keydown-DOWN',  () => muovi(1, 0));
+      this.input.keyboard.on('keydown-LEFT',  () => muovi(0, -1));
+      this.input.keyboard.on('keydown-RIGHT', () => muovi(0, 1));
+
+      const conferma = () => {
+        const sq = this._squadraAttuale();
+        if (!sq[this._cursore]) return;
+        if (this._menuCursore === 0) {
+          const idx = this._cursore;
+          this.scene.stop();
+          this.scene.launch('PartyDetailScene', { idx });
+          return;
+        }
+        if (this._menuCursore === 1) {
+          this._menuCursore = null;
+          this._modoOrdina = this._cursore;
+        } else if (this._modoOrdina === null) {
+          this._menuCursore = 0;
+        } else if (this._modoOrdina === this._cursore) {
+          this._modoOrdina = null;
+        } else {
+          const i = this._modoOrdina, j = this._cursore;
+          [sq[i], sq[j]] = [sq[j], sq[i]];
+          this._modoOrdina = null;
+          if (typeof salvaPartita === 'function') salvaPartita();
+        }
+        this._tela.ridisegna();
+      };
+      this.input.keyboard.on('keydown-ENTER', conferma);
+      this.input.keyboard.on('keydown-SPACE', conferma);
+
+      // B: chiude il menu, poi annulla lo scambio, poi esce.
+      const indietro = () => {
+        if (this._menuCursore !== null) { this._menuCursore = null; this._tela.ridisegna(); return; }
+        if (this._modoOrdina !== null) { this._modoOrdina = null; this._tela.ridisegna(); return; }
+        this.scene.stop();
+        this.scene.launch('PauseMenuScene');
+      };
+      this.input.keyboard.on('keydown-ESC', indietro);
+      this.input.keyboard.on('keydown-B', indietro);
     }
 
-    // Card sotto un punto dato (in coordinate di schermo/pointer) — usato per
-    // il trascinamento col mouse: converte in coordinate virtuali (il
-    // Container è scalato) prima di confrontare coi rettangoli dei pannelli.
-    _cartaSotto(px, py) {
-      const { x, y } = this._puntoVirtuale(px, py);
-      for (const c of this._celle) {
-        if (x >= c.x && x <= c.x + c.cellW && y >= c.y && y <= c.y + c.cellH) return c.idx;
-      }
-      return null;
+    // Quale variante del pannello usare (stesse regole dell'originale).
+    _varianteCarta(pkm, idx) {
+      const scelto = idx === this._cursore, preso = idx === this._modoOrdina;
+      if (scelto && preso) return '_swap_sel2';
+      if (scelto && this._modoOrdina !== null) return '_swap_sel';
+      if (preso) return '_swap';
+      return (!pkm.uovo && pkm.hpAttuale <= 0 ? '_faint' : '') + (scelto ? '_sel' : '');
     }
 
-    // Stato visivo del pannello (quale variante PNG usare), stessa logica
-    // esatta di refresh_panel_graphic in UI_Party.rb (Essentials): selected/
-    // preselected/switching/fainted → able/ablesel/fainted(sel)/swap(sel/sel2).
-    // "Ordina" = preselected+switching di Essentials; il trascinamento usa lo
-    // stesso schema (origine=preselected, card sotto il mouse=selected).
-    _statoPannello(idx) {
-      const pkm = this._squadraAttuale()[idx];
-      const svenuto = !!(pkm && !pkm.uovo && pkm.hpAttuale <= 0);
-      const inTrascinamento = this._dragOrigine !== null;
-      const preselezionato = idx === this._modoOrdina || idx === this._dragOrigine;
-      const inScambio = this._modoOrdina !== null || inTrascinamento;
-      const selezionato = inTrascinamento ? (idx === this._dragHover) : (idx === this._cursore);
-      if (selezionato) {
-        if (preselezionato) return '_swap_sel2';
-        if (inScambio) return '_swap_sel';
-        if (svenuto) return '_faint_sel';
-        return '_sel';
-      }
-      if (preselezionato) return '_swap';
-      if (svenuto) return '_faint';
-      return '';
-    }
-
-    // Ricolora (ricambia texture) i pannelli senza ridisegnare tutto —
-    // chiamata ad ogni frame di trascinamento, una redraw completa sarebbe
-    // troppo pesante.
-    _aggiornaBordiDrag() {
-      for (const c of this._celle) {
-        const forma = c.idx === 0 ? 'round' : 'rect';
-        c.sfondo.setTexture(`ui-party-panel-${forma}${this._statoPannello(c.idx)}`);
-      }
-    }
-
-    _disegnaGriglia(squadra) {
-      // Ripulisce la griglia precedente (ogni redraw ridisegna tutto da zero:
-      // pochi oggetti, costo trascurabile, evita di tenere sincronizzati testi/
-      // barre sparsi in caso contrario).
-      this._cardObjs.forEach(o => o.destroy());
-      this._cardObjs = [];
-      this._celle = [];
-
-      // Layout identico allo script Ruby originale (UI_Party.rb):
-      // x = (idx%2)*larghezzaSchermo/2, y = 16*(idx%2) + 96*(idx/2).
-      // Pannello 256×98; solo lo slot 0 (Pokémon in testa) usa la variante
-      // "round" (più grande visivamente), gli altri 5 usano "rect".
-      const cellW = 256, cellH = 98;
-      for (let idx = 0; idx < 6; idx++) {
-        const pkm = squadra[idx];
-        const x = (idx % 2) * (UI_PARTY_W / 2);
-        const y = 16 * (idx % 2) + 96 * Math.floor(idx / 2);
-        this._celle.push({ idx, x, y, cellW, cellH });
-
-        if (!pkm) {
-          const vuoto = this.add.image(x, y, 'ui-party-panel-blank').setOrigin(0, 0);
-          this._layer.add(vuoto);
-          this._cardObjs.push(vuoto);
-          continue;
-        }
-
-        const forma = idx === 0 ? 'round' : 'rect';
-        const sfondo = this.add.image(x, y, `ui-party-panel-${forma}${this._statoPannello(idx)}`)
-          .setOrigin(0, 0).setInteractive({ useHandCursor: true, draggable: true });
-        this._layer.add(sfondo);
-        this._cardObjs.push(sfondo);
-        this._celle[this._celle.length - 1].sfondo = sfondo;
-
-        let downX = 0, downY = 0;
-        sfondo.on('pointerdown', (pointer) => {
-          downX = pointer.x; downY = pointer.y;
-          if (this._menuBox && this._menuIdx !== idx) this._chiudiMenuCarta();
-        });
-        sfondo.on('pointerup', (pointer) => {
-          if (this._justDragged) { this._justDragged = false; return; }
-          const dist = Phaser.Math.Distance.Between(downX, downY, pointer.x, pointer.y);
-          if (dist > 6) return; // era un trascinamento non riconosciuto come tale: ignora
-          this._cursore = idx;
-          this._alSelezionaCarta(idx);
-        });
-        sfondo.on('dragstart', () => {
-          this._chiudiMenuCarta();
-          this._dragOrigine = idx;
-          this._dragHover = null;
-          this._aggiornaBordiDrag();
-        });
-        sfondo.on('drag', (pointer) => {
-          const sotto = this._cartaSotto(pointer.x, pointer.y);
-          const bersaglio = (sotto !== null && sotto !== this._dragOrigine) ? sotto : null;
-          if (bersaglio !== this._dragHover) {
-            this._dragHover = bersaglio;
-            this._aggiornaBordiDrag();
-          }
-        });
-        sfondo.on('dragend', () => {
-          const origine = this._dragOrigine, bersaglio = this._dragHover;
-          this._dragOrigine = null;
-          this._dragHover = null;
-          this._justDragged = true;
-          if (bersaglio !== null && bersaglio !== origine) {
-            this._scambia(origine, bersaglio);
-          } else {
-            this._disegnaGriglia(this._squadraAttuale());
-          }
-        });
-
-        // Icona Pallina (icon_ball), evidenziata quando la card è selezionata.
-        const ball = this.add.image(x + 10, y, `ui-party-ball${idx === this._cursore ? '-sel' : ''}`).setOrigin(0, 0);
-        this._layer.add(ball); this._cardObjs.push(ball);
-
-        // Icona del Pokémon (chiave per NOME specie, stessa di BoxScene — non
-        // per slot: uno scambio tra due carte mostra subito le icone giuste).
-        const key = `pkm-icon-${chiaveIconaPokemon(pkm.nome)}`;
-        if (this.textures.exists(key)) {
-          const icona = this.add.image(x + 60, y + 40, key).setDisplaySize(56, 56).setOrigin(0.5);
-          this._layer.add(icona); this._cardObjs.push(icona);
-        }
-
-        // Oggetto tenuto (badge piccolo, come icon_item originale).
-        if (pkm.oggetto) {
-          const badge = this.add.image(x + 62, y + 48, 'ui-party-item').setOrigin(0, 0);
-          this._layer.add(badge); this._cardObjs.push(badge);
-        }
-
-        if (idx === this._modoOrdina) {
-          const badgeA = this.add.text(x + cellW - 18, y + 6, 'A', {
-            fontFamily: "'Press Start 2P', monospace", fontSize: '12px', color: '#ffcb05',
-            stroke: '#000', strokeThickness: 3,
-          }).setOrigin(0.5);
-          this._layer.add(badgeA); this._cardObjs.push(badgeA);
-        }
-
-        if (pkm.uovo) {
-          const nomeTxt = this.add.text(x + 96, y + 22, 'Uovo misterioso', {
-            fontFamily: 'Arial', fontSize: '14px', color: '#f8f8f8', fontStyle: 'bold',
-          }).setOrigin(0, 0.5);
-          const passiTxt = this.add.text(x + 96, y + 62, `🥚 ${pkm.passiRimanenti} passi alla schiusa`, {
-            fontFamily: 'Arial', fontSize: '11px', color: '#ccc',
-          }).setOrigin(0, 0.5);
-          this._layer.add(nomeTxt); this._layer.add(passiTxt);
-          this._cardObjs.push(nomeTxt, passiTxt);
-          continue;
-        }
-
-        // Nome + genere (posizioni identiche a UI_Party.rb: draw_name/draw_gender).
-        const nomeTxt = this.add.text(x + 96, y + 22, pkm.nome, {
-          fontFamily: 'Arial', fontSize: '14px', color: '#f8f8f8', fontStyle: 'bold',
-        }).setOrigin(0, 0.5);
-        this._layer.add(nomeTxt); this._cardObjs.push(nomeTxt);
-        if (pkm.genere === 'M' || pkm.genere === 'F') {
-          const genTxt = this.add.text(x + 224, y + 22, pkm.genere === 'M' ? '♂' : '♀', {
-            fontFamily: 'Arial', fontSize: '14px', fontStyle: 'bold',
-            color: pkm.genere === 'M' ? '#0070f8' : '#e82010',
-          }).setOrigin(0, 0.5);
-          this._layer.add(genTxt); this._cardObjs.push(genTxt);
-        }
-
-        // Livello (icona "Lv" + numero).
-        const lvIcona = this.add.image(x + 20, y + 70, 'ui-party-lv').setOrigin(0, 0);
-        const lvTxt = this.add.text(x + 42, y + 68, String(pkm.livello), {
-          fontFamily: 'Arial', fontSize: '11px', color: '#f8f8f8', fontStyle: 'bold',
-        }).setOrigin(0, 0.5);
-        this._layer.add(lvIcona); this._layer.add(lvTxt);
-        this._cardObjs.push(lvIcona, lvTxt);
-
-        // Sfondo barra HP + barra HP vera e propria (croppata in base alla
-        // percentuale, come il blt(128,52,...) dello script originale).
-        const statoHp = pkm.hpAttuale <= 0 ? '-faint' : (idx === this._modoOrdina || idx === this._dragOrigine ? '-swap' : '');
-        const hpBack = this.add.image(x + 96, y + 50, `ui-party-hpback${statoHp}`).setOrigin(0, 0);
-        this._layer.add(hpBack); this._cardObjs.push(hpBack);
-        const hpPct = pkm.hpMax > 0 ? Phaser.Math.Clamp(pkm.hpAttuale / pkm.hpMax, 0, 1) : 0;
-        let wBarra = Math.max(1, Math.round((hpPct * 96) / 2) * 2);
-        const zonaHp = hpPct <= 0.25 ? 2 : (hpPct <= 0.5 ? 1 : 0);
-        if (pkm.hpAttuale > 0) {
-          const hpBar = this.add.image(x + 128, y + 52, 'ui-party-hpbar').setOrigin(0, 0)
-            .setCrop(0, zonaHp * 8, wBarra, 8);
-          this._layer.add(hpBar); this._cardObjs.push(hpBar);
-        }
-
-        // Testo HP numerico, allineato a destra come nell'originale.
-        const hpTxt = this.add.text(x + 224, y + 66, `${pkm.hpAttuale}/${pkm.hpMax}`, {
-          fontFamily: 'Arial', fontSize: '12px', color: '#f8f8f8', fontStyle: 'bold',
-        }).setOrigin(1, 0.5);
-        this._layer.add(hpTxt); this._cardObjs.push(hpTxt);
-
-        if (pkm.hpAttuale <= 0) {
-          const koTxt = this.add.text(x + 78, y + 68, 'KO', {
-            fontFamily: 'Arial', fontSize: '11px', color: '#e53935', fontStyle: 'bold',
-          }).setOrigin(0, 0.5);
-          this._layer.add(koTxt); this._cardObjs.push(koTxt);
-        } else if (pkm.condizione && pkm.condizione.tipo) {
-          const SIGLE_STATO = { paralysis: 'PAR', sleep: 'SON', poison: 'VEL', burn: 'SCO', freeze: 'CON' };
-          const sigla = SIGLE_STATO[pkm.condizione.tipo] || '';
-          if (sigla) {
-            const statoTxt = this.add.text(x + 78, y + 68, sigla, {
-              fontFamily: 'Arial', fontSize: '10px', color: '#ffb300', fontStyle: 'bold',
-            }).setOrigin(0, 0.5);
-            this._layer.add(statoTxt); this._cardObjs.push(statoTxt);
-          }
-        }
+    _disegna(t) {
+      const squadra = this._squadraAttuale();
+      const aiuti = this._modoOrdina !== null
+        ? [['A', 'Scambia di posto'], ['B', 'Annulla']]
+        : this._menuCursore !== null ? [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Chiudi']]
+        : [['A', 'Info / Ordina'], ['B', 'Indietro']];
+      const z = t.cornice('SQUADRA', `${squadra.filter(p => p).length}/6`, aiuti);
+      const cols = this._colonne = t.verticale ? 2 : 3;
+      const righe = 6 / cols, gap = 6;
+      const w = (z.w - gap * (cols - 1)) / cols;
+      const h = Math.min(160, (z.h - gap * (righe - 1)) / righe);
+      const pos = (i) => ({ x: z.x + (i % cols) * (w + gap), y: z.y + Math.floor(i / cols) * (h + gap) });
+      for (let i = 0; i < 6; i++) this._disegnaCarta(t, squadra[i], i, pos(i), w, h);
+      if (!squadra.some(p => p)) t.testo('Nessun Pokémon', t.w / 2, t.h / 2, { dim: 12, colore: '#fff', allinea: 'center' });
+      if (this._menuCursore !== null) {
+        const p = pos(this._cursore);
+        t.menu([{ testo: 'Info' }, { testo: 'Ordina' }], this._menuCursore, p.x + w / 2, p.y + h / 2);
       }
     }
 
+    _disegnaCarta(t, pkm, i, { x, y }, w, h) {
+      const K = 0.75;
+      if (!pkm) {
+        t.ctx.globalAlpha = 0.35;
+        t.pannello('ui-party-panel-blank', x, y, w, h, 24, K);
+        t.ctx.globalAlpha = 1;
+        return;
+      }
+      const forma = i === 0 ? 'round' : 'rect';
+      t.pannello(`ui-party-panel-${forma}${this._varianteCarta(pkm, i)}`, x, y, w, h, i === 0 ? 48 : 24, K);
+      const bianco = { colore: '#fff', ombra: 'rgba(0,0,0,.55)' };
+      const dx = x + w - 13;
+
+      // Riga 1: Poké Ball (si apre sul Pokémon scelto) + nome + genere.
+      const scelto = i === this._cursore;
+      t.immagine(scelto ? 'ui-party-ball-sel' : 'ui-party-ball', x + 5, y + 1, 33, 42);
+      const xNome = x + 43;
+      t.testo(pkm.uovo ? 'Uovo' : pkm.nome, xNome, y + 21, { ...bianco, dim: 10, max: dx - 14 - xNome });
+      if (!pkm.uovo) t.genere(pkm.genere, dx - 4, y + 20, 16, true);
+
+      // Riga 3 (dal basso): barra PS e numeri.
+      const yBarra = y + h - 35;
+
+      // Riga 2, in mezzo: icona grande + livello/stato.
+      const lato = 64;
+      const yIcona = Math.min(y + 32, yBarra - lato + 4);
+      t.immagine(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`, x + 16, yIcona, lato, lato);
+      if (pkm.oggetto) t.immagine('ui-party-item', x + 70, yBarra - 18, 16, 16);
+      if (pkm.uovo) {
+        t.testo(`${pkm.passiRimanenti} passi`, x + 15, yBarra + 14, { ...bianco, dim: 8, max: w - 28 });
+        return;
+      }
+      const yLv = y + 32 + (yBarra - y - 32) / 2;
+      const sigla = pkm.hpAttuale <= 0 ? 'KO' : (pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo]);
+      t.testo(`Lv.${pkm.livello}`, dx, sigla ? yLv - 9 : yLv, { ...bianco, dim: 10, allinea: 'right' });
+      if (sigla) t.etichetta(sigla, dx - 38, yLv + 2, 38, 16, COLORI_STATO[sigla] || '#b02020', 8);
+      t.barraPS(x + 15, yBarra, dx - x - 15, 10, pkm);
+      t.testo('PS', x + 17, yBarra + 19, { ...bianco, dim: 8 });
+      t.testo(`${pkm.hpAttuale}/${pkm.hpMax}`, dx, yBarra + 19, { ...bianco, dim: 9, allinea: 'right' });
+    }
   }
 
   /* ══════════════════════════════════════════════════════════
-     SCHEDA DI UN SINGOLO POKÉMON (Sommario) — riscritta il 1 settembre
-     2026 con le coordinate ESATTE di UI_Summary.rb (Scripts.rxdata):
-     3 pagine reali (Info/Skills/Mosse, sfondi bg_1/bg_3/bg_4), cambio
-     pagina con ←/→. Segnalato da Luca come "grafica sbagliata" quando
-     era solo un elenco di testo sopra lo sfondo vero — ora il testo è
-     posizionato esattamente dove lo sfondo se lo aspetta.
-     NOTA: la "natura" non è tracciata nel modello dati di questo progetto —
-     non mostrata, non un'omissione di questa riscrittura. L'abilità INVECE
-     è stata aggiunta il 1 settembre 2026 (F9.4, vedi _abilitaInfo sotto e
-     Battle.creaIstanza/evolviIstanza in battle.js). Idem l'OT/ID allenatore
-     (mai tracciati): OT mostra lo
-     stesso nome placeholder Rosso/Rossa già usato in TrainerCardScene,
-     l'ID resta "?????" come fa l'originale quando l'informazione manca.
+     SCHEDA DI UN SINGOLO POKÉMON — 3 pagine (Info / Statistiche / Mosse),
+     ◀▶ cambia pagina, ▲▼ cambia Pokémon. Disegnata con TelaMenu
+     (js/tela-menu.js). A su Info/Statistiche apre il menu delle azioni
+     (togli oggetto, rilascia, ...); A su Mosse entra nel dettaglio mossa.
      ══════════════════════════════════════════════════════════ */
 
-  const TIPO_ICON_POS = {
-    normal: 0, fighting: 1, flying: 2, poison: 3, ground: 4, rock: 5,
-    bug: 6, ghost: 7, steel: 8, fire: 10, water: 11, grass: 12,
-    electric: 13, psychic: 14, ice: 15, dragon: 16, dark: 17, fairy: 18,
-  };
   const SIGLE_STATO_SOMMARIO = { paralysis: 'PAR', sleep: 'SON', poison: 'VEL', burn: 'SCO', freeze: 'CON' };
+  const COLORI_STATO = { PAR: '#c89000', SON: '#6a7078', VEL: '#a040a0', SCO: '#d85020', CON: '#1a98a8', KO: '#b02020' };
 
   class PartyDetailScene extends Phaser.Scene {
     constructor() { super({ key: 'PartyDetailScene' }); }
 
     // "fonte": {tipo:'squadra', idx} o {tipo:'box', box, slot} — stesso
-    // formato di pkmDaFonte()/renderDettagli() in app.js (riusate qui sotto,
-    // non riscritte). Retro-compatibile con le chiamate esistenti da
-    // PartyScene che passano solo {idx}.
+    // formato di pkmDaFonte() in app.js. PartyScene passa solo {idx}.
     init(data) {
       this._fonte = data.fonte || { tipo: 'squadra', idx: data.idx };
-      this._pagina = data.pagina || 1;   // 1=Info, 3=Skills, 4=Mosse (numeri = quelli di bg_N.png)
+      this._pagina = data.pagina || 1;   // 1=Info, 3=Statistiche, 4=Mosse
+      this._daBox = !!data.daBox;        // aperta dal PC: B torna al Box, anche per un Pokémon in squadra
     }
 
     preload() {
-      const carica = (key, file) => { if (!this.textures.exists(key)) this.load.image(key, `sprites/ui/summary/${file}`); };
-      carica('ui-summary-bg-1', 'bg_1.png');
-      carica('ui-summary-bg-3', 'bg_3.png');
-      carica('ui-summary-bg-4', 'bg_4.png');
-      carica('ui-summary-hp', 'hp.png');
-      carica('ui-summary-exp', 'exp.png');
-      carica('ui-summary-ball', 'ball.png');
-      carica('ui-summary-types', 'types.png');
-      carica('ui-summary-bg-movedetail', 'bg_movedetail.png');
-      carica('ui-summary-category', 'category.png');
+      const pkm = pkmDaFonte(this._fonte);
+      const url = pkm && !pkm.uovo && pkm.sprite && pkm.sprite.fronte;
+      this._iconKey = chiaveIconaSprite(url);
+      if (url && !this.textures.exists(this._iconKey)) this.load.image(this._iconKey, url);
+      if (pkm && !this.textures.exists(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`)) {
+        this.load.image(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`, `sprites/pokemon_icons/${chiaveIconaPokemon(pkm.nome)}.png`);
+      }
     }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this._barraAzioniH = 60;
-      const scala = Math.min(CW / UI_PARTY_W, (CH - this._barraAzioniH) / UI_PARTY_H);
-      const offX = (CW - UI_PARTY_W * scala) / 2, offY = 4;
-      this._scala = scala; this._offX = offX; this._offY = offY;
-
-      // Un frame nominato per tipo (invece di setCrop ad ogni disegno): più
-      // robusto — setCrop dava badge sbagliati/tagliati per le righe con
-      // offset verticale diverso da 0, segnalato da Luca ("la grafica non è
-      // quella corretta"). Registrato una sola volta per texture.
-      const foglioTipi = this.textures.get('ui-summary-types');
-      if (!foglioTipi.has('fire')) {
-        Object.entries(TIPO_ICON_POS).forEach(([nome, pos]) => {
-          foglioTipi.add(nome, 0, 0, pos * 28, 64, 28);
-        });
-      }
-      // Frame nominati per l'icona di categoria mossa (fisico/speciale/stato),
-      // stesso principio dei tipi — category.png è 64×84 = 3 righe da 28px.
-      const foglioCategoria = this.textures.get('ui-summary-category');
-      if (!foglioCategoria.has('physical')) {
-        ['physical', 'special', 'status'].forEach((nome, pos) => {
-          foglioCategoria.add(nome, 0, 0, pos * 28, 64, 28);
-        });
-      }
-
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x101018, 1).setDepth(0);
-      this._layer = this.add.container(offX, offY).setScale(scala).setDepth(1);
-
+      this.input.enabled = false; // solo tasti, vedi PartyScene
       this._pkm = pkmDaFonte(this._fonte);
-      this._azioni = [];       // { x, y, testo, colore, onClick, oggettoText, oggettoBtn } popolato da _disegnaAzioni
-      this._cursoreAzione = 0;
-      this._focoAzioni = false; // false = si naviga tra le pagine con ←/→, true = tra i bottoni azione
-      // Modalità "dettaglio mossa" (pagina Mosse, A su una mossa): cursore fra
-      // le mosse conosciute con potenza/precisione/categoria/effetto in tempo
-      // reale (drawSelectedMove/pbMoveSelection di UI_Summary.rb) + riordino
-      // mosse con lo stesso schema prendi/scambia di Ordina in Squadra.
       this._modoDettaglioMossa = false;
       this._cursoreMossa = 0;
       this._scambioMossa = null;
-
-      if (!this._pkm) {
-        this.add.text(CW / 2, CH / 2, 'Pokémon non trovato.', {
-          fontFamily: 'Arial', fontSize: '16px', color: '#ccc',
-        }).setOrigin(0.5).setDepth(2);
-        this._collegaIndietro();
-        return;
-      }
-
-      const url = this._pkm.sprite && this._pkm.sprite.fronte;
-      const key = chiaveIconaSprite(url);
-      this._iconKey = key;
-      if (key && url && !this.textures.exists(key)) {
-        this.load.image(key, url);
-        this.load.once('complete', () => this._disegnaPagina());
-        this.load.start();
-      } else {
-        this._disegnaPagina();
-      }
-      this._collegaIndietro();
-      this._collegaTastiPagina();
+      this._abilitaFallita = null;
+      this._azioni = null;          // voci del menu azioni quando è aperto
+      this._cursoreAzione = 0;
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._disegnaPagina();
+      this._collegaTasti();
     }
 
-    _collegaIndietro() {
-      const daSquadra = this._fonte.tipo !== 'box';
-      this.add.text(this.cameras.main.width / 2, this.cameras.main.height * 0.985,
-        daSquadra ? '←→ pagina · ↑↓ cambia Pokémon · B torna alla Squadra' : '←→ pagina · ↑↓ cambia Pokémon · B torna al Box', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5, 1).setDepth(2);
-      const tornaIndietro = () => {
-        if (this._modoDettaglioMossa) {
-          if (this._scambioMossa !== null) { this._scambioMossa = null; this._disegnaPagina(); return; }
-          this._modoDettaglioMossa = false; this._disegnaPagina(); return;
-        }
-        if (this._focoAzioni) { this._focoAzioni = false; this._disegnaPagina(); return; }
-        this.scene.stop();
-        this.scene.launch(daSquadra ? 'PartyScene' : 'BoxScene');
+    _disegnaPagina() { this._tela.ridisegna(); }
+    _ridisegna() { this.scene.restart({ fonte: this._fonte, pagina: this._pagina, daBox: this._daBox }); }
+
+    _collegaTasti() {
+      const PAGINE = [1, 3, 4], tasti = this.input.keyboard;
+      const cambiaPagina = (d) => {
+        if (this._modoDettaglioMossa || this._azioni || !this._pkm || this._pkm.uovo) return;
+        this._pagina = PAGINE[(PAGINE.indexOf(this._pagina) + d + PAGINE.length) % PAGINE.length];
+        this._disegnaPagina();
       };
-      this.input.keyboard.on('keydown-ESC', tornaIndietro);
-      this.input.keyboard.on('keydown-B', tornaIndietro);
-    }
-
-    // Navigazione a tastiera: ←/→ cambiano pagina (se il focus non è sui
-    // bottoni azione); ↓ dalla pagina sposta il focus sul primo bottone
-    // azione; dentro i bottoni, ←/→ scorrono, ↑ torna alla pagina, A/Invio
-    // attiva il bottone col focus — stesso principio richiesto da Luca per
-    // ogni menu: un cursore vero, non solo il click del mouse.
-    _collegaTastiPagina() {
-      const PAGINE = [1, 3, 4];
-      this.input.keyboard.on('keydown-LEFT', () => {
-        if (this._modoDettaglioMossa) return; // in questa modalità ←→ non cambiano pagina
-        if (this._focoAzioni) { this._muoviCursoreAzioni(-1); return; }
-        const i = PAGINE.indexOf(this._pagina);
-        this._pagina = PAGINE[(i - 1 + PAGINE.length) % PAGINE.length];
-        this._disegnaPagina();
-      });
-      this.input.keyboard.on('keydown-RIGHT', () => {
-        if (this._modoDettaglioMossa) return;
-        if (this._focoAzioni) { this._muoviCursoreAzioni(1); return; }
-        const i = PAGINE.indexOf(this._pagina);
-        this._pagina = PAGINE[(i + 1) % PAGINE.length];
-        this._disegnaPagina();
-      });
-      // ↑↓ cambiano Pokémon (richiesta esplicita di Luca, 3 nov 2026) SOLO
-      // quando il focus è sulla pagina (non sui bottoni azione in fondo, non
-      // nell'analisi mosse — scelta precisa di Luca tra le opzioni proposte):
-      // una volta che il focus è sceso ai bottoni con ↓, ↑↓ tornano a fare
-      // quello che facevano prima (↑ torna alla pagina, ↓ resta un no-op).
-      // I bottoni azione restano comunque raggiungibili col mouse/tocco
-      // (sempre interattivi, vedi _disegnaAzioni) anche se non più con ↓ da
-      // qui: è il compromesso scelto esplicitamente da Luca per liberare ↑↓.
-      this.input.keyboard.on('keydown-DOWN', () => {
-        if (this._modoDettaglioMossa) { this._muoviCursoreMossa(1); return; }
-        if (this._focoAzioni) return;
-        this._cambiaPokemonInfo(1);
-      });
-      this.input.keyboard.on('keydown-UP', () => {
-        if (this._modoDettaglioMossa) { this._muoviCursoreMossa(-1); return; }
-        if (this._focoAzioni) { this._focoAzioni = false; this._disegnaPagina(); return; }
-        this._cambiaPokemonInfo(-1);
-      });
+      tasti.on('keydown-LEFT', () => cambiaPagina(-1));
+      tasti.on('keydown-RIGHT', () => cambiaPagina(1));
+      const muovi = (d) => {
+        if (this._azioni) {
+          this._cursoreAzione = (this._cursoreAzione + d + this._azioni.length) % this._azioni.length;
+          this._disegnaPagina();
+        } else if (this._modoDettaglioMossa) {
+          const n = this._pkm.mosse.length;
+          this._cursoreMossa = (this._cursoreMossa + d + n) % n;
+          this._disegnaPagina();
+        } else this._cambiaPokemonInfo(d);
+      };
+      tasti.on('keydown-UP', () => muovi(-1));
+      tasti.on('keydown-DOWN', () => muovi(1));
       const conferma = () => {
-        if (this._modoDettaglioMossa) { this._alConfermaDettaglioMossa(); return; }
-        if (this._focoAzioni) {
-          if (this._azioni.length === 0) return;
+        if (!this._pkm) return;
+        if (this._azioni) {
           const az = this._azioni[this._cursoreAzione];
-          if (az) az.onClick();
-          return;
-        }
-        // A sulla pagina Mosse (fuori dalla barra azioni): entra nel dettaglio
-        // mossa con cursore, come pbMoveSelection dell'originale.
-        if (this._pagina === 4 && this._pkm && (this._pkm.mosse || []).length > 0) {
+          this._azioni = null;
+          this._disegnaPagina();
+          az.onClick();
+        } else if (this._modoDettaglioMossa) this._alConfermaDettaglioMossa();
+        else if (this._pagina === 4 && !this._pkm.uovo) {
+          if (!(this._pkm.mosse || []).length) return;
           this._modoDettaglioMossa = true;
           this._cursoreMossa = 0;
-          this._scambioMossa = null;
+          this._disegnaPagina();
+        } else {
+          const azioni = this._elencoAzioni(this._pkm);
+          if (!azioni.length) return;
+          this._azioni = azioni;
+          this._cursoreAzione = 0;
           this._disegnaPagina();
         }
       };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
+      tasti.on('keydown-ENTER', conferma);
+      tasti.on('keydown-SPACE', conferma);
+      const indietro = () => {
+        if (this._azioni) { this._azioni = null; this._disegnaPagina(); return; }
+        if (this._scambioMossa !== null) { this._scambioMossa = null; this._disegnaPagina(); return; }
+        if (this._modoDettaglioMossa) { this._modoDettaglioMossa = false; this._disegnaPagina(); return; }
+        this.scene.stop();
+        if (this._fonte.tipo === 'box') this.scene.launch('BoxScene', { cursore: this._fonte.slot });
+        else if (this._daBox) this.scene.launch('BoxScene', { cursore: 30 + this._fonte.idx });
+        else this.scene.launch('PartyScene', { cursore: this._fonte.idx });
+      };
+      tasti.on('keydown-ESC', indietro);
+      tasti.on('keydown-B', indietro);
     }
 
-    _muoviCursoreMossa(delta) {
-      const n = (this._pkm.mosse || []).length;
-      if (n === 0) return;
-      this._cursoreMossa = (this._cursoreMossa + delta + n) % n;
-      this._disegnaPagina();
-    }
-
-    // Come in pbMoveSelection: la prima A su una mossa la "prende" (stesso
-    // schema prendi/scambia di Ordina in Squadra); la seconda A su un'altra
-    // mossa scambia l'ordine; A sulla stessa mossa presa annulla.
+    // La prima A su una mossa la "prende"; A su un'altra scambia l'ordine;
+    // A sulla stessa annulla.
     _alConfermaDettaglioMossa() {
-      if (this._scambioMossa === null) {
-        this._scambioMossa = this._cursoreMossa;
-        this._disegnaPagina();
-        return;
-      }
-      if (this._scambioMossa === this._cursoreMossa) {
+      const i = this._scambioMossa, j = this._cursoreMossa, mosse = this._pkm.mosse;
+      if (i === null) this._scambioMossa = j;
+      else {
         this._scambioMossa = null;
-        this._disegnaPagina();
-        return;
+        if (i !== j) {
+          [mosse[i], mosse[j]] = [mosse[j], mosse[i]];
+          if (typeof salvaPartita === 'function') salvaPartita();
+        }
       }
-      const mosse = this._pkm.mosse;
-      const tmp = mosse[this._scambioMossa];
-      mosse[this._scambioMossa] = mosse[this._cursoreMossa];
-      mosse[this._cursoreMossa] = tmp;
-      this._scambioMossa = null;
-      if (typeof salvaPartita === 'function') salvaPartita();
       this._disegnaPagina();
-    }
-
-    _muoviCursoreAzioni(delta) {
-      if (this._azioni.length === 0) return;
-      this._cursoreAzione = (this._cursoreAzione + delta + this._azioni.length) % this._azioni.length;
-      this._disegnaPagina();
-    }
-
-    _ridisegna() {
-      this.scene.restart({ fonte: this._fonte, pagina: this._pagina });
     }
 
     // Passa al Pokémon precedente/successivo (delta ±1) restando nella
@@ -12786,191 +12331,211 @@ const GameMap = (function () {
       const nuovaFonte = inBox
         ? { tipo: 'box', box: this._fonte.box, slot: nuovoIdx }
         : { tipo: 'squadra', idx: nuovoIdx };
-      this.scene.restart({ fonte: nuovaFonte, pagina: this._pagina });
+      this.scene.restart({ fonte: nuovaFonte, pagina: this._pagina, daBox: this._daBox });
     }
 
-    // Ridisegna tutto (sfondo + overlay pagina + barra azioni) da zero: la
-    // scena ha pochi elementi, una redraw completa ad ogni cambio pagina o
-    // spostamento del cursore resta economica ed evita di tenere sincronizzati
-    // decine di oggetti sparsi.
-    _disegnaPagina() {
-      if (this._oggetti) this._oggetti.forEach(o => o.destroy());
-      this._oggetti = [];
-      this._layer.removeAll(true);
-      const pkm = this._pkm;
-
-      const chiaveSfondo = this._modoDettaglioMossa ? 'ui-summary-bg-movedetail' : `ui-summary-bg-${this._pagina}`;
-      this._layer.add(this.add.image(0, 0, chiaveSfondo).setOrigin(0, 0));
-
-      if (pkm.uovo) {
-        const t1 = this.add.text(256, 100, 'Uovo misterioso', {
-          fontFamily: 'Arial', fontSize: '20px', color: '#484848', fontStyle: 'bold',
-        }).setOrigin(0.5);
-        const t2 = this.add.text(256, 140, `🥚 Ancora ${pkm.passiRimanenti} passi prima della schiusa.`, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#484848',
-        }).setOrigin(0.5);
-        this._layer.add(t1); this._layer.add(t2);
-        this._disegnaAzioni(pkm);
-        return;
+    // Azioni disponibili (tasto A su Info/Statistiche): "Sposta su" solo dalla
+    // squadra, "In squadra"/"Rilascia" solo dal Box.
+    _elencoAzioni(pkm) {
+      const daSquadra = this._fonte.tipo !== 'box', voci = [];
+      const salva = () => { if (typeof salvaPartita === 'function') salvaPartita(); };
+      const avviso = (m, ms) => { if (typeof mostraToast === 'function') mostraToast(m, ms); };
+      const tornaAlBox = () => { this.scene.stop(); this.scene.launch('BoxScene', { cursore: this._fonte.slot }); };
+      if (daSquadra && this._fonte.idx > 0) {
+        voci.push({ testo: 'Sposta su', onClick: () => {
+          const arr = stato.squadra, idx = this._fonte.idx;
+          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+          salva();
+          this._fonte = { tipo: 'squadra', idx: idx - 1 };
+          this._ridisegna();
+        } });
       }
-
-      const testo = (x, y, str, opz = {}) => {
-        const o = this.add.text(x, y, str, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#606060', ...opz,
-        }).setOrigin(opz.origin || 0, 0);
-        this._layer.add(o);
-        return o;
-      };
-
-      // ── Intestazione comune a tutte le pagine (coordinate esatte di
-      // drawPage() in UI_Summary.rb) ──
-      const nomePagina = { 1: 'INFO', 3: 'SKILLS', 4: 'MOSSE' }[this._pagina];
-      testo(26, 22, nomePagina, { fontSize: '15px', color: '#ffcb05', fontStyle: 'bold' });
-      // Lo sprite grande si nasconde in modalità dettaglio mossa: altrimenti
-      // copre la descrizione dell'effetto (stesso motivo per cui l'originale
-      // lo nasconde in drawSelectedMove — @sprites["pokemon"].visible=false).
-      if (!this._modoDettaglioMossa && this._iconKey && this.textures.exists(this._iconKey)) {
-        const spr = this.add.image(104, 206, this._iconKey).setDisplaySize(120, 120).setOrigin(0.5);
-        this._layer.add(spr);
+      if (!daSquadra) {
+        voci.push({ testo: 'In squadra', onClick: () => {
+          if (stato.squadra.length >= 6) { avviso('La squadra è già al completo.'); return; }
+          stato.squadra.push(pkm);
+          stato.boxes[this._fonte.box][this._fonte.slot] = null;
+          salva();
+          avviso(`⚡ ${pkm.nome} è entrato in squadra!`);
+          tornaAlBox();
+        } });
       }
-      const ball = this.add.image(14, 60, 'ui-summary-ball').setDisplaySize(32, 32).setOrigin(0, 0);
-      this._layer.add(ball);
-      testo(46, 68, pkm.nome, { fontSize: '15px', color: '#484848', fontStyle: 'bold' });
-      testo(46, 98, `${pkm.livello}`, { fontSize: '13px', color: '#484848' });
-      if (pkm.genere === 'M' || pkm.genere === 'F') {
-        testo(178, 68, pkm.genere === 'M' ? '♂' : '♀', {
-          fontSize: '15px', fontStyle: 'bold',
-          color: pkm.genere === 'M' ? '#1870d8' : '#f83820',
-        });
-      }
-      if (pkm.hpAttuale <= 0) {
-        testo(124, 100, 'KO', { fontSize: '11px', color: '#f83820', fontStyle: 'bold' });
-      } else if (pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo]) {
-        testo(124, 100, SIGLE_STATO_SOMMARIO[pkm.condizione.tipo], { fontSize: '11px', color: '#f88800', fontStyle: 'bold' });
-      }
-      testo(66, 324, 'Oggetto', { fontSize: '12px', color: '#606060' });
       if (pkm.oggetto && OGGETTI[pkm.oggetto]) {
-        testo(16, 358, `${OGGETTI[pkm.oggetto].icona || ''} ${OGGETTI[pkm.oggetto].nome}`, { fontSize: '12px', color: '#484848' });
-      } else {
-        testo(16, 358, 'Nessuno', { fontSize: '12px', color: '#a8a8a8' });
+        voci.push({ testo: 'Togli oggetto', onClick: () => {
+          const nome = OGGETTI[pkm.oggetto].nome;
+          stato.zaino[pkm.oggetto] = (stato.zaino[pkm.oggetto] || 0) + 1;
+          pkm.oggetto = null;
+          salva();
+          avviso(`🎒 ${nome} torna nello zaino.`);
+          this._ridisegna();
+        } });
       }
-
-      if (this._pagina === 1) this._disegnaPaginaInfo(pkm, testo);
-      else if (this._pagina === 3) this._disegnaPaginaSkills(pkm, testo);
-      else if (this._pagina === 4 && this._modoDettaglioMossa) this._disegnaDettaglioMossa(pkm, testo);
-      else if (this._pagina === 4) this._disegnaPaginaMosse(pkm, testo);
-
-      if (!this._modoDettaglioMossa) this._disegnaAzioni(pkm);
+      if (daSquadra && !pkm.uovo && typeof MODALITA_TEST !== 'undefined' && MODALITA_TEST) {
+        voci.push({ testo: `Caramella rara x${(stato.zaino && stato.zaino.caramellarara) || 0}`, onClick: async () => {
+          if (!stato.zaino || (stato.zaino.caramellarara || 0) <= 0) return;
+          const risultato = await Battle.caramellaRara(pkm, stato.levelCap);
+          if (risultato.ok) stato.zaino.caramellarara -= 1;
+          salva();
+          if (typeof aggiornaHUD === 'function') aggiornaHUD();
+          avviso(risultato.messaggi.join(' '), 4000);
+          this._ridisegna();
+        } });
+      }
+      if (!daSquadra) {
+        voci.push({ testo: 'Rilascia', colore: '#c02020', onClick: () => {
+          if (!confirm(`Vuoi davvero rilasciare ${pkm.nome}? Non potrai più recuperarlo.`)) return;
+          stato.boxes[this._fonte.box][this._fonte.slot] = null;
+          salva();
+          avviso(`👋 ${pkm.nome} è stato liberato.`);
+          tornaAlBox();
+        } });
+      }
+      return voci;
     }
 
-    // Coordinate esatte di drawPageOne() in UI_Summary.rb.
-    _disegnaPaginaInfo(pkm, testo) {
-      const base = { fontSize: '13px', color: '#606060' };
-      const val  = { fontSize: '13px', color: '#484848', fontStyle: 'bold' };
-      testo(238, 86, 'N. Dex', base);
-      testo(435, 86, `${String(pkm.id).padStart(3, '0')}`, { ...val, origin: 0.5 });
-      testo(238, 118, 'Specie', base);
-      testo(435, 118, pkm.nome, { ...val, origin: 0.5 });
-      testo(238, 150, 'Tipo', base);
-      testo(238, 182, 'OT', base);
-      const femmina = typeof stato !== 'undefined' && stato.genere === 'F';
-      const nomeOt = (typeof stato !== 'undefined' && stato.nomeGiocatore) || (femmina ? 'Rossa' : 'Rosso');
-      testo(435, 182, nomeOt, { ...val, origin: 0.5, color: femmina ? '#f83820' : '#1870d8' });
-      testo(238, 214, 'N. ID', base);
-      testo(435, 214, '?????', { ...val, origin: 0.5 });
+    // ── Disegno ──
+    _disegna(t) {
+      const pkm = this._pkm, C = TelaMenu.COLORI;
+      const inBox = this._fonte.tipo === 'box';
+      const lista = inBox ? (stato.boxes[this._fonte.box] || []) : stato.squadra;
+      const posizione = inBox ? `Box ${this._fonte.box + 1}` : `${this._fonte.idx + 1}/${lista.length}`;
+      if (!pkm) { t.cornice('SCHEDA', '', [['B', 'Indietro']]); return; }
 
-      // Icone tipo (frame reale da types.png, 64×28 ciascuna).
-      (pkm.tipi || []).forEach((t, i) => {
-        const pos = TIPO_ICON_POS[t];
-        if (pos === undefined) return;
-        const x = (pkm.tipi.length === 1) ? 402 : 370 + 66 * i;
-        const icona = this.add.image(x, 146, 'ui-summary-types', t).setOrigin(0, 0);
-        this._layer.add(icona);
-      });
+      let aiuti = [['◀▶', 'Pagina'], ['▲▼', 'Pokémon']];
+      if (this._azioni) aiuti = [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Chiudi']];
+      else if (this._scambioMossa !== null) aiuti = [['A', 'Scambia'], ['B', 'Annulla']];
+      else if (this._modoDettaglioMossa) aiuti = [['▲▼', 'Mossa'], ['A', 'Sposta'], ['B', 'Indietro']];
+      else if (this._pagina === 4) aiuti.push(['A', 'Dettagli']);
+      else if (this._elencoAzioni(pkm).length) aiuti.push(['A', 'Azioni']);
+      else aiuti.push(['B', 'Indietro']);
 
-      // Il giocatore resta sempre un livello sotto l'asso del capopalestra.
-      const alCap = (typeof stato !== 'undefined') && pkm.livello >= stato.levelCap - 1;
-      if (alCap) {
-        testo(238, 246, 'Exp. Punti', base);
-        testo(238, 280, `⛔ Al massimo (Lv.${stato.levelCap - 1})`, { fontSize: '12px', color: '#f83820' });
+      const z = t.cornice(pkm.uovo ? 'UOVO' : pkm.nome.toUpperCase(), posizione, aiuti);
+      if (pkm.uovo) {
+        t.rett(z.x, z.y, z.w, z.h, C.carta, 8);
+        t.testo('Uovo misterioso', t.w / 2, z.y + z.h / 2 - 14, { dim: 12, allinea: 'center' });
+        t.testo(`${pkm.passiRimanenti} passi alla schiusa`, t.w / 2, z.y + z.h / 2 + 12, { dim: 9, allinea: 'center', colore: C.testoDebole });
       } else {
-        const expBase = Math.pow(pkm.livello, 3), expProssimo = Math.pow(pkm.livello + 1, 3);
-        testo(238, 246, 'Exp. Punti', base);
-        testo(488, 278, `${pkm.exp}`, { ...val, origin: 1 });
-        testo(238, 310, 'Al prossimo Lv.', base);
-        testo(488, 342, `${expProssimo - pkm.exp}`, { ...val, origin: 1 });
-        const frazione = Phaser.Math.Clamp((pkm.exp - expBase) / (expProssimo - expBase), 0, 1);
-        const w = Math.max(0, Math.round((frazione * 128) / 2) * 2);
-        if (w > 0) {
-          const barra = this.add.image(362, 372, 'ui-summary-exp').setOrigin(0, 0).setCrop(0, 0, w, 6);
-          this._layer.add(barra);
-        }
+        const p = t.linguette(['INFO', 'STATISTICHE', 'MOSSE'], [1, 3, 4].indexOf(this._pagina), z);
+        const r = { x: p.x + 12, y: p.y + 10, w: p.w - 24, h: p.h - 20 };
+        if (this._pagina === 1) this._paginaInfo(t, pkm, r);
+        else if (this._pagina === 3) this._paginaStatistiche(t, pkm, r);
+        else if (this._modoDettaglioMossa) this._paginaDettaglioMossa(t, pkm, r);
+        else this._paginaMosse(t, pkm, r);
       }
+      if (this._azioni) t.menu(this._azioni, this._cursoreAzione, t.w / 2, t.h / 2);
     }
 
-    // Coordinate esatte di drawPageThree() in UI_Summary.rb.
-    _disegnaPaginaSkills(pkm, testo) {
-      const base = { fontSize: '13px', color: '#606060' };
-      const val  = { fontSize: '13px', color: '#484848', fontStyle: 'bold' };
-      testo(292, 82, 'HP', { ...base, origin: 0.5 });
-      testo(462, 82, `${pkm.hpAttuale}/${pkm.hpMax}`, { ...val, origin: 1 });
-      const righe = [
-        ['Attacco', pkm.attacco, 126], ['Difesa', pkm.difesa, 158], ['Att. Speciale', pkm.attSp, 190],
-        ['Dif. Speciale', pkm.difSp, 222], ['Velocità', pkm.velocita, 254],
-      ];
-      // Colore del valore in base alla Natura (richiesta di Luca, 10 ott
-      // 2026): verde se questa statistica è quella che la Natura alza,
-      // rosso se è quella che abbassa, altrimenti il colore normale.
-      const CHIAVE_STAT_PER_RIGA = { 'Attacco': 'attack', 'Difesa': 'defense', 'Att. Speciale': 'special-attack', 'Dif. Speciale': 'special-defense', 'Velocità': 'speed' };
-      const naturaDef = (typeof Battle !== 'undefined' && Battle.NATURE_DB) ? Battle.NATURE_DB[pkm.natura] : null;
-      righe.forEach(([nome, valore, y]) => {
-        testo(248, y, nome, base);
-        const chiaveStat = CHIAVE_STAT_PER_RIGA[nome];
-        let coloreValore = val.color;
-        if (naturaDef && chiaveStat) {
-          if (naturaDef.boost === chiaveStat) coloreValore = '#1a9850'; // verde: alzata dalla Natura
-          else if (naturaDef.lower === chiaveStat) coloreValore = '#d6342c'; // rosso: abbassata dalla Natura
-        }
-        testo(456, y, `${valore}`, { ...val, color: coloreValore, origin: 1 });
-      });
-      // Riga Natura (sotto le statistiche, sopra Abilità), nome ufficiale
-      // italiano verificato il 10 ott 2026 su veekun.com.
-      if (pkm.natura && naturaDef) {
-        testo(248, 282, 'Natura', base);
-        testo(456, 282, naturaDef.nomeIt || pkm.natura, { ...val, origin: 1 });
-      }
-      // Totale EV (richiesta di Luca, 10 ott 2026) — riga compatta tra
-      // Natura e Abilità, solo il totale per non affollare la pagina: il
-      // dettaglio per statistica si vede dal colore/valore delle righe
-      // sopra solo indirettamente, non c'è ancora una vista EV per EV.
-      if (pkm.ev && typeof Battle !== 'undefined' && Battle.evTotale) {
-        const totEv = Battle.evTotale(pkm.ev);
-        testo(248, 300, 'EV totali', { ...base, fontSize: '11px' });
-        testo(456, 300, `${totEv}/${Battle.EV_MAX_TOTALE || 510}`, { ...val, fontSize: '11px', origin: 1 });
-      }
-      // Barra HP reale (crop su hp.png, 3 fasce colore come in Squadra).
-      if (pkm.hpAttuale > 0 && pkm.hpMax > 0) {
-        const hpPct = Phaser.Math.Clamp(pkm.hpAttuale / pkm.hpMax, 0, 1);
-        const w = Math.max(2, Math.round((hpPct * 96) / 2) * 2);
-        const zona = hpPct <= 0.25 ? 2 : (hpPct <= 0.5 ? 1 : 0);
-        const barra = this.add.image(360, 110, 'ui-summary-hp').setOrigin(0, 0).setCrop(0, zona * 6, w, 6);
-        this._layer.add(barra);
-      }
+    // Divide un riquadro in due: sopra/sotto in verticale, sinistra/destra in orizzontale.
+    _dividi(t, r, sopra, quota) {
+      if (t.verticale) return [{ ...r, h: sopra }, { ...r, y: r.y + sopra + 8, h: r.h - sopra - 8 }];
+      const w = r.w * quota;
+      return [{ ...r, w }, { ...r, x: r.x + w + 14, w: r.w - w - 14 }];
+    }
 
-      // Abilità (F9.4) — spostata 32px più in basso per fare spazio alla
-      // riga Natura appena sopra (coordinate originali di drawPageThree()
-      // in UI_Summary.rb erano a y=282, qui non c'era la Natura).
-      testo(224, 314, 'Abilità', base);
+    _paginaInfo(t, pkm, r) {
+      const C = TelaMenu.COLORI;
+      const [a, b] = this._dividi(t, r, Math.min(150, r.h * 0.38), 0.4);
+      const box = t.verticale ? { x: a.x, y: a.y, w: 164, h: a.h } : { x: a.x, y: a.y, w: a.w, h: Math.max(80, a.h - 62) };
+      t.rett(box.x, box.y, box.w, box.h, '#cfe3d0', 8);
+      t.sprite(this._iconKey, box.x + 6, box.y + 6, box.w - 12, box.h - 12);
+      const x = t.verticale ? box.x + box.w + 16 : box.x, y = t.verticale ? a.y : box.y + box.h + 6;
+      const sigla = pkm.hpAttuale <= 0 ? 'KO' : (pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo]);
+      const wLv = t.testo(`Lv.${pkm.livello}`, x, y + (t.verticale ? 26 : 10), { dim: t.verticale ? 15 : 11 });
+      t.genere(pkm.genere, x + wLv + 14, y + (t.verticale ? 25 : 9), 17);
+      (pkm.tipi || []).forEach((tipo, i) => {
+        if (t.verticale) t.tipo(tipo, x, y + 50 + i * 24, 96, 19);
+        else t.tipo(tipo, x + i * (a.w / 2 + 2), y + 26, a.w / 2 - 2, 18);
+      });
+      if (sigla) t.etichetta(sigla, t.verticale ? x : x + a.w - 34, t.verticale ? y + 102 : y + 1, 34, 17, COLORI_STATO[sigla], 8);
+
+      const natura = Battle.NATURE_DB && Battle.NATURE_DB[pkm.natura];
+      const abilita = this._abilitaInfo(pkm);
+      const femmina = stato.genere === 'F';
+      const hExp = t.verticale ? 66 : 54;
+      t.righe([
+        ['N. Pokédex', String(pkm.id).padStart(3, '0')],
+        ['Allenatore', stato.nomeGiocatore || (femmina ? 'Rossa' : 'Rosso')],
+        ['Natura', (natura && natura.nomeIt) || pkm.natura || '—'],
+        ['Abilità', abilita ? abilita.nomeIt : '…'],
+        ['Oggetto', pkm.oggetto && OGGETTI[pkm.oggetto] ? OGGETTI[pkm.oggetto].nome : 'Nessuno'],
+      ], { ...b, h: b.h - hExp - 6 });
+
+      // Esperienza. Il giocatore resta sempre un livello sotto il cap.
+      const e = { x: b.x, y: b.y + b.h - hExp, w: b.w, h: hExp };
+      t.rett(e.x, e.y, e.w, e.h, C.cartaScura, 6);
+      const alCap = pkm.livello >= stato.levelCap - 1;
+      const da = Math.pow(pkm.livello, 3), a1 = Math.pow(pkm.livello + 1, 3);
+      const y1 = e.y + hExp * 0.24, y3 = e.y + hExp * 0.78;
+      t.testo(t.verticale ? 'ESPERIENZA' : 'ESP.', e.x + 10, y1, { dim: 9 });
+      t.testo(Number(pkm.exp || 0).toLocaleString('it-IT'), e.x + e.w - 10, y1, { dim: 9, allinea: 'right' });
+      t.barra(e.x + 10, e.y + hExp / 2 - 5, e.w - 20, 10, alCap ? 1 : (pkm.exp - da) / (a1 - da), alCap ? ['#ffd84a', '#e0a010'] : ['#5ab4ff', '#2a86dc']);
+      t.testo(alCap ? 'Al massimo: serve una Medaglia' : `Mancano ${(a1 - pkm.exp).toLocaleString('it-IT')} al Lv.${pkm.livello + 1}`,
+        e.x + 10, y3, { dim: 8, colore: alCap ? C.scende : C.testoDebole, max: e.w - 20 });
+    }
+
+    _paginaStatistiche(t, pkm, r) {
+      const C = TelaMenu.COLORI;
+      const [a, b] = this._dividi(t, r, r.h * 0.68, 0.54);
+      t.testo('PS', a.x, a.y + 8, { dim: 10, colore: C.testoDebole });
+      t.testo(`${pkm.hpAttuale}/${pkm.hpMax}`, a.x + a.w, a.y + 8, { dim: 10, allinea: 'right' });
+      t.barraPS(a.x, a.y + 20, a.w, 10, pkm);
+      // Verde con freccia su = statistica alzata dalla Natura, rosso = abbassata.
+      const nat = Battle.NATURE_DB && Battle.NATURE_DB[pkm.natura];
+      const segno = (k) => (!nat || nat.boost === nat.lower ? 0 : nat.boost === k ? 1 : nat.lower === k ? -1 : 0);
+      const evTot = pkm.ev && Battle.evTotale ? Battle.evTotale(pkm.ev) : 0;
+      t.righe([
+        ['Attacco', pkm.attacco, segno('attack')], ['Difesa', pkm.difesa, segno('defense')],
+        ['Att. Spec.', pkm.attSp, segno('special-attack')], ['Dif. Spec.', pkm.difSp, segno('special-defense')],
+        ['Velocità', pkm.velocita, segno('speed')], ['EV totali', `${evTot}/${Battle.EV_MAX_TOTALE || 510}`],
+      ], { x: a.x, y: a.y + 36, w: a.w, h: a.h - 36 });
+
+      t.rett(b.x, b.y, b.w, b.h, C.cartaScura, 6);
       const info = this._abilitaInfo(pkm);
-      if (info) {
-        testo(362, 314, info.nomeIt, val);
-        const descTxt = this.add.text(224, 342, info.descrizione, {
-          fontFamily: 'Arial', fontSize: '12px', color: '#484848', fontStyle: 'bold', wordWrap: { width: 282 },
-        }).setOrigin(0, 0);
-        this._layer.add(descTxt);
+      t.testo('ABILITÀ', b.x + 10, b.y + 15, { dim: 8, colore: C.testoDebole });
+      t.testo(info ? info.nomeIt : '…', b.x + 10, b.y + 34, { dim: 11, max: b.w - 20 });
+      if (info) t.paragrafo(info.descrizione, b.x + 10, b.y + 54, b.w - 20, { dim: 8, maxAltezza: b.h - 56 });
+    }
+
+    // Una mossa in un riquadro: nome, tipo, PP.
+    _rigaMossa(t, m, x, y, w, h, stileSel) {
+      const C = TelaMenu.COLORI;
+      t.rett(x, y, w, h, stileSel === 'preso' ? '#bfe0ff' : stileSel ? C.cartaScelta : C.cartaScura, 6,
+        stileSel ? (stileSel === 'preso' ? '#2a86dc' : '#e0a000') : null, 2);
+      if (!m) { t.testo('—', x + w / 2, y + h / 2, { dim: 10, allinea: 'center', colore: C.testoDebole }); return; }
+      const alta = h >= 48, y1 = alta ? y + h * 0.3 : y + h / 2, y2 = alta ? y + h * 0.7 : y1;
+      const pct = m.ppMax > 0 ? m.pp / m.ppMax : 1;
+      const colorePP = pct <= 0.25 ? C.scende : pct <= 0.5 ? '#a86800' : C.testo;
+      t.testo(`PP ${m.pp}/${m.ppMax}`, x + w - 10, y2, { dim: 9, allinea: 'right', colore: colorePP });
+      if (alta) {
+        t.testo(m.nomeIt || m.nome, x + 10, y1, { dim: 11, max: w - 20 });
+        t.tipo(m.tipo, x + 10, y2 - 9, 88, 18);
       } else {
-        testo(362, 314, '…', val);
+        t.tipo(m.tipo, x + 6, y1 - 8, 70, 16);
+        t.testo(m.nomeIt || m.nome, x + 84, y1, { dim: 9, max: w - 84 - 84 });
       }
+    }
+
+    _paginaMosse(t, pkm, r) {
+      const gap = 8, h = Math.min(86, (r.h - gap * 3) / 4);
+      for (let i = 0; i < 4; i++) this._rigaMossa(t, (pkm.mosse || [])[i], r.x, r.y + i * (h + gap), r.w, h, null);
+    }
+
+    _paginaDettaglioMossa(t, pkm, r) {
+      const C = TelaMenu.COLORI, mosse = pkm.mosse || [];
+      const [a, b] = this._dividi(t, r, Math.min(172, r.h * 0.46), 0.56);
+      const gap = 5, h = Math.min(44, (a.h - gap * 3) / 4);
+      mosse.slice(0, 4).forEach((m, i) => this._rigaMossa(t, m, a.x, a.y + i * (h + gap), a.w, h,
+        i === this._scambioMossa ? 'preso' : i === this._cursoreMossa ? 'scelto' : null));
+      const m = mosse[this._cursoreMossa];
+      if (!m) return;
+      const fine = t.righe([
+        ['Categoria', { physical: 'Fisica', special: 'Speciale' }[m.classe] || 'Stato'],
+        ['Potenza', m.potenza ? m.potenza : '—'],
+        ['Precisione', m.precisione ? `${m.precisione}%` : '—'],
+      ], { ...b, h: Math.min(84, b.h * 0.5) });
+      t.rett(b.x, fine + 4, b.w, b.y + b.h - fine - 4, C.cartaScura, 6);
+      const effetto = typeof descriviEffettoMossa === 'function' ? descriviEffettoMossa(m) : '';
+      t.paragrafo(effetto, b.x + 10, fine + 19, b.w - 20, { dim: 8, maxAltezza: b.y + b.h - fine - 18 });
     }
 
     // Nome italiano + descrizione dell'abilità del Pokémon, con cache di
@@ -12986,7 +12551,7 @@ const GameMap = (function () {
       if (pkm.abilitaChiave && this._cacheAbilita[pkm.abilitaChiave]) {
         return this._cacheAbilita[pkm.abilitaChiave];
       }
-      if (this._abilitaInCorso === pkm) return null; // già in corso per questo Pokémon
+      if (this._abilitaInCorso === pkm || this._abilitaFallita === pkm) return null; // già in corso, o fallita
       this._abilitaInCorso = pkm;
       (async () => {
         try {
@@ -13004,176 +12569,12 @@ const GameMap = (function () {
           console.warn('[Sommario] Abilità non caricata:', e.message);
         } finally {
           this._abilitaInCorso = null;
-          if (this._pagina === 3 && this._pkm === pkm && !this._modoDettaglioMossa) this._disegnaPagina();
+          // Se il caricamento è fallito (es. senza rete) non si riprova a ogni disegno.
+          if (!pkm.abilitaChiave || !this._cacheAbilita[pkm.abilitaChiave]) this._abilitaFallita = pkm;
+          if (this._pkm === pkm) this._disegnaPagina();
         }
       })();
       return null;
-    }
-
-    // Coordinate esatte di drawPageFour() in UI_Summary.rb.
-    _disegnaPaginaMosse(pkm, testo) {
-      const righe = pkm.mosse || [];
-      for (let i = 0; i < 4; i++) {
-        const m = righe[i];
-        const yRiga = 104 + i * 64;
-        if (!m) {
-          testo(316, yRiga, '—', { fontSize: '13px', color: '#484848' });
-          continue;
-        }
-        if (TIPO_ICON_POS[m.tipo] !== undefined) {
-          const icona = this.add.image(248, yRiga - 4, 'ui-summary-types', m.tipo).setOrigin(0, 0);
-          this._layer.add(icona);
-        }
-        testo(316, yRiga, m.nomeIt, { fontSize: '13px', color: '#484848', fontStyle: 'bold' });
-        testo(342, yRiga + 30, 'PP', { fontSize: '11px', color: '#606060' });
-        const ppPct = m.ppMax > 0 ? m.pp / m.ppMax : 1;
-        const colorePP = m.pp <= 0 ? '#f84848' : ppPct <= 0.25 ? '#f88820' : ppPct <= 0.5 ? '#f8c000' : '#484848';
-        testo(460, yRiga + 30, `${m.pp}/${m.ppMax}`, { fontSize: '11px', color: colorePP, fontStyle: 'bold', origin: 1 });
-      }
-    }
-
-    // Dettaglio mossa con cursore (A sulla pagina Mosse) — coordinate esatte
-    // di drawPageFourSelecting()/drawSelectedMove() in UI_Summary.rb: stessa
-    // lista delle 4 mosse, più potenza/precisione/categoria/effetto della
-    // mossa col cursore. ↑↓ spostano il cursore, A la "prende" per scambiarla
-    // di posto con un'altra (stesso schema di Ordina in Squadra), B esce.
-    _disegnaDettaglioMossa(pkm, testo) {
-      const righe = pkm.mosse || [];
-      const base = { fontSize: '13px', color: '#606060' };
-      testo(20, 128, 'Categoria', base);
-      testo(20, 160, 'Potenza', base);
-      testo(20, 192, 'Precisione', base);
-
-      righe.forEach((m, i) => {
-        const yRiga = 104 + i * 64;
-        const conCursore = i === this._cursoreMossa;
-        const presaPerScambio = i === this._scambioMossa;
-        if (conCursore || presaPerScambio) {
-          const rigaBg = this.add.rectangle(316, yRiga + 10, 190, 56,
-            presaPerScambio ? 0xffcb05 : 0x6fd6ff, 0.22).setOrigin(0, 0.5);
-          this._layer.add(rigaBg);
-        }
-        if (TIPO_ICON_POS[m.tipo] !== undefined) {
-          const icona = this.add.image(248, yRiga - 4, 'ui-summary-types', m.tipo).setOrigin(0, 0);
-          this._layer.add(icona);
-        }
-        testo(316, yRiga, m.nomeIt, { fontSize: '13px', color: '#484848', fontStyle: 'bold' });
-        if (presaPerScambio) {
-          testo(460, yRiga, 'A', { fontSize: '12px', color: '#a06000', fontStyle: 'bold', origin: 1 });
-        }
-        testo(342, yRiga + 30, 'PP', { fontSize: '11px', color: '#606060' });
-        const ppPct = m.ppMax > 0 ? m.pp / m.ppMax : 1;
-        const colorePP = m.pp <= 0 ? '#f84848' : ppPct <= 0.25 ? '#f88820' : ppPct <= 0.5 ? '#f8c000' : '#484848';
-        testo(460, yRiga + 30, `${m.pp}/${m.ppMax}`, { fontSize: '11px', color: colorePP, fontStyle: 'bold', origin: 1 });
-      });
-
-      const mossa = righe[this._cursoreMossa];
-      if (!mossa) return;
-      const val = { fontSize: '13px', color: '#484848', fontStyle: 'bold' };
-      testo(216, 160, mossa.potenza != null ? `${mossa.potenza}` : '—', { ...val, origin: 1 });
-      testo(216, 192, mossa.precisione != null ? `${mossa.precisione}%` : '—', { ...val, origin: 1 });
-      const catFrame = ['physical', 'special', 'status'].includes(mossa.classe) ? mossa.classe : 'status';
-      const catIcon = this.add.image(166, 124, 'ui-summary-category', catFrame).setOrigin(0, 0);
-      this._layer.add(catIcon);
-      const effetto = (typeof descriviEffettoMossa === 'function') ? descriviEffettoMossa(mossa) : '';
-      const descTxt = this.add.text(8, 224, effetto, {
-        fontFamily: 'Arial', fontSize: '11px', color: '#484848', wordWrap: { width: 490 },
-      }).setOrigin(0, 0);
-      this._layer.add(descTxt);
-
-      const hint = this._scambioMossa !== null
-        ? '↑↓ scegli · A scambia · B annulla'
-        : '↑↓ scorri le mosse · A per riordinare · B esce';
-      const hintTxt = this.add.text(256, 360, hint, {
-        fontFamily: 'Arial', fontSize: '10px', color: '#606060',
-      }).setOrigin(0.5);
-      this._layer.add(hintTxt);
-    }
-
-    // ── Barra azioni (fuori dal Container, in coordinate schermo reali —
-    // stesso principio del menu a tendina di PartyScene: testo sempre
-    // leggibile a qualunque scala). Stesse regole di prima: Sposta su solo
-    // da Squadra, Sposta in squadra/Rilascia solo da Box.
-    _disegnaAzioni(pkm) {
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const daSquadra = this._fonte.tipo !== 'box';
-      const yBarra = CH - this._barraAzioniH / 2 - 14;
-      const definizioni = [];
-
-      if (daSquadra && this._fonte.idx > 0) {
-        definizioni.push({ testo: '⬆ Sposta su', colore: '#ffcb05', onClick: () => {
-          const arr = stato.squadra, idx = this._fonte.idx;
-          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-          if (typeof salvaPartita === 'function') salvaPartita();
-          this._fonte = { tipo: 'squadra', idx: idx - 1 };
-          this._ridisegna();
-        } });
-      }
-      if (!daSquadra) {
-        definizioni.push({ testo: '⬆ In squadra', colore: '#ffcb05', onClick: () => {
-          if (stato.squadra.length >= 6) return;
-          stato.squadra.push(pkm);
-          stato.boxes[this._fonte.box][this._fonte.slot] = null;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof mostraToast === 'function') mostraToast(`⚡ ${pkm.nome} è entrato in squadra!`);
-          this.scene.stop();
-          this.scene.launch('BoxScene');
-        } });
-        definizioni.push({ testo: '🗑 Rilascia', colore: '#ff8080', onClick: () => {
-          const sicuro = confirm(`Vuoi davvero rilasciare ${pkm.nome}? Non potrai più recuperarlo.`);
-          if (!sicuro) return;
-          stato.boxes[this._fonte.box][this._fonte.slot] = null;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof mostraToast === 'function') mostraToast(`👋 ${pkm.nome} è stato liberato.`);
-          this.scene.stop();
-          this.scene.launch('BoxScene');
-        } });
-      }
-      if (pkm.oggetto) {
-        definizioni.push({ testo: '🎒 Togli oggetto', colore: '#ffcb05', onClick: () => {
-          const nome = OGGETTI[pkm.oggetto].nome;
-          stato.zaino[pkm.oggetto] = (stato.zaino[pkm.oggetto] || 0) + 1;
-          pkm.oggetto = null;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof mostraToast === 'function') mostraToast(`🎒 ${nome} torna nello zaino.`);
-          this._ridisegna();
-        } });
-      }
-      if (daSquadra && typeof MODALITA_TEST !== 'undefined' && MODALITA_TEST) {
-        definizioni.push({ testo: `🍬 Caramella Rara (×${(stato.zaino && stato.zaino.caramellarara) || 0})`, colore: '#c9a0ff', onClick: async () => {
-          if (!stato.zaino || (stato.zaino.caramellarara || 0) <= 0) return;
-          const risultato = await Battle.caramellaRara(pkm, stato.levelCap);
-          if (risultato.ok) stato.zaino.caramellarara -= 1;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof aggiornaHUD === 'function') aggiornaHUD();
-          if (typeof mostraToast === 'function') mostraToast(risultato.messaggi.join(' '), 4000);
-          this._ridisegna();
-        } });
-      }
-
-      this._azioni = definizioni;
-      if (this._cursoreAzione >= definizioni.length) this._cursoreAzione = 0;
-      if (definizioni.length === 0) { this._focoAzioni = false; return; }
-
-      // Calcola le larghezze per centrare l'intera barra.
-      const misure = definizioni.map(d => Math.max(90, d.testo.length * 8 + 24));
-      const gap = 10;
-      const largTot = misure.reduce((a, b) => a + b, 0) + gap * (misure.length - 1);
-      let x = CW / 2 - largTot / 2;
-      definizioni.forEach((d, i) => {
-        const w = misure[i];
-        const cx = x + w / 2;
-        const attivo = this._focoAzioni && i === this._cursoreAzione;
-        const bg = this.add.rectangle(cx, yBarra, w, 34, attivo ? 0x2a3f66 : 0x1a2940, 0.95)
-          .setStrokeStyle(2, attivo ? 0xffcb05 : 0x3a3a4a).setDepth(2)
-          .setInteractive({ useHandCursor: true });
-        bg.on('pointerdown', () => { this._focoAzioni = true; this._cursoreAzione = i; d.onClick(); });
-        const txt = this.add.text(cx, yBarra, d.testo, {
-          fontFamily: 'Arial', fontSize: '12px', color: d.colore,
-        }).setOrigin(0.5).setDepth(3);
-        this._oggetti.push(bg, txt);
-        x += w + gap;
-      });
     }
   }
 
@@ -13404,343 +12805,165 @@ const GameMap = (function () {
   class BoxScene extends Phaser.Scene {
     constructor() { super({ key: 'BoxScene' }); }
 
+    preload() { this._immagini().forEach(([k, url]) => { if (!this.textures.exists(k)) this.load.image(k, url); }); }
+
+    // Sfondo del box aperto + icone dei Pokémon di box e squadra.
+    _immagini() {
+      const n = boxIndiceAttivo % 40;
+      return [[`ui-box-bg-${n}`, `sprites/Oggetti/box_${n}.png`],
+        ...[...new Set([...stato.boxes[boxIndiceAttivo], ...stato.squadra, boxMano && boxMano.pkm].filter(Boolean).map(p => chiaveIconaPokemon(p.nome)))]
+          .map(c => [`pkm-icon-${c}`, `sprites/pokemon_icons/${c}.png`])];
+    }
+
+    // Cursore: 0-29 = caselle del box, 30-35 = squadra (riga sotto).
     create(dati) {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      _collegaResizeRestart(this, () => ({ cursore: this._cursore !== undefined ? this._cursore : this._cursoreIniziale }));
-      this._cursoreIniziale = (dati && dati.cursore) || 0;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x141420, 1).setDepth(0);
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._cursore = (dati && dati.cursore) || 0;
+      this._menuCursore = null;   // null = menu Info/Ordina chiuso
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._aggiorna();
 
-      // Sfondo reale del Box (richiesta di Luca, 9 ott 2026 — "sfondi
-      // grafiche Box" non erano in realtà mai state fatte, solo un colore
-      // piatto): 40 varianti disponibili (sprites/Oggetti/box_N.png — prima
-      // in sprites/NO/, cartella NON versionata su GitHub: su GitHub Pages
-      // l'immagine dava sempre 404, quadrato nero/diagonale verde, segnalato
-      // da Luca il 14 ott 2026), una diversa per ciascuno dei 24 box così si
-      // riconoscono a colpo d'occhio. Velo scuro sopra per leggibilità,
-      // stesso trattamento di SalvaScene/MarketScene.
-      // Allineato/centrato "cover" (richiesta di Luca, 14 ott 2026): prima
-      // setDisplaySize(CW,CH) stirava l'immagine esattamente al rettangolo
-      // dello schermo, deformandola se l'aspect ratio non combaciava — ora
-      // si scala UNIFORMEMENTE (come il min dei due rapporti) e si centra,
-      // mai deformata, con bordi "a coprire" invece che stirati.
-      const chiaveSfondoBox = `ui-box-bg-${boxIndiceAttivo % 40}`;
-      const sfondoGiaPronto = this.textures.exists(chiaveSfondoBox);
-      const disegnaSfondoBox = () => {
-        const img = this.add.image(CW / 2, CH / 2, chiaveSfondoBox).setDepth(0.4);
-        const src = this.textures.get(chiaveSfondoBox).getSourceImage();
-        const scala = Math.max(CW / (src.width || CW), CH / (src.height || CH));
-        img.setScale(scala);
-        this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0a0e18, 0.45).setDepth(0.5);
-      };
-      if (sfondoGiaPronto) disegnaSfondoBox();
-      else this.load.image(chiaveSfondoBox, `sprites/Oggetti/box_${boxIndiceAttivo % 40}.png`);
-
-      // Intestazione con frecce pagina
-      this.add.text(CW / 2 - 90, 26, '◀', {
-        fontSize: '18px', color: '#ffcb05', backgroundColor: '#1a2940', padding: { x: 10, y: 6 },
-      }).setOrigin(0.5).setDepth(2).setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => { boxIndiceAttivo = (boxIndiceAttivo + 23) % 24; this.scene.restart(); });
-      this.add.text(CW / 2, 26, `📦 Box ${boxIndiceAttivo + 1}/24`, {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '13px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 3,
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2 + 90, 26, '▶', {
-        fontSize: '18px', color: '#ffcb05', backgroundColor: '#1a2940', padding: { x: 10, y: 6 },
-      }).setOrigin(0.5).setDepth(2).setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => { boxIndiceAttivo = (boxIndiceAttivo + 1) % 24; this.scene.restart(); });
-
-      const nota = boxMano
-        ? `✋ Stai tenendo ${boxMano.pkm.nome}. Muovi il cursore su uno slot (anche in squadra, qui sotto) e premi A per posarlo o scambiarlo.`
-        : 'Freccette per muovere il cursore, A su un Pokémon apre Info/Ordina, A su uno slot vuoto (o dopo aver scelto Ordina) per depositare. ◀▶ sul bordo cambia Box.';
-      this.add.text(CW / 2, CH - 90, nota, {
-        fontFamily: 'Arial', fontSize: '12px', color: '#ccc', align: 'center', wordWrap: { width: CW - 80 },
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, CH - 16, 'B esce dal PC', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      // Icone da caricare: le 30 del box attuale + le 6 della squadra.
-      const daCaricare = new Set();
-      stato.boxes[boxIndiceAttivo].forEach(pkm => { if (pkm) daCaricare.add(chiaveIconaPokemon(pkm.nome)); });
-      stato.squadra.forEach(pkm => { if (pkm) daCaricare.add(chiaveIconaPokemon(pkm.nome)); });
-      let contaCaricamenti = sfondoGiaPronto ? 0 : 1;
-      daCaricare.forEach(chiave => {
-        const key = `pkm-icon-${chiave}`;
-        if (!this.textures.exists(key)) {
-          this.load.image(key, `sprites/pokemon_icons/${chiave}.png`);
-          contaCaricamenti++;
+      const muovi = (dRiga, dCol) => {
+        if (this._menuCursore !== null) {
+          if (dRiga) { this._menuCursore = 1 - this._menuCursore; this._tela.ridisegna(); }
+          return;
         }
-      });
-      if (contaCaricamenti > 0) {
-        this.load.once('complete', () => { if (!sfondoGiaPronto) disegnaSfondoBox(); this._disegnaGriglia(); });
-        this.load.start();
-      } else {
-        this._disegnaGriglia();
-      }
+        let riga = Math.floor(this._cursore / 6), col = this._cursore % 6 + dCol;
+        // Oltre il bordo destro/sinistro si passa al box dopo/prima.
+        if (col < 0) { boxIndiceAttivo = (boxIndiceAttivo + 23) % 24; col = 5; }
+        if (col > 5) { boxIndiceAttivo = (boxIndiceAttivo + 1) % 24; col = 0; }
+        riga = Phaser.Math.Clamp(riga + dRiga, 0, 5);
+        this._cursore = riga * 6 + col;
+        this._aggiorna();
+      };
+      const tasti = this.input.keyboard;
+      tasti.on('keydown-UP',    () => muovi(-1, 0));
+      tasti.on('keydown-DOWN',  () => muovi(1, 0));
+      tasti.on('keydown-LEFT',  () => muovi(0, -1));
+      tasti.on('keydown-RIGHT', () => muovi(0, 1));
 
-      const uscire = () => {
-        if (this._menuBox) { this._chiudiMenuCella(); return; }
-        // BUG VERO DEI 7 POKÉMON IN SQUADRA (trovato da Luca giocando, 10
-        // ott 2026): questa rete di sicurezza rimetteva il Pokémon in mano
-        // nel suo "slot di origine" — corretto SOLO se quello slot è
-        // ancora quello che hai lasciato vuoto quando l'hai preso. Ma se
-        // nel frattempo l'hai scambiato con un Pokémon preso dal Box,
-        // "origine" diventa quello slot di SQUADRA (ora già occupato dal
-        // Pokémon appena scambiato) — stato.squadra.splice(idx, 0, pkm)
-        // allora INSERIVA invece di sostituire, senza togliere nessuno:
-        // risultato, un Pokémon in più in squadra. Esempio: prendi A dal
-        // Box, lo scambi con X già in squadra (X ora in mano, A nello slot
-        // di X) — premendo B prima di posare X, "splice" lo infilava IN
-        // PIÙ accanto ad A invece di sostituirlo. Fix richiesto
-        // esplicitamente da Luca: il Pokémon in mano, qualunque sia la sua
-        // origine, va SEMPRE su una casella libera del Box, mai rimesso a
-        // forza in squadra.
+      const conferma = () => {
+        const ref = this._ref(this._cursore), pkm = leggiSlotBox(ref) || null;
+        if (this._menuCursore === 0) {
+          this.scene.stop();
+          this.scene.launch('PartyDetailScene', { fonte: ref, daBox: true });
+          return;
+        }
+        if (this._menuCursore === 1) { this._menuCursore = null; this._prendi(ref, pkm); }
+        else if (boxMano) this._posa(ref, pkm);
+        else if (pkm) this._menuCursore = 0;
+        this._aggiorna();
+      };
+      tasti.on('keydown-ENTER', conferma);
+      tasti.on('keydown-SPACE', conferma);
+
+      const esci = () => {
+        if (this._menuCursore !== null) { this._menuCursore = null; this._tela.ridisegna(); return; }
+        // Uscendo con un Pokémon in mano finisce SEMPRE in una casella libera
+        // del Box, mai rimesso a forza in squadra (era il bug dei 7 Pokémon in
+        // squadra, trovato da Luca il 10 ott 2026).
         if (boxMano) {
-          if (typeof depositaInBox === 'function') depositaInBox(boxMano.pkm);
+          depositaInBox(boxMano.pkm);
           boxMano = null;
+          if (typeof salvaPartita === 'function') salvaPartita();
         }
         this.scene.stop();
         if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
       };
-      this.input.keyboard.on('keydown-ESC', uscire);
-      this.input.keyboard.on('keydown-B', uscire);
-
-      // Cursore a tastiera (richiesta esplicita di Luca, 9 ott 2026 — il Box
-      // era 100% dipendente dal mouse/tocco, l'unica schermata nativa senza
-      // nessuna navigazione a tastiera). Griglia logica unica 6 colonne × 6
-      // righe: righe 0-4 = i 30 slot del Box corrente, riga 5 = i 6 slot
-      // della Squadra (stesse colonne, si allineano perfettamente sotto).
-      // ←/→ sul bordo sinistro/destro cambiano pagina Box (stesso schema di
-      // overflow già usato in PokedexScene), non serve un tasto dedicato.
-      this._cursore = this._cursoreIniziale; // indice flat 0-35
-      // Menu a tendina Info/Ordina (richiesta esplicita di Luca, 3 nov 2026):
-      // stesso schema già usato in Squadra (_menuBox/_menuVoci/_menuCursore)
-      // — A su un Pokémon NON preso in mano apre il menu invece di prenderlo
-      // subito; A su uno slot mentre si tiene già un Pokémon in mano resta
-      // invariato (posa/scambio diretto, è la seconda metà di "Ordina").
-      this._menuBox = null;
-      this._menuVoci = null;
-      this._menuCursore = 0;
-      this._menuRef = null;
-      const refPerCursore = (idx) => idx < 30
-        ? { tipo: 'box', box: boxIndiceAttivo, slot: idx }
-        : { tipo: 'squadra', idx: idx - 30 };
-      this._refPerCursore = refPerCursore;
-      const muoviCursoreBox = (dRow, dCol) => {
-        if (this._menuBox) {
-          if (dRow !== 0) {
-            this._menuCursore = (this._menuCursore + dRow + this._menuVoci.length) % this._menuVoci.length;
-            this._aggiornaMenuCella();
-          }
-          return;
-        }
-        let riga = Math.floor(this._cursore / 6), col = this._cursore % 6;
-        if (dCol !== 0) {
-          col += dCol;
-          if (col < 0) { boxIndiceAttivo = (boxIndiceAttivo + 23) % 24; col = 5; this.scene.restart({ cursore: riga * 6 + col }); return; }
-          if (col > 5) { boxIndiceAttivo = (boxIndiceAttivo + 1) % 24; col = 0; this.scene.restart({ cursore: riga * 6 + col }); return; }
-        }
-        riga = Phaser.Math.Clamp(riga + dRow, 0, 5);
-        this._cursore = riga * 6 + col;
-        this._disegnaGriglia();
-      };
-      this.input.keyboard.on('keydown-UP',    () => muoviCursoreBox(-1, 0));
-      this.input.keyboard.on('keydown-DOWN',  () => muoviCursoreBox(1, 0));
-      this.input.keyboard.on('keydown-LEFT',  () => muoviCursoreBox(0, -1));
-      this.input.keyboard.on('keydown-RIGHT', () => muoviCursoreBox(0, 1));
-      const confermaBox = () => {
-        if (this._menuBox) {
-          const v = this._menuVoci && this._menuVoci[this._menuCursore];
-          if (v) v.onClick();
-          return;
-        }
-        this._clicCella(refPerCursore(this._cursore));
-      };
-      this.input.keyboard.on('keydown-ENTER', confermaBox);
-      this.input.keyboard.on('keydown-SPACE', confermaBox);
+      tasti.on('keydown-ESC', esci);
+      tasti.on('keydown-B', esci);
     }
 
-    _disegnaGriglia() {
-      if (this._celle) this._celle.forEach(o => o.destroy());
-      this._celle = [];
-      this._celleXY = {};   // indice flat 0-35 -> {cx, cy, size}, usato da _mostraMenuCella per ancorare il popup
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const COLS = 6, ROWS = 5;
-      const startY = 70;
-      // Fix "Box troppo grande in orizzontale" (10 ott 2026): la cella era
-      // dimensionata SOLO sulla larghezza (CW) — su un telefono ruotato CH
-      // crolla (es. ~360px) ma qui si continuava a disegnare 5 righe da
-      // 70px + la fila squadra, finendo abbondantemente fuori dallo
-      // schermo in basso. Ora la cella è vincolata anche dall'altezza
-      // disponibile (CH meno l'intestazione e i testi in fondo), così la
-      // griglia intera (box + squadra) entra sempre nello schermo.
-      const areaBassoRiservata = 110; // spazio per "nota" + "B esce dal PC"
-      const altezzaDisponibile = Math.max(100, CH - startY - 30 - areaBassoRiservata);
-      const cellPerAltezza = altezzaDisponibile / (ROWS + 1); // +1 riga per la squadra
-      const cell = Math.min(70, (CW - 80) / COLS, cellPerAltezza);
-      const startX = CW / 2 - (cell * COLS) / 2 + cell / 2;
-
-      for (let slot = 0; slot < 30; slot++) {
-        const col = slot % COLS, row = Math.floor(slot / COLS);
-        const cx = startX + col * cell, cy = startY + row * cell;
-        const pkm = stato.boxes[boxIndiceAttivo][slot];
-        this._disegnaCella(cx, cy, cell - 4, pkm, { tipo: 'box', box: boxIndiceAttivo, slot }, slot === this._cursore);
-        this._celleXY[slot] = { cx, cy, size: cell - 4 };
-      }
-
-      // Striscia Squadra
-      const dockY = startY + ROWS * cell + 30;
-      this._celle.push(this.add.text(40, dockY - 22, '⚡ Squadra', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#ffcb05', fontStyle: 'bold',
-      }).setOrigin(0, 0.5).setDepth(2));
-      const dockCell = Math.min(64, (CW - 80) / 6, cell);
-      const dockStartX = CW / 2 - (dockCell * 6) / 2 + dockCell / 2;
-      for (let i = 0; i < 6; i++) {
-        this._disegnaCella(dockStartX + i * dockCell, dockY + dockCell / 2, dockCell - 6, stato.squadra[i] || null, { tipo: 'squadra', idx: i }, (30 + i) === this._cursore);
-        this._celleXY[30 + i] = { cx: dockStartX + i * dockCell, cy: dockY + dockCell / 2, size: dockCell - 6 };
-      }
+    _ref(i) {
+      return i < 30 ? { tipo: 'box', box: boxIndiceAttivo, slot: i } : { tipo: 'squadra', idx: i - 30 };
+    }
+    _aggiorna() {
+      this._tela.ridisegna();
+      _caricaMancanti(this, this._immagini(), () => this._tela.ridisegna());
     }
 
-    _disegnaCella(cx, cy, size, pkm, ref, selezionata) {
-      const sfondo = this.add.rectangle(cx, cy, size, size, pkm ? 0x1a2940 : 0x0d1220, 0.9)
-        .setStrokeStyle(selezionata ? 3 : 1, selezionata ? 0xffcb05 : 0x3a3a4a).setDepth(1).setInteractive({ useHandCursor: true });
-      sfondo.on('pointerdown', () => this._clicCella(ref));
-      this._celle.push(sfondo);
-
-      if (pkm) {
-        const key = `pkm-icon-${chiaveIconaPokemon(pkm.nome)}`;
-        if (this.textures.exists(key)) {
-          this._celle.push(this.add.image(cx, cy - 6, key).setDisplaySize(size * 0.7, size * 0.7).setOrigin(0.5).setDepth(2));
-        }
-        this._celle.push(this.add.text(cx, cy + size / 2 - 8, `${pkm.livello}`, {
-          fontFamily: 'Arial', fontSize: '10px', color: '#fff', backgroundColor: '#000',
-        }).setOrigin(0.5).setDepth(2));
-        const info = this.add.text(cx + size / 2 - 6, cy - size / 2 + 6, 'ℹ️', { fontSize: '11px' })
-          .setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-        info.on('pointerdown', (pointer, x, y, event) => {
-          if (event && event.stopPropagation) event.stopPropagation();
-          this.scene.stop();
-          this.scene.launch('PartyDetailScene', { fonte: ref });
-        });
-        this._celle.push(info);
-      }
-    }
-
-    // Stessa logica di onClickCellaBox() in app.js (leggiSlotBox/boxMano
-    // sono le stesse variabili/funzioni, condivise — non duplicata, solo
-    // non richiamabile direttamente perché quella aggiorna il pannello DOM).
-    _clicCella(ref) {
-      const pkmQui = leggiSlotBox(ref);
-
-      // Richiesta esplicita di Luca (3 nov 2026): A su un Pokémon libero
-      // (nessuno già in mano) apre il menu Info/Ordina, invece di prenderlo
-      // subito — stesso schema già in uso in Squadra (_mostraMenuCarta).
-      // "Ordina" dentro quel menu fa esattamente quello che faceva prima
-      // questo ramo (vedi _prendiCella). Il "posa/scambio" quando si tiene
-      // già un Pokémon in mano resta invariato, nessun menu in mezzo lì
-      // (è la seconda metà dell'azione "Ordina", non una nuova scelta).
-      if (!boxMano) {
-        if (!pkmQui) return;
-        this._mostraMenuCella(ref, pkmQui);
-        return;
-      }
-
-      if (ref.tipo === 'box') {
-        stato.boxes[ref.box][ref.slot] = boxMano.pkm;
-      } else if (pkmQui) {
-        stato.squadra[ref.idx] = boxMano.pkm;
-      } else if (stato.squadra.length < 6) {
-        stato.squadra.push(boxMano.pkm);
-      } else {
-        if (typeof mostraToast === 'function') mostraToast('La squadra è già al completo.');
-        return;
-      }
-      const preso = boxMano.pkm;
-      boxMano = pkmQui ? { origine: ref, pkm: pkmQui } : null;
-      if (typeof salvaPartita === 'function') salvaPartita();
-      if (typeof mostraToast === 'function') {
-        mostraToast(boxMano ? `🔄 Scambiati ${preso.nome} e ${pkmQui.nome}.` : `📦 ${preso.nome} sistemato.`);
-      }
-      this.scene.restart({ cursore: this._cursore });
-    }
-
-    // Prende in mano il Pokémon di ref (voce "Ordina" del menu) — stessa
-    // identica logica che _clicCella faceva da sola prima del 3 nov 2026.
-    _prendiCella(ref, pkmQui) {
+    _prendi(ref, pkm) {
       if (ref.tipo === 'squadra' && stato.squadra.length <= 1) {
         if (typeof mostraToast === 'function') mostraToast('Non puoi lasciare la squadra senza nemmeno un Pokémon!');
         return;
       }
       if (ref.tipo === 'box') stato.boxes[ref.box][ref.slot] = null;
       else stato.squadra.splice(ref.idx, 1);
-      boxMano = { origine: ref, pkm: pkmQui };
-      this.scene.restart({ cursore: this._cursore });
+      boxMano = { origine: ref, pkm };
     }
 
-    // Menu a tendina Info/Ordina, stesso schema di _mostraMenuCarta in
-    // PartyScene — ancorato accanto alla cella scelta, con un cursore vero
-    // (↑↓ + A/Invio, vedi muoviCursoreBox/confermaBox in create()).
-    _mostraMenuCella(ref, pkmQui) {
-      this._chiudiMenuCella();
-      const xy = this._celleXY && this._celleXY[this._cursore];
-      if (!xy) return;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const w = 150, h = 90;
-      let x = xy.cx + xy.size / 2 + 6 + w / 2;
-      if (x + w / 2 > CW - 8) x = xy.cx - xy.size / 2 - 6 - w / 2;
-      const y = Phaser.Math.Clamp(xy.cy, h / 2 + 8, CH - h / 2 - 8);
-
-      const box = [];
-      const bg = this.add.rectangle(x, y, w, h, 0x0d1220, 0.98)
-        .setStrokeStyle(2, 0xffcb05).setDepth(20).setInteractive();
-      box.push(bg);
-
-      const attivaInfo = () => {
-        this._chiudiMenuCella();
-        this.scene.stop();
-        this.scene.launch('PartyDetailScene', { fonte: ref });
-      };
-      const infoBtn = this.add.text(x, y - h / 4, 'ℹ️ Info', {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff',
-      }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
-      infoBtn.on('pointerover', () => { this._menuCursore = 0; this._aggiornaMenuCella(); });
-      infoBtn.on('pointerdown', attivaInfo);
-      box.push(infoBtn);
-
-      const separatore = this.add.rectangle(x, y, w - 20, 1, 0x3a3a4a).setDepth(21);
-      box.push(separatore);
-
-      const attivaOrdina = () => {
-        this._chiudiMenuCella();
-        this._prendiCella(ref, pkmQui);
-      };
-      const ordinaBtn = this.add.text(x, y + h / 4, '🔀 Ordina', {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff',
-      }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
-      ordinaBtn.on('pointerover', () => { this._menuCursore = 1; this._aggiornaMenuCella(); });
-      ordinaBtn.on('pointerdown', attivaOrdina);
-      box.push(ordinaBtn);
-
-      this._menuBox = box;
-      this._menuVoci = [
-        { btn: infoBtn, onClick: attivaInfo },
-        { btn: ordinaBtn, onClick: attivaOrdina },
-      ];
-      this._menuCursore = 0;
-      this._aggiornaMenuCella();
+    // Posa il Pokémon in mano; se la casella è occupata li scambia.
+    _posa(ref, pkmQui) {
+      if (ref.tipo === 'box') stato.boxes[ref.box][ref.slot] = boxMano.pkm;
+      else if (pkmQui) stato.squadra[ref.idx] = boxMano.pkm;
+      else if (stato.squadra.length < 6) stato.squadra.push(boxMano.pkm);
+      else return;
+      boxMano = pkmQui ? { origine: ref, pkm: pkmQui } : null;
+      if (typeof salvaPartita === 'function') salvaPartita();
     }
 
-    _aggiornaMenuCella() {
-      if (!this._menuVoci) return;
-      this._menuVoci.forEach((v, i) => {
-        v.btn.setColor(i === this._menuCursore ? '#ffcb05' : '#fff');
-      });
+    _disegna(t) {
+      const C = TelaMenu.COLORI, su = t.verticale;
+      const box = stato.boxes[boxIndiceAttivo];
+      const aiuti = this._menuCursore !== null ? [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Chiudi']]
+        : boxMano ? [['A', 'Posa / Scambia'], ['B', 'Esci']]
+        : [['A', 'Info / Ordina'], ['◀▶', 'Bordo: cambia box'], ['B', 'Esci']];
+      const z = t.cornice('BOX', `${box.filter(Boolean).length}/30`, aiuti);
+
+      // In verticale: scheda, testata, griglia e squadra in colonna. In
+      // orizzontale scheda e testata vanno a destra, così la griglia usa
+      // tutta l'altezza.
+      const chiave = `ui-box-bg-${boxIndiceAttivo % 40}`, src = t._sorgente(chiave);
+      const wLato = su ? z.w : z.w * 0.4, xLato = su ? z.x : z.x + z.w - wLato;
+      const hS = su ? 44 : 78;
+
+      // Scheda del Pokémon sotto il cursore (o di quello in mano).
+      const scelto = leggiSlotBox(this._ref(this._cursore)) || null;
+      const m = boxMano ? boxMano.pkm : scelto;
+      t.rett(xLato, z.y, wLato, hS, boxMano ? C.cartaScelta : C.carta, 8, boxMano ? '#e0a000' : null, 2);
+      if (!m) t.testo('Casella vuota', xLato + wLato / 2, z.y + hS / 2, { dim: 10, allinea: 'center', colore: C.testoDebole, max: wLato - 16 });
+      else {
+        const x = xLato + 12, wn = t.testo((boxMano ? 'In mano: ' : '') + (m.uovo ? 'Uovo' : m.nome), x, z.y + 14, { dim: 11, max: wLato - (su ? 90 : 40) });
+        if (!m.uovo) {
+          t.genere(m.genere, x + 12 + wn, z.y + 13, 16);
+          t.testo(`Lv.${m.livello}`, su ? xLato + wLato - 12 : x, su ? z.y + 14 : z.y + 35, { dim: 11, allinea: su ? 'right' : 'left' });
+          (m.tipi || []).forEach((tp, i) => t.tipo(tp, x + i * (su ? 82 : 76), z.y + (su ? 23 : 52), su ? 78 : 72, 16));
+        }
+      }
+
+      // Testata originale del box (frecce + paesaggio).
+      const k = su ? 0.8 : wLato / 324, wTest = 324 * k, hTest = 46 * k;
+      const xT = xLato + (wLato - wTest) / 2, yT = z.y + hS + (su ? 4 : 10);
+      if (src) t.ctx.drawImage(src, 0, 0, 324, 46, xT, yT, wTest, hTest);
+      t.testo(`BOX ${boxIndiceAttivo + 1}`, xT + wTest / 2, yT + hTest / 2, { dim: su ? 12 : 9, allinea: 'center', colore: '#fff', contorno: '#1c2a33' });
+
+      // Griglia col suo sfondo originale e, sotto, la squadra.
+      const yG = su ? yT + hTest + 2 : z.y, wG = su ? z.w : z.w - wLato - 10, xG = z.x;
+      const spazio = su ? 24 : 12;               // bordo griglia + stacco (ed etichetta) della squadra
+      const cw = (wG - 10) / 6, ch = Math.min(cw, (z.y + z.h - yG - spazio) / 6), hG = ch * 5 + 8;
+      if (src) t.pannello(chiave, xG, yG, wG, hG, 10, 1, [2, 52, 321, 243]);
+      else t.rett(xG, yG, wG, hG, '#88c880', 6);
+      const pos = [];
+      for (let i = 0; i < 30; i++) pos.push({ x: xG + 5 + (i % 6) * cw, y: yG + 4 + Math.floor(i / 6) * ch });
+      const ySq = z.y + z.h - ch;
+      if (su) t.testo('SQUADRA', xG + 6, ySq - 7, { dim: 8, colore: C.giallo });
+      t.rett(xG, ySq, wG, ch, C.testata, 6);
+      for (let i = 0; i < 6; i++) pos.push({ x: xG + 5 + i * cw, y: ySq });
+      pos.forEach((p, i) => this._disegnaCella(t, p, cw, ch, i < 30 ? box[i] : stato.squadra[i - 30], i === this._cursore));
+      if (this._menuCursore !== null) {
+        const p = pos[this._cursore];
+        t.menu([{ testo: 'Info' }, { testo: 'Ordina' }], this._menuCursore, p.x + cw / 2, p.y + (this._cursore < 12 ? 70 : -40));
+      }
     }
 
-    _chiudiMenuCella() {
-      if (this._menuBox) { this._menuBox.forEach(o => o.destroy()); this._menuBox = null; this._menuVoci = null; }
+    _disegnaCella(t, { x, y }, w, h, pkm, scelta) {
+      t.rett(x + 1.5, y + 1.5, w - 3, h - 3, scelta ? 'rgba(255,203,5,.55)' : 'rgba(255,255,255,.22)', 5, scelta ? '#fff' : null, 2);
+      const icona = (p, dy) => t.sprite(`pkm-icon-${chiaveIconaPokemon(p.nome)}`, x + 2, y + 2 + dy, w - 4, h - 4, 1.25);
+      if (pkm) {
+        icona(pkm, 0);
+        if (!pkm.uovo) t.testo(pkm.livello, x + w - 4, y + h - 8, { dim: 8, colore: '#fff', allinea: 'right', contorno: '#1c2a33' });
+      }
+      if (scelta && boxMano) icona(boxMano.pkm, -9); // quello in mano "galleggia" sopra la casella
     }
   }
 
@@ -15091,53 +14314,36 @@ const GameMap = (function () {
   class RecapScene extends Phaser.Scene {
     constructor() { super({ key: 'RecapScene' }); }
 
-    preload() {
-      if (!this.textures.exists('ui-load-bg')) this.load.image('ui-load-bg', 'sprites/ui/load/bg.png');
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const torna = () => { this.scene.stop(); this.scene.launch('TrainerCardScene'); };
+      ['ESC', 'B', 'LEFT', 'RIGHT'].forEach(k => this.input.keyboard.on(`keydown-${k}`, torna));
     }
 
-    create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      // Il Recap è una schermata custom di questo progetto (non esiste
-      // nell'originale): riusa lo sfondo reale "Load" di Essentials, lo
-      // stesso usato dalla schermata analoga di riepilogo/scelta a lista.
-      this.add.image(CW / 2, CH / 2, 'ui-load-bg').setDisplaySize(CW, CH).setDepth(0);
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0a0e18, 0.55).setDepth(0.5);
-      this.add.text(CW / 2, 24, 'RIEPILOGO', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '16px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-      // Seconda pagina della Scheda Allenatore (sess. 5 set): B torna alla
-      // prima pagina, non esce dal menu Start — coerente con "una schermata,
-      // due pagine" invece di essere una voce a sé del menu (vedi
-      // VOCI_MENU_START in PauseMenuScene).
-      this.add.text(CW / 2, CH - 16, 'B torna alla Scheda Allenatore', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      const righe = [
-        `👣 Passi: ${stato.passi}`,
-        `📅 Giorno: ${stato.tempo.giorno}  ·  🕐 Ora: ${formatOrario(stato.tempo.minuti)}`,
-        `💰 Pokéyen: ₽ ${(stato.soldi || 0).toLocaleString('it-IT')}`,
-        `⚡ Squadra: ${stato.squadra.length}  ·  📦 Box: ${contaBox()}`,
-        `🏅 Medaglie: ${stato.medaglie.length}/8  ·  Level cap: ${stato.levelCap}`,
-        `📀 MN: ${mnPosseduteTesto()}`,
-        `⚔️ Allenatori battuti: ${(stato.allenatoriBattuti || []).length}/${ALLENATORI.length}`,
-        ..._divsATesto(gdFStatoTesto()),
-        ..._divsATesto(leggendariStatoTesto()),
-        ..._divsATesto(legaStatoTesto()),
-      ];
-
-      righe.forEach((riga, i) => {
-        this.add.text(60, 70 + i * 26, riga, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#fff', wordWrap: { width: CW - 120 },
-        }).setOrigin(0, 0).setDepth(2);
+    _disegna(t) {
+      const C = TelaMenu.COLORI, p = _cartaAllenatore(t, 1), su = t.verticale;
+      const r = { x: p.x + 12, y: p.y + 10, w: p.w - 24, h: p.h - 20 };
+      const NOMI_MN = { taglio: 'Taglio', spaccaroccia: 'Spaccaroccia', forza: 'Forza', surf: 'Surf', volo: 'Volo', cascata: 'Cascata', sub: 'Sub' };
+      const mn = Object.keys(NOMI_MN).filter(k => stato.mn && stato.mn[k]).map(k => NOMI_MN[k]);
+      const a = su ? { ...r, h: 150 } : { ...r, w: r.w * 0.48 };
+      t.righe([
+        ['Medaglie', `${stato.medaglie.length}/8`], ['Livello massimo', stato.levelCap],
+        ['Squadra', `${stato.squadra.length}/6`], ['Nei Box', contaBox()],
+        ['Allenatori battuti', (stato.allenatoriBattuti || []).length],
+      ], a);
+      // Testi più lunghi, ognuno col suo titoletto.
+      const pulisci = (html) => _divsATesto(html).map(s => s.replace(/^[^\p{L}]+/u, ''));
+      const blocchi = [`MN: ${mn.join(', ') || 'nessuna'}`, ...pulisci(gdFStatoTesto()), ...pulisci(leggendariStatoTesto()), ...pulisci(legaStatoTesto())];
+      const x = su ? r.x : a.x + a.w + 14, w = r.x + r.w - x, fine = r.y + r.h;
+      let y = su ? r.y + a.h + 12 : r.y + 4;
+      blocchi.forEach(b => {
+        if (y > fine - 26) return;
+        const taglio = b.indexOf(':');
+        t.testo(taglio > 0 ? b.slice(0, taglio).toUpperCase() : 'EVENTO', x, y + 5, { dim: 8, colore: '#2a6ab0', max: w });
+        y = t.paragrafo(taglio > 0 ? b.slice(taglio + 1).trim() : b, x, y + 20, w, { dim: 8, maxAltezza: fine - y - 14 }) + 6;
       });
-
-      const tornaAllaScheda = () => { this.scene.stop(); this.scene.launch('TrainerCardScene'); };
-      this.input.keyboard.on('keydown-ESC', tornaAllaScheda);
-      this.input.keyboard.on('keydown-B', tornaAllaScheda);
     }
   }
 
@@ -15248,98 +14454,34 @@ const GameMap = (function () {
   class SalvaScene extends Phaser.Scene {
     constructor() { super({ key: 'SalvaScene' }); }
 
-    preload() {
-      if (!this.textures.exists('ui-load-bg')) this.load.image('ui-load-bg', 'sprites/ui/load/bg.png');
-      if (!this.textures.exists('ui-load-panels')) this.load.image('ui-load-panels', 'sprites/ui/load/panels.png');
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._voci = this._elencoVoci();
+      this._cursore = 0;
+      this._salvato = null; // null = non ancora, true/false = esito
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const muovi = (d) => { this._cursore = (this._cursore + d + this._voci.length) % this._voci.length; this._tela.ridisegna(); };
+      const tasti = this.input.keyboard;
+      tasti.on('keydown-UP', () => muovi(-1));
+      tasti.on('keydown-DOWN', () => muovi(1));
+      const conferma = () => this._voci[this._cursore].onClick();
+      tasti.on('keydown-ENTER', conferma);
+      tasti.on('keydown-SPACE', conferma);
+      const indietro = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
+      tasti.on('keydown-ESC', indietro);
+      tasti.on('keydown-B', indietro);
     }
 
-    create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      // Stesso sfondo reale di RecapScene (schermata custom di questo
-      // progetto, non esiste nell'originale): sfondo "Load" + velo scuro, e
-      // ogni riga usa il pannello piccolo reale di Load/panels.png (crop
-      // 408×46 a y=444, la variante "non selezionata" — Essentials la usa
-      // per le voci Nuova Partita/Opzioni della stessa schermata) invece del
-      // chip di colore piatto.
-      this.add.image(CW / 2, CH / 2, 'ui-load-bg').setDisplaySize(CW, CH).setDepth(0);
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0a0e18, 0.55).setDepth(0.5);
-      this.add.text(CW / 2, 24, '💾 SALVA', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '16px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, CH - 16, 'B torna al menu', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, 60,
-        'Il salvataggio è manuale: premi "Salva partita" per registrare i progressi.\nSe non salvi e ricarichi la pagina, riparti dall\'ultimo salvataggio.', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#f0f0f0', align: 'center', wordWrap: { width: CW - 100 },
-      }).setOrigin(0.5, 0).setDepth(2);
-
-      // Ogni voce (bottone o checkbox) va in this._voci, così le frecce
-      // ↑↓ + A/Invio possono muovere un cursore vero sopra la stessa lista
-      // che il mouse già usa — richiesta esplicita di Luca: un cursore a
-      // tastiera ovunque serva un click, non solo il mouse.
-      this._voci = [];
-      const largPannello = Math.min(408, CW - 80);
-      let y = 122;
-      const bottone = (testo, colore, onClick) => {
-        const pannello = this.add.image(CW / 2, y, 'ui-load-panels').setOrigin(0.5)
-          .setCrop(0, 444, 408, 46).setDisplaySize(largPannello, 46).setDepth(2)
-          .setInteractive({ useHandCursor: true });
-        const t = this.add.text(CW / 2, y, testo, {
-          fontFamily: 'Arial', fontSize: '14px', color: colore, align: 'center',
-        }).setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-        const idx = this._voci.length;
-        const azione = () => { this._cursore = idx; this._aggiornaCursoreVoci(); onClick(); };
-        t.on('pointerdown', azione);
-        pannello.on('pointerdown', azione);
-        this._voci.push({ pannello, testo: t, onClick });
-        y += 46;
-        return t;
-      };
-
-      bottone('💾 Salva partita', '#5be18a', async () => {
-        const ok = await salvaPartitaOra();
-        if (typeof mostraToast === 'function') mostraToast(ok ? '💾 Partita salvata!' : '⚠️ Errore nel salvataggio.');
-      });
-
-      if (typeof MODALITA_TEST !== 'undefined' && MODALITA_TEST) {
-        bottone('🧪 Setup squadra TEST (Lv.100 + Regi-kit)', '#c9a0ff', async () => {
-          await inizializzaSquadraTest();
-        });
-
-        const testoCheck = () => (stato.flags && stato.flags.testNoTrainerChallenge ? '☑' : '☐') + ' Allenatori non mi sfidano a vista (test)';
-        bottone(testoCheck(), '#f0f0f0', () => {
-          if (!stato.flags) stato.flags = {};
-          stato.flags.testNoTrainerChallenge = !stato.flags.testNoTrainerChallenge;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          this._voci[this._cursore].testo.setText(testoCheck());
-        });
-
-        bottone('🔄 Reset cutscene (test)', '#7db8ff', () => {
-          const sicuro = confirm('Resettare tutte le cutscene già viste? (solo test: potrai ritriggerarle tutte)');
-          if (!sicuro) return;
-          stato.cutsceneViste = [];
-          if (stato.flags) {
-            delete stato.flags.latiosLatiasCutscene1Vista;
-            delete stato.flags.latiosLatiasRoaming;
-          }
-          if (typeof salvaPartita === 'function') salvaPartita();
-          alert('Cutscene resettate.');
-        });
-      }
-
-      bottone('📤 Esporta salvataggio (file JSON)', '#f0f0f0', () => esportaSalvataggio());
-
-      bottone('📥 Importa salvataggio da file', '#f0f0f0', () => {
-        // Sess. 1 ott 2026: stesso bug di js/app.js (input MAI aggiunto al
-        // DOM prima di cliccarlo — su mobile il selettore file spesso non
-        // si apre/non scatena "change" in modo affidabile). Questa è la
-        // copia nativa (SalvaScene), quella usata davvero in partita —
-        // l'altra (js/app.js, pannello legacy) era già stata corretta ma
-        // NON era quella che Luca stava effettivamente testando.
+    _elencoVoci() {
+      const voci = [{ testo: 'SALVA PARTITA', stile: 'primo', onClick: async () => {
+        this._salvato = await salvaPartitaOra();
+        this._tela.ridisegna();
+      } }];
+      voci.push({ testo: 'Esporta su file', onClick: () => esportaSalvataggio() });
+      voci.push({ testo: 'Importa da file', onClick: () => {
+        // L'input deve stare DENTRO la pagina prima di cliccarlo: su mobile
+        // altrimenti il selettore file spesso non si apre (sess. 1 ott 2026).
         let input = document.getElementById('input-importa-salvataggio');
         if (!input) {
           input = document.createElement('input');
@@ -15354,39 +14496,71 @@ const GameMap = (function () {
           });
         }
         input.click();
-      });
-
-      bottone('🗑 Nuova partita (cancella tutto)', '#ff6b6b', () => {
-        const sicuro = confirm('Vuoi davvero cancellare la partita e ricominciare da zero?\n(Il consiglio è di esportare prima un salvataggio!)');
-        if (sicuro) {
-          localStorage.removeItem(CHIAVE_SALVATAGGIO);
-          location.reload();
-        }
-      });
-
-      this._cursore = 0;
-      this._aggiornaCursoreVoci();
-      this.input.keyboard.on('keydown-UP',   () => this._muoviCursoreVoci(-1));
-      this.input.keyboard.on('keydown-DOWN', () => this._muoviCursoreVoci(1));
-      const conferma = () => { const v = this._voci[this._cursore]; if (v) v.onClick(); };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-
-      const tornaAlMenu = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
+      } });
+      if (typeof MODALITA_TEST !== 'undefined' && MODALITA_TEST) {
+        voci.push({ testo: 'Test: squadra Lv.100', stile: 'test', onClick: async () => { await inizializzaSquadraTest(); } });
+        voci.push({
+          testo: () => `Test: sfide a vista ${stato.flags && stato.flags.testNoTrainerChallenge ? 'NO' : 'SI'}`, stile: 'test',
+          onClick: () => {
+            if (!stato.flags) stato.flags = {};
+            stato.flags.testNoTrainerChallenge = !stato.flags.testNoTrainerChallenge;
+            if (typeof salvaPartita === 'function') salvaPartita();
+            this._tela.ridisegna();
+          },
+        });
+        voci.push({ testo: 'Test: reset cutscene', stile: 'test', onClick: () => {
+          if (!confirm('Resettare tutte le cutscene già viste? (solo test: potrai ritriggerarle tutte)')) return;
+          stato.cutsceneViste = [];
+          if (stato.flags) {
+            delete stato.flags.latiosLatiasCutscene1Vista;
+            delete stato.flags.latiosLatiasRoaming;
+          }
+          if (typeof salvaPartita === 'function') salvaPartita();
+          alert('Cutscene resettate.');
+        } });
+      }
+      // Sempre per ultima e staccata: è l'unica che cancella qualcosa.
+      voci.push({ testo: 'Nuova partita', stile: 'pericolo', onClick: () => {
+        if (!confirm('Vuoi davvero cancellare la partita e ricominciare da zero?\n(Il consiglio è di esportare prima un salvataggio!)')) return;
+        localStorage.removeItem(CHIAVE_SALVATAGGIO);
+        location.reload();
+      } });
+      return voci;
     }
 
-    _muoviCursoreVoci(delta) {
-      if (this._voci.length === 0) return;
-      this._cursore = (this._cursore + delta + this._voci.length) % this._voci.length;
-      this._aggiornaCursoreVoci();
-    }
+    _disegna(t) {
+      const C = TelaMenu.COLORI, su = t.verticale;
+      const z = t.cornice('SALVA', '', [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Indietro']]);
+      // Riepilogo della partita.
+      const a = su ? { ...z, h: 138 } : { ...z, w: z.w * 0.48 };
+      t.rett(a.x, a.y, a.w, a.h, C.carta, 8);
+      const femmina = stato.genere === 'F';
+      t.righe([
+        ['Allenatore', stato.nomeGiocatore || (femmina ? 'Rossa' : 'Rosso')],
+        ['Zona', nomeVisualizzatoMappa(mappaCorrente) || '—'],
+        ['Medaglie', `${(stato.medaglie || []).length}/8`],
+        ['Giorno', `${stato.tempo.giorno}, ore ${formatOrario(stato.tempo.minuti)}`],
+      ], { x: a.x + 12, y: a.y + 5, w: a.w - 24, h: Math.min(104, a.h * 0.6) });
+      const yEsito = a.y + (su ? 122 : a.h * 0.6 + 26);
+      if (this._salvato !== null) {
+        t.testo(this._salvato ? 'Partita salvata!' : 'Errore: non salvata', a.x + a.w / 2, yEsito, { dim: 10, allinea: 'center', max: a.w - 20, colore: this._salvato ? C.sale : C.scende });
+      } else if (su) t.testo('Senza salvare perdi i progressi', a.x + a.w / 2, yEsito, { dim: 8, allinea: 'center', max: a.w - 20, colore: C.testoDebole });
+      else t.paragrafo('Senza salvare perdi i progressi', a.x + 12, yEsito, a.w - 24, { dim: 8, colore: C.testoDebole });
 
-    _aggiornaCursoreVoci() {
+      // Pulsanti.
+      const b = su ? { x: z.x, y: z.y + 146, w: z.w, h: z.h - 146 } : { x: a.x + a.w + 8, y: z.y, w: z.w - a.w - 8, h: z.h };
+      const n = this._voci.length, gap = 6, stacco = 12;
+      const h = Math.min(48, (b.h - gap * (n - 1) - stacco) / (n + 0.3));
+      let y = b.y;
       this._voci.forEach((v, i) => {
-        const attivo = i === this._cursore;
-        v.pannello.setTint(attivo ? 0xffe9a8 : 0xffffff);
+        const scelta = i === this._cursore, hv = v.stile === 'primo' ? h * 1.3 : h;
+        if (v.stile === 'pericolo') y = b.y + b.h - hv;
+        const fondo = { primo: '#28a050', pericolo: '#b03030', test: '#4a4470' }[v.stile] || C.testata;
+        t.rett(b.x + 2, y + 2, b.w - 4, hv - 4, fondo, 7, scelta ? C.giallo : C.bordo, scelta ? 4 : 2);
+        if (scelta) t.freccia('dx', b.x + 18, y + hv / 2, 5, C.giallo);
+        t.testo(typeof v.testo === 'function' ? v.testo() : v.testo, b.x + b.w / 2, y + hv / 2 + 1,
+          { dim: v.stile === 'primo' ? 13 : 10, allinea: 'center', colore: '#fff', ombra: 'rgba(0,0,0,.4)', max: b.w - 60 });
+        y += hv + gap;
       });
     }
   }
