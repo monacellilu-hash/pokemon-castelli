@@ -77,6 +77,7 @@ pokemon-castelli/
 ├── js/
 │   ├── app.js        (avvio, stato, salvataggi, progressione, level cap, TEMPO)
 │   ├── map.js        (Phaser 3 + Tiled: avatar, movimento, zone, trigger incontri, warp)
+│   ├── tela-menu.js  (base comune dei menu: disegno nitido, stile unico, solo sopra i tasti a schermo)
 │   ├── pokeapi.js    (fetch + cache PokéAPI, ID_MAX=386)
 │   ├── battle.js     (combattimento a turni)
 │   ├── data.js       (palestre, Lega, leggendari, team, oggetti, NPC, tempo, mercati)

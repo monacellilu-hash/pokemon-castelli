@@ -3689,6 +3689,7 @@ const GameMap = (function () {
       // tasto fisico B, vedi premiB in app.js).
       const btnB = document.getElementById('btn-b');
       if (btnB) {
+        let bPremuto = false;
         const libero = () => !bloccato &&
           !(typeof stato !== 'undefined' && stato.incontroAttivo) &&
           !(typeof dialogoInCorso !== 'undefined' && dialogoInCorso);
@@ -3706,10 +3707,16 @@ const GameMap = (function () {
         // trova in quel punto dello schermo nel menu aperto sopra.
         btnB.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
+          bPremuto = true;
           if (libero()) corsaTouchAttiva = true;
         });
+        // Su touch, alzando il dito arrivano DUE eventi (pointerup e subito dopo
+        // pointerleave): senza questo controllo ogni tocco di [B] valeva doppio
+        // e nei menu si tornava indietro di due schermate.
         const rilasciaB = (e) => {
           if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (!bPremuto) return;
+          bPremuto = false;
           if (corsaTouchAttiva) { corsaTouchAttiva = false; return; }
           if (typeof premiB === 'function') premiB();
         };
@@ -12038,737 +12045,281 @@ const GameMap = (function () {
     }
 
     preload() {
-      const base = 'sprites/ui/party/';
-      const carica = (key, file) => { if (!this.textures.exists(key)) this.load.image(key, base + file); };
-      carica('ui-party-bg', 'bg.png');
+      const carica = (key, file) => { if (!this.textures.exists(key)) this.load.image(key, `sprites/ui/party/${file}`); };
+      // Pannelli e Poké Ball originali: "round" per il primo della squadra,
+      // "rect" per gli altri, in tutte le varianti (scelto, KO, in scambio).
       ['round', 'rect'].forEach(forma => {
-        carica(`ui-party-panel-${forma}`, `panel_${forma}.png`);
-        carica(`ui-party-panel-${forma}_sel`, `panel_${forma}_sel.png`);
-        carica(`ui-party-panel-${forma}_faint`, `panel_${forma}_faint.png`);
-        carica(`ui-party-panel-${forma}_faint_sel`, `panel_${forma}_faint_sel.png`);
-        carica(`ui-party-panel-${forma}_swap`, `panel_${forma}_swap.png`);
-        carica(`ui-party-panel-${forma}_swap_sel`, `panel_${forma}_swap_sel.png`);
-        carica(`ui-party-panel-${forma}_swap_sel2`, `panel_${forma}_swap_sel2.png`);
+        ['', '_sel', '_faint', '_faint_sel', '_swap', '_swap_sel', '_swap_sel2'].forEach(v =>
+          carica(`ui-party-panel-${forma}${v}`, `panel_${forma}${v}.png`));
       });
       carica('ui-party-panel-blank', 'panel_blank.png');
       carica('ui-party-ball', 'icon_ball.png');
       carica('ui-party-ball-sel', 'icon_ball_sel.png');
-      carica('ui-party-hpback', 'overlay_hp_back.png');
-      carica('ui-party-hpback-faint', 'overlay_hp_back_faint.png');
-      carica('ui-party-hpback-swap', 'overlay_hp_back_swap.png');
-      carica('ui-party-hpbar', 'overlay_hp.png');
-      carica('ui-party-lv', 'overlay_lv.png');
-      carica('ui-party-cancel', 'icon_cancel.png');
-      carica('ui-party-cancel-sel', 'icon_cancel_sel.png');
       carica('ui-party-item', 'icon_item.png');
-      carica('ui-statuses', 'sprites/ui/statuses.png');
-      if (!this.textures.exists('ui-statuses')) this.load.image('ui-statuses', 'sprites/ui/statuses.png');
-    }
-
-    create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const scala = Math.min(CW / UI_PARTY_W, CH / UI_PARTY_H);
-      const offX = (CW - UI_PARTY_W * scala) / 2, offY = (CH - UI_PARTY_H * scala) / 2;
-      this._scala = scala; this._offX = offX; this._offY = offY;
-      // Converte coordinate schermo (pointer) in coordinate virtuali locali
-      // al Container (usato per l'hit-test del trascinamento).
-      this._puntoVirtuale = (px, py) => ({ x: (px - offX) / scala, y: (py - offY) / scala });
-      // Converte coordinate virtuali in coordinate schermo (usato per
-      // posizionare il menu a tendina, che resta fuori dal Container per
-      // restare leggibile a qualunque fattore di scala).
-      this._puntoSchermo = (vx, vy) => ({ x: offX + vx * scala, y: offY + vy * scala });
-
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x000000, 1).setDepth(0);
-      this._layer = this.add.container(offX, offY).setScale(scala).setDepth(1);
-      this._layer.add(this.add.image(0, 0, 'ui-party-bg').setOrigin(0, 0));
-
-      // Sfondo cliccabile a schermo intero (fuori dal Container, per
-      // intercettare i click ovunque): chiude il menu a tendina se aperto.
-      const fondoClic = this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x000000, 0).setDepth(0.5).setInteractive();
-      fondoClic.on('pointerdown', () => { if (this._menuBox) this._chiudiMenuCarta(); });
-
-      // Niente titolo "SQUADRA" sovrapposto: lo sfondo reale di Essentials
-      // (bg.png) copre già tutto lo schermo fin dall'alto, un titolo qui
-      // finirebbe sopra il pannello del primo Pokémon (slot 0 parte da y=0).
-      this.add.text(CW / 2, CH * 0.97, '↑↓←→ scegli · A apre il menu · B torna al menu', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(30);
-
-      // Stato di riordino (richiesta di Luca, sessione successiva): _cursore
-      // per la navigazione a tastiera, _modoOrdina = idx del Pokémon "preso in
-      // mano" in attesa di scambio (stesso schema "prendi/posa" già usato per
-      // il Box), _menuBox/_menuIdx per il menu a tendina Info/Ordina aperto su
-      // una card, _celle per l'hit-test del trascinamento col mouse.
-      const squadraIniziale = this._squadraAttuale();
-      this._cursore = squadraIniziale.findIndex(p => p);
-      if (this._cursore < 0) this._cursore = 0;
-      this._modoOrdina = null;
-      this._menuBox = null;
-      this._menuIdx = null;
-      this._celle = [];
-      this._cardObjs = [];
-      this._dragOrigine = null;
-      this._dragHover = null;
-      this._justDragged = false;
-
-      if (squadraIniziale.length === 0) {
-        this.add.text(CW / 2, CH / 2, 'Non hai ancora nessun Pokémon.', {
-          fontFamily: 'Arial', fontSize: '16px', color: '#ccc',
-        }).setOrigin(0.5).setDepth(30);
-      } else {
-        // Icone piccole dedicate (sprites/pokemon_icons/, stessa cartella e
-        // stessa chiave `pkm-icon-<NOME>` già usate dal Box — non lo sprite
-        // grande di battaglia: prima veniva usato `pkm.sprite.fronte`
-        // rimpicciolito a forza a 56×56, richiesta di Luca di usare invece
-        // una vera icona come nel Box, 3 settembre 2026).
-        let daCaricare = 0;
-        squadraIniziale.forEach((pkm) => {
-          if (!pkm) return;
-          const chiave = chiaveIconaPokemon(pkm.nome);
-          const key = `pkm-icon-${chiave}`;
-          if (!this.textures.exists(key)) {
-            this.load.image(key, `sprites/pokemon_icons/${chiave}.png`);
-            daCaricare++;
-          }
-        });
-        if (daCaricare > 0) {
-          this.load.once('complete', () => this._disegnaGriglia(this._squadraAttuale()));
-          this.load.start();
-        } else {
-          this._disegnaGriglia(squadraIniziale);
-        }
-      }
-
-      // Navigazione a croce direzionale (griglia 2 colonne). Se il menu a
-      // tendina Info/Ordina è aperto, ↑/↓ muovono invece il suo cursore
-      // interno (2 voci) — un cursore vero anche lì, non solo il mouse.
-      const COLS = 2;
-      const muoviCursore = (dRow, dCol) => {
-        if (this._menuBox) {
-          if (dRow !== 0 && this._menuVoci) {
-            this._menuCursore = (this._menuCursore + dRow + this._menuVoci.length) % this._menuVoci.length;
-            this._aggiornaMenuCarta();
-          }
-          return;
-        }
-        const squadraOra = this._squadraAttuale();
-        const validi = [];
-        squadraOra.forEach((p, i) => { if (p) validi.push(i); });
-        if (validi.length === 0) return;
-        const col = Phaser.Math.Clamp((this._cursore % COLS) + dCol, 0, COLS - 1);
-        const rigaBersaglio = Math.floor(this._cursore / COLS) + dRow;
-        const target = rigaBersaglio * COLS + col;
-        // Se la casella di destinazione è vuota (squadra dispari), scegli la
-        // carta valida più vicina invece di restare bloccati.
-        let nuovo = validi.includes(target) ? target : validi.reduce(
-          (migliore, i) => Math.abs(i - target) < Math.abs(migliore - target) ? i : migliore, validi[0]
-        );
-        this._cursore = nuovo;
-        this._disegnaGriglia(squadraOra);
-      };
-      this.input.keyboard.on('keydown-UP',    () => muoviCursore(-1, 0));
-      this.input.keyboard.on('keydown-DOWN',  () => muoviCursore(1, 0));
-      this.input.keyboard.on('keydown-LEFT',  () => muoviCursore(0, -1));
-      this.input.keyboard.on('keydown-RIGHT', () => muoviCursore(0, 1));
-
-      const confermaA = () => {
-        if (this._menuBox) {
-          const v = this._menuVoci && this._menuVoci[this._menuCursore];
-          if (v) v.onClick();
-          return;
-        }
-        this._alSelezionaCarta(this._cursore);
-      };
-      this.input.keyboard.on('keydown-ENTER', confermaA);
-      this.input.keyboard.on('keydown-SPACE', confermaA);
-
-      // Eventi diretti (non polling in update, vedi PauseMenuScene): B/Esc
-      // chiude il menu a tendina, poi annulla l'ordinamento in corso, poi
-      // (solo se nessuno dei due era attivo) torna alla lista del menu.
-      const tornaAlMenu = () => {
-        if (this._menuBox) { this._chiudiMenuCarta(); return; }
-        if (this._modoOrdina !== null) {
-          this._modoOrdina = null;
-          this._disegnaGriglia(this._squadraAttuale());
-          if (typeof mostraToast === 'function') mostraToast('Ordinamento annullato.', 2000);
-          return;
-        }
-        this.scene.stop();
-        this.scene.launch('PauseMenuScene');
-      };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
-
-      // Bottone "CANCEL" reale di Essentials (icon_cancel), stessa posizione
-      // dello script originale (398,328) — via alternativa al tasto B.
-      const cancelBtn = this.add.image(398, 328, 'ui-party-cancel').setOrigin(0, 0)
-        .setInteractive({ useHandCursor: true });
-      cancelBtn.on('pointerover', () => cancelBtn.setTexture('ui-party-cancel-sel'));
-      cancelBtn.on('pointerout',  () => cancelBtn.setTexture('ui-party-cancel'));
-      cancelBtn.on('pointerdown', () => tornaAlMenu());
-      this._layer.add(cancelBtn);
-    }
-
-    // Un Pokémon è stato "selezionato" (click sulla card, o A da tastiera):
-    // se si è in modalità Ordina, questa selezione è il bersaglio dello
-    // scambio (o l'annullamento, se si riseleziona lo stesso); altrimenti
-    // apre il menu a tendina Info/Ordina.
-    _alSelezionaCarta(idx) {
-      if (this._modoOrdina !== null) {
-        if (idx === this._modoOrdina) {
-          this._modoOrdina = null;
-          this._disegnaGriglia(this._squadraAttuale());
-          if (typeof mostraToast === 'function') mostraToast('Ordinamento annullato.', 2000);
-        } else {
-          this._scambia(this._modoOrdina, idx);
-        }
-        return;
-      }
-      this._mostraMenuCarta(idx);
-    }
-
-    // Scambia due posizioni in squadra (usato sia dal flusso Ordina/A, sia
-    // dal trascinamento col mouse) — stessa idea "prendi/posa" già usata nel
-    // Box, applicata alla sola squadra.
-    _scambia(i, j) {
-      const squadraOra = this._squadraAttuale();
-      const a = squadraOra[i], b = squadraOra[j];
-      if (!a || !b) return;
-      squadraOra[i] = b;
-      squadraOra[j] = a;
-      if (typeof salvaPartita === 'function') salvaPartita();
-      this._modoOrdina = null;
-      this._cursore = j;
-      this._disegnaGriglia(squadraOra);
-      if (typeof mostraToast === 'function') {
-        mostraToast(`🔄 Scambiati ${a.nome} e ${b.nome}.`, 2200);
-      }
-    }
-
-    // Menu a tendina Info/Ordina, ancorato accanto alla card scelta (clamp
-    // dentro lo schermo). Chiuso da _chiudiMenuCarta() (click fuori, B, o
-    // selezione di una voce).
-    _mostraMenuCarta(idx) {
-      this._chiudiMenuCarta();
-      const cella = this._celle.find(c => c.idx === idx);
-      if (!cella) return;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      // Il menu resta fuori dal Container scalato (testo sempre leggibile):
-      // la posizione della card (coordinate virtuali, angolo in alto a
-      // sinistra + dimensioni) va convertita in coordinate schermo.
-      const bordoDestro = this._puntoSchermo(cella.x + cella.cellW, cella.y + cella.cellH / 2);
-      const bordoSinistro = this._puntoSchermo(cella.x, cella.y + cella.cellH / 2);
-      const w = 150, h = 90;
-      let x = bordoDestro.x + 6 + w / 2;
-      if (x + w / 2 > CW - 8) x = bordoSinistro.x - 6 - w / 2;
-      const y = Phaser.Math.Clamp(bordoDestro.y, h / 2 + 8, CH - h / 2 - 8);
-
-      const box = [];
-      const bg = this.add.rectangle(x, y, w, h, 0x0d1220, 0.98)
-        .setStrokeStyle(2, 0xffcb05).setDepth(20).setInteractive();
-      box.push(bg);
-
-      const attivaInfo = () => {
-        this._chiudiMenuCarta();
-        this.scene.stop();
-        this.scene.launch('PartyDetailScene', { idx });
-      };
-      const infoBtn = this.add.text(x, y - h / 4, 'ℹ️ Info', {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff',
-      }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
-      infoBtn.on('pointerover', () => { this._menuCursore = 0; this._aggiornaMenuCarta(); });
-      infoBtn.on('pointerdown', attivaInfo);
-      box.push(infoBtn);
-
-      const separatore = this.add.rectangle(x, y, w - 20, 1, 0x3a3a4a).setDepth(21);
-      box.push(separatore);
-
-      const attivaOrdina = () => {
-        this._chiudiMenuCarta();
-        this._modoOrdina = idx;
-        this._cursore = idx;
-        this._disegnaGriglia(this._squadraAttuale());
-        if (typeof mostraToast === 'function') {
-          mostraToast('🔀 Scegli un altro Pokémon (freccette + A, o clicca) per scambiarlo di posto. B per annullare.', 5000);
-        }
-      };
-      const ordinaBtn = this.add.text(x, y + h / 4, '🔀 Ordina', {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff',
-      }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
-      ordinaBtn.on('pointerover', () => { this._menuCursore = 1; this._aggiornaMenuCarta(); });
-      ordinaBtn.on('pointerdown', attivaOrdina);
-      box.push(ordinaBtn);
-
-      this._menuBox = box;
-      this._menuIdx = idx;
-      // Voci navigabili con ↑↓ + A/Invio (vedi keydown-UP/DOWN/ENTER/SPACE in
-      // create()) — un cursore vero anche sul menu a tendina, non solo il
-      // click del mouse, richiesta esplicita di Luca.
-      this._menuVoci = [
-        { btn: infoBtn, onClick: attivaInfo },
-        { btn: ordinaBtn, onClick: attivaOrdina },
-      ];
-      this._menuCursore = 0;
-      this._aggiornaMenuCarta();
-    }
-
-    _aggiornaMenuCarta() {
-      if (!this._menuVoci) return;
-      this._menuVoci.forEach((v, i) => {
-        v.btn.setColor(i === this._menuCursore ? '#ffcb05' : '#fff');
+      this._squadraAttuale().forEach(p => {
+        if (!p) return;
+        const chiave = chiaveIconaPokemon(p.nome);
+        if (!this.textures.exists(`pkm-icon-${chiave}`)) this.load.image(`pkm-icon-${chiave}`, `sprites/pokemon_icons/${chiave}.png`);
       });
     }
 
-    _chiudiMenuCarta() {
-      if (this._menuBox) { this._menuBox.forEach(o => o.destroy()); this._menuBox = null; this._menuIdx = null; this._menuVoci = null; }
+    // dati.cursore: tornando dalla scheda di un Pokémon si resta su di lui.
+    create(dati) {
+      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo
+      // tasti (freccette + A/Invio/Spazio = conferma, B/Esc = indietro).
+      this.input.enabled = false;
+      const squadra = this._squadraAttuale();
+      this._cursore = dati && squadra[dati.cursore] ? dati.cursore : Math.max(0, squadra.findIndex(p => p));
+      this._modoOrdina = null;    // posizione del Pokémon "preso in mano"
+      this._menuCursore = null;   // null = menu Info/Ordina chiuso
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+
+      const muovi = (dRiga, dCol) => {
+        if (this._menuCursore !== null) {
+          if (dRiga) { this._menuCursore = 1 - this._menuCursore; this._tela.ridisegna(); }
+          return;
+        }
+        const sq = this._squadraAttuale(), cols = this._colonne;
+        const col = Phaser.Math.Clamp((this._cursore % cols) + dCol, 0, cols - 1);
+        const riga = Phaser.Math.Clamp(Math.floor(this._cursore / cols) + dRiga, 0, 6 / cols - 1);
+        const validi = sq.map((p, i) => (p ? i : -1)).filter(i => i >= 0);
+        if (!validi.length) return;
+        // Casella vuota (squadra non al completo): va alla scheda più vicina.
+        const voluto = riga * cols + col;
+        this._cursore = validi.reduce((m, i) => (Math.abs(i - voluto) < Math.abs(m - voluto) ? i : m), validi[0]);
+        this._tela.ridisegna();
+      };
+      this.input.keyboard.on('keydown-UP',    () => muovi(-1, 0));
+      this.input.keyboard.on('keydown-DOWN',  () => muovi(1, 0));
+      this.input.keyboard.on('keydown-LEFT',  () => muovi(0, -1));
+      this.input.keyboard.on('keydown-RIGHT', () => muovi(0, 1));
+
+      const conferma = () => {
+        const sq = this._squadraAttuale();
+        if (!sq[this._cursore]) return;
+        if (this._menuCursore === 0) {
+          const idx = this._cursore;
+          this.scene.stop();
+          this.scene.launch('PartyDetailScene', { idx });
+          return;
+        }
+        if (this._menuCursore === 1) {
+          this._menuCursore = null;
+          this._modoOrdina = this._cursore;
+        } else if (this._modoOrdina === null) {
+          this._menuCursore = 0;
+        } else if (this._modoOrdina === this._cursore) {
+          this._modoOrdina = null;
+        } else {
+          const i = this._modoOrdina, j = this._cursore;
+          [sq[i], sq[j]] = [sq[j], sq[i]];
+          this._modoOrdina = null;
+          if (typeof salvaPartita === 'function') salvaPartita();
+        }
+        this._tela.ridisegna();
+      };
+      this.input.keyboard.on('keydown-ENTER', conferma);
+      this.input.keyboard.on('keydown-SPACE', conferma);
+
+      // B: chiude il menu, poi annulla lo scambio, poi esce.
+      const indietro = () => {
+        if (this._menuCursore !== null) { this._menuCursore = null; this._tela.ridisegna(); return; }
+        if (this._modoOrdina !== null) { this._modoOrdina = null; this._tela.ridisegna(); return; }
+        this.scene.stop();
+        this.scene.launch('PauseMenuScene');
+      };
+      this.input.keyboard.on('keydown-ESC', indietro);
+      this.input.keyboard.on('keydown-B', indietro);
     }
 
-    // Card sotto un punto dato (in coordinate di schermo/pointer) — usato per
-    // il trascinamento col mouse: converte in coordinate virtuali (il
-    // Container è scalato) prima di confrontare coi rettangoli dei pannelli.
-    _cartaSotto(px, py) {
-      const { x, y } = this._puntoVirtuale(px, py);
-      for (const c of this._celle) {
-        if (x >= c.x && x <= c.x + c.cellW && y >= c.y && y <= c.y + c.cellH) return c.idx;
-      }
-      return null;
+    // Quale variante del pannello usare (stesse regole dell'originale).
+    _varianteCarta(pkm, idx) {
+      const scelto = idx === this._cursore, preso = idx === this._modoOrdina;
+      if (scelto && preso) return '_swap_sel2';
+      if (scelto && this._modoOrdina !== null) return '_swap_sel';
+      if (preso) return '_swap';
+      return (!pkm.uovo && pkm.hpAttuale <= 0 ? '_faint' : '') + (scelto ? '_sel' : '');
     }
 
-    // Stato visivo del pannello (quale variante PNG usare), stessa logica
-    // esatta di refresh_panel_graphic in UI_Party.rb (Essentials): selected/
-    // preselected/switching/fainted → able/ablesel/fainted(sel)/swap(sel/sel2).
-    // "Ordina" = preselected+switching di Essentials; il trascinamento usa lo
-    // stesso schema (origine=preselected, card sotto il mouse=selected).
-    _statoPannello(idx) {
-      const pkm = this._squadraAttuale()[idx];
-      const svenuto = !!(pkm && !pkm.uovo && pkm.hpAttuale <= 0);
-      const inTrascinamento = this._dragOrigine !== null;
-      const preselezionato = idx === this._modoOrdina || idx === this._dragOrigine;
-      const inScambio = this._modoOrdina !== null || inTrascinamento;
-      const selezionato = inTrascinamento ? (idx === this._dragHover) : (idx === this._cursore);
-      if (selezionato) {
-        if (preselezionato) return '_swap_sel2';
-        if (inScambio) return '_swap_sel';
-        if (svenuto) return '_faint_sel';
-        return '_sel';
-      }
-      if (preselezionato) return '_swap';
-      if (svenuto) return '_faint';
-      return '';
-    }
-
-    // Ricolora (ricambia texture) i pannelli senza ridisegnare tutto —
-    // chiamata ad ogni frame di trascinamento, una redraw completa sarebbe
-    // troppo pesante.
-    _aggiornaBordiDrag() {
-      for (const c of this._celle) {
-        const forma = c.idx === 0 ? 'round' : 'rect';
-        c.sfondo.setTexture(`ui-party-panel-${forma}${this._statoPannello(c.idx)}`);
-      }
-    }
-
-    _disegnaGriglia(squadra) {
-      // Ripulisce la griglia precedente (ogni redraw ridisegna tutto da zero:
-      // pochi oggetti, costo trascurabile, evita di tenere sincronizzati testi/
-      // barre sparsi in caso contrario).
-      this._cardObjs.forEach(o => o.destroy());
-      this._cardObjs = [];
-      this._celle = [];
-
-      // Layout identico allo script Ruby originale (UI_Party.rb):
-      // x = (idx%2)*larghezzaSchermo/2, y = 16*(idx%2) + 96*(idx/2).
-      // Pannello 256×98; solo lo slot 0 (Pokémon in testa) usa la variante
-      // "round" (più grande visivamente), gli altri 5 usano "rect".
-      const cellW = 256, cellH = 98;
-      for (let idx = 0; idx < 6; idx++) {
-        const pkm = squadra[idx];
-        const x = (idx % 2) * (UI_PARTY_W / 2);
-        const y = 16 * (idx % 2) + 96 * Math.floor(idx / 2);
-        this._celle.push({ idx, x, y, cellW, cellH });
-
-        if (!pkm) {
-          const vuoto = this.add.image(x, y, 'ui-party-panel-blank').setOrigin(0, 0);
-          this._layer.add(vuoto);
-          this._cardObjs.push(vuoto);
-          continue;
-        }
-
-        const forma = idx === 0 ? 'round' : 'rect';
-        const sfondo = this.add.image(x, y, `ui-party-panel-${forma}${this._statoPannello(idx)}`)
-          .setOrigin(0, 0).setInteractive({ useHandCursor: true, draggable: true });
-        this._layer.add(sfondo);
-        this._cardObjs.push(sfondo);
-        this._celle[this._celle.length - 1].sfondo = sfondo;
-
-        let downX = 0, downY = 0;
-        sfondo.on('pointerdown', (pointer) => {
-          downX = pointer.x; downY = pointer.y;
-          if (this._menuBox && this._menuIdx !== idx) this._chiudiMenuCarta();
-        });
-        sfondo.on('pointerup', (pointer) => {
-          if (this._justDragged) { this._justDragged = false; return; }
-          const dist = Phaser.Math.Distance.Between(downX, downY, pointer.x, pointer.y);
-          if (dist > 6) return; // era un trascinamento non riconosciuto come tale: ignora
-          this._cursore = idx;
-          this._alSelezionaCarta(idx);
-        });
-        sfondo.on('dragstart', () => {
-          this._chiudiMenuCarta();
-          this._dragOrigine = idx;
-          this._dragHover = null;
-          this._aggiornaBordiDrag();
-        });
-        sfondo.on('drag', (pointer) => {
-          const sotto = this._cartaSotto(pointer.x, pointer.y);
-          const bersaglio = (sotto !== null && sotto !== this._dragOrigine) ? sotto : null;
-          if (bersaglio !== this._dragHover) {
-            this._dragHover = bersaglio;
-            this._aggiornaBordiDrag();
-          }
-        });
-        sfondo.on('dragend', () => {
-          const origine = this._dragOrigine, bersaglio = this._dragHover;
-          this._dragOrigine = null;
-          this._dragHover = null;
-          this._justDragged = true;
-          if (bersaglio !== null && bersaglio !== origine) {
-            this._scambia(origine, bersaglio);
-          } else {
-            this._disegnaGriglia(this._squadraAttuale());
-          }
-        });
-
-        // Icona Pallina (icon_ball), evidenziata quando la card è selezionata.
-        const ball = this.add.image(x + 10, y, `ui-party-ball${idx === this._cursore ? '-sel' : ''}`).setOrigin(0, 0);
-        this._layer.add(ball); this._cardObjs.push(ball);
-
-        // Icona del Pokémon (chiave per NOME specie, stessa di BoxScene — non
-        // per slot: uno scambio tra due carte mostra subito le icone giuste).
-        const key = `pkm-icon-${chiaveIconaPokemon(pkm.nome)}`;
-        if (this.textures.exists(key)) {
-          const icona = this.add.image(x + 60, y + 40, key).setDisplaySize(56, 56).setOrigin(0.5);
-          this._layer.add(icona); this._cardObjs.push(icona);
-        }
-
-        // Oggetto tenuto (badge piccolo, come icon_item originale).
-        if (pkm.oggetto) {
-          const badge = this.add.image(x + 62, y + 48, 'ui-party-item').setOrigin(0, 0);
-          this._layer.add(badge); this._cardObjs.push(badge);
-        }
-
-        if (idx === this._modoOrdina) {
-          const badgeA = this.add.text(x + cellW - 18, y + 6, 'A', {
-            fontFamily: "'Press Start 2P', monospace", fontSize: '12px', color: '#ffcb05',
-            stroke: '#000', strokeThickness: 3,
-          }).setOrigin(0.5);
-          this._layer.add(badgeA); this._cardObjs.push(badgeA);
-        }
-
-        if (pkm.uovo) {
-          const nomeTxt = this.add.text(x + 96, y + 22, 'Uovo misterioso', {
-            fontFamily: 'Arial', fontSize: '14px', color: '#f8f8f8', fontStyle: 'bold',
-          }).setOrigin(0, 0.5);
-          const passiTxt = this.add.text(x + 96, y + 62, `🥚 ${pkm.passiRimanenti} passi alla schiusa`, {
-            fontFamily: 'Arial', fontSize: '11px', color: '#ccc',
-          }).setOrigin(0, 0.5);
-          this._layer.add(nomeTxt); this._layer.add(passiTxt);
-          this._cardObjs.push(nomeTxt, passiTxt);
-          continue;
-        }
-
-        // Nome + genere (posizioni identiche a UI_Party.rb: draw_name/draw_gender).
-        const nomeTxt = this.add.text(x + 96, y + 22, pkm.nome, {
-          fontFamily: 'Arial', fontSize: '14px', color: '#f8f8f8', fontStyle: 'bold',
-        }).setOrigin(0, 0.5);
-        this._layer.add(nomeTxt); this._cardObjs.push(nomeTxt);
-        if (pkm.genere === 'M' || pkm.genere === 'F') {
-          const genTxt = this.add.text(x + 224, y + 22, pkm.genere === 'M' ? '♂' : '♀', {
-            fontFamily: 'Arial', fontSize: '14px', fontStyle: 'bold',
-            color: pkm.genere === 'M' ? '#0070f8' : '#e82010',
-          }).setOrigin(0, 0.5);
-          this._layer.add(genTxt); this._cardObjs.push(genTxt);
-        }
-
-        // Livello (icona "Lv" + numero).
-        const lvIcona = this.add.image(x + 20, y + 70, 'ui-party-lv').setOrigin(0, 0);
-        const lvTxt = this.add.text(x + 42, y + 68, String(pkm.livello), {
-          fontFamily: 'Arial', fontSize: '11px', color: '#f8f8f8', fontStyle: 'bold',
-        }).setOrigin(0, 0.5);
-        this._layer.add(lvIcona); this._layer.add(lvTxt);
-        this._cardObjs.push(lvIcona, lvTxt);
-
-        // Sfondo barra HP + barra HP vera e propria (croppata in base alla
-        // percentuale, come il blt(128,52,...) dello script originale).
-        const statoHp = pkm.hpAttuale <= 0 ? '-faint' : (idx === this._modoOrdina || idx === this._dragOrigine ? '-swap' : '');
-        const hpBack = this.add.image(x + 96, y + 50, `ui-party-hpback${statoHp}`).setOrigin(0, 0);
-        this._layer.add(hpBack); this._cardObjs.push(hpBack);
-        const hpPct = pkm.hpMax > 0 ? Phaser.Math.Clamp(pkm.hpAttuale / pkm.hpMax, 0, 1) : 0;
-        let wBarra = Math.max(1, Math.round((hpPct * 96) / 2) * 2);
-        const zonaHp = hpPct <= 0.25 ? 2 : (hpPct <= 0.5 ? 1 : 0);
-        if (pkm.hpAttuale > 0) {
-          const hpBar = this.add.image(x + 128, y + 52, 'ui-party-hpbar').setOrigin(0, 0)
-            .setCrop(0, zonaHp * 8, wBarra, 8);
-          this._layer.add(hpBar); this._cardObjs.push(hpBar);
-        }
-
-        // Testo HP numerico, allineato a destra come nell'originale.
-        const hpTxt = this.add.text(x + 224, y + 66, `${pkm.hpAttuale}/${pkm.hpMax}`, {
-          fontFamily: 'Arial', fontSize: '12px', color: '#f8f8f8', fontStyle: 'bold',
-        }).setOrigin(1, 0.5);
-        this._layer.add(hpTxt); this._cardObjs.push(hpTxt);
-
-        if (pkm.hpAttuale <= 0) {
-          const koTxt = this.add.text(x + 78, y + 68, 'KO', {
-            fontFamily: 'Arial', fontSize: '11px', color: '#e53935', fontStyle: 'bold',
-          }).setOrigin(0, 0.5);
-          this._layer.add(koTxt); this._cardObjs.push(koTxt);
-        } else if (pkm.condizione && pkm.condizione.tipo) {
-          const SIGLE_STATO = { paralysis: 'PAR', sleep: 'SON', poison: 'VEL', burn: 'SCO', freeze: 'CON' };
-          const sigla = SIGLE_STATO[pkm.condizione.tipo] || '';
-          if (sigla) {
-            const statoTxt = this.add.text(x + 78, y + 68, sigla, {
-              fontFamily: 'Arial', fontSize: '10px', color: '#ffb300', fontStyle: 'bold',
-            }).setOrigin(0, 0.5);
-            this._layer.add(statoTxt); this._cardObjs.push(statoTxt);
-          }
-        }
+    _disegna(t) {
+      const squadra = this._squadraAttuale();
+      const aiuti = this._modoOrdina !== null
+        ? [['A', 'Scambia di posto'], ['B', 'Annulla']]
+        : this._menuCursore !== null ? [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Chiudi']]
+        : [['A', 'Info / Ordina'], ['B', 'Indietro']];
+      const z = t.cornice('SQUADRA', `${squadra.filter(p => p).length}/6`, aiuti);
+      const cols = this._colonne = t.verticale ? 2 : 3;
+      const righe = 6 / cols, gap = 6;
+      const w = (z.w - gap * (cols - 1)) / cols;
+      const h = Math.min(160, (z.h - gap * (righe - 1)) / righe);
+      const pos = (i) => ({ x: z.x + (i % cols) * (w + gap), y: z.y + Math.floor(i / cols) * (h + gap) });
+      for (let i = 0; i < 6; i++) this._disegnaCarta(t, squadra[i], i, pos(i), w, h);
+      if (!squadra.some(p => p)) t.testo('Nessun Pokémon', t.w / 2, t.h / 2, { dim: 12, colore: '#fff', allinea: 'center' });
+      if (this._menuCursore !== null) {
+        const p = pos(this._cursore);
+        t.menu([{ testo: 'Info' }, { testo: 'Ordina' }], this._menuCursore, p.x + w / 2, p.y + h / 2);
       }
     }
 
+    _disegnaCarta(t, pkm, i, { x, y }, w, h) {
+      const K = 0.75;
+      if (!pkm) {
+        t.ctx.globalAlpha = 0.35;
+        t.pannello('ui-party-panel-blank', x, y, w, h, 24, K);
+        t.ctx.globalAlpha = 1;
+        return;
+      }
+      const forma = i === 0 ? 'round' : 'rect';
+      t.pannello(`ui-party-panel-${forma}${this._varianteCarta(pkm, i)}`, x, y, w, h, i === 0 ? 48 : 24, K);
+      const bianco = { colore: '#fff', ombra: 'rgba(0,0,0,.55)' };
+      const dx = x + w - 13;
+
+      // Riga 1: Poké Ball (si apre sul Pokémon scelto) + nome + genere.
+      const scelto = i === this._cursore;
+      t.immagine(scelto ? 'ui-party-ball-sel' : 'ui-party-ball', x + 5, y + 1, 33, 42);
+      const xNome = x + 43;
+      t.testo(pkm.uovo ? 'Uovo' : pkm.nome, xNome, y + 21, { ...bianco, dim: 10, max: dx - 14 - xNome });
+      if (!pkm.uovo) t.genere(pkm.genere, dx - 4, y + 20, 16, true);
+
+      // Riga 3 (dal basso): barra PS e numeri.
+      const yBarra = y + h - 35;
+
+      // Riga 2, in mezzo: icona grande + livello/stato.
+      const lato = 64;
+      const yIcona = Math.min(y + 32, yBarra - lato + 4);
+      t.immagine(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`, x + 16, yIcona, lato, lato);
+      if (pkm.oggetto) t.immagine('ui-party-item', x + 70, yBarra - 18, 16, 16);
+      if (pkm.uovo) {
+        t.testo(`${pkm.passiRimanenti} passi`, x + 15, yBarra + 14, { ...bianco, dim: 8, max: w - 28 });
+        return;
+      }
+      const yLv = y + 32 + (yBarra - y - 32) / 2;
+      const sigla = pkm.hpAttuale <= 0 ? 'KO' : (pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo]);
+      t.testo(`Lv.${pkm.livello}`, dx, sigla ? yLv - 9 : yLv, { ...bianco, dim: 10, allinea: 'right' });
+      if (sigla) t.etichetta(sigla, dx - 38, yLv + 2, 38, 16, COLORI_STATO[sigla] || '#b02020', 8);
+      t.barraPS(x + 15, yBarra, dx - x - 15, 10, pkm);
+      t.testo('PS', x + 17, yBarra + 19, { ...bianco, dim: 8 });
+      t.testo(`${pkm.hpAttuale}/${pkm.hpMax}`, dx, yBarra + 19, { ...bianco, dim: 9, allinea: 'right' });
+    }
   }
 
   /* ══════════════════════════════════════════════════════════
-     SCHEDA DI UN SINGOLO POKÉMON (Sommario) — riscritta il 1 settembre
-     2026 con le coordinate ESATTE di UI_Summary.rb (Scripts.rxdata):
-     3 pagine reali (Info/Skills/Mosse, sfondi bg_1/bg_3/bg_4), cambio
-     pagina con ←/→. Segnalato da Luca come "grafica sbagliata" quando
-     era solo un elenco di testo sopra lo sfondo vero — ora il testo è
-     posizionato esattamente dove lo sfondo se lo aspetta.
-     NOTA: la "natura" non è tracciata nel modello dati di questo progetto —
-     non mostrata, non un'omissione di questa riscrittura. L'abilità INVECE
-     è stata aggiunta il 1 settembre 2026 (F9.4, vedi _abilitaInfo sotto e
-     Battle.creaIstanza/evolviIstanza in battle.js). Idem l'OT/ID allenatore
-     (mai tracciati): OT mostra lo
-     stesso nome placeholder Rosso/Rossa già usato in TrainerCardScene,
-     l'ID resta "?????" come fa l'originale quando l'informazione manca.
+     SCHEDA DI UN SINGOLO POKÉMON — 3 pagine (Info / Statistiche / Mosse),
+     ◀▶ cambia pagina, ▲▼ cambia Pokémon. Disegnata con TelaMenu
+     (js/tela-menu.js). A su Info/Statistiche apre il menu delle azioni
+     (togli oggetto, rilascia, ...); A su Mosse entra nel dettaglio mossa.
      ══════════════════════════════════════════════════════════ */
 
-  const TIPO_ICON_POS = {
-    normal: 0, fighting: 1, flying: 2, poison: 3, ground: 4, rock: 5,
-    bug: 6, ghost: 7, steel: 8, fire: 10, water: 11, grass: 12,
-    electric: 13, psychic: 14, ice: 15, dragon: 16, dark: 17, fairy: 18,
-  };
   const SIGLE_STATO_SOMMARIO = { paralysis: 'PAR', sleep: 'SON', poison: 'VEL', burn: 'SCO', freeze: 'CON' };
+  const COLORI_STATO = { PAR: '#c89000', SON: '#6a7078', VEL: '#a040a0', SCO: '#d85020', CON: '#1a98a8', KO: '#b02020' };
 
   class PartyDetailScene extends Phaser.Scene {
     constructor() { super({ key: 'PartyDetailScene' }); }
 
     // "fonte": {tipo:'squadra', idx} o {tipo:'box', box, slot} — stesso
-    // formato di pkmDaFonte()/renderDettagli() in app.js (riusate qui sotto,
-    // non riscritte). Retro-compatibile con le chiamate esistenti da
-    // PartyScene che passano solo {idx}.
+    // formato di pkmDaFonte() in app.js. PartyScene passa solo {idx}.
     init(data) {
       this._fonte = data.fonte || { tipo: 'squadra', idx: data.idx };
-      this._pagina = data.pagina || 1;   // 1=Info, 3=Skills, 4=Mosse (numeri = quelli di bg_N.png)
+      this._pagina = data.pagina || 1;   // 1=Info, 3=Statistiche, 4=Mosse
     }
 
     preload() {
-      const carica = (key, file) => { if (!this.textures.exists(key)) this.load.image(key, `sprites/ui/summary/${file}`); };
-      carica('ui-summary-bg-1', 'bg_1.png');
-      carica('ui-summary-bg-3', 'bg_3.png');
-      carica('ui-summary-bg-4', 'bg_4.png');
-      carica('ui-summary-hp', 'hp.png');
-      carica('ui-summary-exp', 'exp.png');
-      carica('ui-summary-ball', 'ball.png');
-      carica('ui-summary-types', 'types.png');
-      carica('ui-summary-bg-movedetail', 'bg_movedetail.png');
-      carica('ui-summary-category', 'category.png');
+      const pkm = pkmDaFonte(this._fonte);
+      const url = pkm && !pkm.uovo && pkm.sprite && pkm.sprite.fronte;
+      this._iconKey = chiaveIconaSprite(url);
+      if (url && !this.textures.exists(this._iconKey)) this.load.image(this._iconKey, url);
+      if (pkm && !this.textures.exists(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`)) {
+        this.load.image(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`, `sprites/pokemon_icons/${chiaveIconaPokemon(pkm.nome)}.png`);
+      }
     }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this._barraAzioniH = 60;
-      const scala = Math.min(CW / UI_PARTY_W, (CH - this._barraAzioniH) / UI_PARTY_H);
-      const offX = (CW - UI_PARTY_W * scala) / 2, offY = 4;
-      this._scala = scala; this._offX = offX; this._offY = offY;
-
-      // Un frame nominato per tipo (invece di setCrop ad ogni disegno): più
-      // robusto — setCrop dava badge sbagliati/tagliati per le righe con
-      // offset verticale diverso da 0, segnalato da Luca ("la grafica non è
-      // quella corretta"). Registrato una sola volta per texture.
-      const foglioTipi = this.textures.get('ui-summary-types');
-      if (!foglioTipi.has('fire')) {
-        Object.entries(TIPO_ICON_POS).forEach(([nome, pos]) => {
-          foglioTipi.add(nome, 0, 0, pos * 28, 64, 28);
-        });
-      }
-      // Frame nominati per l'icona di categoria mossa (fisico/speciale/stato),
-      // stesso principio dei tipi — category.png è 64×84 = 3 righe da 28px.
-      const foglioCategoria = this.textures.get('ui-summary-category');
-      if (!foglioCategoria.has('physical')) {
-        ['physical', 'special', 'status'].forEach((nome, pos) => {
-          foglioCategoria.add(nome, 0, 0, pos * 28, 64, 28);
-        });
-      }
-
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x101018, 1).setDepth(0);
-      this._layer = this.add.container(offX, offY).setScale(scala).setDepth(1);
-
+      this.input.enabled = false; // solo tasti, vedi PartyScene
       this._pkm = pkmDaFonte(this._fonte);
-      this._azioni = [];       // { x, y, testo, colore, onClick, oggettoText, oggettoBtn } popolato da _disegnaAzioni
-      this._cursoreAzione = 0;
-      this._focoAzioni = false; // false = si naviga tra le pagine con ←/→, true = tra i bottoni azione
-      // Modalità "dettaglio mossa" (pagina Mosse, A su una mossa): cursore fra
-      // le mosse conosciute con potenza/precisione/categoria/effetto in tempo
-      // reale (drawSelectedMove/pbMoveSelection di UI_Summary.rb) + riordino
-      // mosse con lo stesso schema prendi/scambia di Ordina in Squadra.
       this._modoDettaglioMossa = false;
       this._cursoreMossa = 0;
       this._scambioMossa = null;
-
-      if (!this._pkm) {
-        this.add.text(CW / 2, CH / 2, 'Pokémon non trovato.', {
-          fontFamily: 'Arial', fontSize: '16px', color: '#ccc',
-        }).setOrigin(0.5).setDepth(2);
-        this._collegaIndietro();
-        return;
-      }
-
-      const url = this._pkm.sprite && this._pkm.sprite.fronte;
-      const key = chiaveIconaSprite(url);
-      this._iconKey = key;
-      if (key && url && !this.textures.exists(key)) {
-        this.load.image(key, url);
-        this.load.once('complete', () => this._disegnaPagina());
-        this.load.start();
-      } else {
-        this._disegnaPagina();
-      }
-      this._collegaIndietro();
-      this._collegaTastiPagina();
+      this._abilitaFallita = null;
+      this._azioni = null;          // voci del menu azioni quando è aperto
+      this._cursoreAzione = 0;
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._disegnaPagina();
+      this._collegaTasti();
     }
 
-    _collegaIndietro() {
-      const daSquadra = this._fonte.tipo !== 'box';
-      this.add.text(this.cameras.main.width / 2, this.cameras.main.height * 0.985,
-        daSquadra ? '←→ pagina · ↑↓ cambia Pokémon · B torna alla Squadra' : '←→ pagina · ↑↓ cambia Pokémon · B torna al Box', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5, 1).setDepth(2);
-      const tornaIndietro = () => {
-        if (this._modoDettaglioMossa) {
-          if (this._scambioMossa !== null) { this._scambioMossa = null; this._disegnaPagina(); return; }
-          this._modoDettaglioMossa = false; this._disegnaPagina(); return;
-        }
-        if (this._focoAzioni) { this._focoAzioni = false; this._disegnaPagina(); return; }
-        this.scene.stop();
-        this.scene.launch(daSquadra ? 'PartyScene' : 'BoxScene');
+    _disegnaPagina() { this._tela.ridisegna(); }
+    _ridisegna() { this.scene.restart({ fonte: this._fonte, pagina: this._pagina }); }
+
+    _collegaTasti() {
+      const PAGINE = [1, 3, 4], tasti = this.input.keyboard;
+      const cambiaPagina = (d) => {
+        if (this._modoDettaglioMossa || this._azioni || !this._pkm || this._pkm.uovo) return;
+        this._pagina = PAGINE[(PAGINE.indexOf(this._pagina) + d + PAGINE.length) % PAGINE.length];
+        this._disegnaPagina();
       };
-      this.input.keyboard.on('keydown-ESC', tornaIndietro);
-      this.input.keyboard.on('keydown-B', tornaIndietro);
-    }
-
-    // Navigazione a tastiera: ←/→ cambiano pagina (se il focus non è sui
-    // bottoni azione); ↓ dalla pagina sposta il focus sul primo bottone
-    // azione; dentro i bottoni, ←/→ scorrono, ↑ torna alla pagina, A/Invio
-    // attiva il bottone col focus — stesso principio richiesto da Luca per
-    // ogni menu: un cursore vero, non solo il click del mouse.
-    _collegaTastiPagina() {
-      const PAGINE = [1, 3, 4];
-      this.input.keyboard.on('keydown-LEFT', () => {
-        if (this._modoDettaglioMossa) return; // in questa modalità ←→ non cambiano pagina
-        if (this._focoAzioni) { this._muoviCursoreAzioni(-1); return; }
-        const i = PAGINE.indexOf(this._pagina);
-        this._pagina = PAGINE[(i - 1 + PAGINE.length) % PAGINE.length];
-        this._disegnaPagina();
-      });
-      this.input.keyboard.on('keydown-RIGHT', () => {
-        if (this._modoDettaglioMossa) return;
-        if (this._focoAzioni) { this._muoviCursoreAzioni(1); return; }
-        const i = PAGINE.indexOf(this._pagina);
-        this._pagina = PAGINE[(i + 1) % PAGINE.length];
-        this._disegnaPagina();
-      });
-      // ↑↓ cambiano Pokémon (richiesta esplicita di Luca, 3 nov 2026) SOLO
-      // quando il focus è sulla pagina (non sui bottoni azione in fondo, non
-      // nell'analisi mosse — scelta precisa di Luca tra le opzioni proposte):
-      // una volta che il focus è sceso ai bottoni con ↓, ↑↓ tornano a fare
-      // quello che facevano prima (↑ torna alla pagina, ↓ resta un no-op).
-      // I bottoni azione restano comunque raggiungibili col mouse/tocco
-      // (sempre interattivi, vedi _disegnaAzioni) anche se non più con ↓ da
-      // qui: è il compromesso scelto esplicitamente da Luca per liberare ↑↓.
-      this.input.keyboard.on('keydown-DOWN', () => {
-        if (this._modoDettaglioMossa) { this._muoviCursoreMossa(1); return; }
-        if (this._focoAzioni) return;
-        this._cambiaPokemonInfo(1);
-      });
-      this.input.keyboard.on('keydown-UP', () => {
-        if (this._modoDettaglioMossa) { this._muoviCursoreMossa(-1); return; }
-        if (this._focoAzioni) { this._focoAzioni = false; this._disegnaPagina(); return; }
-        this._cambiaPokemonInfo(-1);
-      });
+      tasti.on('keydown-LEFT', () => cambiaPagina(-1));
+      tasti.on('keydown-RIGHT', () => cambiaPagina(1));
+      const muovi = (d) => {
+        if (this._azioni) {
+          this._cursoreAzione = (this._cursoreAzione + d + this._azioni.length) % this._azioni.length;
+          this._disegnaPagina();
+        } else if (this._modoDettaglioMossa) {
+          const n = this._pkm.mosse.length;
+          this._cursoreMossa = (this._cursoreMossa + d + n) % n;
+          this._disegnaPagina();
+        } else this._cambiaPokemonInfo(d);
+      };
+      tasti.on('keydown-UP', () => muovi(-1));
+      tasti.on('keydown-DOWN', () => muovi(1));
       const conferma = () => {
-        if (this._modoDettaglioMossa) { this._alConfermaDettaglioMossa(); return; }
-        if (this._focoAzioni) {
-          if (this._azioni.length === 0) return;
+        if (!this._pkm) return;
+        if (this._azioni) {
           const az = this._azioni[this._cursoreAzione];
-          if (az) az.onClick();
-          return;
-        }
-        // A sulla pagina Mosse (fuori dalla barra azioni): entra nel dettaglio
-        // mossa con cursore, come pbMoveSelection dell'originale.
-        if (this._pagina === 4 && this._pkm && (this._pkm.mosse || []).length > 0) {
+          this._azioni = null;
+          this._disegnaPagina();
+          az.onClick();
+        } else if (this._modoDettaglioMossa) this._alConfermaDettaglioMossa();
+        else if (this._pagina === 4 && !this._pkm.uovo) {
+          if (!(this._pkm.mosse || []).length) return;
           this._modoDettaglioMossa = true;
           this._cursoreMossa = 0;
-          this._scambioMossa = null;
+          this._disegnaPagina();
+        } else {
+          const azioni = this._elencoAzioni(this._pkm);
+          if (!azioni.length) return;
+          this._azioni = azioni;
+          this._cursoreAzione = 0;
           this._disegnaPagina();
         }
       };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
+      tasti.on('keydown-ENTER', conferma);
+      tasti.on('keydown-SPACE', conferma);
+      const indietro = () => {
+        if (this._azioni) { this._azioni = null; this._disegnaPagina(); return; }
+        if (this._scambioMossa !== null) { this._scambioMossa = null; this._disegnaPagina(); return; }
+        if (this._modoDettaglioMossa) { this._modoDettaglioMossa = false; this._disegnaPagina(); return; }
+        this.scene.stop();
+        if (this._fonte.tipo === 'box') this.scene.launch('BoxScene', { cursore: this._fonte.slot });
+        else this.scene.launch('PartyScene', { cursore: this._fonte.idx });
+      };
+      tasti.on('keydown-ESC', indietro);
+      tasti.on('keydown-B', indietro);
     }
 
-    _muoviCursoreMossa(delta) {
-      const n = (this._pkm.mosse || []).length;
-      if (n === 0) return;
-      this._cursoreMossa = (this._cursoreMossa + delta + n) % n;
-      this._disegnaPagina();
-    }
-
-    // Come in pbMoveSelection: la prima A su una mossa la "prende" (stesso
-    // schema prendi/scambia di Ordina in Squadra); la seconda A su un'altra
-    // mossa scambia l'ordine; A sulla stessa mossa presa annulla.
+    // La prima A su una mossa la "prende"; A su un'altra scambia l'ordine;
+    // A sulla stessa annulla.
     _alConfermaDettaglioMossa() {
-      if (this._scambioMossa === null) {
-        this._scambioMossa = this._cursoreMossa;
-        this._disegnaPagina();
-        return;
-      }
-      if (this._scambioMossa === this._cursoreMossa) {
+      const i = this._scambioMossa, j = this._cursoreMossa, mosse = this._pkm.mosse;
+      if (i === null) this._scambioMossa = j;
+      else {
         this._scambioMossa = null;
-        this._disegnaPagina();
-        return;
+        if (i !== j) {
+          [mosse[i], mosse[j]] = [mosse[j], mosse[i]];
+          if (typeof salvaPartita === 'function') salvaPartita();
+        }
       }
-      const mosse = this._pkm.mosse;
-      const tmp = mosse[this._scambioMossa];
-      mosse[this._scambioMossa] = mosse[this._cursoreMossa];
-      mosse[this._cursoreMossa] = tmp;
-      this._scambioMossa = null;
-      if (typeof salvaPartita === 'function') salvaPartita();
       this._disegnaPagina();
-    }
-
-    _muoviCursoreAzioni(delta) {
-      if (this._azioni.length === 0) return;
-      this._cursoreAzione = (this._cursoreAzione + delta + this._azioni.length) % this._azioni.length;
-      this._disegnaPagina();
-    }
-
-    _ridisegna() {
-      this.scene.restart({ fonte: this._fonte, pagina: this._pagina });
     }
 
     // Passa al Pokémon precedente/successivo (delta ±1) restando nella
@@ -12789,188 +12340,235 @@ const GameMap = (function () {
       this.scene.restart({ fonte: nuovaFonte, pagina: this._pagina });
     }
 
-    // Ridisegna tutto (sfondo + overlay pagina + barra azioni) da zero: la
-    // scena ha pochi elementi, una redraw completa ad ogni cambio pagina o
-    // spostamento del cursore resta economica ed evita di tenere sincronizzati
-    // decine di oggetti sparsi.
-    _disegnaPagina() {
-      if (this._oggetti) this._oggetti.forEach(o => o.destroy());
-      this._oggetti = [];
-      this._layer.removeAll(true);
-      const pkm = this._pkm;
-
-      const chiaveSfondo = this._modoDettaglioMossa ? 'ui-summary-bg-movedetail' : `ui-summary-bg-${this._pagina}`;
-      this._layer.add(this.add.image(0, 0, chiaveSfondo).setOrigin(0, 0));
-
-      if (pkm.uovo) {
-        const t1 = this.add.text(256, 100, 'Uovo misterioso', {
-          fontFamily: 'Arial', fontSize: '20px', color: '#484848', fontStyle: 'bold',
-        }).setOrigin(0.5);
-        const t2 = this.add.text(256, 140, `🥚 Ancora ${pkm.passiRimanenti} passi prima della schiusa.`, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#484848',
-        }).setOrigin(0.5);
-        this._layer.add(t1); this._layer.add(t2);
-        this._disegnaAzioni(pkm);
-        return;
+    // Azioni disponibili (tasto A su Info/Statistiche): "Sposta su" solo dalla
+    // squadra, "In squadra"/"Rilascia" solo dal Box.
+    _elencoAzioni(pkm) {
+      const daSquadra = this._fonte.tipo !== 'box', voci = [];
+      const salva = () => { if (typeof salvaPartita === 'function') salvaPartita(); };
+      const avviso = (m, ms) => { if (typeof mostraToast === 'function') mostraToast(m, ms); };
+      const tornaAlBox = () => { this.scene.stop(); this.scene.launch('BoxScene', { cursore: this._fonte.slot }); };
+      if (daSquadra && this._fonte.idx > 0) {
+        voci.push({ testo: 'Sposta su', onClick: () => {
+          const arr = stato.squadra, idx = this._fonte.idx;
+          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+          salva();
+          this._fonte = { tipo: 'squadra', idx: idx - 1 };
+          this._ridisegna();
+        } });
       }
-
-      const testo = (x, y, str, opz = {}) => {
-        const o = this.add.text(x, y, str, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#606060', ...opz,
-        }).setOrigin(opz.origin || 0, 0);
-        this._layer.add(o);
-        return o;
-      };
-
-      // ── Intestazione comune a tutte le pagine (coordinate esatte di
-      // drawPage() in UI_Summary.rb) ──
-      const nomePagina = { 1: 'INFO', 3: 'SKILLS', 4: 'MOSSE' }[this._pagina];
-      testo(26, 22, nomePagina, { fontSize: '15px', color: '#ffcb05', fontStyle: 'bold' });
-      // Lo sprite grande si nasconde in modalità dettaglio mossa: altrimenti
-      // copre la descrizione dell'effetto (stesso motivo per cui l'originale
-      // lo nasconde in drawSelectedMove — @sprites["pokemon"].visible=false).
-      if (!this._modoDettaglioMossa && this._iconKey && this.textures.exists(this._iconKey)) {
-        const spr = this.add.image(104, 206, this._iconKey).setDisplaySize(120, 120).setOrigin(0.5);
-        this._layer.add(spr);
+      if (!daSquadra) {
+        voci.push({ testo: 'In squadra', onClick: () => {
+          if (stato.squadra.length >= 6) { avviso('La squadra è già al completo.'); return; }
+          stato.squadra.push(pkm);
+          stato.boxes[this._fonte.box][this._fonte.slot] = null;
+          salva();
+          avviso(`⚡ ${pkm.nome} è entrato in squadra!`);
+          tornaAlBox();
+        } });
       }
-      const ball = this.add.image(14, 60, 'ui-summary-ball').setDisplaySize(32, 32).setOrigin(0, 0);
-      this._layer.add(ball);
-      testo(46, 68, pkm.nome, { fontSize: '15px', color: '#484848', fontStyle: 'bold' });
-      testo(46, 98, `${pkm.livello}`, { fontSize: '13px', color: '#484848' });
-      if (pkm.genere === 'M' || pkm.genere === 'F') {
-        testo(178, 68, pkm.genere === 'M' ? '♂' : '♀', {
-          fontSize: '15px', fontStyle: 'bold',
-          color: pkm.genere === 'M' ? '#1870d8' : '#f83820',
-        });
-      }
-      if (pkm.hpAttuale <= 0) {
-        testo(124, 100, 'KO', { fontSize: '11px', color: '#f83820', fontStyle: 'bold' });
-      } else if (pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo]) {
-        testo(124, 100, SIGLE_STATO_SOMMARIO[pkm.condizione.tipo], { fontSize: '11px', color: '#f88800', fontStyle: 'bold' });
-      }
-      testo(66, 324, 'Oggetto', { fontSize: '12px', color: '#606060' });
       if (pkm.oggetto && OGGETTI[pkm.oggetto]) {
-        testo(16, 358, `${OGGETTI[pkm.oggetto].icona || ''} ${OGGETTI[pkm.oggetto].nome}`, { fontSize: '12px', color: '#484848' });
-      } else {
-        testo(16, 358, 'Nessuno', { fontSize: '12px', color: '#a8a8a8' });
+        voci.push({ testo: 'Togli oggetto', onClick: () => {
+          const nome = OGGETTI[pkm.oggetto].nome;
+          stato.zaino[pkm.oggetto] = (stato.zaino[pkm.oggetto] || 0) + 1;
+          pkm.oggetto = null;
+          salva();
+          avviso(`🎒 ${nome} torna nello zaino.`);
+          this._ridisegna();
+        } });
       }
-
-      if (this._pagina === 1) this._disegnaPaginaInfo(pkm, testo);
-      else if (this._pagina === 3) this._disegnaPaginaSkills(pkm, testo);
-      else if (this._pagina === 4 && this._modoDettaglioMossa) this._disegnaDettaglioMossa(pkm, testo);
-      else if (this._pagina === 4) this._disegnaPaginaMosse(pkm, testo);
-
-      if (!this._modoDettaglioMossa) this._disegnaAzioni(pkm);
+      if (daSquadra && !pkm.uovo && typeof MODALITA_TEST !== 'undefined' && MODALITA_TEST) {
+        voci.push({ testo: `Caramella rara x${(stato.zaino && stato.zaino.caramellarara) || 0}`, onClick: async () => {
+          if (!stato.zaino || (stato.zaino.caramellarara || 0) <= 0) return;
+          const risultato = await Battle.caramellaRara(pkm, stato.levelCap);
+          if (risultato.ok) stato.zaino.caramellarara -= 1;
+          salva();
+          if (typeof aggiornaHUD === 'function') aggiornaHUD();
+          avviso(risultato.messaggi.join(' '), 4000);
+          this._ridisegna();
+        } });
+      }
+      if (!daSquadra) {
+        voci.push({ testo: 'Rilascia', colore: '#c02020', onClick: () => {
+          if (!confirm(`Vuoi davvero rilasciare ${pkm.nome}? Non potrai più recuperarlo.`)) return;
+          stato.boxes[this._fonte.box][this._fonte.slot] = null;
+          salva();
+          avviso(`👋 ${pkm.nome} è stato liberato.`);
+          tornaAlBox();
+        } });
+      }
+      return voci;
     }
 
-    // Coordinate esatte di drawPageOne() in UI_Summary.rb.
-    _disegnaPaginaInfo(pkm, testo) {
-      const base = { fontSize: '13px', color: '#606060' };
-      const val  = { fontSize: '13px', color: '#484848', fontStyle: 'bold' };
-      testo(238, 86, 'N. Dex', base);
-      testo(435, 86, `${String(pkm.id).padStart(3, '0')}`, { ...val, origin: 0.5 });
-      testo(238, 118, 'Specie', base);
-      testo(435, 118, pkm.nome, { ...val, origin: 0.5 });
-      testo(238, 150, 'Tipo', base);
-      testo(238, 182, 'OT', base);
-      const femmina = typeof stato !== 'undefined' && stato.genere === 'F';
-      const nomeOt = (typeof stato !== 'undefined' && stato.nomeGiocatore) || (femmina ? 'Rossa' : 'Rosso');
-      testo(435, 182, nomeOt, { ...val, origin: 0.5, color: femmina ? '#f83820' : '#1870d8' });
-      testo(238, 214, 'N. ID', base);
-      testo(435, 214, '?????', { ...val, origin: 0.5 });
+    // ── Disegno ──
+    _disegna(t) {
+      const pkm = this._pkm, C = TelaMenu.COLORI;
+      const inBox = this._fonte.tipo === 'box';
+      const lista = inBox ? (stato.boxes[this._fonte.box] || []) : stato.squadra;
+      const posizione = inBox ? `Box ${this._fonte.box + 1}` : `${this._fonte.idx + 1}/${lista.length}`;
+      if (!pkm) { t.cornice('SCHEDA', '', [['B', 'Indietro']]); return; }
 
-      // Icone tipo (frame reale da types.png, 64×28 ciascuna).
-      (pkm.tipi || []).forEach((t, i) => {
-        const pos = TIPO_ICON_POS[t];
-        if (pos === undefined) return;
-        const x = (pkm.tipi.length === 1) ? 402 : 370 + 66 * i;
-        const icona = this.add.image(x, 146, 'ui-summary-types', t).setOrigin(0, 0);
-        this._layer.add(icona);
-      });
+      let aiuti = [['◀▶', 'Pagina'], ['▲▼', 'Pokémon']];
+      if (this._azioni) aiuti = [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Chiudi']];
+      else if (this._scambioMossa !== null) aiuti = [['A', 'Scambia'], ['B', 'Annulla']];
+      else if (this._modoDettaglioMossa) aiuti = [['▲▼', 'Mossa'], ['A', 'Sposta'], ['B', 'Indietro']];
+      else if (this._pagina === 4) aiuti.push(['A', 'Dettagli']);
+      else if (this._elencoAzioni(pkm).length) aiuti.push(['A', 'Azioni']);
+      else aiuti.push(['B', 'Indietro']);
 
-      // Il giocatore resta sempre un livello sotto l'asso del capopalestra.
-      const alCap = (typeof stato !== 'undefined') && pkm.livello >= stato.levelCap - 1;
-      if (alCap) {
-        testo(238, 246, 'Exp. Punti', base);
-        testo(238, 280, `⛔ Al massimo (Lv.${stato.levelCap - 1})`, { fontSize: '12px', color: '#f83820' });
+      const z = t.cornice(pkm.uovo ? 'UOVO' : pkm.nome.toUpperCase(), posizione, aiuti);
+      if (pkm.uovo) {
+        t.rett(z.x, z.y, z.w, z.h, C.carta, 8);
+        t.testo('Uovo misterioso', t.w / 2, z.y + z.h / 2 - 14, { dim: 12, allinea: 'center' });
+        t.testo(`${pkm.passiRimanenti} passi alla schiusa`, t.w / 2, z.y + z.h / 2 + 12, { dim: 9, allinea: 'center', colore: C.testoDebole });
       } else {
-        const expBase = Math.pow(pkm.livello, 3), expProssimo = Math.pow(pkm.livello + 1, 3);
-        testo(238, 246, 'Exp. Punti', base);
-        testo(488, 278, `${pkm.exp}`, { ...val, origin: 1 });
-        testo(238, 310, 'Al prossimo Lv.', base);
-        testo(488, 342, `${expProssimo - pkm.exp}`, { ...val, origin: 1 });
-        const frazione = Phaser.Math.Clamp((pkm.exp - expBase) / (expProssimo - expBase), 0, 1);
-        const w = Math.max(0, Math.round((frazione * 128) / 2) * 2);
-        if (w > 0) {
-          const barra = this.add.image(362, 372, 'ui-summary-exp').setOrigin(0, 0).setCrop(0, 0, w, 6);
-          this._layer.add(barra);
-        }
+        // Linguette delle 3 pagine.
+        const hL = t.verticale ? 28 : 22, wL = (z.w - 8) / 3;
+        [[1, 'INFO'], [3, 'STATISTICHE'], [4, 'MOSSE']].forEach(([n, nome], i) => {
+          const x = z.x + i * (wL + 4), attiva = n === this._pagina;
+          t.rett(x, z.y, wL, hL + 8, attiva ? C.carta : C.testata, 6);
+          t.testo(nome, x + wL / 2, z.y + hL / 2 + 1, { dim: 9, allinea: 'center', max: wL - 6, colore: attiva ? C.testo : C.chiaroDebole });
+        });
+        const p = { x: z.x, y: z.y + hL, w: z.w, h: z.h - hL };
+        t.rett(p.x, p.y, p.w, p.h, C.carta, 8);
+        t.rett(p.x, p.y, p.w, 8, C.carta);
+        const r = { x: p.x + 12, y: p.y + 10, w: p.w - 24, h: p.h - 20 };
+        if (this._pagina === 1) this._paginaInfo(t, pkm, r);
+        else if (this._pagina === 3) this._paginaStatistiche(t, pkm, r);
+        else if (this._modoDettaglioMossa) this._paginaDettaglioMossa(t, pkm, r);
+        else this._paginaMosse(t, pkm, r);
       }
+      if (this._azioni) t.menu(this._azioni, this._cursoreAzione, t.w / 2, t.h / 2);
     }
 
-    // Coordinate esatte di drawPageThree() in UI_Summary.rb.
-    _disegnaPaginaSkills(pkm, testo) {
-      const base = { fontSize: '13px', color: '#606060' };
-      const val  = { fontSize: '13px', color: '#484848', fontStyle: 'bold' };
-      testo(292, 82, 'HP', { ...base, origin: 0.5 });
-      testo(462, 82, `${pkm.hpAttuale}/${pkm.hpMax}`, { ...val, origin: 1 });
-      const righe = [
-        ['Attacco', pkm.attacco, 126], ['Difesa', pkm.difesa, 158], ['Att. Speciale', pkm.attSp, 190],
-        ['Dif. Speciale', pkm.difSp, 222], ['Velocità', pkm.velocita, 254],
-      ];
-      // Colore del valore in base alla Natura (richiesta di Luca, 10 ott
-      // 2026): verde se questa statistica è quella che la Natura alza,
-      // rosso se è quella che abbassa, altrimenti il colore normale.
-      const CHIAVE_STAT_PER_RIGA = { 'Attacco': 'attack', 'Difesa': 'defense', 'Att. Speciale': 'special-attack', 'Dif. Speciale': 'special-defense', 'Velocità': 'speed' };
-      const naturaDef = (typeof Battle !== 'undefined' && Battle.NATURE_DB) ? Battle.NATURE_DB[pkm.natura] : null;
-      righe.forEach(([nome, valore, y]) => {
-        testo(248, y, nome, base);
-        const chiaveStat = CHIAVE_STAT_PER_RIGA[nome];
-        let coloreValore = val.color;
-        if (naturaDef && chiaveStat) {
-          if (naturaDef.boost === chiaveStat) coloreValore = '#1a9850'; // verde: alzata dalla Natura
-          else if (naturaDef.lower === chiaveStat) coloreValore = '#d6342c'; // rosso: abbassata dalla Natura
-        }
-        testo(456, y, `${valore}`, { ...val, color: coloreValore, origin: 1 });
-      });
-      // Riga Natura (sotto le statistiche, sopra Abilità), nome ufficiale
-      // italiano verificato il 10 ott 2026 su veekun.com.
-      if (pkm.natura && naturaDef) {
-        testo(248, 282, 'Natura', base);
-        testo(456, 282, naturaDef.nomeIt || pkm.natura, { ...val, origin: 1 });
-      }
-      // Totale EV (richiesta di Luca, 10 ott 2026) — riga compatta tra
-      // Natura e Abilità, solo il totale per non affollare la pagina: il
-      // dettaglio per statistica si vede dal colore/valore delle righe
-      // sopra solo indirettamente, non c'è ancora una vista EV per EV.
-      if (pkm.ev && typeof Battle !== 'undefined' && Battle.evTotale) {
-        const totEv = Battle.evTotale(pkm.ev);
-        testo(248, 300, 'EV totali', { ...base, fontSize: '11px' });
-        testo(456, 300, `${totEv}/${Battle.EV_MAX_TOTALE || 510}`, { ...val, fontSize: '11px', origin: 1 });
-      }
-      // Barra HP reale (crop su hp.png, 3 fasce colore come in Squadra).
-      if (pkm.hpAttuale > 0 && pkm.hpMax > 0) {
-        const hpPct = Phaser.Math.Clamp(pkm.hpAttuale / pkm.hpMax, 0, 1);
-        const w = Math.max(2, Math.round((hpPct * 96) / 2) * 2);
-        const zona = hpPct <= 0.25 ? 2 : (hpPct <= 0.5 ? 1 : 0);
-        const barra = this.add.image(360, 110, 'ui-summary-hp').setOrigin(0, 0).setCrop(0, zona * 6, w, 6);
-        this._layer.add(barra);
-      }
+    // Divide un riquadro in due: sopra/sotto in verticale, sinistra/destra in orizzontale.
+    _dividi(t, r, sopra, quota) {
+      if (t.verticale) return [{ ...r, h: sopra }, { ...r, y: r.y + sopra + 8, h: r.h - sopra - 8 }];
+      const w = r.w * quota;
+      return [{ ...r, w }, { ...r, x: r.x + w + 14, w: r.w - w - 14 }];
+    }
 
-      // Abilità (F9.4) — spostata 32px più in basso per fare spazio alla
-      // riga Natura appena sopra (coordinate originali di drawPageThree()
-      // in UI_Summary.rb erano a y=282, qui non c'era la Natura).
-      testo(224, 314, 'Abilità', base);
+    // Tabella etichetta/valore che occupa tutta l'altezza data.
+    _righe(t, righe, r) {
+      const C = TelaMenu.COLORI, h = Math.min(34, r.h / righe.length);
+      righe.forEach(([nome, valore, segno], i) => {
+        const y = r.y + i * h + h / 2;
+        const wn = t.testo(nome, r.x, y, { dim: 10, colore: C.testoDebole, max: r.w * 0.55 });
+        if (segno) t.freccia(segno > 0 ? 'su' : 'giu', r.x + r.w - 52, y, 4, segno > 0 ? C.sale : C.scende);
+        t.testo(valore, r.x + r.w, y, { dim: 10, allinea: 'right', max: r.w - wn - 14, colore: segno > 0 ? C.sale : segno < 0 ? C.scende : C.testo });
+        if (i < righe.length - 1) t.rett(r.x, r.y + (i + 1) * h - 0.5, r.w, 1, C.linea);
+      });
+      return r.y + righe.length * h;
+    }
+
+    _paginaInfo(t, pkm, r) {
+      const C = TelaMenu.COLORI;
+      const [a, b] = this._dividi(t, r, Math.min(150, r.h * 0.38), 0.4);
+      // Sprite: il disegno originale è 96x96, si ingrandisce solo per 2 o si lascia 1:1.
+      const box = t.verticale ? { x: a.x, y: a.y, w: 164, h: a.h } : { x: a.x, y: a.y, w: a.w, h: Math.max(80, a.h - 62) };
+      t.rett(box.x, box.y, box.w, box.h, '#cfe3d0', 8);
+      t.ctx.save();
+      t.ctx.beginPath(); t.ctx.rect(box.x, box.y, box.w, box.h); t.ctx.clip();
+      const lato = Math.min(box.w, box.h) >= 120 ? 192 : 96;
+      t.immagine(this._iconKey, box.x + box.w / 2 - lato / 2, box.y + box.h / 2 - lato / 2, lato, lato);
+      t.ctx.restore();
+      const x = t.verticale ? box.x + box.w + 16 : box.x, y = t.verticale ? a.y : box.y + box.h + 6;
+      const sigla = pkm.hpAttuale <= 0 ? 'KO' : (pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo]);
+      const wLv = t.testo(`Lv.${pkm.livello}`, x, y + (t.verticale ? 26 : 10), { dim: t.verticale ? 15 : 11 });
+      t.genere(pkm.genere, x + wLv + 14, y + (t.verticale ? 25 : 9), 17);
+      (pkm.tipi || []).forEach((tipo, i) => {
+        if (t.verticale) t.tipo(tipo, x, y + 50 + i * 24, 96, 19);
+        else t.tipo(tipo, x + i * (a.w / 2 + 2), y + 26, a.w / 2 - 2, 18);
+      });
+      if (sigla) t.etichetta(sigla, t.verticale ? x : x + a.w - 34, t.verticale ? y + 102 : y + 1, 34, 17, COLORI_STATO[sigla], 8);
+
+      const natura = Battle.NATURE_DB && Battle.NATURE_DB[pkm.natura];
+      const abilita = this._abilitaInfo(pkm);
+      const femmina = stato.genere === 'F';
+      const hExp = t.verticale ? 66 : 54;
+      this._righe(t, [
+        ['N. Pokédex', String(pkm.id).padStart(3, '0')],
+        ['Allenatore', stato.nomeGiocatore || (femmina ? 'Rossa' : 'Rosso')],
+        ['Natura', (natura && natura.nomeIt) || pkm.natura || '—'],
+        ['Abilità', abilita ? abilita.nomeIt : '…'],
+        ['Oggetto', pkm.oggetto && OGGETTI[pkm.oggetto] ? OGGETTI[pkm.oggetto].nome : 'Nessuno'],
+      ], { ...b, h: b.h - hExp - 6 });
+
+      // Esperienza. Il giocatore resta sempre un livello sotto il cap.
+      const e = { x: b.x, y: b.y + b.h - hExp, w: b.w, h: hExp };
+      t.rett(e.x, e.y, e.w, e.h, C.cartaScura, 6);
+      const alCap = pkm.livello >= stato.levelCap - 1;
+      const da = Math.pow(pkm.livello, 3), a1 = Math.pow(pkm.livello + 1, 3);
+      const y1 = e.y + hExp * 0.24, y3 = e.y + hExp * 0.78;
+      t.testo(t.verticale ? 'ESPERIENZA' : 'ESP.', e.x + 10, y1, { dim: 9 });
+      t.testo(Number(pkm.exp || 0).toLocaleString('it-IT'), e.x + e.w - 10, y1, { dim: 9, allinea: 'right' });
+      t.barra(e.x + 10, e.y + hExp / 2 - 5, e.w - 20, 10, alCap ? 1 : (pkm.exp - da) / (a1 - da), alCap ? ['#ffd84a', '#e0a010'] : ['#5ab4ff', '#2a86dc']);
+      t.testo(alCap ? 'Al massimo: serve una Medaglia' : `Mancano ${(a1 - pkm.exp).toLocaleString('it-IT')} al Lv.${pkm.livello + 1}`,
+        e.x + 10, y3, { dim: 8, colore: alCap ? C.scende : C.testoDebole, max: e.w - 20 });
+    }
+
+    _paginaStatistiche(t, pkm, r) {
+      const C = TelaMenu.COLORI;
+      const [a, b] = this._dividi(t, r, r.h * 0.68, 0.54);
+      t.testo('PS', a.x, a.y + 8, { dim: 10, colore: C.testoDebole });
+      t.testo(`${pkm.hpAttuale}/${pkm.hpMax}`, a.x + a.w, a.y + 8, { dim: 10, allinea: 'right' });
+      t.barraPS(a.x, a.y + 20, a.w, 10, pkm);
+      // Verde con freccia su = statistica alzata dalla Natura, rosso = abbassata.
+      const nat = Battle.NATURE_DB && Battle.NATURE_DB[pkm.natura];
+      const segno = (k) => (!nat || nat.boost === nat.lower ? 0 : nat.boost === k ? 1 : nat.lower === k ? -1 : 0);
+      const evTot = pkm.ev && Battle.evTotale ? Battle.evTotale(pkm.ev) : 0;
+      this._righe(t, [
+        ['Attacco', pkm.attacco, segno('attack')], ['Difesa', pkm.difesa, segno('defense')],
+        ['Att. Spec.', pkm.attSp, segno('special-attack')], ['Dif. Spec.', pkm.difSp, segno('special-defense')],
+        ['Velocità', pkm.velocita, segno('speed')], ['EV totali', `${evTot}/${Battle.EV_MAX_TOTALE || 510}`],
+      ], { x: a.x, y: a.y + 36, w: a.w, h: a.h - 36 });
+
+      t.rett(b.x, b.y, b.w, b.h, C.cartaScura, 6);
       const info = this._abilitaInfo(pkm);
-      if (info) {
-        testo(362, 314, info.nomeIt, val);
-        const descTxt = this.add.text(224, 342, info.descrizione, {
-          fontFamily: 'Arial', fontSize: '12px', color: '#484848', fontStyle: 'bold', wordWrap: { width: 282 },
-        }).setOrigin(0, 0);
-        this._layer.add(descTxt);
+      t.testo('ABILITÀ', b.x + 10, b.y + 15, { dim: 8, colore: C.testoDebole });
+      t.testo(info ? info.nomeIt : '…', b.x + 10, b.y + 34, { dim: 11, max: b.w - 20 });
+      if (info) t.paragrafo(info.descrizione, b.x + 10, b.y + 54, b.w - 20, { dim: 8, maxAltezza: b.h - 56 });
+    }
+
+    // Una mossa in un riquadro: nome, tipo, PP.
+    _rigaMossa(t, m, x, y, w, h, stileSel) {
+      const C = TelaMenu.COLORI;
+      t.rett(x, y, w, h, stileSel === 'preso' ? '#bfe0ff' : stileSel ? C.cartaScelta : C.cartaScura, 6,
+        stileSel ? (stileSel === 'preso' ? '#2a86dc' : '#e0a000') : null, 2);
+      if (!m) { t.testo('—', x + w / 2, y + h / 2, { dim: 10, allinea: 'center', colore: C.testoDebole }); return; }
+      const alta = h >= 48, y1 = alta ? y + h * 0.3 : y + h / 2, y2 = alta ? y + h * 0.7 : y1;
+      const pct = m.ppMax > 0 ? m.pp / m.ppMax : 1;
+      const colorePP = pct <= 0.25 ? C.scende : pct <= 0.5 ? '#a86800' : C.testo;
+      t.testo(`PP ${m.pp}/${m.ppMax}`, x + w - 10, y2, { dim: 9, allinea: 'right', colore: colorePP });
+      if (alta) {
+        t.testo(m.nomeIt || m.nome, x + 10, y1, { dim: 11, max: w - 20 });
+        t.tipo(m.tipo, x + 10, y2 - 9, 88, 18);
       } else {
-        testo(362, 314, '…', val);
+        t.tipo(m.tipo, x + 6, y1 - 8, 70, 16);
+        t.testo(m.nomeIt || m.nome, x + 84, y1, { dim: 9, max: w - 84 - 84 });
       }
+    }
+
+    _paginaMosse(t, pkm, r) {
+      const gap = 8, h = Math.min(86, (r.h - gap * 3) / 4);
+      for (let i = 0; i < 4; i++) this._rigaMossa(t, (pkm.mosse || [])[i], r.x, r.y + i * (h + gap), r.w, h, null);
+    }
+
+    _paginaDettaglioMossa(t, pkm, r) {
+      const C = TelaMenu.COLORI, mosse = pkm.mosse || [];
+      const [a, b] = this._dividi(t, r, Math.min(172, r.h * 0.46), 0.56);
+      const gap = 5, h = Math.min(44, (a.h - gap * 3) / 4);
+      mosse.slice(0, 4).forEach((m, i) => this._rigaMossa(t, m, a.x, a.y + i * (h + gap), a.w, h,
+        i === this._scambioMossa ? 'preso' : i === this._cursoreMossa ? 'scelto' : null));
+      const m = mosse[this._cursoreMossa];
+      if (!m) return;
+      const fine = this._righe(t, [
+        ['Categoria', { physical: 'Fisica', special: 'Speciale' }[m.classe] || 'Stato'],
+        ['Potenza', m.potenza ? m.potenza : '—'],
+        ['Precisione', m.precisione ? `${m.precisione}%` : '—'],
+      ], { ...b, h: Math.min(84, b.h * 0.5) });
+      t.rett(b.x, fine + 4, b.w, b.y + b.h - fine - 4, C.cartaScura, 6);
+      const effetto = typeof descriviEffettoMossa === 'function' ? descriviEffettoMossa(m) : '';
+      t.paragrafo(effetto, b.x + 10, fine + 19, b.w - 20, { dim: 8, maxAltezza: b.y + b.h - fine - 18 });
     }
 
     // Nome italiano + descrizione dell'abilità del Pokémon, con cache di
@@ -12986,7 +12584,7 @@ const GameMap = (function () {
       if (pkm.abilitaChiave && this._cacheAbilita[pkm.abilitaChiave]) {
         return this._cacheAbilita[pkm.abilitaChiave];
       }
-      if (this._abilitaInCorso === pkm) return null; // già in corso per questo Pokémon
+      if (this._abilitaInCorso === pkm || this._abilitaFallita === pkm) return null; // già in corso, o fallita
       this._abilitaInCorso = pkm;
       (async () => {
         try {
@@ -13004,176 +12602,12 @@ const GameMap = (function () {
           console.warn('[Sommario] Abilità non caricata:', e.message);
         } finally {
           this._abilitaInCorso = null;
-          if (this._pagina === 3 && this._pkm === pkm && !this._modoDettaglioMossa) this._disegnaPagina();
+          // Se il caricamento è fallito (es. senza rete) non si riprova a ogni disegno.
+          if (!pkm.abilitaChiave || !this._cacheAbilita[pkm.abilitaChiave]) this._abilitaFallita = pkm;
+          if (this._pkm === pkm) this._disegnaPagina();
         }
       })();
       return null;
-    }
-
-    // Coordinate esatte di drawPageFour() in UI_Summary.rb.
-    _disegnaPaginaMosse(pkm, testo) {
-      const righe = pkm.mosse || [];
-      for (let i = 0; i < 4; i++) {
-        const m = righe[i];
-        const yRiga = 104 + i * 64;
-        if (!m) {
-          testo(316, yRiga, '—', { fontSize: '13px', color: '#484848' });
-          continue;
-        }
-        if (TIPO_ICON_POS[m.tipo] !== undefined) {
-          const icona = this.add.image(248, yRiga - 4, 'ui-summary-types', m.tipo).setOrigin(0, 0);
-          this._layer.add(icona);
-        }
-        testo(316, yRiga, m.nomeIt, { fontSize: '13px', color: '#484848', fontStyle: 'bold' });
-        testo(342, yRiga + 30, 'PP', { fontSize: '11px', color: '#606060' });
-        const ppPct = m.ppMax > 0 ? m.pp / m.ppMax : 1;
-        const colorePP = m.pp <= 0 ? '#f84848' : ppPct <= 0.25 ? '#f88820' : ppPct <= 0.5 ? '#f8c000' : '#484848';
-        testo(460, yRiga + 30, `${m.pp}/${m.ppMax}`, { fontSize: '11px', color: colorePP, fontStyle: 'bold', origin: 1 });
-      }
-    }
-
-    // Dettaglio mossa con cursore (A sulla pagina Mosse) — coordinate esatte
-    // di drawPageFourSelecting()/drawSelectedMove() in UI_Summary.rb: stessa
-    // lista delle 4 mosse, più potenza/precisione/categoria/effetto della
-    // mossa col cursore. ↑↓ spostano il cursore, A la "prende" per scambiarla
-    // di posto con un'altra (stesso schema di Ordina in Squadra), B esce.
-    _disegnaDettaglioMossa(pkm, testo) {
-      const righe = pkm.mosse || [];
-      const base = { fontSize: '13px', color: '#606060' };
-      testo(20, 128, 'Categoria', base);
-      testo(20, 160, 'Potenza', base);
-      testo(20, 192, 'Precisione', base);
-
-      righe.forEach((m, i) => {
-        const yRiga = 104 + i * 64;
-        const conCursore = i === this._cursoreMossa;
-        const presaPerScambio = i === this._scambioMossa;
-        if (conCursore || presaPerScambio) {
-          const rigaBg = this.add.rectangle(316, yRiga + 10, 190, 56,
-            presaPerScambio ? 0xffcb05 : 0x6fd6ff, 0.22).setOrigin(0, 0.5);
-          this._layer.add(rigaBg);
-        }
-        if (TIPO_ICON_POS[m.tipo] !== undefined) {
-          const icona = this.add.image(248, yRiga - 4, 'ui-summary-types', m.tipo).setOrigin(0, 0);
-          this._layer.add(icona);
-        }
-        testo(316, yRiga, m.nomeIt, { fontSize: '13px', color: '#484848', fontStyle: 'bold' });
-        if (presaPerScambio) {
-          testo(460, yRiga, 'A', { fontSize: '12px', color: '#a06000', fontStyle: 'bold', origin: 1 });
-        }
-        testo(342, yRiga + 30, 'PP', { fontSize: '11px', color: '#606060' });
-        const ppPct = m.ppMax > 0 ? m.pp / m.ppMax : 1;
-        const colorePP = m.pp <= 0 ? '#f84848' : ppPct <= 0.25 ? '#f88820' : ppPct <= 0.5 ? '#f8c000' : '#484848';
-        testo(460, yRiga + 30, `${m.pp}/${m.ppMax}`, { fontSize: '11px', color: colorePP, fontStyle: 'bold', origin: 1 });
-      });
-
-      const mossa = righe[this._cursoreMossa];
-      if (!mossa) return;
-      const val = { fontSize: '13px', color: '#484848', fontStyle: 'bold' };
-      testo(216, 160, mossa.potenza != null ? `${mossa.potenza}` : '—', { ...val, origin: 1 });
-      testo(216, 192, mossa.precisione != null ? `${mossa.precisione}%` : '—', { ...val, origin: 1 });
-      const catFrame = ['physical', 'special', 'status'].includes(mossa.classe) ? mossa.classe : 'status';
-      const catIcon = this.add.image(166, 124, 'ui-summary-category', catFrame).setOrigin(0, 0);
-      this._layer.add(catIcon);
-      const effetto = (typeof descriviEffettoMossa === 'function') ? descriviEffettoMossa(mossa) : '';
-      const descTxt = this.add.text(8, 224, effetto, {
-        fontFamily: 'Arial', fontSize: '11px', color: '#484848', wordWrap: { width: 490 },
-      }).setOrigin(0, 0);
-      this._layer.add(descTxt);
-
-      const hint = this._scambioMossa !== null
-        ? '↑↓ scegli · A scambia · B annulla'
-        : '↑↓ scorri le mosse · A per riordinare · B esce';
-      const hintTxt = this.add.text(256, 360, hint, {
-        fontFamily: 'Arial', fontSize: '10px', color: '#606060',
-      }).setOrigin(0.5);
-      this._layer.add(hintTxt);
-    }
-
-    // ── Barra azioni (fuori dal Container, in coordinate schermo reali —
-    // stesso principio del menu a tendina di PartyScene: testo sempre
-    // leggibile a qualunque scala). Stesse regole di prima: Sposta su solo
-    // da Squadra, Sposta in squadra/Rilascia solo da Box.
-    _disegnaAzioni(pkm) {
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const daSquadra = this._fonte.tipo !== 'box';
-      const yBarra = CH - this._barraAzioniH / 2 - 14;
-      const definizioni = [];
-
-      if (daSquadra && this._fonte.idx > 0) {
-        definizioni.push({ testo: '⬆ Sposta su', colore: '#ffcb05', onClick: () => {
-          const arr = stato.squadra, idx = this._fonte.idx;
-          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-          if (typeof salvaPartita === 'function') salvaPartita();
-          this._fonte = { tipo: 'squadra', idx: idx - 1 };
-          this._ridisegna();
-        } });
-      }
-      if (!daSquadra) {
-        definizioni.push({ testo: '⬆ In squadra', colore: '#ffcb05', onClick: () => {
-          if (stato.squadra.length >= 6) return;
-          stato.squadra.push(pkm);
-          stato.boxes[this._fonte.box][this._fonte.slot] = null;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof mostraToast === 'function') mostraToast(`⚡ ${pkm.nome} è entrato in squadra!`);
-          this.scene.stop();
-          this.scene.launch('BoxScene');
-        } });
-        definizioni.push({ testo: '🗑 Rilascia', colore: '#ff8080', onClick: () => {
-          const sicuro = confirm(`Vuoi davvero rilasciare ${pkm.nome}? Non potrai più recuperarlo.`);
-          if (!sicuro) return;
-          stato.boxes[this._fonte.box][this._fonte.slot] = null;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof mostraToast === 'function') mostraToast(`👋 ${pkm.nome} è stato liberato.`);
-          this.scene.stop();
-          this.scene.launch('BoxScene');
-        } });
-      }
-      if (pkm.oggetto) {
-        definizioni.push({ testo: '🎒 Togli oggetto', colore: '#ffcb05', onClick: () => {
-          const nome = OGGETTI[pkm.oggetto].nome;
-          stato.zaino[pkm.oggetto] = (stato.zaino[pkm.oggetto] || 0) + 1;
-          pkm.oggetto = null;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof mostraToast === 'function') mostraToast(`🎒 ${nome} torna nello zaino.`);
-          this._ridisegna();
-        } });
-      }
-      if (daSquadra && typeof MODALITA_TEST !== 'undefined' && MODALITA_TEST) {
-        definizioni.push({ testo: `🍬 Caramella Rara (×${(stato.zaino && stato.zaino.caramellarara) || 0})`, colore: '#c9a0ff', onClick: async () => {
-          if (!stato.zaino || (stato.zaino.caramellarara || 0) <= 0) return;
-          const risultato = await Battle.caramellaRara(pkm, stato.levelCap);
-          if (risultato.ok) stato.zaino.caramellarara -= 1;
-          if (typeof salvaPartita === 'function') salvaPartita();
-          if (typeof aggiornaHUD === 'function') aggiornaHUD();
-          if (typeof mostraToast === 'function') mostraToast(risultato.messaggi.join(' '), 4000);
-          this._ridisegna();
-        } });
-      }
-
-      this._azioni = definizioni;
-      if (this._cursoreAzione >= definizioni.length) this._cursoreAzione = 0;
-      if (definizioni.length === 0) { this._focoAzioni = false; return; }
-
-      // Calcola le larghezze per centrare l'intera barra.
-      const misure = definizioni.map(d => Math.max(90, d.testo.length * 8 + 24));
-      const gap = 10;
-      const largTot = misure.reduce((a, b) => a + b, 0) + gap * (misure.length - 1);
-      let x = CW / 2 - largTot / 2;
-      definizioni.forEach((d, i) => {
-        const w = misure[i];
-        const cx = x + w / 2;
-        const attivo = this._focoAzioni && i === this._cursoreAzione;
-        const bg = this.add.rectangle(cx, yBarra, w, 34, attivo ? 0x2a3f66 : 0x1a2940, 0.95)
-          .setStrokeStyle(2, attivo ? 0xffcb05 : 0x3a3a4a).setDepth(2)
-          .setInteractive({ useHandCursor: true });
-        bg.on('pointerdown', () => { this._focoAzioni = true; this._cursoreAzione = i; d.onClick(); });
-        const txt = this.add.text(cx, yBarra, d.testo, {
-          fontFamily: 'Arial', fontSize: '12px', color: d.colore,
-        }).setOrigin(0.5).setDepth(3);
-        this._oggetti.push(bg, txt);
-        x += w + gap;
-      });
     }
   }
 

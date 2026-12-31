@@ -35,6 +35,8 @@ html, body {
   width: 100% !important;
   height: 100% !important;
 }
+/* Foglio dei menu (js/tela-menu.js): solo disegno, i tocchi passano oltre. */
+#mappa canvas.tela-menu { pointer-events: none; }
 
 /* ------------------------------------------------------------
    HUD — tolto dalla vista (richiesta esplicita di Luca: "non voglio che
