@@ -129,7 +129,7 @@ const MotoreSmeraldo = (function () {
       g.drawImage(f, (cv.width - w) / 2, cv.height - h, w, h);
     }
     for (const p of schermo.querySelectorAll('.piattaforma')) {
-      if (!p.offsetParent) continue;
+      if (!p.offsetParent || getComputedStyle(p).visibility === 'hidden') continue;
       const i = await immagineSfondo(p);
       if (!i) continue;
       const r = misura(p), k = Math.min(r.w / i.naturalWidth, r.h / i.naturalHeight), w = i.naturalWidth * k, h = i.naturalHeight * k;

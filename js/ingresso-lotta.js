@@ -151,7 +151,8 @@ const IngressoLotta = (() => {
     const p = zona.querySelector('.piattaforma');
     const bassa = p.offsetHeight <= 64;
     const cima = bassa ? 0 : 28, fondo = bassa ? 64 : 96;
-    return p.offsetTop + (cima + fondo) / 2 + (fondo - cima) / 2 * 0.6;
+    const scala = parseFloat(getComputedStyle(p).scale) || 1;   // più piccolo nelle doppie
+    return p.offsetTop + (cima + fondo) / 2 + (fondo - cima) / 2 * 0.6 * scala;
   }
 
   async function prepara({ nemici: allenatori, genere }) {
