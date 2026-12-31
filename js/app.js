@@ -165,7 +165,7 @@ let stato = {
   // per una partita NUOVA (una partita caricata da salvataggio li sovrascrive
   // con la migrazione in caricaPartita() qui sotto). musicaAttiva/stileLotta
   // aggiunti il 2 dic 2026 (richiesta esplicita di Luca).
-  opzioni: { velocitaTesto: 'normale', animazioniBattaglia: true, expCondivisa: false, musicaAttiva: true, stileLotta: 'shift' },
+  opzioni: { velocitaTesto: 'normale', animazioniBattaglia: true, expCondivisa: false, musicaAttiva: true, suoniAttivi: true, stileLotta: 'shift' },
 };
 
 // ── Salvataggio / caricamento ────────────────────────────────
@@ -268,6 +268,7 @@ async function caricaPartita() {
       if (stato.opzioni.expCondivisa === undefined) stato.opzioni.expCondivisa = false;
       // Musica on/off e stile lotta Set/Shift (2 dic 2026, richiesta esplicita di Luca)
       if (stato.opzioni.musicaAttiva === undefined) stato.opzioni.musicaAttiva = true;
+      if (stato.opzioni.suoniAttivi === undefined) stato.opzioni.suoniAttivi = true;
       if (stato.opzioni.stileLotta === undefined) stato.opzioni.stileLotta = 'shift';
       if (stato.flags.sagra                  === undefined) stato.flags.sagra                  = false;
       if (stato.flags.lugiaScena             === undefined) stato.flags.lugiaScena             = false;

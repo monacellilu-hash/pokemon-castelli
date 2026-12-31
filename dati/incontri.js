@@ -101,6 +101,23 @@ const DATI_INCONTRI = {
   },
 
   // ── BOSCHI DEL TUSCOLO — bosco fitto + rovine (Lv 8-12) ──
+  // ── BOSCHETTO SEGRETO (post-Lega, dove si allena Simone): "I Pokémon qui
+  // sono più rari e più forti", dice il cartello — e ora è vero. ──
+  'incontri boschetto segreto': {
+    probabilita: 15,
+    pokemon: [
+      { id: 45,  min: 74, max: 78, rate: 16 },  // Vileplume
+      { id: 71,  min: 74, max: 78, rate: 16 },  // Victreebel
+      { id: 49,  min: 74, max: 78, rate: 14 },  // Venomoth
+      { id: 286, min: 75, max: 79, rate: 14 },  // Breloom
+      { id: 214, min: 76, max: 80, rate: 10 },  // Heracross
+      { id: 127, min: 76, max: 80, rate: 10 },  // Pinsir
+      { id: 123, min: 76, max: 80, rate: 8 },   // Scyther
+      { id: 234, min: 75, max: 79, rate: 8 },   // Stantler
+      { id: 289, min: 77, max: 80, rate: 3 },   // Slaking
+      { id: 113, min: 76, max: 80, rate: 3 },   // Chansey (tanta esperienza)
+    ],
+  },
   'incontri tuscolo': {
     probabilita: 15,
     pokemon: [

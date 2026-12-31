@@ -56,8 +56,13 @@ void FreeBallGfx(u8 b){} void LoadBallGfx(u8 b){}
 bool8 IsCryPlaying(void){return 0;} bool8 IsSEPlaying(void){return 0;}
 bool8 IsSpeciesNotUnown(u16 s){return 1;}
 void LoadContestBgAfterMoveAnim(void){}
-void PlayCry_ByMode(u16 a,s8 b,u8 c){} void PlayCry_DuckNoRestore(u16 a,s8 b,u8 c){}
-void PlaySE(u16 s){} void PlaySE12WithPanning(u16 s,s8 p){} void PlaySE1WithPanning(u16 s,s8 p){} void PlaySE2WithPanning(u16 s,s8 p){} void SE12PanpotControl(s8 p){}
+/* I suoni non si suonano qui: si annotano, e js/motore-smeraldo.js li fa sentire.
+   Coppie (cosa, lato -64..63): numero dell'effetto | 0x1000+specie*16+modo = verso | 0x2000 = silenzio */
+static s16 sSuoni[65];
+static void Annota(int cosa,int lato){if(sSuoni[0]<32){int n=sSuoni[0]++;sSuoni[1+n*2]=cosa;sSuoni[2+n*2]=lato;}}
+s16*ms_suoni(void){return sSuoni;}
+void PlayCry_ByMode(u16 a,s8 b,u8 c){Annota(0x1000+a*16+c,b);} void PlayCry_DuckNoRestore(u16 a,s8 b,u8 c){Annota(0x1000+a*16+c,b);}
+void PlaySE(u16 s){Annota(s,0);} void PlaySE12WithPanning(u16 s,s8 p){Annota(s,p);} void PlaySE1WithPanning(u16 s,s8 p){Annota(s,p);} void PlaySE2WithPanning(u16 s,s8 p){Annota(s,p);} void SE12PanpotControl(s8 p){}
 void SetBattlerShadowSpriteCallback(u8 b,u16 s){}
 bool8 ShouldIgnoreDeoxysForm(u8 a,u8 b){return 1;}
 void SpriteCB_SetInvisible(struct Sprite*s){s->invisible=TRUE;}
@@ -65,7 +70,7 @@ void SpriteCB_TrainerThrowObject(struct Sprite*s){}
 void StopCryAndClearCrySongs(void){}
 u8 UpdateMonIconFrame(struct Sprite*s){return 0;}
 void UpdateOamPriorityInAllHealthboxes(u8 p){}
-void m4aMPlayAllStop(void){} void m4aMPlayStop(struct MusicPlayerInfo*m){} void m4aMPlayVolumeControl(struct MusicPlayerInfo*m,u16 a,u16 b){}
+void m4aMPlayAllStop(void){} void m4aMPlayStop(struct MusicPlayerInfo*m){if(m==&gMPlayInfo_SE1)Annota(0x2000,0);} void m4aMPlayVolumeControl(struct MusicPlayerInfo*m,u16 a,u16 b){}
 u32 GetMonData2(struct Pokemon*m,s32 f){
   int b=(m>=gEnemyParty&&m<gEnemyParty+PARTY_SIZE)?(m-gEnemyParty)*2+1:(m-gPlayerParty)*2;
   if(f==MON_DATA_HP||f==MON_DATA_MAX_HP) return b<4&&msVivo[b]?100:0;
@@ -186,6 +191,7 @@ void ms_avvia(int tab,int n,int a,int d,int turno,int danno,int potenza,int amic
   LaunchBattleAnimation(tab==1?gBattleAnims_StatusConditions:tab==2?gBattleAnims_General:gBattleAnims_Moves,n,tab==0);
 }
 int ms_passo(void){
+  sSuoni[0]=0;
   if(gAnimScriptActive)gAnimScriptCallback();
   AnimateSprites();BuildOamBuffer();UpdatePaletteFade();RunTasks();VBlank();
   return gAnimScriptActive;

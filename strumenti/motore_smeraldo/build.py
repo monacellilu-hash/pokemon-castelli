@@ -178,7 +178,7 @@ if __name__=='__main__':
     if r: print(cc('grafica')[1][:300])
     nm2=subprocess.run(['llvm-nm-18',W+'out/grafica.o'],capture_output=True,text=True).stdout
     und-=set(re.findall(r' [TDBR] (\w+)',nm2))
-    exp=['ms_init','ms_buf','ms_avvia','ms_passo','ms_disegna','ms_posto','ms_nascosti','ms_invisibile']
+    exp=['ms_init','ms_buf','ms_avvia','ms_passo','ms_disegna','ms_posto','ms_nascosti','ms_invisibile','ms_suoni']
     r=subprocess.run(['wasm-ld','--no-entry','--allow-undefined','--global-base=262144','-z','stack-size=65536','--gc-sections','--export-dynamic' if 0 else '--strip-all']+['--export-if-defined='+x for x in exp]+og+[W+'out/grafica.o','-o',W+'out/motore.wasm'],capture_output=True,text=True)
     print(r.stderr[:1500]); print('MANCANO',len(und),' '.join(sorted(und)))
     print(os.path.getsize(W+'out/motore.wasm') if not r.returncode else 'NO')

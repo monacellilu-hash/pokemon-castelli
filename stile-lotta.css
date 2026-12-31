@@ -1,0 +1,279 @@
+/* stile-lotta.css — Tutto l'aspetto della schermata di lotta attorno al campo:
+   pannelli dei PS, riquadro dei messaggi, pulsanti e schede.
+
+   Le misure usano --u: vale 1px su un telefono da 360 pixel e cresce (o cala)
+   con lo spazio dei comandi. La calcola js/interfaccia-lotta.js, che decide
+   anche la disposizione:
+     .colonna  = telefono in verticale: campo in alto, comandi sotto
+     .affianco = telefono in orizzontale e computer: campo a sinistra, comandi a destra */
+
+#schermata-battaglia {
+  --u: 1px;
+  --riga: calc(3 * var(--u));
+  --blu: #234e70; --notte: #17324a; --bordo: #0e2233; --carta: #f4f1e4; --giallo: #ffcb05;
+  background: var(--notte);
+  justify-content: center;
+  align-items: stretch;
+  font-family: 'Press Start 2P', monospace;
+  font-variant-ligatures: none;
+  letter-spacing: .01px;
+}
+#schermata-battaglia.affianco { flex-direction: row; background: linear-gradient(#1b3c57, #102638); }
+#battaglia-campo { flex: none; }
+
+/* In lotta si tocca direttamente: i tasti a schermo coprirebbero i pulsanti. */
+body.in-lotta:not(.scelta-aperta) #dpad,
+body.in-lotta:not(.scelta-aperta) #tasti-select-start,
+body.in-lotta:not(.scelta-aperta) #btn-interagisci,
+body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
+
+/* ---------- Pannelli dei PS (dentro il campo, 512x384) ---------- */
+.pannello-info {
+  position: absolute;
+  z-index: 4;
+  width: 252px;
+  box-sizing: border-box;
+  background: var(--carta);
+  border: 4px solid var(--bordo);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #0002;
+  color: #2b2f3a;
+}
+#info-nemico, #info-nemico-2 { left: 8px; top: 20px; height: 76px; }
+#info-giocatore, #info-giocatore-2 { left: 252px; top: 266px; height: 108px; }
+.riga-nome > span { position: absolute; top: 12px; font-size: 14px; line-height: 14px; white-space: nowrap; }
+.riga-nome > span:first-child { left: 12px; }
+.riga-nome > span:last-child { right: 10px; top: 13px; font-size: 12px; }
+.riga-nome img { height: 13px; vertical-align: -1px; image-rendering: pixelated; }
+.hp-contorno { display: contents; }
+.hp-etichetta {
+  position: absolute; left: 12px; top: 37px; z-index: 1;
+  font-size: 10px; line-height: 10px; padding: 3px 4px 2px;
+  color: #fff; background: #e08a1e; border-radius: 4px;
+}
+.hp-binario {
+  position: absolute; left: 44px; right: 12px; top: 37px; height: 14px;
+  box-sizing: border-box; overflow: hidden;
+  border: 2px solid var(--bordo); border-radius: 7px; background: #3b4354;
+}
+.hp-barra { height: 100%; width: 100%; border-radius: 5px; background: linear-gradient(#7be08a 45%, #35b553 45%); transition: width .45s ease; }
+.hp-barra.gialla { background: linear-gradient(#ffe37a 45%, #efb81a 45%); }
+.hp-barra.rossa  { background: linear-gradient(#ff8f7a 45%, #dc3a28 45%); }
+#giocatore-hp-testo, #giocatore-hp-testo-2 { position: absolute; right: 12px; top: 62px; font-size: 13px; line-height: 13px; }
+.exp-binario { position: absolute; left: 12px; right: 12px; top: 85px; height: 8px; border-radius: 4px; overflow: hidden; background: #c9d3da; }
+.exp-barra { height: 100%; width: 0; border-radius: 4px; background: #3f8fe0; transition: width .45s ease; }
+#nemico-contatore { position: absolute; left: 12px; top: 56px; display: flex; gap: 3px; }
+#nemico-contatore img { width: 12px; height: 12px; image-rendering: pixelated; }
+/* Targhetta dello stato alterato (PAR, VEL, SCT…) */
+.stato-pkm { display: none; font-size: 9px; line-height: 9px; padding: 3px 4px 2px; border-radius: 4px; color: #fff; background: #777; }
+.stato-pkm.paralysis { background: #c79a10; } .stato-pkm.poison { background: #9a46a0; } .stato-pkm.burn { background: #d8502a; }
+.stato-pkm.sleep { background: #7d8593; } .stato-pkm.freeze { background: #3fa0b8; } .stato-pkm.confusione { background: #d06aa0; }
+.pannello-info > .stato-pkm:not(:empty) { display: block; position: absolute; top: 54px; right: 12px; }
+#info-giocatore > .stato-pkm, #info-giocatore-2 > .stato-pkm { right: auto; left: 12px; top: 61px; }
+
+/* Un Pokémon KO si porta via il suo pannello */
+.pannello-info { transition: opacity .25s; }
+.pannello-info.via { opacity: 0; }
+
+/* Lotta in doppio, disposta come in Smeraldo: avversari a destra coi pannelli
+   sfalsati in alto a sinistra, i tuoi a sinistra coi pannelli in basso a
+   destra. Ogni coppia sta su un solo terreno: è quello del primo posto, che
+   resta visibile anche quando quel posto è vuoto. */
+.doppia .sprite-zona { display: block; bottom: auto; right: auto; transform: translate(-50%, -50%) scale(.92); }
+.doppia .sprite-zona.nascosto > img, .doppia .sprite-zona.nascosto > .ombra-pkm { visibility: hidden !important; }
+.doppia .sprite-zona .piattaforma { scale: 1.09; }
+.doppia #zona-nemico .piattaforma { translate: 60px 0; } .doppia #zona-giocatore .piattaforma { translate: 58px 0; }
+.doppia :is(#zona-nemico-2, #zona-giocatore-2) .piattaforma { visibility: hidden; }
+.doppia #zona-nemico { top: 24%; left: 62.5%; } .doppia #zona-nemico-2 { top: 27%; left: 85.5%; }
+.doppia #zona-giocatore { top: 78%; left: 14.5%; } .doppia #zona-giocatore-2 { top: 82%; left: 38%; }
+.doppia .pannello-info { width: 226px; border-radius: 12px; }
+.doppia .pannello-info:not(.nascosto) { display: block; }
+.doppia #info-nemico, .doppia #info-nemico-2 { left: 6px; height: 54px; }
+.doppia #info-nemico { top: 6px; left: 18px; } .doppia #info-nemico-2 { top: 66px; }
+.doppia #info-giocatore, .doppia #info-giocatore-2 { left: 280px; height: 66px; }
+.doppia #info-giocatore { top: 238px; left: 266px; } .doppia #info-giocatore-2 { top: 310px; }
+.doppia .riga-nome > span { top: 8px; } .doppia .riga-nome > span:last-child { top: 9px; }
+.doppia .hp-etichetta, .doppia .hp-binario { top: 27px; }
+.doppia .exp-binario, .doppia #nemico-contatore { display: none !important; }
+.doppia #giocatore-hp-testo, .doppia #giocatore-hp-testo-2 { top: 44px; font-size: 11px; line-height: 12px; }
+.doppia #info-giocatore > .stato-pkm, .doppia #info-giocatore-2 > .stato-pkm { top: 43px; }
+.doppia #info-nemico > .stato-pkm, .doppia #info-nemico-2 > .stato-pkm { left: 226px; right: auto; top: 14px; }
+
+/* Ombra dei Pokémon che volano o galleggiano */
+.ombra-pkm { position: absolute; left: 50%; z-index: 1; border-radius: 50%; background: #1c2b1c59; translate: -50% -50%; pointer-events: none; transition: opacity .15s; }
+
+/* KO: il Pokémon scivola giù e sparisce sotto la linea del terreno */
+@keyframes ko-pokemon { to { transform: translateY(100%); clip-path: inset(0 0 100% 0); } }
+.ko-pokemon { animation: ko-pokemon var(--durata-ko, .45s) cubic-bezier(.4, 0, .9, .6) forwards; }
+
+/* ---------- Comandi ---------- */
+#battaglia-console {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0; min-width: 0;
+  box-sizing: border-box;
+  display: flex; flex-direction: column;
+  gap: calc(10 * var(--u));
+  padding: calc(10 * var(--u));
+  padding-bottom: max(calc(10 * var(--u)), env(safe-area-inset-bottom));
+  background: linear-gradient(var(--blu), var(--notte) 38%);
+  border-top: calc(4 * var(--u)) solid var(--bordo);
+}
+.colonna #battaglia-console { width: 100%; max-width: 760px; align-self: center; }
+.affianco #battaglia-console {
+  border-top: 0; border-left: calc(4 * var(--u)) solid var(--bordo);
+  padding-right: max(calc(10 * var(--u)), env(safe-area-inset-right));
+}
+/* Poké Ball in filigrana */
+#battaglia-console::after {
+  content: ''; position: absolute; z-index: 0; pointer-events: none;
+  left: 50%; top: 60%; width: calc(210 * var(--u)); height: calc(210 * var(--u)); translate: -50% -50%;
+  box-sizing: border-box; border: calc(12 * var(--u)) solid #ffffff12; border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffff12 0 8%, #0000 8.5% 13%, #ffffff12 13.5% 19%, #0000 19.5%),
+    linear-gradient(#0000 47%, #ffffff12 47% 53%, #0000 53%);
+}
+#battaglia-messaggio {
+  position: relative; z-index: 1;
+  flex: none; box-sizing: border-box;
+  height: calc(82 * var(--u));
+  display: flex; align-items: center;
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  background: var(--carta); color: #2b2f3a;
+  border: var(--riga) solid var(--bordo); border-radius: calc(12 * var(--u));
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--giallo);
+  font-size: calc(10.5 * var(--u)); line-height: 1.7;
+  overflow-y: auto; cursor: pointer; user-select: none;
+}
+#battaglia-messaggio.lungo { font-size: calc(9 * var(--u)); line-height: 1.6; }
+
+.menu-battaglia {
+  position: relative; z-index: 1;
+  flex: 1; min-height: 0;
+  display: grid; gap: calc(10 * var(--u));
+  grid-template-columns: 1fr 1fr;
+}
+.menu-battaglia.nascosto { display: none; }
+.menu-battaglia button {
+  all: unset;
+  position: relative; box-sizing: border-box; min-width: 0; min-height: 0;
+  display: flex; align-items: center; overflow: hidden; cursor: pointer;
+  border: var(--riga) solid var(--bordo); border-radius: calc(14 * var(--u));
+  color: #fff; font-size: calc(11 * var(--u)); text-shadow: 0 calc(2 * var(--u)) 0 #0006;
+  box-shadow: inset 0 calc(3 * var(--u)) 0 #ffffff55, inset 0 calc(-5 * var(--u)) 0 #00000030;
+  user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.menu-battaglia button.cursore { outline: var(--riga) solid var(--giallo); outline-offset: 0; }
+.menu-battaglia button:not(:disabled):hover { filter: brightness(1.07); }
+.menu-battaglia button:not(:disabled):active { filter: brightness(1.2); translate: 0 calc(2 * var(--u)); }
+.menu-battaglia button:disabled { cursor: not-allowed; filter: saturate(.35) brightness(.72); }
+.menu-battaglia button.verde { background: #3a9a4e; justify-content: center; }
+.menu-battaglia button.blu   { background: #3f78c4; justify-content: center; }
+.menu-battaglia button.rosso { background: #d8402f; justify-content: center; }
+.menu-battaglia button.verde, .menu-battaglia button.blu, .menu-battaglia button.rosso { text-align: center; line-height: 1.6; font-size: calc(12 * var(--u)); }
+.menu-battaglia button.btn-indietro {
+  grid-column: 1 / -1; justify-content: center;
+  color: #c3d8e6; background: #0e223388; text-shadow: none; box-shadow: none;
+  border: calc(2 * var(--u)) solid #4b7696; border-radius: calc(10 * var(--u)); font-size: calc(10 * var(--u));
+}
+.icona-pkm { display: inline-block; flex: none; width: calc(var(--lato) * var(--u)); height: calc(var(--lato) * var(--u)); background: 0 0 / auto 100% no-repeat; image-rendering: pixelated; }
+
+/* Menu principale */
+#menu-principale { grid-template-rows: 1.35fr 1fr calc(48 * var(--u)); }
+#btn-attacca { grid-column: 1 / -1; background: #d8402f !important; padding-left: calc(18 * var(--u)) !important; font-size: calc(20 * var(--u)) !important; gap: calc(12 * var(--u)); }
+#btn-attacca .palla { position: absolute; right: calc(-26 * var(--u)); top: 50%; translate: 0 -50%; width: calc(150 * var(--u)); height: calc(150 * var(--u)); box-sizing: border-box; border-radius: 50%; border: calc(14 * var(--u)) solid #ffffff2b; }
+#btn-attacca .palla::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(14 * var(--u)); translate: 0 -50%; background: #ffffff2b; }
+#btn-attacca .palla::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border: calc(10 * var(--u)) solid #ffffff40; border-radius: 50%; translate: -50% -50%; }
+#btn-zaino, #btn-pokemon { flex-direction: column; justify-content: center; gap: calc(6 * var(--u)); }
+#btn-zaino { background: #dd9a1c !important; } #btn-pokemon { background: #3a9a4e !important; }
+#btn-zaino img { height: min(calc(52 * var(--u)), 50%); image-rendering: pixelated; }
+#btn-pokemon .due { display: flex; } #btn-pokemon .icona-pkm + .icona-pkm { margin-left: calc(-16 * var(--u)); }
+#btn-fuga { grid-column: 1 / -1; justify-content: center; background: #3f78c4 !important; font-size: calc(12 * var(--u)) !important; }
+
+/* Mosse */
+#menu-mosse { grid-auto-rows: 1fr; grid-template-rows: 1fr 1fr calc(40 * var(--u)); }
+.menu-battaglia .mossa { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: calc(11 * var(--u)) calc(9 * var(--u)) calc(12 * var(--u)); }
+.mossa .nome { line-height: 1.45; } .mossa .nome.l { font-size: calc(9 * var(--u)); } .mossa .nome.xl { font-size: calc(7.8 * var(--u)); }
+.mossa .piede { display: flex; width: 100%; justify-content: space-between; font-size: calc(8 * var(--u)); }
+.mossa .pochi { color: #ffe14d; }
+#schermata-battaglia .tipo { font-size: calc(7.5 * var(--u)); line-height: 1; padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u)); border-radius: calc(5 * var(--u)); background: #0006; text-shadow: none; }
+#menu-mosse .scontro { grid-column: 1 / -1; background: #8a8a80; justify-content: center; align-items: center; }
+
+/* Squadra, bersagli */
+#menu-squadra { grid-auto-rows: 1fr; }
+#menu-squadra.con-indietro { grid-template-rows: repeat(var(--righe, 3), 1fr) calc(40 * var(--u)); }
+.menu-battaglia .pokemon {
+  background: var(--carta); color: #2b2f3a; text-shadow: none; gap: calc(6 * var(--u)); padding: calc(5 * var(--u)) calc(8 * var(--u));
+  border-radius: calc(12 * var(--u)); box-shadow: inset 0 calc(-4 * var(--u)) 0 #e4dfca;
+}
+.menu-battaglia .pokemon:disabled { filter: none; }
+.pokemon.campo { background: #d9ecd3; } .pokemon.ko { background: #cfc3bd; } .pokemon.ko .icona-pkm { filter: grayscale(1); opacity: .6; }
+.pokemon .dati { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+.pokemon .n { font-size: calc(9 * var(--u)); white-space: nowrap; } .pokemon .n.l { font-size: calc(7.4 * var(--u)); }
+.pokemon .p { display: flex; justify-content: space-between; align-items: center; font-size: calc(7.5 * var(--u)); color: #5b6270; white-space: nowrap; }
+.pokemon .p b { font-weight: normal; color: #1a8a48; } .pokemon.ko .p b { color: #c4301f; }
+.pokemon .stato-pkm:not(:empty) { display: inline-block; font-size: calc(7 * var(--u)); line-height: 1; padding: calc(3 * var(--u)) calc(3 * var(--u)) calc(2 * var(--u)); border-radius: calc(3 * var(--u)); }
+.barra-ps { height: calc(8 * var(--u)); box-sizing: border-box; border: calc(1.5 * var(--u)) solid var(--bordo); border-radius: calc(4 * var(--u)); background: #3b4354; overflow: hidden; }
+.barra-ps i { display: block; height: 100%; background: #35b553; } .barra-ps i.gialla { background: #efb81a; } .barra-ps i.rossa { background: #dc3a28; }
+#selettore-bersaglio { grid-template-rows: 1fr calc(40 * var(--u)); }
+
+/* Zaino: elenco che scorre, "Indietro" sempre visibile */
+#menu-zaino { grid-template-columns: 1fr; grid-auto-rows: calc(46 * var(--u)); gap: calc(7 * var(--u)); overflow-y: auto; align-content: start; padding: var(--riga); margin: calc(-1 * var(--riga)); }
+.menu-battaglia .oggetto { background: var(--carta); color: #2b2f3a; text-shadow: none; box-shadow: inset 0 calc(-3 * var(--u)) 0 #e4dfca; border-radius: calc(10 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(8 * var(--u)); gap: calc(8 * var(--u)); font-size: calc(9.5 * var(--u)); }
+.oggetto .img { width: calc(32 * var(--u)); display: grid; place-items: center; font-size: calc(20 * var(--u)); }
+.oggetto .img img { width: 100%; height: auto; image-rendering: pixelated; }
+.oggetto .nome { flex: 1; line-height: 1.4; } .oggetto .q { color: #5b6270; }
+.menu-battaglia .oggetto.vuoto { justify-content: center; filter: none; background: #cfc3bd; }
+#menu-zaino .btn-indietro { position: sticky; bottom: calc(-1 * var(--riga)); background: #12293d; }
+
+/* Domande e schede */
+#menu-scelta { grid-template-columns: 1fr; grid-template-rows: 1fr calc(62 * var(--u)) calc(62 * var(--u)); }
+#menu-scelta.semplice { align-content: end; }
+#menu-scelta button { font-size: calc(13 * var(--u)); }
+.scheda { box-sizing: border-box; min-height: 0; overflow: hidden; background: var(--carta); color: #2b2f3a; border: var(--riga) solid var(--bordo); border-radius: calc(12 * var(--u)); }
+.sfida { display: flex; align-items: center; justify-content: space-around; padding: calc(6 * var(--u)); font-size: calc(8 * var(--u)); text-align: center; }
+.sfida > div { display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u)); color: #5b6270; }
+.sfida b { font-weight: normal; font-size: calc(10 * var(--u)); color: #2b2f3a; } .sfida em { font-style: normal; font-size: calc(14 * var(--u)); color: #c4301f; }
+
+#menu-livello { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.menu-battaglia .livello { flex-direction: column; align-items: stretch; background: var(--carta); color: #2b2f3a; text-shadow: none; box-shadow: none; border-radius: calc(12 * var(--u)); }
+.menu-battaglia .livello.cursore { outline: 0; }
+.livello .testa { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(6 * var(--u)); background: var(--blu); color: #fff; font-size: calc(12 * var(--u)); }
+.livello .testa span:nth-child(2) { flex: 1; } .livello .testa small { font-size: calc(10 * var(--u)); color: #c3d8e6; } .livello .testa b { font-weight: normal; font-size: calc(14 * var(--u)); color: var(--giallo); }
+.livello .valori { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding: calc(3 * var(--u)) calc(12 * var(--u)); }
+.livello .riga { display: flex; align-items: center; font-size: calc(9.5 * var(--u)); }
+.livello .riga > span:nth-child(1) { width: calc(84 * var(--u)); }
+.livello .riga > span:nth-child(2) { flex: 1; position: relative; height: calc(10 * var(--u)); margin-right: calc(8 * var(--u)); border-radius: calc(5 * var(--u)); overflow: hidden; background: #e4dfca; }
+.livello .riga i { position: absolute; inset: 0 auto 0 0; background: #8ea6b8; } .livello .riga i.nuovo { background: #1a8a48; transition: width .5s ease-out; }
+.livello .riga > span:nth-child(3) { width: calc(38 * var(--u)); text-align: right; font-size: calc(12 * var(--u)); }
+.livello .riga > span:nth-child(4) { width: calc(42 * var(--u)); text-align: right; font-size: calc(11 * var(--u)); color: #1a8a48; }
+.livello .avanti { text-align: center; font-size: calc(7.5 * var(--u)); color: #5b6270; padding-bottom: calc(6 * var(--u)); }
+
+/* Mossa da dimenticare: copre tutta la schermata */
+#menu-dimentica { position: absolute; inset: 0; z-index: 60; background: var(--notte); display: flex; flex-direction: column; gap: calc(8 * var(--u)); padding: 0 calc(10 * var(--u)) max(calc(10 * var(--u)), env(safe-area-inset-bottom)); }
+#menu-dimentica.nascosto { display: none; }
+#menu-dimentica .testa { display: flex; align-items: center; gap: calc(8 * var(--u)); margin: 0 calc(-10 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); background: var(--blu); color: #fff; font-size: calc(11 * var(--u)); line-height: 1.6; }
+#menu-dimentica .titolo { color: #c3d8e6; font-size: calc(8 * var(--u)); padding: calc(4 * var(--u)) calc(2 * var(--u)) 0; } #menu-dimentica .titolo.nuova { color: var(--giallo); }
+#menu-dimentica .corpo, #menu-dimentica .lista { display: flex; flex-direction: column; gap: calc(8 * var(--u)); min-height: 0; } #menu-dimentica .corpo { flex: 1; }
+#menu-dimentica .lista { flex: 4; }
+#menu-dimentica .riga-mossa { box-sizing: border-box; flex: 1 1 0; flex-direction: column; align-items: stretch; min-height: calc(46 * var(--u)); max-height: calc(84 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; padding: calc(9 * var(--u)) calc(12 * var(--u)) calc(11 * var(--u)); color: #fff; border: var(--riga) solid var(--bordo); border-radius: calc(14 * var(--u)); font-size: calc(11 * var(--u)); text-shadow: 0 calc(2 * var(--u)) 0 #0006; box-shadow: inset 0 calc(3 * var(--u)) 0 #ffffff55, inset 0 calc(-5 * var(--u)) 0 #00000030; }
+#menu-dimentica .riga-mossa.nuova { border-color: var(--giallo); flex: none; height: calc(74 * var(--u)); font-size: calc(12 * var(--u)); }
+.riga-mossa.scelta { outline: var(--riga) solid var(--giallo); } #menu-dimentica .ha-scelta button:not(.scelta) { filter: brightness(.7); }
+.riga-mossa > span { display: flex; justify-content: space-between; align-items: center; } .riga-mossa .numeri { font-size: calc(8 * var(--u)); }
+#menu-dimentica .decidi { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); flex: none; height: calc(74 * var(--u)); }
+#menu-dimentica .decidi button { font-size: calc(9 * var(--u)); }
+.affianco #menu-dimentica .corpo { flex-direction: row; gap: calc(16 * var(--u)); } .affianco #menu-dimentica .corpo > div { flex: 1; min-width: 0; }
+.affianco #menu-dimentica .sinistra { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+.affianco #menu-dimentica .decidi { margin-top: auto; }
+.colonna #menu-dimentica .sinistra { display: contents; } .colonna #menu-dimentica .decidi { order: 9; }
+.colonna #menu-dimentica .lista { order: 5; }
+
+/* Poca altezza (telefono in orizzontale con la barra del browser) */
+.basso #battaglia-messaggio { height: calc(58 * var(--u)); }
+.basso #battaglia-console { gap: calc(8 * var(--u)); padding: calc(8 * var(--u)); }
+.basso .menu-battaglia { gap: calc(7 * var(--u)); }
+.basso #menu-squadra.con-indietro { grid-template-rows: repeat(var(--righe, 3), 1fr) calc(34 * var(--u)); }
+.basso .pokemon { padding-top: calc(3 * var(--u)); padding-bottom: calc(5 * var(--u)); } .basso .pokemon .dati { gap: calc(4 * var(--u)); }
+.basso #menu-scelta { grid-template-rows: 1fr calc(54 * var(--u)) calc(54 * var(--u)); }
+.basso #menu-dimentica .riga-mossa { min-height: 0; padding-top: calc(7 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+.basso #menu-dimentica .testa .icona-pkm { --lato: 30 !important; }

@@ -759,12 +759,6 @@ const Battle = (function () {
     return valoreBase * moltiplicatoreStage(ist.mod[chiaveMod] || 0);
   }
 
-  // Sigla dello stato per i pannelli ("PAR", "VEL"…) o stringa vuota
-  function siglaCondizione(ist) {
-    return (ist.condizione && STATI[ist.condizione.tipo])
-      ? ` [${STATI[ist.condizione.tipo].sigla}]` : '';
-  }
-
   // Abilità che danno immunità TOTALE a un tipo di stato (richiesta Luca, 18
   // ott 2026): Insonnia/Spirito Vitale → mai addormentato, Pellefredda →
   // mai scottato.
@@ -1161,10 +1155,17 @@ const Battle = (function () {
   // finché non lo si clicca (o non si preme [A], vedi confermaCursore più
   // sotto) — richiesta esplicita di Luca per i messaggi importanti che
   // vuole avere il tempo di leggere (es. "Pokémon ha imparato X").
+  function scriviMessaggio(testo) {
+    const el = $('battaglia-messaggio');
+    el.textContent = testo;
+    el.classList.toggle('lungo', testo.length > 78);
+    el.scrollTop = 0;
+    return el;
+  }
+
   function di(testo, senzaTimeout) {
     return new Promise(resolve => {
-      const el = $('battaglia-messaggio');
-      el.textContent = testo;
+      const el = scriviMessaggio(testo);
       let fatto = false;
       const avanti = () => {
         if (fatto) return;
@@ -1205,9 +1206,8 @@ const Battle = (function () {
     // nemico-contatore invece, vedi sotto).
     const giaPosseduto = modalita === 'selvatico' && statoGioco &&
       statoGioco.pokedex && statoGioco.pokedex[nemico.id] && statoGioco.pokedex[nemico.id].catturato;
-    $('nemico-nome').innerHTML = nemico.nome + siglaCondizione(nemico) +
-      (giaPosseduto ? ' <img src="sprites/Oggetti/icon_ball.png" alt="" style="height:1em;vertical-align:middle;">' : '');
-    $('nemico-lv').textContent = 'Lv.' + nemico.livello;
+    InterfacciaLotta.intestazione('nemico', '', nemico,
+      giaPosseduto ? ' <img src="sprites/Oggetti/icon_ball.png" alt="">' : '');
     aggiornaBarraHp('nemico-hp', nemico.hpAttuale, nemico.hpMax);
 
     // Contatore Pokémon avversario (solo battaglie allenatore)
@@ -1233,8 +1233,7 @@ const Battle = (function () {
     }
 
     // Giocatore
-    $('giocatore-nome').textContent = mio.nome + siglaCondizione(mio);
-    $('giocatore-lv').textContent = 'Lv.' + mio.livello;
+    InterfacciaLotta.intestazione('giocatore', '', mio);
     aggiornaBarraHp('giocatore-hp', mio.hpAttuale, mio.hpMax);
     $('giocatore-hp-testo').textContent = `${mio.hpAttuale} / ${mio.hpMax}`;
 
@@ -1258,18 +1257,42 @@ const Battle = (function () {
   }
 
   // Imposta gli sprite (nemico di fronte, il proprio di spalle)
-  // Sposta leggermente uno sprite in base all'offset per-specie di Essentials
-  // (OFFSET_SPRITE_BATTAGLIA, dati/offset_sprite_battaglia.js). Gli offset
-  // originali sono tarati su sprite ~128px; scaliamo in proporzione alla
-  // dimensione reale a schermo (molto più grande) del nostro sprite.
+  // Posizione dello sprite per specie. L'avversario ha i piedi appoggiati al
+  // terreno (js/interfaccia-lotta.js); il proprio, di spalle, usa gli offset di
+  // Essentials (OFFSET_SPRITE_BATTAGLIA). Si usano left/top e non "transform",
+  // che serve alle animazioni (tremore, balzo, KO).
   function applicaOffsetSpecie(el, id, chiave) {
-    if (typeof OFFSET_SPRITE_BATTAGLIA === 'undefined') return;
-    const dati = OFFSET_SPRITE_BATTAGLIA[id];
-    if (!dati || !dati[chiave]) { el.style.transform = ''; return; }
-    const [ox, oy] = dati[chiave];
-    if (!ox && !oy) { el.style.transform = ''; return; }
+    InterfacciaLotta.inPiedi(el);
+    el.style.transform = '';
+    if (chiave === 'front' && el.id.startsWith('nemico')) { InterfacciaLotta.terreno(el, id); return; }
+    const dati = typeof OFFSET_SPRITE_BATTAGLIA !== 'undefined' && OFFSET_SPRITE_BATTAGLIA[id];
+    const [ox, oy] = (dati && dati[chiave]) || [0, 0];
     const scala = (el.offsetWidth || 128) / 128;
-    el.style.transform = `translate(${ox * scala}px, ${-oy * scala}px)`;
+    el.style.left = (ox * scala) + 'px';
+    el.style.top = (-oy * scala) + 'px';
+  }
+
+  // ── Suoni (js/suoni.js): se manca qualcosa la lotta va avanti in silenzio ──
+  const suono = (nome, opzioni) => (typeof Suoni !== 'undefined' ? Suoni.fai(nome, opzioni) : null);
+  // Il mio lato suona a sinistra, quello avversario a destra.
+  const latoDi = ist => { const el = elementoSprite(ist); return el && el.id.startsWith('nemico') ? 0.5 : -0.5; };
+  function versoDi(ist, ritmo) {
+    if (ist && typeof Suoni !== 'undefined') Suoni.verso(ist.id, { ritmo, lato: latoDi(ist) });
+  }
+  // Chi c'è dietro uno sprite (per il verso quando esce dalla Ball).
+  function pokemonDiSprite(id) {
+    if (!modoDoppia) return id === 'nemico-sprite' ? nemico : mio;
+    return (id.startsWith('nemico') ? doppiaNemiciAttivi : doppiaMieiAttivi)[id.endsWith('-2') ? 1 : 0];
+  }
+
+  // Il Pokémon sconfitto scivola giù, col suo verso, prima del messaggio.
+  async function animaKO(ist) {
+    const el = elementoSprite(ist);
+    // Come nell'originale: verso più grave del solito, poi il tonfo mentre cade.
+    versoDi(ist, 0.8);
+    await new Promise(r => setTimeout(r, durataFx(450)));
+    suono('se_faint', { lato: latoDi(ist) });
+    return el ? InterfacciaLotta.ko(el, durataFx(450)) : Promise.resolve();
   }
 
   // nascondiSubito: quando lo sprite verrà mostrato da animaEntrataPokemon
@@ -1546,6 +1569,7 @@ const Battle = (function () {
 
       // Volo ad arco fino al punto d'arrivo (fonte vera, vedi
       // _lancioArcoBall) — PRIMA di tremolare/aprirsi, che restano identici a prima.
+      suono('se_ball_throw', { lato: lato === 'nemico' ? 0.5 : -0.5, volume: 0.6 });
       await _lancioArcoBall(ball, cx, cy, lato, lancio && lancio.da);
       clearInterval(timerRotazioneEntrata);
       ball.style.backgroundPosition = '0 0'; // ferma su una posa chiusa
@@ -1568,6 +1592,7 @@ const Battle = (function () {
       ball.style.backgroundSize = `${dim}px ${dimH}px`;
       ball.style.backgroundPosition = '0 0'; // unica immagine del foglio "aperta"
       ball.style.transform = 'translate(-50%, -50%)';
+      suono('se_ball_open', { lato: lato === 'nemico' ? 0.5 : -0.5 });
       if (typeof IngressoLotta !== 'undefined') IngressoLotta.scintille(cx, cy, durataFx);
       await new Promise(r => setTimeout(r, durataFx(120)));
 
@@ -1580,6 +1605,7 @@ const Battle = (function () {
       el.classList.remove('sprite-cresce');
       void el.offsetWidth;
       el.classList.add('sprite-cresce');
+      versoDi(pokemonDiSprite(el.id));
       await new Promise(r => setTimeout(r, durataFx(250)));
       ball.remove();
       await new Promise(r => setTimeout(r, durataFx(200)));
@@ -1630,6 +1656,7 @@ const Battle = (function () {
     ball.style.backgroundImage = `url('${encodeURI(CARTELLA_BALL_FX + 'ball_' + nome + '.png')}')`;
     ball.style.backgroundSize = `${dim * 8}px ${dimH}px`;
     campo.appendChild(ball);
+    suono('se_ball_throw', { lato: -0.4 });
 
     // Rotazione dei fotogrammi mentre vola (indipendente dal volo stesso)
     let frame = 0;
@@ -1659,6 +1686,7 @@ const Battle = (function () {
     ball.style.top = aFinale.y + 'px';
 
     // Il nemico viene "risucchiato" dentro la Ball
+    suono('se_ball_open', { lato: 0.4 });
     aEl.style.transition = `opacity ${durataFx(180)}ms ease-in, transform ${durataFx(180)}ms ease-in`;
     aEl.style.opacity = '0';
     aEl.style.transform = 'scale(0.15)';
@@ -1674,6 +1702,7 @@ const Battle = (function () {
     ball.style.backgroundImage = `url('${encodeURI(CARTELLA_BALL_FX + 'ball_' + nome + '.png')}')`;
     ball.style.backgroundSize = `${dim * 8}px ${dimH}px`;
     ball.style.backgroundPosition = '0 0'; // richiusa
+    suono('se_ball_bounce_1', { lato: 0.4 });
     await new Promise(r => setTimeout(r, durataFx(160)));
 
     return ball;
@@ -1684,12 +1713,14 @@ const Battle = (function () {
   async function animaScossaBall(ball) {
     ball.style.animation = 'none';
     void ball.offsetWidth;
+    suono('se_ball', { lato: 0.4 });
     ball.style.animation = `fx-ball-scossa ${durataFx(420)}ms ease-in-out`;
     await new Promise(r => setTimeout(r, durataFx(420)));
   }
 
   // Cattura riuscita: la Ball scompare (dissolvenza), il nemico non ricompare.
   async function animaCatturaRiuscita(ball) {
+    suono('se_ball_trade', { lato: 0.4 });
     ball.style.transition = `opacity ${durataFx(320)}ms ease-out`;
     ball.style.opacity = '0';
     await new Promise(r => setTimeout(r, durataFx(320)));
@@ -1706,6 +1737,8 @@ const Battle = (function () {
     ball.style.backgroundImage = `url('${encodeURI(CARTELLA_BALL_FX + 'ball_' + nome + '_open.png')}')`;
     ball.style.backgroundSize = `${dim}px ${dim * 2}px`;
     ball.style.backgroundPosition = '0 0'; // il foglio "_open" ha una sola immagine
+    suono('se_ball_open', { lato: 0.4 });
+    versoDi(nemico);
     await new Promise(r => setTimeout(r, durataFx(180)));
     ball.remove();
     aEl.style.transition = `opacity ${durataFx(220)}ms ease-out, transform ${durataFx(220)}ms ease-out`;
@@ -1787,6 +1820,7 @@ const Battle = (function () {
   function aggiornaVisibilita(chi) {
     const el = chi && elementoSprite(chi);
     if (el) el.style.visibility = chi.seminvulnerabile ? 'hidden' : '';
+    InterfacciaLotta.ombra(el, !chi || !chi.seminvulnerabile);
   }
 
   // Il vero motore delle animazioni di Smeraldo (js/motore-smeraldo.js): copre
@@ -1798,6 +1832,7 @@ const Battle = (function () {
     return MotoreSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), {
       turno, resta, potenza: mossa.potenza || 0, meteo: meteoBattaglia,
       velocita: statoGioco && statoGioco.velocita,
+      versi: [att.id, bersaglio.id],
     });
   }
 
@@ -1807,10 +1842,9 @@ const Battle = (function () {
     const bersaglio = Array.isArray(dif) ? dif[0] : dif;
     if (conAnimazioni && bersaglio) {
       try {
-        if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa, 'carica')) {
+        const fatta = await animaOriginale(att, bersaglio, mossa, 0, !!att.seminvulnerabile);
+        if (!fatta && typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa, 'carica')) {
           await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), { fase: 'carica', velocita: statoGioco && statoGioco.velocita });
-        } else {
-          await animaOriginale(att, bersaglio, mossa, 0, !!att.seminvulnerabile);
         }
       } catch (e) {
         console.error('[Battle] Errore nella carica di', mossa.nome, '— turno NON bloccato:', e);
@@ -1839,7 +1873,14 @@ const Battle = (function () {
       return;
     }
 
-    // Mosse già rifatte sullo script originale di Smeraldo (js/animazioni-smeraldo.js).
+    // Mosse di prima/seconda/terza generazione: animazione e suoni originali.
+    try {
+      if (await animaOriginale(att, bersaglioReale, mossa, MOSSE_DUE_TURNI[mossa.nome] ? 1 : colpo - 1, false)) return;
+    } catch (e) {
+      console.error('[Battle] Errore nell\'animazione originale di', mossa.nome, '— uso quella di riserva:', e);
+    }
+
+    // Riserva se il motore non parte: le mosse rifatte sullo script di Smeraldo (js/animazioni-smeraldo.js).
     if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa)) {
       try {
         await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglioReale), { velocita: statoGioco && statoGioco.velocita });
@@ -1847,13 +1888,6 @@ const Battle = (function () {
         console.error('[Battle] Errore nell\'animazione di', mossa.nome, '— turno NON bloccato:', e);
       }
       return;
-    }
-
-    // Tutte le altre mosse di prima/seconda/terza generazione: animazione originale.
-    try {
-      if (await animaOriginale(att, bersaglioReale, mossa, MOSSE_DUE_TURNI[mossa.nome] ? 1 : colpo - 1, false)) return;
-    } catch (e) {
-      console.error('[Battle] Errore nell\'animazione originale di', mossa.nome, '— uso quella di riserva:', e);
     }
 
     if (typeof AnimazioniEssentials !== 'undefined' && AnimazioniEssentials.haAnimazione(mossa)) {
@@ -1893,7 +1927,7 @@ const Battle = (function () {
      MENU (principale, mosse, zaino, squadra)
      ========================================================== */
 
-  const TUTTI_I_MENU = ['menu-principale', 'menu-mosse', 'menu-zaino', 'menu-squadra'];
+  const TUTTI_I_MENU = ['menu-principale', 'menu-mosse', 'menu-zaino', 'menu-squadra', 'menu-scelta', 'menu-livello', 'menu-dimentica'];
 
   function nascondiMenu() {
     TUTTI_I_MENU.forEach(id => $(id).classList.add('nascosto'));
@@ -1910,111 +1944,93 @@ const Battle = (function () {
       setTimeout(() => turnoCompleto(forzata), 60);
       return;
     }
-    $('battaglia-messaggio').textContent = `Cosa deve fare ${mio.nome}?`;
+    scriviMessaggio(`Cosa deve fare ${mio.nome}?`);
+    InterfacciaLotta.menuPrincipale(mio, statoGioco.squadra);
     $('menu-principale').classList.remove('nascosto');
     resetCursore();
   }
 
-  function mostraMenuMosse() {
+  // Menu Mosse di un Pokémon (lotta singola e doppia): scegli(mossa, posizione)
+  function _menuMosse(pkm, cursore, scegli, tornaIndietro) {
     nascondiMenu();
     const menu = $('menu-mosse');
-    menu.innerHTML = '';
-
-    const tutteScariche = mio.mosse.every(m => m.pp <= 0);
-
-    mio.mosse.forEach((mossa, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'btn-mossa';
-      btn.innerHTML =
-        `<span class="mossa-nome">${mossa.nomeIt}</span>` +
-        `<span class="tipo-badge" style="background:${TIPO_COLORI[mossa.tipo] || '#888'}">${TIPO_NOMI[mossa.tipo] || mossa.tipo}</span>` +
-        `<span class="mossa-pp">PP ${mossa.pp}/${mossa.ppMax}</span>`;
-      // Divinazione/Doom Desire in attesa di colpire: non si può rilanciare
-      // (richiesta Luca, 25 ott 2026) finché l'effetto non è risolto.
-      btn.disabled = mossa.pp <= 0 || mio.divinazionePendente === mossa.nome;
-      btn.addEventListener('click', () => { _ultimoCursoreMosse = idx; turnoCompleto(mossa); });
-      menu.appendChild(btn);
-    });
-
-    // Se tutti i PP sono finiti, resta solo "Scontro" (come nei giochi)
-    if (tutteScariche) {
-      const btn = document.createElement('button');
-      btn.className = 'btn-mossa';
-      btn.innerHTML = `<span class="mossa-nome">Scontro</span><span class="mossa-pp">PP ∞</span>`;
-      btn.addEventListener('click', () => turnoCompleto(mossaFallback()));
-      menu.appendChild(btn);
-    }
-
-    menu.appendChild(bottoneIndietro());
+    scriviMessaggio(`Quale mossa usa ${pkm.nome}?`);
+    // Divinazione/Doom Desire in attesa di colpire: non si può rilanciare
+    // (richiesta Luca, 25 ott 2026) finché l'effetto non è risolto.
+    // Se tutti i PP sono finiti, resta solo "Scontro" (come nei giochi).
+    menu.replaceChildren(...(pkm.mosse.every(m => m.pp <= 0)
+      ? [InterfacciaLotta.bottone('scontro', 'SCONTRO', () => scegli(mossaFallback(), 0))]
+      : pkm.mosse.map((mossa, idx) => InterfacciaLotta.mossa(mossa, () => scegli(mossa, idx),
+        mossa.pp <= 0 || pkm.divinazionePendente === mossa.nome))),
+      InterfacciaLotta.indietro(tornaIndietro));
     menu.classList.remove('nascosto');
-    impostaCursore(_ultimoCursoreMosse);
+    impostaCursore(cursore);
+  }
+
+  function mostraMenuMosse() {
+    _menuMosse(mio, _ultimoCursoreMosse,
+      (mossa, idx) => { _ultimoCursoreMosse = idx; turnoCompleto(mossa); }, mostraMenuPrincipale);
+  }
+
+  // Menu Zaino: solo gli oggetti delle categorie utili in lotta che possiedi.
+  function _menuZaino(categorie, scegli, tornaIndietro) {
+    nascondiMenu();
+    const menu = $('menu-zaino');
+    scriviMessaggio('Quale oggetto usi?');
+    const voci = Object.entries(OGGETTI)
+      .filter(([chiave, o]) => categorie.includes(o.categoria) && (statoGioco.zaino[chiave] || 0) > 0)
+      .map(([chiave, o]) => InterfacciaLotta.oggetto(o, statoGioco.zaino[chiave], () => scegli(chiave, o)));
+    if (!voci.length) voci.push(InterfacciaLotta.bottone('oggetto vuoto', 'Niente da usare in lotta', null, true));
+    menu.replaceChildren(...voci, InterfacciaLotta.indietro(tornaIndietro));
+    menu.classList.remove('nascosto');
+    menu.scrollTop = 0;
+    resetCursore();
   }
 
   function mostraMenuZaino() {
+    // In battaglia si usano Ball, Pozioni/cure di stato (anche sui Pokémon in
+    // riserva — richiesta di Luca, 6 ott 2026) e X Item.
+    _menuZaino(['ball', 'cura', 'xitem', 'curastato', 'curatotale', 'revive'], (chiave, oggetto) => {
+      if (oggetto.categoria === 'ball') tentaCattura(chiave);
+      else if (oggetto.categoria === 'xitem') usaXItem(chiave);
+      else mostraMenuSquadraOggetto(chiave); // cura/curastato/curatotale/revive: scegli il bersaglio
+    }, mostraMenuPrincipale);
+  }
+
+  // Menu Squadra, uguale per tutti gli usi (cambio, dopo un KO, bersaglio di un
+  // oggetto, singola e doppia). voce(pkm, idx) dice nota e se è spento;
+  // tornaIndietro assente = la scelta è obbligatoria.
+  function _menuSquadra(messaggio, voce, scegli, tornaIndietro) {
     nascondiMenu();
-    const menu = $('menu-zaino');
-    menu.innerHTML = '';
-
-    // In battaglia si usano Ball, Pozioni/cure di stato (ora anche sui
-    // Pokémon in riserva, non solo quello in campo — richiesta di Luca, 6
-    // ott 2026) e X Item (statistiche temporanee).
-    let almenoUno = false;
-    for (const [chiave, oggetto] of Object.entries(OGGETTI)) {
-      if (!['ball', 'cura', 'xitem', 'curastato', 'curatotale', 'revive'].includes(oggetto.categoria)) continue;
-      const quanti = statoGioco.zaino[chiave] || 0;
-      if (quanti <= 0) continue;
-      almenoUno = true;
-      const btn = document.createElement('button');
-      btn.innerHTML = `${oggetto.icona} ${oggetto.nome} <span class="mossa-pp">×${quanti}</span>`;
-      btn.addEventListener('click', () => {
-        if (oggetto.categoria === 'ball') tentaCattura(chiave);
-        else if (oggetto.categoria === 'xitem') usaXItem(chiave);
-        else mostraMenuSquadraOggetto(chiave); // cura/curastato/curatotale/revive: scegli il bersaglio
-      });
-      menu.appendChild(btn);
-    }
-
-    if (!almenoUno) {
-      const vuoto = document.createElement('button');
-      vuoto.className = 'btn-mossa';
-      vuoto.disabled = true;
-      vuoto.innerHTML = '<span class="mossa-nome">Zaino vuoto (Ball/Pozioni/X Item)</span>';
-      menu.appendChild(vuoto);
-    }
-
-    menu.appendChild(bottoneIndietro());
+    const menu = $('menu-squadra');
+    if (messaggio) scriviMessaggio(messaggio);
+    menu.replaceChildren(...statoGioco.squadra.map((pkm, idx) =>
+      InterfacciaLotta.pokemon(pkm, voce(pkm, idx), () => scegli(idx))));
+    menu.style.setProperty('--righe', Math.max(2, Math.ceil(statoGioco.squadra.length / 2)));
+    menu.classList.toggle('con-indietro', !!tornaIndietro);
+    if (tornaIndietro) menu.appendChild(InterfacciaLotta.indietro(tornaIndietro));
     menu.classList.remove('nascosto');
     resetCursore();
+  }
+
+  // "Vuoi…?" nel riquadro dei comandi: risponde true/false. B = no.
+  function chiediInLotta(messaggio, si, no, sfida) {
+    return new Promise(resolve => {
+      nascondiMenu();
+      scriviMessaggio(messaggio);
+      const menu = $('menu-scelta');
+      menu.classList.toggle('semplice', !sfida);
+      InterfacciaLotta.domanda(menu, { si, no, sfida }, r => { nascondiMenu(); resolve(r); });
+      menu.classList.remove('nascosto');
+      resetCursore();
+    });
   }
 
   // obbligatorio = true quando il Pokémon in campo è KO e BISOGNA cambiarlo
   function mostraMenuSquadra(obbligatorio) {
-    nascondiMenu();
-    const menu = $('menu-squadra');
-    menu.innerHTML = '';
-
-    statoGioco.squadra.forEach((pkm, idx) => {
-      const btn = document.createElement('button');
-      const stato = pkm.hpAttuale <= 0 ? ' (KO)' : (idx === indiceAttivo ? ' (in campo)' : '');
-      btn.innerHTML =
-        `<span class="mossa-nome">${pkm.nome}${stato}</span>` +
-        `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
-      btn.disabled = pkm.hpAttuale <= 0 || idx === indiceAttivo;
-      btn.addEventListener('click', () => cambiaPokemon(idx, obbligatorio));
-      menu.appendChild(btn);
-    });
-
-    if (!obbligatorio) menu.appendChild(bottoneIndietro());
-    menu.classList.remove('nascosto');
-    resetCursore();
-  }
-
-  function bottoneIndietro() {
-    const btn = document.createElement('button');
-    btn.className = 'btn-indietro';
-    btn.textContent = '↩ Indietro';
-    btn.addEventListener('click', mostraMenuPrincipale);
-    return btn;
+    _menuSquadra('Chi mandi in campo?',
+      (pkm, idx) => ({ nota: idx === indiceAttivo ? 'IN CAMPO' : '', spento: pkm.hpAttuale <= 0 || idx === indiceAttivo }),
+      idx => cambiaPokemon(idx, obbligatorio), obbligatorio ? null : mostraMenuPrincipale);
   }
 
   /* ==========================================================
@@ -2035,7 +2051,7 @@ const Battle = (function () {
   let _ultimoCursoreMosse = 0;
 
   function _pannelloVisibile() {
-    return document.querySelector('#battaglia-console .menu-battaglia:not(.nascosto)');
+    return document.querySelector('#schermata-battaglia .menu-battaglia:not(.nascosto)');
   }
   function _bottoniCursore() {
     const pannello = _pannelloVisibile();
@@ -2045,6 +2061,7 @@ const Battle = (function () {
   function _ridisegnaCursore() {
     const bottoni = _bottoniCursore();
     bottoni.forEach((b, i) => b.classList.toggle('cursore', i === cursoreIdx));
+    if (bottoni[cursoreIdx]) bottoni[cursoreIdx].scrollIntoView({ block: 'nearest' });
   }
   function resetCursore() {
     cursoreIdx = 0;
@@ -2076,13 +2093,7 @@ const Battle = (function () {
     });
     if (migliore >= 0) { cursoreIdx = migliore; _ridisegnaCursore(); }
   }
-  // Riquadro statistiche al level-up (vedi mostraSchermataLevelUp): mentre è
-  // aperto, [A] non deve cliccare il cursore dei menu sotto — fa avanzare
-  // QUESTO invece. _levelUpRisolvi è la funzione che sblocca la Promise in
-  // attesa, impostata da mostraSchermataLevelUp e azzerata subito dopo l'uso.
-  let _levelUpRisolvi = null;
   function confermaCursore() {
-    if (_levelUpRisolvi) { const r = _levelUpRisolvi; _levelUpRisolvi = null; r(); return; }
     const bottoni = _bottoniCursore();
     if (bottoni[cursoreIdx]) { bottoni[cursoreIdx].click(); return; }
     // Nessun menu a schermo (solo il messaggio, es. "Pikachu usa Tuononda!"
@@ -2094,7 +2105,7 @@ const Battle = (function () {
   }
   function indietroCursore() {
     const pannello = _pannelloVisibile();
-    const indietro = pannello && pannello.querySelector('.btn-indietro');
+    const indietro = pannello && pannello.querySelector('.btn-indietro, .annulla');
     if (indietro) indietro.click();
   }
 
@@ -2440,6 +2451,7 @@ const Battle = (function () {
       colpiAndati += 1;
       ultimoEff = eff;
       ultimoDanno = danno;
+      suono(eff > 1 ? 'se_super_effective' : eff < 1 ? 'se_not_effective' : 'se_effective', { lato: latoDi(dif) });
       lampeggia(dif);
       aggiornaPannelli();
       // Abilità di contatto del difensore (Statica/Velenopunto/Corpofiamma):
@@ -3523,6 +3535,7 @@ const Battle = (function () {
     if (ist.exp > expMassima) { ist.exp = expMassima; capRaggiunto = true; }
 
     if (!silenzioso) await di(`${ist.nome} guadagna ${exp} Punti Esperienza!`);
+    if (mostraBarra) { const s = suono('se_exp'); if (s) setTimeout(s.ferma, durataFx(450)); }
     if (mostraBarra) aggiornaPannelli();   // la barra si riempie fino al punto raggiunto ORA (CSS transition)
 
     // Sale di livello finché l'EXP lo consente (e il cap lo permette)
@@ -3552,6 +3565,7 @@ const Battle = (function () {
       };
 
       if (!mostraBarra) aggiornaPannelli();
+      if (!silenzioso) suono('mus_level_up');
       await di(`✨ ${ist.nome} sale al livello ${ist.livello}!`);
 
       if (mostraBarra) {
@@ -3580,39 +3594,16 @@ const Battle = (function () {
     }
   }
 
-  // Riquadro statistiche al level-up (in basso a destra, sovrapposto in
-  // parte al pannello HP — vedi #levelup-box in style.css/index.html).
-  // Tre stadi scanditi da [A] (vedi confermaCursore, _levelUpRisolvi):
-  // 1) mostra "+N" per ogni statistica, 2) mostra il nuovo totale,
-  // 3) si chiude (la barra Exp riparte da 0% verso il nuovo livello).
-  async function mostraSchermataLevelUp(ist, vecchie, nuove) {
-    const box = $('levelup-box');
-    if (!box) return;
-    // Su mobile il tasto [A] a schermo è SEMPRE coperto da #schermata-battaglia
-    // (z-index inferiore: gli altri avanzamenti funzionano solo perché si tocca
-    // direttamente il bottone/messaggio, mai il tasto A nascosto) — ma questo
-    // riquadro non aveva nessun target toccabile, quindi su mobile il gioco
-    // restava bloccato qui per sempre (bug segnalato da Luca). Il riquadro
-    // stesso ora fa da bottone "avanti", stesso trattamento del messaggio.
-    box.onclick = () => confermaCursore();
-    const titolo = $('levelup-titolo');
-    if (titolo) titolo.textContent = `${ist.nome} · statistiche`;
-    const RIGHE = { hp: 'lv-hp', atk: 'lv-atk', def: 'lv-def', spa: 'lv-spa', spd: 'lv-spd', vel: 'lv-vel' };
-
-    for (const k in RIGHE) {
-      const el = $(RIGHE[k]);
-      if (el) el.textContent = `+${Math.round(nuove[k] - vecchie[k])}`;
-    }
-    box.classList.remove('nascosto');
-    await new Promise(r => { _levelUpRisolvi = r; });
-
-    for (const k in RIGHE) {
-      const el = $(RIGHE[k]);
-      if (el) el.textContent = String(Math.round(nuove[k]));
-    }
-    await new Promise(r => { _levelUpRisolvi = r; });
-
-    box.classList.add('nascosto');
+  // Scheda della salita di livello al posto dei comandi: punteggi nuovi e di
+  // quanto è cresciuto ognuno. Si chiude toccandola o con [A].
+  function mostraSchermataLevelUp(ist, vecchie, nuove) {
+    return new Promise(resolve => {
+      nascondiMenu();
+      const menu = $('menu-livello');
+      InterfacciaLotta.livello(menu, ist, vecchie, nuove, () => { nascondiMenu(); resolve(); });
+      menu.classList.remove('nascosto');
+      resetCursore();
+    });
   }
 
   // Al level-up: se la specie impara una mossa proprio a questo livello, la aggiunge
@@ -3647,65 +3638,21 @@ const Battle = (function () {
     }
   }
 
-  // Formatta la "scheda" di una mossa per il pannello descrizione a
-  // sinistra della lista (stessi dati mostrati nella Sommario dei giochi
-  // veri: tipo, categoria, potenza, precisione, PP — niente testo Pokédex
-  // per le mosse, PokeAPI non lo fornisce come per i Pokémon/abilità).
-  function _descrizioneMossa(m) {
-    const tipoIt = (typeof TIPO_NOMI !== 'undefined' && TIPO_NOMI[m.tipo]) || m.tipo;
-    const classeIt = { physical: 'Fisica', special: 'Speciale', status: 'Stato' }[m.classe] || m.classe;
-    const potenza = m.potenza != null ? m.potenza : '—';
-    const precisione = m.precisione != null ? m.precisione + '%' : '—';
-    return `Tipo: ${tipoIt}\nCategoria: ${classeIt}\nPotenza: ${potenza}\nPrecisione: ${precisione}\nPP: ${m.ppMax}/${m.ppMax}`;
-  }
-
-  // Sostituzione di una mossa quando il Pokémon ne conosce già 4 (sess. 29
-  // set 2026): stesso flusso dei giochi veri — prima Sì/No, poi (se sì) la
-  // lista delle 5 mosse (le 4 conosciute + la nuova) con cursore e
-  // descrizione a sinistra; scegliendo la nuova non cambia nulla (è già
-  // "in cima" alla lista, per coerenza con la Sommario reale che la mostra
-  // per prima), scegliendo "Annulla" la mossa nuova non si impara, esattamente
-  // come nei giochi originali.
+  // Il Pokémon conosce già 4 mosse: si apre la scheda con la mossa nuova e le
+  // sue quattro. Si tocca quella da dimenticare e poi si conferma (due tocchi,
+  // così uno sbagliato non fa danni), oppure "Non impararla".
   async function sostituisciMossaConScelta(ist, nuova) {
-    if (typeof mostraScelta !== 'function' || typeof mostraSceltaLista !== 'function') return;
-    const conferma = await mostraScelta(
-      `Vuoi che ${ist.nome} dimentichi una mossa per imparare ${nuova.nomeIt}?`, 'Sì', 'No'
-    );
-    if (conferma !== 1) {
-      await di(`${ist.nome} non ha imparato ${nuova.nomeIt}.`, true);
-      return;
-    }
-
-    const nuovaConPp = { ...nuova, pp: nuova.ppMax };
-    const elenco = [nuovaConPp, ...ist.mosse];   // la nuova per prima, come nella Sommario reale
-    const nomi = elenco.map((m, i) => i === 0 ? `${m.nomeIt} (NUOVA)` : m.nomeIt);
-    const descrizioni = elenco.map(_descrizioneMossa);
-
-    // Richiesta esplicita di Luca (sess. 29 set 2026): dopo aver scelto la
-    // mossa da eliminare, chiedere una conferma esplicita prima di applicare
-    // davvero la sostituzione — se risponde "No" si torna alla lista invece
-    // di annullare tutto, così un tocco sbagliato non fa perdere l'occasione
-    // di imparare la mossa nuova.
-    let idxDaSostituire = -1;
-    while (idxDaSostituire < 0) {
-      const scelta = await mostraSceltaLista(
-        `Quale mossa deve dimenticare ${ist.nome}?`, nomi, descrizioni
-      );
-      if (scelta <= 0) {
-        // Annulla, oppure ha "scelto" la mossa nuova stessa (indice 0): in
-        // entrambi i casi non cambia nulla, la mossa nuova non si impara.
-        await di(`${ist.nome} non ha imparato ${nuova.nomeIt}.`, true);
-        return;
-      }
-      const candidata = ist.mosse[scelta - 1];   // -1 perché "nuova" occupa la posizione 0 nell'elenco mostrato
-      const confermaScelta = await mostraScelta(
-        `Dimenticare ${candidata.nomeIt || candidata.nome} per imparare ${nuova.nomeIt}?`, 'Sì', 'No'
-      );
-      if (confermaScelta === 1) idxDaSostituire = scelta - 1;
-      // altrimenti torna in cima al while e riapre la lista
-    }
-    const vecchia = ist.mosse[idxDaSostituire];
-    ist.mosse[idxDaSostituire] = nuovaConPp;
+    const idx = await new Promise(resolve => {
+      nascondiMenu();
+      const menu = $('menu-dimentica');
+      InterfacciaLotta.dimentica(menu, ist, nuova, i => { nascondiMenu(); resolve(i); },
+        b => impostaCursore(_bottoniCursore().indexOf(b)));
+      menu.classList.remove('nascosto');
+      impostaCursore(_bottoniCursore().findIndex(b => b.classList.contains('riga-mossa')));
+    });
+    if (idx < 0) { await di(`${ist.nome} non ha imparato ${nuova.nomeIt}.`, true); return; }
+    const vecchia = ist.mosse[idx];
+    ist.mosse[idx] = { ...nuova, pp: nuova.ppMax };
     await di(`Uno, due e... via! ${ist.nome} ha dimenticato ${vecchia.nomeIt || vecchia.nome} e ha imparato ${nuova.nomeIt}!`, true);
   }
 
@@ -3840,28 +3787,11 @@ const Battle = (function () {
   // prima queste cure funzionavano SOLO sul Pokémon in campo, come nei
   // giochi veri si può curare anche chi è in riserva senza farlo entrare.
   function mostraMenuSquadraOggetto(chiave) {
-    nascondiMenu();
-    const menu = $('menu-squadra');
-    menu.innerHTML = '';
-    const oggetto = OGGETTI[chiave];
-    const perRianimare = oggetto.categoria === 'revive';
-
-    statoGioco.squadra.forEach((pkm, idx) => {
-      const ko = pkm.hpAttuale <= 0;
-      const btn = document.createElement('button');
-      const etichetta = ko ? ' (KO)' : (idx === indiceAttivo ? ' (in campo)' : '');
-      btn.innerHTML =
-        `<span class="mossa-nome">${pkm.nome}${etichetta}</span>` +
-        `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
-      // Un Revitalizzante serve solo su chi è KO; le altre cure il contrario.
-      btn.disabled = perRianimare ? !ko : ko;
-      btn.addEventListener('click', () => usaOggettoSuSquadraInBattaglia(idx, chiave));
-      menu.appendChild(btn);
-    });
-
-    menu.appendChild(bottoneIndietro());
-    menu.classList.remove('nascosto');
-    resetCursore();
+    // Un Revitalizzante serve solo su chi è KO; le altre cure il contrario.
+    const perRianimare = OGGETTI[chiave].categoria === 'revive';
+    _menuSquadra(`A chi dai ${OGGETTI[chiave].nome}?`,
+      (pkm, idx) => ({ nota: idx === indiceAttivo ? 'IN CAMPO' : '', spento: perRianimare !== (pkm.hpAttuale <= 0) }),
+      idx => usaOggettoSuSquadraInBattaglia(idx, chiave), mostraMenuPrincipale);
   }
 
   async function usaOggettoSuSquadraInBattaglia(idx, chiave) {
@@ -4029,6 +3959,7 @@ const Battle = (function () {
     prob = Math.min(0.95, Math.max(0.25, prob));
 
     if (fugaGarantita || Math.random() < prob) {
+      suono('se_flee');
       await di('Fuga riuscita! 🏃');
       fineBattaglia('fuga');
     } else {
@@ -4042,6 +3973,7 @@ const Battle = (function () {
      ========================================================== */
 
   async function nemicoSconfitto() {
+    await animaKO(nemico);
     await di(`${etichettaNemico()} è esausto!`);
 
     // Tema di vittoria (4 dic 2026, richiesta esplicita di Luca): come nei
@@ -4225,38 +4157,17 @@ const Battle = (function () {
   // sceglie il sostituto dalla squadra (o torna indietro e tiene quello in
   // campo). Ritorna true se il Pokémon in campo è stato cambiato.
   async function _offriCambioPrimaDelProssimo(prossimoNemico) {
-    if (typeof mostraScelta !== 'function') return false;
     if (!mio || mio.hpAttuale <= 0) return false;   // KO doppio: ci pensa gestisciKO
     const haAltriVivi = statoGioco.squadra.some((p, i) => p.hpAttuale > 0 && i !== indiceAttivo);
     if (!haAltriVivi) return false;
 
-    await di(`${datiAllenatore.nome} sta per mandare in campo ${prossimoNemico.nome}!`);
-    const risposta = await mostraScelta('Vuoi cambiare Pokémon?', 'Sì', 'No');
-    if (risposta !== 1) return false;
+    if (!await chiediInLotta(`${datiAllenatore.nome} sta per mandare in campo ${prossimoNemico.nome}. Vuoi cambiare Pokémon?`,
+      'SÌ, CAMBIO', 'NO, RESTA IN CAMPO', { entra: prossimoNemico, campo: mio })) return false;
 
     // Menu Squadra con "Indietro": risolve l'indice scelto, oppure null
-    const idx = await new Promise(resolve => {
-      nascondiMenu();
-      const menu = $('menu-squadra');
-      menu.innerHTML = '';
-      statoGioco.squadra.forEach((pkm, i) => {
-        const btn = document.createElement('button');
-        const stato = pkm.hpAttuale <= 0 ? ' (KO)' : (i === indiceAttivo ? ' (in campo)' : '');
-        btn.innerHTML =
-          `<span class="mossa-nome">${pkm.nome}${stato}</span>` +
-          `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
-        btn.disabled = pkm.hpAttuale <= 0 || i === indiceAttivo;
-        btn.addEventListener('click', () => resolve(i));
-        menu.appendChild(btn);
-      });
-      const indietro = document.createElement('button');
-      indietro.className = 'btn-indietro';
-      indietro.textContent = '↩ Indietro';
-      indietro.addEventListener('click', () => resolve(null));
-      menu.appendChild(indietro);
-      menu.classList.remove('nascosto');
-      resetCursore();
-    });
+    const idx = await new Promise(resolve => _menuSquadra('Chi mandi in campo?',
+      (pkm, i) => ({ nota: i === indiceAttivo ? 'IN CAMPO' : '', spento: pkm.hpAttuale <= 0 || i === indiceAttivo }),
+      resolve, () => resolve(null)));
     nascondiMenu();
     if (idx === null) return false;
     await cambiaPokemon(idx, true, true);
@@ -4264,6 +4175,7 @@ const Battle = (function () {
   }
 
   async function gestisciKO() {
+    await animaKO(mio);
     await di(`${mio.nome} è esausto!`);
 
     const vivi = statoGioco.squadra.filter(p => p.hpAttuale > 0);
@@ -4470,6 +4382,7 @@ const Battle = (function () {
     const campo = $('battaglia-campo');
     const schermo = $('battaglia-schermo');
     if (!campo || !schermo) return;
+    InterfacciaLotta.disponi();
     const availW = campo.clientWidth, availH = campo.clientHeight;
     scalaBattagliaCorrente = Math.min(availW / 512, availH / 384) || 1;
     schermo.style.transform = `scale(${scalaBattagliaCorrente})`;
@@ -4604,6 +4517,7 @@ const Battle = (function () {
     if (inCorso) return;
     inCorso = true;
     if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
+    if (typeof Suoni !== 'undefined') { Suoni.prepara(); ((opzioni.stato && opzioni.stato.squadra) || []).slice(0, 2).forEach(p => p && Suoni.caricaVerso(p.id)); }
     statoGioco = opzioni.stato;
     onFine = opzioni.onFine || null;
     modalita = opzioni.allenatore ? 'allenatore' : 'selvatico';
@@ -4740,6 +4654,7 @@ const Battle = (function () {
       ]);
       IngressoLotta.mostraInfo('nemico', durataFx);
     } else {
+      versoDi(nemico);
       IngressoLotta.mostraInfo('nemico', durataFx);
       await di(`Un ${nemico.nome} selvatico appare! (Lv.${nemico.livello})`);
     }
@@ -4824,8 +4739,7 @@ const Battle = (function () {
       const n = doppiaNemiciAttivi[i];
       const infoN = $('info-nemico' + suf), zonaN = $('zona-nemico' + suf);
       if (n) {
-        $('nemico-nome' + suf).textContent = n.nome + siglaCondizione(n);
-        $('nemico-lv' + suf).textContent = 'Lv.' + n.livello;
+        InterfacciaLotta.intestazione('nemico', suf, n);
         aggiornaBarraHp('nemico-hp' + suf, n.hpAttuale, n.hpMax);
         if (infoN) infoN.classList.remove('nascosto');
         if (zonaN) zonaN.classList.remove('nascosto');
@@ -4836,8 +4750,7 @@ const Battle = (function () {
       const m = doppiaMieiAttivi[i];
       const infoM = $('info-giocatore' + suf), zonaM = $('zona-giocatore' + suf);
       if (m) {
-        $('giocatore-nome' + suf).textContent = m.nome + siglaCondizione(m);
-        $('giocatore-lv' + suf).textContent = 'Lv.' + m.livello;
+        InterfacciaLotta.intestazione('giocatore', suf, m);
         aggiornaBarraHp('giocatore-hp' + suf, m.hpAttuale, m.hpMax);
         const hpTesto = $('giocatore-hp-testo' + suf);
         if (hpTesto) hpTesto.textContent = `${m.hpAttuale} / ${m.hpMax}`;
@@ -4884,43 +4797,17 @@ const Battle = (function () {
       }, 60);
       return;
     }
-    $('battaglia-messaggio').textContent = `Cosa deve fare ${m.nome}?`;
+    scriviMessaggio(`Cosa deve fare ${m.nome}?`);
+    InterfacciaLotta.menuPrincipale(m, statoGioco.squadra.filter(p => !doppiaMieiAttivi.includes(p) || p === m));
     $('menu-principale').classList.remove('nascosto');
     resetCursore();
   }
 
   let _ultimoCursoreMosseDoppia = [0, 0];
   function mostraMenuMosseDoppia(slot) {
-    nascondiMenu();
-    const m = doppiaMieiAttivi[slot];
-    const menu = $('menu-mosse');
-    menu.innerHTML = '';
-    const tutteScariche = m.mosse.every(x => x.pp <= 0);
-    m.mosse.forEach((mossa, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'btn-mossa';
-      btn.innerHTML =
-        `<span class="mossa-nome">${mossa.nomeIt}</span>` +
-        `<span class="tipo-badge" style="background:${TIPO_COLORI[mossa.tipo] || '#888'}">${TIPO_NOMI[mossa.tipo] || mossa.tipo}</span>` +
-        `<span class="mossa-pp">PP ${mossa.pp}/${mossa.ppMax}</span>`;
-      btn.disabled = mossa.pp <= 0 || m.divinazionePendente === mossa.nome;
-      btn.addEventListener('click', () => { _ultimoCursoreMosseDoppia[slot] = idx; _doppiaSceltaMossa(slot, mossa); });
-      menu.appendChild(btn);
-    });
-    if (tutteScariche) {
-      const btn = document.createElement('button');
-      btn.className = 'btn-mossa';
-      btn.innerHTML = `<span class="mossa-nome">Scontro</span><span class="mossa-pp">PP ∞</span>`;
-      btn.addEventListener('click', () => _doppiaSceltaMossa(slot, mossaFallback()));
-      menu.appendChild(btn);
-    }
-    const indietro = document.createElement('button');
-    indietro.className = 'btn-indietro';
-    indietro.textContent = '↩ Indietro';
-    indietro.addEventListener('click', () => mostraMenuPrincipaleDoppia(slot));
-    menu.appendChild(indietro);
-    menu.classList.remove('nascosto');
-    impostaCursore(_ultimoCursoreMosseDoppia[slot] || 0);
+    _menuMosse(doppiaMieiAttivi[slot], _ultimoCursoreMosseDoppia[slot] || 0,
+      (mossa, idx) => { _ultimoCursoreMosseDoppia[slot] = idx; _doppiaSceltaMossa(slot, mossa); },
+      () => mostraMenuPrincipaleDoppia(slot));
   }
 
   // Tutti i Pokémon in campo tranne "ist" (entrambi i lati, vivi): è il vero
@@ -4960,23 +4847,15 @@ const Battle = (function () {
     }
     _mostraSelettoreBersaglio(nemiciVivi, (scelto) => {
       _doppiaSceltaAzione(slot, { tipo: 'mossa', mossa, bersagli: [scelto] });
-    });
+    }, null, () => mostraMenuMosseDoppia(slot));
   }
 
-  function _mostraSelettoreBersaglio(opzioni, callback) {
+  function _mostraSelettoreBersaglio(opzioni, callback, messaggio, tornaIndietro) {
     nascondiMenu();
     const cont = $('selettore-bersaglio');
-    cont.innerHTML = '';
-    const titolo = document.createElement('div');
-    titolo.className = 'selettore-titolo';
-    titolo.textContent = 'Chi bersagli?';
-    cont.appendChild(titolo);
-    for (const ist of opzioni) {
-      const btn = document.createElement('button');
-      btn.innerHTML = `<span class="mossa-nome">${ist.nome}</span><span class="mossa-pp">${ist.hpAttuale}/${ist.hpMax} HP</span>`;
-      btn.addEventListener('click', () => callback(ist));
-      cont.appendChild(btn);
-    }
+    scriviMessaggio(messaggio || 'Chi vuoi colpire?');
+    cont.replaceChildren(...opzioni.map(ist => InterfacciaLotta.pokemon(ist, { grande: true }, () => { nascondiSelettoreBersaglio(); callback(ist); })),
+      InterfacciaLotta.indietro(() => { nascondiSelettoreBersaglio(); tornaIndietro(); }));
     cont.classList.remove('nascosto');
     resetCursore();
   }
@@ -4987,91 +4866,35 @@ const Battle = (function () {
   }
 
   function mostraMenuZainoDoppia(slot) {
-    nascondiMenu();
-    const menu = $('menu-zaino');
-    menu.innerHTML = '';
-    let almenoUno = false;
-    for (const [chiave, oggetto] of Object.entries(OGGETTI)) {
-      if (oggetto.categoria !== 'cura' && oggetto.categoria !== 'xitem') continue; // niente Ball: lotta tra allenatori
-      const quanti = statoGioco.zaino[chiave] || 0;
-      if (quanti <= 0) continue;
-      almenoUno = true;
-      const btn = document.createElement('button');
-      btn.innerHTML = `${oggetto.icona} ${oggetto.nome} <span class="mossa-pp">×${quanti}</span>`;
-      btn.addEventListener('click', () => {
-        // Richiesta esplicita di Luca (12 ott 2026, poi corretta): usare lo
-        // Zaino nel turno di UN Pokémon deve poter curare QUALUNQUE Pokémon
-        // della squadra — anche quelli in riserva, non solo i 2 in campo —
-        // esattamente come il menu Zaino 1v1 (mostraMenuSquadraOggetto,
-        // richiesta di Luca del 6 ott 2026: "ora anche sui Pokémon in
-        // riserva"). Gli X Item restano SOLO sui 2 in campo: modificano gli
-        // sbalzi di statistica (mod), che contano solo per la lotta in
-        // corso — su un Pokémon in riserva sarebbero sprecati/senza senso
-        // (nei giochi veri non è mai permesso).
-        if (oggetto.categoria === 'cura') {
-          _mostraSelettoreSquadraDoppia(slot, chiave);
-          return;
-        }
-        const viviInCampo = [0, 1].map(i => doppiaMieiAttivi[i]).filter(m => m && m.hpAttuale > 0);
-        if (viviInCampo.length > 1) {
-          _mostraSelettoreBersaglio(viviInCampo, (scelto) => {
-            _doppiaUsaXItem(slot, chiave, doppiaMieiIndici[doppiaMieiAttivi.indexOf(scelto)]);
-          });
-          return;
-        }
-        _doppiaUsaXItem(slot, chiave, doppiaMieiIndici[slot]);
-      });
-      menu.appendChild(btn);
-    }
-    if (!almenoUno) {
-      const vuoto = document.createElement('button');
-      vuoto.className = 'btn-mossa';
-      vuoto.disabled = true;
-      vuoto.innerHTML = '<span class="mossa-nome">Zaino vuoto (Pozioni/X Item)</span>';
-      menu.appendChild(vuoto);
-    }
-    const indietro = document.createElement('button');
-    indietro.className = 'btn-indietro';
-    indietro.textContent = '↩ Indietro';
-    indietro.addEventListener('click', () => mostraMenuPrincipaleDoppia(slot));
-    menu.appendChild(indietro);
-    menu.classList.remove('nascosto');
-    resetCursore();
+    // Niente Ball: è una lotta tra allenatori. Le cure valgono per tutta la
+    // squadra, riserve comprese (richiesta di Luca, 12 ott 2026); gli X Item
+    // solo per chi è in campo, perché i loro effetti durano quanto la lotta.
+    _menuZaino(['cura', 'xitem'], (chiave, oggetto) => {
+      if (oggetto.categoria === 'cura') { _mostraSelettoreSquadraDoppia(slot, chiave); return; }
+      const mieiInCampo = [0, 1].filter(i => !(modoAlleato && i === 1)).map(i => doppiaMieiAttivi[i]).filter(m => m && m.hpAttuale > 0);
+      if (mieiInCampo.length > 1) {
+        _mostraSelettoreBersaglio(mieiInCampo, scelto =>
+          _doppiaUsaXItem(slot, chiave, doppiaMieiIndici[doppiaMieiAttivi.indexOf(scelto)]),
+          `A chi dai ${oggetto.nome}?`, () => mostraMenuZainoDoppia(slot));
+        return;
+      }
+      _doppiaUsaXItem(slot, chiave, doppiaMieiIndici[slot]);
+    }, () => mostraMenuPrincipaleDoppia(slot));
   }
+
 
   // Lista dell'INTERA squadra (non solo i 2 in campo) per scegliere il
   // bersaglio di una Pozione/X Item usata in doppia — stesso principio di
   // mostraMenuSquadraDoppia (etichette "in campo"/"in campo, alleato"),
   // riusato qui invece del vecchio selettore limitato ai soli 2 attivi.
+  const _notaDoppia = idx => (idx === doppiaMieiIndici[0] || idx === doppiaMieiIndici[1]) ? 'IN CAMPO' : '';
+
   function _mostraSelettoreSquadraDoppia(slot, chiave) {
-    nascondiMenu();
-    const altro = slot === 0 ? 1 : 0;
-    const menu = $('menu-squadra');
-    menu.innerHTML = '';
     const oggetto = OGGETTI[chiave];
-    statoGioco.squadra.forEach((pkm, idx) => {
-      const inQuestoSlot = idx === doppiaMieiIndici[slot];
-      const inAltroSlot = idx === doppiaMieiIndici[altro];
-      const ko = pkm.hpAttuale <= 0;
-      const btn = document.createElement('button');
-      let extra = ko ? ' (KO)' : inQuestoSlot ? ' (in campo)' : inAltroSlot ? ' (in campo, alleato)' : '';
-      btn.innerHTML =
-        `<span class="mossa-nome">${pkm.nome}${extra}</span>` +
-        `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
-      btn.disabled = ko;
-      btn.addEventListener('click', () => {
-        if (oggetto.categoria === 'cura') _doppiaUsaPozione(slot, chiave, idx);
-        else _doppiaUsaXItem(slot, chiave, idx);
-      });
-      menu.appendChild(btn);
-    });
-    const indietro = document.createElement('button');
-    indietro.className = 'btn-indietro';
-    indietro.textContent = '↩ Indietro';
-    indietro.addEventListener('click', () => mostraMenuZainoDoppia(slot));
-    menu.appendChild(indietro);
-    menu.classList.remove('nascosto');
-    resetCursore();
+    _menuSquadra(`A chi dai ${oggetto.nome}?`,
+      (pkm, idx) => ({ nota: _notaDoppia(idx), spento: pkm.hpAttuale <= 0 }),
+      idx => (oggetto.categoria === 'cura' ? _doppiaUsaPozione : _doppiaUsaXItem)(slot, chiave, idx),
+      () => mostraMenuZainoDoppia(slot));
   }
 
   // "slot" = chi sta agendo (consuma il turno); "idxSquadra" = indice nella
@@ -5113,31 +4936,10 @@ const Battle = (function () {
 
   // obbligatorio = true quando questo slot è appena andato KO e va sostituito
   function mostraMenuSquadraDoppia(slot, obbligatorio) {
-    nascondiMenu();
-    const menu = $('menu-squadra');
-    menu.innerHTML = '';
-    const altro = slot === 0 ? 1 : 0;
-    statoGioco.squadra.forEach((pkm, idx) => {
-      const inQuestoSlot = idx === doppiaMieiIndici[slot];
-      const inAltroSlot = idx === doppiaMieiIndici[altro];
-      const btn = document.createElement('button');
-      let extra = pkm.hpAttuale <= 0 ? ' (KO)' : inQuestoSlot ? ' (in campo)' : inAltroSlot ? ' (in campo, alleato)' : '';
-      btn.innerHTML =
-        `<span class="mossa-nome">${pkm.nome}${extra}</span>` +
-        `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
-      btn.disabled = pkm.hpAttuale <= 0 || inQuestoSlot || inAltroSlot;
-      btn.addEventListener('click', () => _doppiaCambiaPokemon(slot, idx, obbligatorio));
-      menu.appendChild(btn);
-    });
-    if (!obbligatorio) {
-      const indietro = document.createElement('button');
-      indietro.className = 'btn-indietro';
-      indietro.textContent = '↩ Indietro';
-      indietro.addEventListener('click', () => mostraMenuPrincipaleDoppia(slot));
-      menu.appendChild(indietro);
-    }
-    menu.classList.remove('nascosto');
-    resetCursore();
+    _menuSquadra('Chi mandi in campo?',
+      (pkm, idx) => ({ nota: _notaDoppia(idx), spento: pkm.hpAttuale <= 0 || !!_notaDoppia(idx) }),
+      idx => _doppiaCambiaPokemon(slot, idx, obbligatorio),
+      obbligatorio ? null : () => mostraMenuPrincipaleDoppia(slot));
   }
 
   async function _doppiaCambiaPokemon(slot, idx, eraObbligatorio) {
@@ -5345,6 +5147,7 @@ const Battle = (function () {
     for (let s = 0; s < 2; s++) {
       const m = doppiaMieiAttivi[s];
       if (!m || m.hpAttuale > 0) continue;
+      await animaKO(m);
       await di(`${m.nome} è esausto!`);
       // Slot ALLEATO: sostituzione automatica dal SUO banco (stesso schema
       // dei nemici sotto), mai una scelta del giocatore — la squadra è
@@ -5378,6 +5181,7 @@ const Battle = (function () {
     for (let s = 0; s < 2; s++) {
       const n = doppiaNemiciAttivi[s];
       if (!n || n.hpAttuale > 0) continue;
+      await animaKO(n);
       await di(`${etichettaDi(n)} è esausto!`);
       await _doppiaExpKO(n);
       // Bench condiviso (un solo allenatore vero, 2 Pokémon suoi in campo):
@@ -5411,7 +5215,7 @@ const Battle = (function () {
   // NPC, lo slot 1 è suo): se ne hai due in campo, prima si sceglie quale
   // richiamare, poi chi mandare al suo posto (o "Indietro" per non cambiare).
   async function _doppiaOffriCambioPrimaDelProssimo(allenatore, prossimo) {
-    if (typeof mostraScelta !== 'function' || !prossimo) return;
+    if (!prossimo) return;
     const mieiSlot = [0, 1].filter(s => doppiaMieiAttivi[s] && doppiaMieiAttivi[s].hpAttuale > 0 &&
       !(modoAlleato && s === 1));
     if (mieiSlot.length === 0) return;
@@ -5419,41 +5223,21 @@ const Battle = (function () {
       idx !== doppiaMieiIndici[0] && idx !== doppiaMieiIndici[1]);
     if (!inPanchina) return;
 
-    await di(`${allenatore.nome} sta per mandare in campo ${prossimo.nome}!`);
-    if ((await mostraScelta('Vuoi cambiare Pokémon?', 'Sì', 'No')) !== 1) return;
+    if (!await chiediInLotta(`${allenatore.nome} sta per mandare in campo ${prossimo.nome}. Vuoi cambiare Pokémon?`,
+      'SÌ, CAMBIO', 'NO, RESTA COSÌ', { entra: prossimo, campo: doppiaMieiAttivi[mieiSlot[0]] })) return;
 
     let slot = mieiSlot[0];
     if (mieiSlot.length === 2) {
-      const r = await mostraScelta('Quale Pokémon vuoi richiamare?',
-        doppiaMieiAttivi[0].nome, doppiaMieiAttivi[1].nome, 0);
-      if (!r) return;   // B: nessun cambio
-      slot = r === 2 ? 1 : 0;
+      const scelto = await new Promise(resolve => _mostraSelettoreBersaglio(mieiSlot.map(s => doppiaMieiAttivi[s]),
+        resolve, 'Chi vuoi richiamare?', () => resolve(null)));
+      if (!scelto) return;   // B: nessun cambio
+      slot = doppiaMieiAttivi.indexOf(scelto);
     }
 
     // Menu Squadra con "Indietro": risolve l'indice scelto, oppure null
-    const idx = await new Promise(resolve => {
-      nascondiMenu();
-      const menu = $('menu-squadra');
-      menu.innerHTML = '';
-      statoGioco.squadra.forEach((pkm, i) => {
-        const inCampo = i === doppiaMieiIndici[0] || i === doppiaMieiIndici[1];
-        const btn = document.createElement('button');
-        const extra = pkm.hpAttuale <= 0 ? ' (KO)' : inCampo ? ' (in campo)' : '';
-        btn.innerHTML =
-          `<span class="mossa-nome">${pkm.nome}${extra}</span>` +
-          `<span class="mossa-pp">Lv.${pkm.livello} · ${pkm.hpAttuale}/${pkm.hpMax} HP</span>`;
-        btn.disabled = pkm.hpAttuale <= 0 || inCampo;
-        btn.addEventListener('click', () => resolve(i));
-        menu.appendChild(btn);
-      });
-      const indietro = document.createElement('button');
-      indietro.className = 'btn-indietro';
-      indietro.textContent = '↩ Indietro';
-      indietro.addEventListener('click', () => resolve(null));
-      menu.appendChild(indietro);
-      menu.classList.remove('nascosto');
-      resetCursore();
-    });
+    const idx = await new Promise(resolve => _menuSquadra('Chi mandi in campo?',
+      (pkm, i) => ({ nota: _notaDoppia(i), spento: pkm.hpAttuale <= 0 || !!_notaDoppia(i) }),
+      resolve, () => resolve(null)));
     nascondiMenu();
     if (idx === null) return;
     // Stesso cambio della sostituzione obbligatoria dopo un KO (non consuma
@@ -5556,6 +5340,7 @@ const Battle = (function () {
     if (inCorso) return;
     inCorso = true;
     if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
+    if (typeof Suoni !== 'undefined') { Suoni.prepara(); ((opzioni.stato && opzioni.stato.squadra) || []).slice(0, 2).forEach(p => p && Suoni.caricaVerso(p.id)); }
     modoDoppia = true;
     attacchiRitardati = [];   // nessuna "premonizione" residua da una lotta precedente
     statoGioco = opzioni.stato;

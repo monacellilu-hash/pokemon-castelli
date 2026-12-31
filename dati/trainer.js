@@ -311,7 +311,7 @@ const DATI_TRAINER = {
     sprite: 'trainer_TAMER',
     ritratto: 'TAMER',
     vista: 7,
-    classe: 'Zingaro',
+    classe: 'Giostraio',
     nome: 'Calogero',
     squadra: [
       { id: 261, livello: 6 },
@@ -347,7 +347,7 @@ const DATI_TRAINER = {
 
   'gregario 3 palestra frascati': {
     sprite: 'trainer_POKEMONBREEDER', ritratto: 'POKEMONBREEDER', vista: 15,
-    classe: 'Orticoltore', nome: 'Bruno',
+    classe: 'Orticoltrice', nome: 'Bruna',
     squadra: [{ id: 44, livello: 14 }, { id: 69, livello: 15 }],
     dialogo_prima: 'Servo la palestra di Donnie da tre stagioni. Il Capopalestra ha radici profonde!',
     dialogo_dopo: 'La mia vigna ha bisogno di cure.',
@@ -387,7 +387,7 @@ const DATI_TRAINER = {
 
   'gregario 1 palestra grottaferrata': {
     sprite: 'trainer_CHANNELER', ritratto: 'CHANNELER', vista: 8,
-    classe: 'Monaco', nome: "Fra' Matteo",
+    classe: 'Suora', nome: 'Suor Mattea',
     squadra: [{ id: 177, livello: 17 }, { id: 96, livello: 18 }],
     dialogo_prima: 'La pace della mente non è debolezza. È la forza che non si vede. Ora dimostramelo!',
     dialogo_dopo: 'La tua determinazione è forte. Medita su questo.',
@@ -483,7 +483,7 @@ const DATI_TRAINER = {
 
   'gregario 5 palestra marino': {
     sprite: 'trainer_SAILOR', ritratto: 'SAILOR', vista: 7,
-    classe: 'Velista', nome: 'Corinna',
+    classe: 'Velista', nome: 'Corrado',
     squadra: [{ id: 279, livello: 27 }, { id: 183, livello: 28 }],
     dialogo_prima: 'Vado a vela sul lago da vent\'anni. Il vento è con me, oggi!',
     dialogo_dopo: 'Vento contrario.',
@@ -512,7 +512,7 @@ const DATI_TRAINER = {
   },
   'gregario 3 palestra monteporzio': {
     sprite: 'trainer_PROFESSOR', ritratto: 'PROFESSOR', vista: 7,
-    classe: 'Meteorologa', nome: 'Ines',
+    classe: 'Meteorologo', nome: 'Ivano',
     squadra: [{ id: 311, livello: 32 }, { id: 312, livello: 34 }],
     dialogo_prima: 'Prevedo i temporali. Oggi prevedo anche la tua sconfitta!',
     dialogo_dopo: 'Previsione errata.',
@@ -536,7 +536,7 @@ const DATI_TRAINER = {
   },
   'gregario 6 palestra monteporzio': {
     sprite: 'trainer_SCIENTIST', ritratto: 'SCIENTIST', vista: 7,
-    classe: 'Ricercatrice', nome: 'Nadia',
+    classe: 'Ricercatore', nome: 'Nadir',
     squadra: [{ id: 309, livello: 35 }, { id: 82, livello: 36 }],
     dialogo_prima: 'Sono la ricercatrice senior di questo osservatorio. Superare me non è dato a tutti!',
     dialogo_dopo: 'Devo riscrivere i dati.',
@@ -575,7 +575,7 @@ const DATI_TRAINER = {
   },
   'all-p4-2': {
     sprite: 'trainer_BIKER', ritratto: 'BIKER', vista: 6,
-    classe: 'Ciclista', nome: 'Nella',
+    classe: 'Ciclista', nome: 'Nello',
     squadra: [{ id: 19, livello: 34 }, { id: 84, livello: 35 }],
     dialogo_prima: 'Faccio questa strada in bici tutti i giorni. Occhio, che i miei Pokémon sono più veloci di te!',
     dialogo_dopo: 'Mi hai staccato in salita, complimenti.',
@@ -653,7 +653,7 @@ const DATI_TRAINER = {
   // trainerRichiesto, vedi js/data.js) - richiesta di Luca, 2 ott 2026.
   'npc_casa_sul_lago_1': {
     sprite: 'trainer_FISHERMAN', ritratto: 'FISHERMAN', vista: 5,
-    classe: 'Pescatore', nome: 'Learco',
+    classe: 'Pescatore', nome: 'Gildo',
     squadra: [{ id: 55, livello: 38 }, { id: 195, livello: 39 }],
     dialogo_prima: 'Mia nonna non la disturbi finché non dimostri di saperci fare coi Pokémon!',
     dialogo_dopo: 'Vabbè, dai. Vai pure da nonna, te la sei guadagnata.',
@@ -701,7 +701,7 @@ const DATI_TRAINER = {
   },
   'all-lago-6': {
     sprite: 'trainer_SAILOR', ritratto: 'SAILOR', vista: 6,
-    classe: 'Velista', nome: 'Ottavia',
+    classe: 'Velista', nome: 'Ottavio',
     squadra: [{ id: 278, livello: 43 }, { id: 73, livello: 44 }],
     dialogo_prima: 'Il vento sul lago è perfetto oggi. Peccato per te!',
     dialogo_dopo: 'Vento a favore tuo, stavolta.',
@@ -778,7 +778,7 @@ const DATI_TRAINER = {
   },
   'gdf_grotta_vulcano_1f_7': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo', vista: 5,
-    classe: 'Veterano GdF', nome: 'Learco',
+    classe: 'Veterano GdF', nome: 'Orazio',
     squadra: [{ id: 38, livello: 77 }, { id: 59, livello: 78 }],
     dialogo_prima: 'Sti Pokémon de fòco ce piaceno più della lava vera.',
     dialogo_dopo: 'Mo\' me sa che devo raffreddamme un attimo.',
@@ -1263,7 +1263,7 @@ const DATI_TRAINER = {
 
   'gregario 1 palestra genzano': {
     sprite: 'trainer_PICNICKER', ritratto: 'PICNICKER', vista: 7,
-    classe: 'Fioraio', nome: 'Petalino',
+    classe: 'Fioraia', nome: 'Petalina',
     squadra: [{ id: 4, livello: 56 }, { id: 5, livello: 57 }],
     dialogo_prima: 'I fiori parlano a chi sa ascoltare. E i miei Pokémon di Fuoco li scaldano dalle radici!',
     dialogo_dopo: 'Un petalo caduto.',
@@ -1754,7 +1754,7 @@ const DATI_TRAINER = {
     premio: 540,
   },
   'all-bosco-2': {
-    classe: 'Scout', nome: 'Tito',
+    classe: 'Scout', nome: 'Tita',
     squadra: [{ id: 13, livello: 39 }, { id: 14, livello: 39 }, { id: 69, livello: 39 }],
     dialogo_prima: 'Conosco ogni sentiero di questo bosco. E ogni allenatore che ci passa lo sfido!',
     dialogo_dopo: 'Mi sono perso... nella tua strategia.',
@@ -1767,7 +1767,7 @@ const DATI_TRAINER = {
     dialogo_dopo: 'Reperti intatti, orgoglio in frantumi.',
     premio: 660,
   },
-  'all-bosco-4': {
+  'all-bosco-4': { ritratto: 'HIKER', sprite: 'trainer_HIKER',
     classe: 'Eremita', nome: 'Silvio',
     squadra: [{ id: 43, livello: 39 }, { id: 69, livello: 40 }, { id: 44, livello: 40 }],
     dialogo_prima: 'Vivo nel bosco da anni. I miei Pokémon Erba sono la mia famiglia. Mostrami rispetto… in battaglia!',
@@ -1775,13 +1775,13 @@ const DATI_TRAINER = {
     premio: 720,
   },
   'all-bosco-5': {
-    classe: 'Botanico', nome: 'Fabio',
+    classe: 'Botanica', nome: 'Fabia',
     squadra: [{ id: 10, livello: 39 }, { id: 46, livello: 39 }],
     dialogo_prima: 'Catalogo le piante di questi boschi. E i Pokémon che ci vivono!',
     dialogo_dopo: 'Nuova voce nel catalogo: ho perso.',
     premio: 580,
   },
-  'all-bosco-6': {
+  'all-bosco-6': { ritratto: 'POKEMONRANGER_F', sprite: 'trainer_POKEMONRANGER_F',
     classe: 'Ranger del parco', nome: 'Saveria',
     squadra: [{ id: 13, livello: 39 }, { id: 285, livello: 39 }],
     dialogo_prima: 'Proteggo questo bosco come parte del Parco Regionale. Ogni visitatore viene "testato"!',
@@ -1802,7 +1802,7 @@ const DATI_TRAINER = {
     dialogo_dopo: 'Capitolo difficile.',
     premio: 620,
   },
-  'all-bosco-9': {
+  'all-bosco-9': { ritratto: 'BUGCATCHER', sprite: 'trainer_BUGCATCHER',
     classe: 'Apicoltore', nome: 'Ciro',
     squadra: [{ id: 13, livello: 39 }, { id: 14, livello: 40 }, { id: 10, livello: 40 }],
     dialogo_prima: 'Le mie api raccolgono il polline in questi boschi. I miei Pokémon Coleottero sono altrettanto laboriosi!',
@@ -1810,7 +1810,7 @@ const DATI_TRAINER = {
     premio: 640,
   },
   'all-bosco-10': {
-    classe: 'Naturalista', nome: 'Palma',
+    classe: 'Naturalista', nome: 'Palmiro',
     squadra: [{ id: 285, livello: 40 }, { id: 46, livello: 40 }],
     dialogo_prima: 'Studio l\'ecosistema dei boschi tuscolani da cinque anni. I Pokémon funghi sono i miei preferiti!',
     dialogo_dopo: 'L\'equilibrio si è rotto.',
@@ -1831,27 +1831,27 @@ const DATI_TRAINER = {
     premio: 680,
   },
   'all-bosco-13': {
-    classe: 'Arrampicatore di rovine', nome: 'Ezio',
+    classe: 'Arrampicatrice di rovine', nome: 'Ezia',
     squadra: [{ id: 74, livello: 38 }, { id: 13, livello: 39 }],
     dialogo_prima: 'Salgo sulle mura del teatro romano ogni giorno. Sono il re di queste rovine!',
     dialogo_dopo: 'Sono caduto.',
     premio: 680,
   },
   'all-bosco-14': {
-    classe: 'Fotografa naturalistica', nome: 'Serafina',
+    classe: 'Fotografo naturalista', nome: 'Serafino',
     squadra: [{ id: 10, livello: 39 }, { id: 11, livello: 39 }],
     dialogo_prima: 'Fotografo i Pokémon selvatici di questo bosco. E quando non trovo soggetti, sfido gli allenatori!',
     dialogo_dopo: 'Foto mossa.',
     premio: 700,
   },
   'all-bosco-15': {
-    classe: 'Studente universitario', nome: 'Viterbese',
+    classe: 'Professore universitario', nome: 'Viterbese',
     squadra: [{ id: 43, livello: 39 }, { id: 187, livello: 39 }],
     dialogo_prima: 'Faccio tesi sulle rovine del Tuscolo. Ho scoperto che alcuni Pokémon vivono nelle rovine stesse!',
     dialogo_dopo: 'La tesi si complica.',
     premio: 700,
   },
-  'all-bosco-16': {
+  'all-bosco-16': { ritratto: 'POKEMONRANGER_M', sprite: 'trainer_POKEMONRANGER_M',
     classe: 'Guardia del parco', nome: 'Timoteo',
     squadra: [{ id: 74, livello: 38 }, { id: 46, livello: 39 }, { id: 13, livello: 39 }],
     dialogo_prima: 'Sorvegliate! Questo bosco è protetto. E i Pokémon che vivono qui pure!',
@@ -1877,7 +1877,7 @@ const DATI_TRAINER = {
   // battuti entrambi. Separato con id proprio, tenuta la battuta che Luca
   // aveva già scritto in Tiled (proprietà "dialogo", mai letta per i trainer).
   'all-bosco-19': {
-    classe: 'Coleotterista', nome: 'Learco',
+    classe: 'Coleotterista', nome: 'Tebaldo',
     squadra: [{ id: 13, livello: 39 }, { id: 48, livello: 40 }],
     dialogo_prima: '"Sono arrivato prima io, i Barbecue sono miei!"',
     dialogo_dopo: 'Il barbecue te lo sei guadagnato.',
@@ -1908,13 +1908,13 @@ const DATI_TRAINER = {
     premio: 700,
   },
   'all-bosco-23': {
-    classe: 'Escursionista', nome: 'Sandra',
+    classe: 'Escursionista', nome: 'Sandro',
     squadra: [{ id: 66, livello: 39 }, { id: 75, livello: 40 }],
     dialogo_prima: 'Ho le gambe allenate da mille scale. E i miei Pokémon pure!',
     dialogo_dopo: 'Che fiato che hai.',
     premio: 700,
   },
-  'all-bosco-24': {
+  'all-bosco-24': { ritratto: 'HIKER', sprite: 'trainer_HIKER',
     classe: 'Boscaiolo', nome: 'Tullio',
     squadra: [{ id: 104, livello: 40 }, { id: 111, livello: 41 }],
     dialogo_prima: 'Taglio legna da una vita. Ora taglio anche te!',
@@ -1936,27 +1936,27 @@ const DATI_TRAINER = {
     premio: 740,
   },
   'all-bosco-27': {
-    classe: 'Escursionista', nome: 'Fiorella',
+    classe: 'Escursionista', nome: 'Fiorello',
     squadra: [{ id: 41, livello: 40 }, { id: 42, livello: 41 }],
     dialogo_prima: 'Il sentiero è lungo, ma ogni gradone ha il suo allenatore.',
     dialogo_dopo: 'Un gradone in meno per te.',
     premio: 740,
   },
   'all-bosco-28': {
-    classe: 'Alpinista', nome: 'Bruno',
+    classe: 'Alpinista', nome: 'Bruna',
     squadra: [{ id: 75, livello: 41 }, { id: 95, livello: 42 }],
     dialogo_prima: 'Roccia e fatica: la mia vita. Preparati!',
     dialogo_dopo: 'Mi hai scalato in un attimo.',
     premio: 760,
   },
-  'all-bosco-29': {
+  'all-bosco-29': { ritratto: 'PICNICKER', sprite: 'trainer_PICNICKER',
     classe: 'Alpinista', nome: 'Greta',
     squadra: [{ id: 74, livello: 41 }, { id: 185, livello: 42 }],
     dialogo_prima: 'Da qui si vede tutta Roma. Ma tu guarda me!',
     dialogo_dopo: 'Quanta grinta.',
     premio: 760,
   },
-  'all-bosco-30': {
+  'all-bosco-30': { ritratto: 'HIKER', sprite: 'trainer_HIKER',
     classe: 'Eremita', nome: 'Fra\' Gelso',
     squadra: [{ id: 96, livello: 42 }, { id: 97, livello: 42 }],
     dialogo_prima: 'Medito qui da anni. Il silenzio si rompe solo con una lotta.',
@@ -2007,7 +2007,7 @@ const DATI_TRAINER = {
   },
   'famiglia_laghi_3': {
     sprite: 'trainer_FISHERMAN', ritratto: 'FISHERMAN', vista: 5,
-    classe: 'Nonno di famiglia', nome: 'Learco',
+    classe: 'Nonno di famiglia', nome: 'Marcello',
     squadra: [
       { id: 340, livello: 41 },  // Whiscash
       { id: 272, livello: 42 },  // Ludicolo
@@ -2036,17 +2036,19 @@ const DATI_TRAINER = {
     sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 4,
     classe: 'Veterano', nome: 'Egidio',
     squadra: [
-      { id: 214, livello: 59 }, { id: 123, livello: 59 }, { id: 212, livello: 60 },
+      { id: 212, livello: 79 }, { id: 127, livello: 79 }, { id: 205, livello: 80 },
+      { id: 291, livello: 80 }, { id: 214, livello: 81 },
     ],
-    dialogo_prima: 'Pochi arrivano fin qui. Hai battuto la Lega? Allora meriti una vera sfida.',
-    dialogo_dopo: 'Forte. Davvero forte.',
+    dialogo_prima: 'Hai battuto la Lega? Qui dentro non fa colpo su nessuno. In guardia!',
+    dialogo_dopo: 'Forte. Ma Simone, là in fondo, è un\'altra storia.',
     premio: 3000,
   },
   'all-bosch-2': {
-    sprite: 'trainer_LASS', ritratto: 'LASS', vista: 5,
-    classe: 'Ranger Anziana', nome: 'Ortensia',
+    sprite: 'trainer_POKEMONRANGER_F', ritratto: 'POKEMONRANGER_F', vista: 5,
+    classe: 'Ranger', nome: 'Ortensia',
     squadra: [
-      { id: 169, livello: 60 }, { id: 226, livello: 60 }, { id: 277, livello: 60 },
+      { id: 45, livello: 80 }, { id: 26, livello: 80 }, { id: 254, livello: 81 },
+      { id: 286, livello: 81 }, { id: 197, livello: 82 },
     ],
     dialogo_prima: 'Il bosco protegge i suoi segreti. Io proteggo il bosco.',
     dialogo_dopo: 'Le radici ti hanno accettato.',
@@ -2056,7 +2058,8 @@ const DATI_TRAINER = {
     sprite: 'trainer_BIRDKEEPER', ritratto: 'BIRDKEEPER', vista: 4,
     classe: 'Falconiere', nome: 'Tullio',
     squadra: [
-      { id: 22, livello: 60 }, { id: 227, livello: 60 }, { id: 198, livello: 60 }, { id: 178, livello: 60 },
+      { id: 22, livello: 80 }, { id: 227, livello: 81 }, { id: 178, livello: 81 },
+      { id: 277, livello: 81 }, { id: 142, livello: 82 },
     ],
     dialogo_prima: 'I miei rapaci sorvolano il Tuscolo da generazioni. Niente li sorprende.',
     dialogo_dopo: 'Hai occhi più acuti dei miei falchi.',
@@ -2066,7 +2069,8 @@ const DATI_TRAINER = {
     sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 5,
     classe: 'Entomologo', nome: 'Casimiro',
     squadra: [
-      { id: 127, livello: 60 }, { id: 214, livello: 60 }, { id: 212, livello: 61 }, { id: 248, livello: 61 },
+      { id: 212, livello: 81 }, { id: 214, livello: 81 }, { id: 348, livello: 82 },
+      { id: 31, livello: 82 }, { id: 34, livello: 82 }, { id: 306, livello: 83 },
     ],
     dialogo_prima: 'In questi boschi vivono insetti che non troverai da nessun\'altra parte. E sono temibili!',
     dialogo_dopo: 'La tua squadra ha un\'armonia rara.',
@@ -2077,18 +2081,21 @@ const DATI_TRAINER = {
      Ha un nome vero, Simone (richiesta di Luca, sess. 19 set 2026): l'NPC
      che appare DOPO averlo battuto (dati/npc.js, 'il_solitario_post') lo usa
      già da allora, ma QUESTA entry (la lotta vera) era rimasta indietro —
-     corretto il 5 ottobre 2026, stessa richiesta ripetuta da Luca. ── */
+     corretto il 5 ottobre 2026, stessa richiesta ripetuta da Luca.
+     È L'ALLENATORE PIÙ FORTE DEL GIOCO (31 dic 2026, scelta di Luca): nessun
+     altro in questo file deve superare il livello del suo Celebi. ── */
   'il_solitario': {
-    sprite: 'CAMPIONE_SOLITARIO', ritratto: 'CHAMPION', vista: 1,
+    sprite: 'Simone', ritratto: 'Simone', vista: 1,
     classe: 'Campione', nome: 'Simone',
     squadra: [
-      { id: 149, livello: 71 },  // Dragonite
-      { id: 376, livello: 71 },  // Metagross
-      { id: 350, livello: 72 },  // Milotic
-      { id: 359, livello: 72 },  // Absol
-      { id: 373, livello: 73 },  // Salamence
-      { id: 251, livello: 76 },  // Celebi (l'asso)
+      { id: 376, livello: 88, mosse: ['meteor-mash', 'earthquake', 'psychic', 'rock-slide'] },        // Metagross
+      { id: 149, livello: 88, mosse: ['dragon-claw', 'extreme-speed', 'earthquake', 'thunder-punch'] }, // Dragonite
+      { id: 350, livello: 89, mosse: ['surf', 'ice-beam', 'toxic', 'recover'], prediligeCura: true },  // Milotic
+      { id: 248, livello: 90, mosse: ['rock-slide', 'crunch', 'earthquake', 'fire-blast'] },           // Tyranitar
+      { id: 373, livello: 90, mosse: ['dragon-claw', 'flamethrower', 'earthquake', 'aerial-ace'] },    // Salamence
+      { id: 251, livello: 92, mosse: ['psychic', 'giga-drain', 'ancient-power', 'recover'], prediligeCura: true },  // Celebi (l'asso)
     ],
+    oggettiCura: [{ chiave: 'curatotale', quantita: 4 }],
     dialogo_prima: 'Hai attraversato tutto il Tuscolo per arrivare fin qui. Bene. Allora sei pronto.',
     dialogo_dopo: 'Anni di allenamento in silenzio. E tu li hai superati tutti. Questo bosco ha qualcosa di speciale. Ora puoi sentirlo anche tu.',
     premio: 0,
@@ -2280,7 +2287,7 @@ const DATI_TRAINER = {
      motore) e riportati qui in formato vero. */
   'all-fg-1': {
     sprite: 'trainer_YOUNGSTER', ritratto: 'YOUNGSTER', vista: 4,
-    classe: 'Escursionista', nome: 'Graziella',
+    classe: 'Escursionista', nome: 'Graziano',
     squadra: [{ id: 16, livello: 7 }, { id: 19, livello: 9 }],
     dialogo_prima: 'Scendo da Frascati a Grottaferrata a piedi ogni giorno. Tu fai lo stesso? Allora sfida!',
     dialogo_dopo: 'Sentiero libero.',
@@ -2304,7 +2311,7 @@ const DATI_TRAINER = {
   },
   'all-fg-4': {
     sprite: 'trainer_BIKER', ritratto: 'BIKER', vista: 5,
-    classe: 'Ciclista', nome: 'Pia',
+    classe: 'Ciclista', nome: 'Pio',
     squadra: [{ id: 163, livello: 11 }, { id: 16, livello: 11 }],
     dialogo_prima: 'Scendo in bici! Non frenare, sfida!',
     dialogo_dopo: 'Frenata d\'emergenza.',
@@ -2405,7 +2412,7 @@ const DATI_TRAINER = {
   },
   'all-gm-8': {
     sprite: 'trainer_BIRDKEEPER', ritratto: 'BIRDKEEPER', vista: 5,
-    classe: 'Ornitologo', nome: 'Remo',
+    classe: 'Ornitologo', nome: 'Romeo',
     squadra: [ { id: 41, livello: 15 }, { id: 42, livello: 16 } ],
     dialogo_prima: 'L\'ultimo prima di Marino! Se passi me, sei pronto per la Fontana!',
     dialogo_dopo: 'Battuto. Vai, a Marino t\'aspetta il capopalestra Matilde.',
@@ -2436,7 +2443,7 @@ const DATI_TRAINER = {
      in posizioni di massima — l'utente li ridistribuirà su Tiled). ── */
   'via_laghi_trainer_1': {
     sprite: 'trainer_SAILOR', ritratto: 'SAILOR', vista: 6,
-    classe: 'Marinaio', nome: 'Nazzareno',
+    classe: 'Marinaio', nome: 'Raul',
     squadra: [ { id: 54, livello: 28 }, { id: 118, livello: 30 }, { id: 61, livello: 32 } ],
     dialogo_prima: 'Ao! Sti laghi li conosco a menadito. Famo \'sta lotta, và!',
     dialogo_dopo: 'Vabbè, mo\' me ritiro a riva a leccamme le ferite.',
@@ -2444,7 +2451,7 @@ const DATI_TRAINER = {
   },
   'via_laghi_trainer_2': {
     sprite: 'trainer_FISHERMAN', ritratto: 'FISHERMAN', vista: 5,
-    classe: 'Pescatore', nome: 'Osvaldo',
+    classe: 'Pescatore', nome: 'Nevio',
     squadra: [ { id: 129, livello: 36 }, { id: 98, livello: 38 }, { id: 341, livello: 41 } ],
     dialogo_prima: 'Stavo a pescà tranquillo e mo\' me trovo pure a combatte...',
     dialogo_dopo: 'Nfatti, oggi nun era giornata bona manco pe\' le lotte.',
@@ -2572,7 +2579,7 @@ const DATI_TRAINER = {
   },
   'via_laghi_trainer_18': {
     sprite: 'trainer_ENGINEER', ritratto: 'ENGINEER', vista: 5,
-    classe: 'Tecnico', nome: 'Bruna',
+    classe: 'Tecnico', nome: 'Bruno',
     squadra: [ { id: 81, livello: 36 }, { id: 100, livello: 38 }, { id: 309, livello: 41 } ],
     dialogo_prima: 'Manutenzione all\'Osservatorio finita. Ho tempo pe\' \'na sfida.',
     dialogo_dopo: 'Vabbè, sti calcoli nun tornavano proprio.',
@@ -2588,7 +2595,7 @@ const DATI_TRAINER = {
   },
   'via_laghi_trainer_20': {
     sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 4,
-    classe: 'Insettista', nome: 'Palmira',
+    classe: 'Insettista', nome: 'Palmiro',
     squadra: [ { id: 10, livello: 36 }, { id: 13, livello: 38 }, { id: 265, livello: 41 } ],
     dialogo_prima: 'Qua ce so\' certi insetti che manco te immagini! Famo \'na lotta?',
     dialogo_dopo: 'Embè, so\' tornata a cercà bruchi, va.',
@@ -2596,7 +2603,7 @@ const DATI_TRAINER = {
   },
   'via_laghi_trainer_21': {
     sprite: 'trainer_TAMER', ritratto: 'TAMER', vista: 5,
-    classe: 'Domatore', nome: 'Gelsomina',
+    classe: 'Domatore', nome: 'Gelsomino',
     squadra: [ { id: 58, livello: 37 }, { id: 56, livello: 39 }, { id: 261, livello: 42 } ],
     dialogo_prima: 'Li mii Pokémon so\' addestrati bene. Vediamo li tui!',
     dialogo_dopo: 'Nfatti, l\'addestramento tuo era mejo.',
@@ -2771,7 +2778,7 @@ const DATI_TRAINER = {
   },
   'tunnel-2f-4': {
     sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 4,
-    classe: 'Campeggiatore', nome: 'Learco',
+    classe: 'Campeggiatore', nome: 'Ivo',
     squadra: [ { id: 228, livello: 31 }, { id: 105, livello: 32 } ],
     dialogo_prima: 'Campeggio qua dentro co\' la torcia frontale. Lottamo?',
     dialogo_dopo: 'Manco la torcia m\'ha illuminato la strategia giusta.',
@@ -2895,7 +2902,7 @@ const DATI_TRAINER = {
      qui sia in percorso_7.tmj/.tmx, con dati e livelli propri. */
   'all-p7-1': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
-    classe: 'Escursionista', nome: 'Learco',
+    classe: 'Escursionista', nome: 'Renato',
     squadra: [ { id: 75, livello: 42 }, { id: 67, livello: 43 } ],
     dialogo_prima: 'Scenno giù da Rocca de Papa, ma prima me tolgo la voja: lottamo!',
     dialogo_dopo: 'Bella botta. Continua verso Albano, tiè.',
@@ -2903,7 +2910,7 @@ const DATI_TRAINER = {
   },
   'all-p7-2': {
     sprite: 'trainer_PSYCHIC_M', ritratto: 'PSYCHIC_M', vista: 5,
-    classe: 'Medium', nome: 'Osvaldo',
+    classe: 'Medium', nome: 'Silvio',
     squadra: [ { id: 64, livello: 42 }, { id: 61, livello: 44 } ],
     dialogo_prima: 'Sento le vibrazioni... tu vinci sta lotta! Ah no aspè, famo prima a giocà.',
     dialogo_dopo: 'Le vibrazioni je avevano azzeccato al contrario.',
@@ -2919,7 +2926,7 @@ const DATI_TRAINER = {
   },
   'all-p7-4': {
     sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 4,
-    classe: 'Coleotterista', nome: 'Nazzareno',
+    classe: 'Coleotterista', nome: 'Tosco',
     squadra: [ { id: 42, livello: 44 }, { id: 47, livello: 45 } ],
     dialogo_prima: 'A metà strada tra Rocca e Albano ce sto sempre io! Fermate!',
     dialogo_dopo: 'Mecojoni, m\'hai stracciato.',
@@ -2958,9 +2965,18 @@ const DATI_TRAINER = {
     premio: 1000,
   },
   // Zona laterale — segnaposto, l'utente decide se/come gatearla
+  // Albano città: era piazzato sulla mappa ma senza scheda, quindi non lottava mai.
+  'trainer albano 1': {
+    sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 4,
+    classe: 'Cintura Nera', nome: 'Massenzio',
+    squadra: [{ id: 67, livello: 46 }, { id: 75, livello: 46 }, { id: 57, livello: 47 }],
+    dialogo_prima: 'Mi scaldo qui fuori prima della palestra di Giorgia. Tu sei il riscaldamento!',
+    dialogo_dopo: 'Ecco, adesso sono scaldato. Forse troppo.',
+    premio: 940,
+  },
   'all-p7-extra-1': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 4,
-    classe: 'Speleologo', nome: 'Learco',
+    classe: 'Speleologo', nome: 'Guerrino',
     squadra: [ { id: 75, livello: 48 }, { id: 105, livello: 47 } ],
     dialogo_prima: 'Pochi passano de qua! Vediamo si sei tosto pe\' davvero.',
     dialogo_dopo: 'Rispetto, sei forte come \'na roccia vera.',
@@ -2978,7 +2994,7 @@ const DATI_TRAINER = {
   /* ── PERCORSO 8 — Albano Laziale → Ariccia, Lv 46-49 (world Castelli_lasthree) ── */
   'all-p8-1': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
-    classe: 'Escursionista', nome: 'Learco',
+    classe: 'Escursionista', nome: 'Duilio',
     squadra: [ { id: 76, livello: 50 }, { id: 112, livello: 51 } ],
     dialogo_prima: 'Da queste parti le salite so\' toste. Speriamo tu regga quanto le mie rocce!',
     dialogo_dopo: 'Ahó, m\'hai fatto rotolà giù pure io.',
@@ -2993,7 +3009,7 @@ const DATI_TRAINER = {
     premio: 960,
   },
   'all-p8-3': {
-    sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 5,
+    sprite: 'trainer_PICNICKER', ritratto: 'PICNICKER', vista: 5,
     classe: 'Campeggiatrice', nome: 'Mirella',
     squadra: [ { id: 217, livello: 51 }, { id: 59, livello: 52 } ],
     dialogo_prima: 'Accampata qui da giorni. I miei Pokémon so\' abituati alla vita selvaggia!',
@@ -3036,7 +3052,7 @@ const DATI_TRAINER = {
   },
   'all-p9-3': {
     sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 4,
-    classe: 'Cintura Nera', nome: 'Learco',
+    classe: 'Cintura Nera', nome: 'Omero',
     squadra: [ { id: 68, livello: 53 }, { id: 107, livello: 53 } ],
     dialogo_prima: 'Pugno secco e via! Provaci!',
     dialogo_dopo: 'Bella botta, complimenti.',
@@ -3044,7 +3060,7 @@ const DATI_TRAINER = {
   },
   'all-p9-4': {
     sprite: 'trainer_SCIENTIST', ritratto: 'SCIENTIST', vista: 6,
-    classe: 'Scienziata', nome: 'Delia',
+    classe: 'Scienziato', nome: 'Delio',
     squadra: [ { id: 375, livello: 53 }, { id: 344, livello: 54 } ],
     dialogo_prima: 'I miei esperimenti psichici te sorprenderanno!',
     dialogo_dopo: 'Dati... inconcludenti. Hai vinto tu.',
@@ -3084,7 +3100,7 @@ const DATI_TRAINER = {
   },
   'all-p9-9': {
     sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 6,
-    classe: 'Duro', nome: 'Osvaldo',
+    classe: 'Duro', nome: 'Lauro',
     squadra: [ { id: 354, livello: 56 }, { id: 302, livello: 56 } ],
     dialogo_prima: 'L\'ultimo prima di Ariccia! Se passi me, sei pronto pe\' Isa!',
     dialogo_dopo: 'Battuto. Isa t\'aspetta, e coi Buio nun scherza.',
@@ -3098,7 +3114,7 @@ const DATI_TRAINER = {
      (id 'all-ariccia-1..5'), l'utente li sposta in Tiled. */
   'all-ariccia-1': {
     sprite: 'trainer_BIKER', ritratto: 'BIKER', vista: 6,
-    classe: 'Motociclista', nome: 'Nazzareno',
+    classe: 'Motociclista', nome: 'Vasco',
     squadra: [ { id: 42, livello: 53 }, { id: 215, livello: 54 } ],
     dialogo_prima: 'Prima de entrà in paese, te fermi da me! Così se fa ad Ariccia!',
     dialogo_dopo: 'Vabbè, oggi hai vinto tu. Va\', la porchetta t\'aspetta.',
@@ -3165,7 +3181,7 @@ const DATI_TRAINER = {
   // cap 56) e l'8ª palestra (Genzano, cap 59).
   'all-p10-3': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
-    classe: 'Escursionista', nome: 'Learco',
+    classe: 'Escursionista', nome: 'Secondo',
     squadra: [ { id: 95, livello: 57 }, { id: 76, livello: 57 } ],
     dialogo_prima: 'Sti sentieri li conosco a menadito. Famo due passi insieme, eh?',
     dialogo_dopo: 'Bella camminata, bella lotta.',
@@ -3181,7 +3197,7 @@ const DATI_TRAINER = {
   },
   'all-p10-5': {
     sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 6,
-    classe: 'Campeggiatore', nome: 'Nazzareno',
+    classe: 'Campeggiatore', nome: 'Zeno',
     squadra: [ { id: 322, livello: 57 }, { id: 323, livello: 58 } ],
     dialogo_prima: 'Ho piantato la tenda proprio qui. Un po\' de movimento prima de dormì nun fa male.',
     dialogo_dopo: 'E mo\' torno a dormì, grazie.',
@@ -3205,7 +3221,7 @@ const DATI_TRAINER = {
   },
   'all-p10-8': {
     sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 6,
-    classe: 'Cinturanera', nome: 'Osvaldo',
+    classe: 'Cinturanera', nome: 'Oreste',
     squadra: [ { id: 296, livello: 58 }, { id: 237, livello: 58 } ],
     dialogo_prima: 'Lo spirito de combattimento nun se riposa mai, manco su sta strada.',
     dialogo_dopo: 'Hai un bello spirito pure tu.',
@@ -3266,7 +3282,7 @@ const DATI_TRAINER = {
   },
   'all-p11-2': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
-    classe: 'Scalatore', nome: 'Nazzareno',
+    classe: 'Scalatore', nome: 'Igor',
     squadra: [ { id: 95, livello: 19 }, { id: 75, livello: 20 } ],
     dialogo_prima: 'Sti Pokémon de roccia so\' cresciuti tra sti sassi, mica pe\' gioco!',
     dialogo_dopo: 'Duri come er Monte Cavo, ma stavolta hai vinto tu.',
@@ -3321,7 +3337,7 @@ const DATI_TRAINER = {
      vedi js/map.js) — stesso trattamento del Team GdF. Livelli provvisori,
      posizione da sistemare. ── */
   'cotral_grunt_collegamento_1': {
-    sprite: 'COTRAL_GRUNT_SPRITE', ritratto: 'COTRAL_GRUNT_SPRITE', vista: 5,
+    sprite: 'Grunt_Cotral_uomo', ritratto: 'Grunt_Cotral_uomo', vista: 5,
     classe: 'Recluta CoTrAL', nome: 'Addetto',
     squadra: [ { id: 100, livello: 36 }, { id: 109, livello: 37 } ],
     dialogo_prima: 'Zona di servizio CoTrAL. Non è posto per turisti.',
@@ -3329,7 +3345,7 @@ const DATI_TRAINER = {
     premio: 1360,
   },
   'cotral_grunt_collegamento_2': {
-    sprite: 'COTRAL_GRUNT_SPRITE', ritratto: 'COTRAL_GRUNT_SPRITE', vista: 5,
+    sprite: 'Grunt_Cotral_donna', ritratto: 'Grunt_Cotral_donna', vista: 5,
     classe: 'Recluta CoTrAL', nome: 'Addetta',
     squadra: [ { id: 81, livello: 37 }, { id: 88, livello: 38 } ],
     dialogo_prima: 'Il capo non vuole occhi indiscreti da queste parti.',
@@ -3438,7 +3454,7 @@ const DATI_TRAINER = {
      Non sono trainer piazzati su Tiled: la squadra/livello/dialoghi si
      leggono da qui, ma appaiono solo durante la sequenza. ── */
   'porchettaro_sfida_1': {
-    sprite: 'NPC 26', nome: 'Learco',
+    sprite: 'NPC 26', nome: 'Terzo',
     squadra: [ { id: 128, livello: 50 }, { id: 59, livello: 50 } ],
     dialogo_prima: 'Sono il numero 1! Vediamo se hai fame di lotta quanto noi de porchetta!',
     dialogo_dopo: 'Bella lotta! Ma nun è mica finita qui...',
@@ -3495,7 +3511,7 @@ const DATI_TRAINER = {
     premio: 820,
   },
   'rocco_parente_sfida_3': {
-    sprite: 'NPC 20', nome: 'Zio Learco',
+    sprite: 'trainer_HIKER', nome: 'Zio Learco',
     squadra: [ { id: 95, livello: 36 }, { id: 185, livello: 36 } ],
     dialogo_prima: 'So\' lo zio de Baso: co\' le rocce ce so\' cresciuto, mica come lui che l\'ha imparato dòppo.',
     dialogo_dopo: 'Eh, l\'esperienza nun basta sempre. Bravo davero.',
@@ -3546,7 +3562,7 @@ const DATI_TRAINER = {
     premio: 1500,
   },
   'all-p12-4': {
-    sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 6,
+    sprite: 'trainer_PICNICKER', ritratto: 'PICNICKER', vista: 6,
     classe: 'Veterana', nome: 'Isolina',
     squadra: [ { id: 362, livello: 59 }, { id: 124, livello: 60 } ],
     dialogo_prima: 'Campeggio qui da settimane, ad allenà i mia Pokémon. Guarda un po\' cosa so\' diventati.',
@@ -3752,7 +3768,7 @@ const DATI_TRAINER = {
 
   'via_vittoria_1': {
     sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 5,
-    classe: 'Cinturanera', nome: 'Learco',
+    classe: 'Cinturanera', nome: 'Ennio',
     squadra: [ { id: 67, livello: 63 }, { id: 296, livello: 64 } ],
     dialogo_prima: 'Prima della Lega, un ultimo allenamento. Tu vai bene.',
     dialogo_dopo: 'Il corpo regge, ma la tecnica va affinata. Complimenti.',
@@ -3832,7 +3848,7 @@ const DATI_TRAINER = {
   },
   'via_vittoria_11': {
     sprite: 'trainer_RUINMANIAC', ritratto: 'RUINMANIAC', vista: 5,
-    classe: 'Archeologo', nome: 'Osvaldo',
+    classe: 'Archeologo', nome: 'Delfo',
     squadra: [ { id: 337, livello: 60 }, { id: 338, livello: 60 } ],
     dialogo_prima: 'Queste rovine nascondono segreti antichi. E pure una bella lotta.',
     dialogo_dopo: 'I segreti restano tuoi stavolta.',
@@ -4118,7 +4134,7 @@ const DATI_TRAINER = {
      altri contenuti post-Lega (vedi gdf_grotta_vulcano_1f_* sopra, Lv.71). ── */
   'deoxys_grotta_escursionista1': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
-    classe: 'Escursionista', nome: 'Learco',
+    classe: 'Escursionista', nome: 'Fulvio',
     squadra: [{ id: 112, livello: 76 }, { id: 208, livello: 76 }],
     dialogo_prima: 'Ho sentito dire che in fondo a questa grotta c\'è un minerale mai visto prima. Lo trovo io prima di te!',
     dialogo_dopo: 'Vabbè... tienitelo pure, il minerale. Io levo le tende.',
@@ -4765,7 +4781,7 @@ const DATI_TRAINER = {
   },
   'all-dept-3': {
     sprite: 'trainer_YOUNGSTER', ritratto: 'YOUNGSTER', vista: 5,
-    classe: 'Ragazzino', nome: 'Osvaldo',
+    classe: 'Ragazzino', nome: 'Ermanno',
     squadra: [ { id: 56, livello: 70 }, { id: 66, livello: 70 }, { id: 29, livello: 70 } ],
     dialogo_prima: 'Tre contro una, ma tranquillo, giochiamo pulito!',
     dialogo_dopo: 'Che batosta. Il negozio consola, almeno.',
@@ -4773,7 +4789,7 @@ const DATI_TRAINER = {
   },
   'all-dept-roof-1': {
     sprite: 'trainer_COOLTRAINER_M', ritratto: 'COOLTRAINER_M', vista: 6,
-    classe: 'Fuoriclasse', nome: 'Learco',
+    classe: 'Fuoriclasse', nome: 'Elio',
     squadra: [ { id: 130, livello: 71 }, { id: 65, livello: 71 } ],
     dialogo_prima: 'Vengo sempre qui sul tetto per allenarmi con vista panoramica.',
     dialogo_dopo: 'Bella lotta, complimenti davvero.',
@@ -4913,7 +4929,7 @@ const DATI_TRAINER = {
      richiesta esplicita di Luca. Sprite poliziotto/security dell'originale
      FireRed, qui diventano guardie della zona. ── */
   'trainer_montepo3_1': {
-    sprite: 'NPC 09', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 248, livello: 59 }, { id: 376, livello: 60 } ],
     dialogo_prima: 'Qui si passa solo se sei abbastanza forte.',
@@ -4921,7 +4937,7 @@ const DATI_TRAINER = {
     premio: 1300,
   },
   'trainer_montepo3_2': {
-    sprite: 'NPC 10', ritratto: 'trainer_COOLTRAINER_F', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_F', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 373, livello: 59 }, { id: 350, livello: 60 } ],
     dialogo_prima: 'Via Vittoria è proprio più avanti. Pronto a tutto?',
@@ -4929,7 +4945,7 @@ const DATI_TRAINER = {
     premio: 1300,
   },
   'trainer_montepo3_3': {
-    sprite: 'NPC 09', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 306, livello: 60 }, { id: 365, livello: 60 } ],
     dialogo_prima: 'Non lasciamo passare chiunque da queste parti.',
@@ -4937,7 +4953,7 @@ const DATI_TRAINER = {
     premio: 1350,
   },
   'trainer_montepo3_4': {
-    sprite: 'NPC 10', ritratto: 'trainer_COOLTRAINER_F', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_F', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 149, livello: 60 }, { id: 230, livello: 60 } ],
     dialogo_prima: 'Pensavo fossi un turista. Mi sa che mi sbagliavo.',
@@ -4945,7 +4961,7 @@ const DATI_TRAINER = {
     premio: 1350,
   },
   'trainer_montepo3_5': {
-    sprite: 'NPC 09', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 303, livello: 60 }, { id: 319, livello: 60 } ],
     dialogo_prima: 'Siamo quasi a Via Vittoria. L\'aria qui è diversa, lo senti?',
@@ -4953,7 +4969,7 @@ const DATI_TRAINER = {
     premio: 1400,
   },
   'trainer_montepo3_6': {
-    sprite: 'NPC 10', ritratto: 'trainer_COOLTRAINER_F', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_F', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 330, livello: 60 }, { id: 232, livello: 60 } ],
     dialogo_prima: 'Ultimo tratto prima della salita vera. Dimostrami che puoi farcela.',
@@ -4961,7 +4977,7 @@ const DATI_TRAINER = {
     premio: 1400,
   },
   'trainer_montepo3_7': {
-    sprite: 'NPC 09', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
+    sprite: 'NPC 01', ritratto: 'trainer_COOLTRAINER_M', vista: 5,
     classe: 'Guardia', nome: 'Vigilante',
     squadra: [ { id: 376, livello: 60 }, { id: 373, livello: 60 } ],
     dialogo_prima: 'L\'ultima guardia prima di Via Vittoria. Fatti onore.',
@@ -4982,7 +4998,7 @@ const DATI_TRAINER = {
     premio: 820,
   },
   'saffroncity_dojo_2': {
-    sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 5,
+    sprite: 'trainer_CRUSHGIRL', ritratto: 'CRUSHGIRL', vista: 5,
     classe: 'Allieva del Dojo', nome: 'Mai',
     squadra: [ { id: 106, livello: 46 }, { id: 296, livello: 44 } ],   // Hitmonlee, Makuhita
     dialogo_prima: 'Il corpo e la mente devono essere una cosa sola. Vediamo il tuo equilibrio.',
@@ -4998,7 +5014,7 @@ const DATI_TRAINER = {
     premio: 860,
   },
   'saffroncity_dojo_4': {
-    sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 5,
+    sprite: 'trainer_CRUSHGIRL', ritratto: 'CRUSHGIRL', vista: 5,
     classe: 'Allieva del Dojo', nome: 'Sora',
     squadra: [ { id: 297, livello: 48 }, { id: 214, livello: 47 } ],   // Hariyama, Heracross
     dialogo_prima: 'Sono l\'ultima prima del Maestro. Non pensare che sia una passeggiata.',
@@ -5480,7 +5496,7 @@ const DATI_TRAINER = {
      Luca le aggiusta a vista in Tiled secondo il percorso giusto/sbagliato. ── */
   'bosco_tuscolo_1': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
-    classe: 'Minatrice', nome: 'Pina',
+    classe: 'Minatore', nome: 'Pino',
     squadra: [ { id: 51, livello: 46 }, { id: 105, livello: 47 } ],
     dialogo_prima: 'Qui sotto il bosco è tutto gallerie. Fermo, prima mi devi affrontà.',
     dialogo_dopo: 'Vabbè, passa. Ma stacce attento alle gallerie false.',
@@ -5503,7 +5519,7 @@ const DATI_TRAINER = {
     premio: 0, senzaExp: true,
   },
   'bosco_tuscolo_4': {
-    sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 6,
+    sprite: 'trainer_PICNICKER', ritratto: 'PICNICKER', vista: 6,
     classe: 'Campeggiatrice', nome: 'Mafalda',
     squadra: [ { id: 26, livello: 47 }, { id: 101, livello: 48 } ],
     dialogo_prima: 'Ho piantato la tenda proprio qui in mezzo al bosco. Famo \'na lotta?',
@@ -5520,7 +5536,7 @@ const DATI_TRAINER = {
   },
   'bosco_tuscolo_6': {
     sprite: 'trainer_SCIENTIST', ritratto: 'SCIENTIST', vista: 5,
-    classe: 'Scienziata', nome: 'Clotilde',
+    classe: 'Scienziato', nome: 'Gualberto',
     squadra: [ { id: 179, livello: 45 }, { id: 181, livello: 49 } ],
     dialogo_prima: 'Sto a studià le correnti elettriche naturali del bosco. Me presti un attimo i Pokémon pe\' un test?',
     dialogo_dopo: 'Dati raccolti. Grazie der contributo scientifico.',
@@ -5657,12 +5673,12 @@ const DATI_TRAINER = {
     sprite: 'trainer_LADY', ritratto: 'LADY', vista: 5,
     classe: 'Guardiana della Villa', nome: 'Teodolinda',
     squadra: [
-      { id: 230, livello: 91, mosse: ['surf', 'dragon-pulse', 'ice-beam', 'rain-dance'] },    // Kingdra
-      { id: 350, livello: 91, mosse: ['surf', 'ice-beam', 'recover', 'dragon-tail'] },         // Milotic
-      { id: 130, livello: 91, mosse: ['waterfall', 'earthquake', 'dragon-dance', 'ice-fang'] }, // Gyarados
-      { id: 365, livello: 91, mosse: ['surf', 'blizzard', 'earthquake', 'protect'] },          // Walrein
-      { id: 144, livello: 91, mosse: ['ice-beam', 'hurricane', 'roost', 'tailwind'] },         // Articuno
-      { id: 249, livello: 96, mosse: ['aeroblast', 'hydro-pump', 'recover', 'calm-mind'] },    // Lugia
+      { id: 230, livello: 82, mosse: ['surf', 'dragon-pulse', 'ice-beam', 'rain-dance'] },    // Kingdra
+      { id: 350, livello: 82, mosse: ['surf', 'ice-beam', 'recover', 'dragon-tail'] },         // Milotic
+      { id: 130, livello: 82, mosse: ['waterfall', 'earthquake', 'dragon-dance', 'ice-fang'] }, // Gyarados
+      { id: 365, livello: 82, mosse: ['surf', 'blizzard', 'earthquake', 'protect'] },          // Walrein
+      { id: 144, livello: 82, mosse: ['ice-beam', 'hurricane', 'roost', 'tailwind'] },         // Articuno
+      { id: 249, livello: 85, mosse: ['aeroblast', 'hydro-pump', 'recover', 'calm-mind'] },    // Lugia
     ],
     dialogo_prima: 'Hai premuto il tasto: ora non puoi più tirarti indietro.',
     dialogo_dopo: 'Hai dimostrato il tuo valore. La scala per il piano successivo è libera.',
@@ -5672,15 +5688,15 @@ const DATI_TRAINER = {
     sprite: 'trainer_LADY', ritratto: 'LADY', vista: 5,
     classe: 'Guardiana della Villa', nome: 'Teodolinda',
     squadra: [
-      { id: 248, livello: 96, mosse: ['rock-slide', 'crunch', 'earthquake', 'fire-blast'] },     // Tyranitar
-      { id: 94,  livello: 96, mosse: ['dark-pulse', 'shadow-ball', 'psychic', 'sludge-bomb'] },  // Gengar
-      { id: 257, livello: 96, mosse: ['flare-blitz', 'close-combat', 'stone-edge', 'thunder-punch'] }, // Blaziken
-      { id: 229, livello: 96, mosse: ['fire-blast', 'dark-pulse', 'crunch', 'sludge-bomb'] },    // Houndoom
-      { id: 146, livello: 101, mosse: ['fire-blast', 'hurricane', 'roost', 'ancient-power'] },    // Moltres
-      { id: 383, livello: 101, mosse: ['earthquake', 'fire-blast', 'rock-slide', 'solar-beam'] }, // Groudon
+      { id: 248, livello: 84, mosse: ['rock-slide', 'crunch', 'earthquake', 'fire-blast'] },     // Tyranitar
+      { id: 94,  livello: 84, mosse: ['dark-pulse', 'shadow-ball', 'psychic', 'sludge-bomb'] },  // Gengar
+      { id: 257, livello: 84, mosse: ['flare-blitz', 'close-combat', 'stone-edge', 'thunder-punch'] }, // Blaziken
+      { id: 229, livello: 84, mosse: ['fire-blast', 'dark-pulse', 'crunch', 'sludge-bomb'] },    // Houndoom
+      { id: 146, livello: 87, mosse: ['fire-blast', 'hurricane', 'roost', 'ancient-power'] },    // Moltres
+      { id: 383, livello: 87, mosse: ['earthquake', 'fire-blast', 'rock-slide', 'solar-beam'] }, // Groudon
     ],
     dialogo_prima: 'Qui la mia squadra è al completo. Non sarà come al piano di sotto.',
-    dialogo_dopo: 'Sei arrivato più in alto di chiunque altro. Il piano successivo ti aspetta.',
+    dialogo_dopo: 'Sei arrivato più in alto di chiunque altro. Se hai già fatto i conti con Mewtwo, guardati intorno: qualcuno di piccolo e rosa ti sta aspettando.',
     premio: 8000,
   },
 

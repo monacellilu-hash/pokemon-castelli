@@ -9256,7 +9256,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "CAMPIONE_SOLITARIO"
+       "value": "Simone"
       },
       {
        "name": "type",
@@ -9300,7 +9300,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "CAMPIONE_SOLITARIO"
+       "value": "Simone"
       },
       {
        "name": "type",
@@ -9310,10 +9310,10 @@
      ],
      "rotation": 0,
      "type": "npc",
-     "visible": false,
+     "visible": true,
      "width": 32,
      "x": 736,
-     "y": 416
+     "y": 576
     },
     {
      "height": 32,
@@ -9619,7 +9619,7 @@
       {
        "name": "id",
        "type": "string",
-       "value": "incontri tuscolo"
+       "value": "incontri boschetto segreto"
       },
       {
        "name": "type",
@@ -9643,7 +9643,7 @@
       {
        "name": "id",
        "type": "string",
-       "value": "incontri tuscolo"
+       "value": "incontri boschetto segreto"
       },
       {
        "name": "type",
@@ -9667,7 +9667,7 @@
       {
        "name": "id",
        "type": "string",
-       "value": "incontri tuscolo"
+       "value": "incontri boschetto segreto"
       },
       {
        "name": "type",
@@ -9691,7 +9691,7 @@
       {
        "name": "id",
        "type": "string",
-       "value": "incontri tuscolo"
+       "value": "incontri boschetto segreto"
       },
       {
        "name": "type",
@@ -9715,7 +9715,7 @@
       {
        "name": "id",
        "type": "string",
-       "value": "incontri tuscolo"
+       "value": "incontri boschetto segreto"
       },
       {
        "name": "type",

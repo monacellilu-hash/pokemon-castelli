@@ -8,7 +8,8 @@
   <!-- F14: font pixel-art GBA (usato per titoli e nomi dialogo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261231h">
+  <link rel="stylesheet" href="style.css?v=20261231m">
+  <link rel="stylesheet" href="stile-lotta.css?v=20261231m">
 </head>
 <body>
 
@@ -168,7 +169,7 @@
             <span id="nemico-lv"></span>
           </div>
           <div class="hp-contorno">
-            <span class="hp-etichetta">HP</span>
+            <span class="hp-etichetta">PS</span>
             <div class="hp-binario"><div id="nemico-hp" class="hp-barra"></div></div>
           </div>
           <div id="nemico-contatore" style="display:none;"></div>
@@ -198,7 +199,7 @@
             <span id="nemico-lv-2"></span>
           </div>
           <div class="hp-contorno">
-            <span class="hp-etichetta">HP</span>
+            <span class="hp-etichetta">PS</span>
             <div class="hp-binario"><div id="nemico-hp-2" class="hp-barra"></div></div>
           </div>
         </div>
@@ -208,7 +209,7 @@
             <span id="giocatore-lv"></span>
           </div>
           <div class="hp-contorno">
-            <span class="hp-etichetta">HP</span>
+            <span class="hp-etichetta">PS</span>
             <div class="hp-binario"><div id="giocatore-hp" class="hp-barra"></div></div>
           </div>
           <div id="giocatore-hp-testo"></div>
@@ -220,42 +221,32 @@
             <span id="giocatore-lv-2"></span>
           </div>
           <div class="hp-contorno">
-            <span class="hp-etichetta">HP</span>
+            <span class="hp-etichetta">PS</span>
             <div class="hp-binario"><div id="giocatore-hp-2" class="hp-barra"></div></div>
           </div>
           <div id="giocatore-hp-testo-2"></div>
-        </div>
-
-        <!-- Riquadro statistiche al level-up: sovrapposto in parte al
-             pannello HP del giocatore, come nei giochi veri. Prima pressione
-             di [A]: mostra "+N" per statistica; seconda: mostra il nuovo
-             totale; terza: si chiude e la barra Exp riprende a riempirsi. -->
-        <div id="levelup-box" class="nascosto">
-          <div id="levelup-titolo"></div>
-          <div class="levelup-riga"><span>PS</span><span id="lv-hp"></span></div>
-          <div class="levelup-riga"><span>Attacco</span><span id="lv-atk"></span></div>
-          <div class="levelup-riga"><span>Difesa</span><span id="lv-def"></span></div>
-          <div class="levelup-riga"><span>Att. Sp.</span><span id="lv-spa"></span></div>
-          <div class="levelup-riga"><span>Dif. Sp.</span><span id="lv-spd"></span></div>
-          <div class="levelup-riga"><span>Velocità</span><span id="lv-vel"></span></div>
         </div>
       </div>
     </div>
     <div id="battaglia-console">
       <div id="battaglia-messaggio">…</div>
       <div id="menu-principale" class="menu-battaglia nascosto">
-        <button id="btn-attacca">⚔️ Attacca</button>
-        <button id="btn-pokemon">🔄 Pokémon</button>
-        <button id="btn-zaino">🎒 Zaino</button>
-        <button id="btn-fuga">🏃 Fuga</button>
+        <button id="btn-attacca">ATTACCA</button>
+        <button id="btn-zaino"><img src="sprites/ui/bag/bag_1.png" alt="">ZAINO</button>
+        <button id="btn-pokemon">POKÉMON</button>
+        <button id="btn-fuga">FUGA</button>
       </div>
       <div id="menu-mosse"   class="menu-battaglia nascosto"></div>
       <div id="menu-zaino"   class="menu-battaglia nascosto"></div>
       <div id="menu-squadra" class="menu-battaglia nascosto"></div>
+      <div id="menu-scelta"  class="menu-battaglia nascosto"></div>
+      <div id="menu-livello" class="menu-battaglia nascosto"></div>
       <!-- Selettore bersaglio (solo lotta in doppio): quando una mossa a
            bersaglio singolo viene scelta con 2 nemici vivi in campo. -->
       <div id="selettore-bersaglio" class="menu-battaglia nascosto"></div>
     </div>
+    <!-- Mossa da dimenticare: copre tutta la schermata di lotta -->
+    <div id="menu-dimentica" class="menu-battaglia nascosto"></div>
   </div>
 
   <!-- Toast: notifiche brevi -->
@@ -292,11 +283,12 @@
           crossorigin="anonymous"></script>
 
   <!-- Dati mappe Tiled (NPC, trainer, porte, incontri, cartelli) -->
-  <script src="dati/npc.js?v=20261214a"></script>
-  <script src="dati/filler_npc.js?v=20261202a"></script>
-  <script src="dati/trainer.js?v=20261214a"></script>
+  <script src="dati/npc.js?v=20261231p"></script>
+  <script src="dati/abitanti.js?v=20261231p"></script>
+  <script src="dati/filler_npc.js?v=20261231p"></script>
+  <script src="dati/trainer.js?v=20261231p"></script>
   <script src="dati/porte.js?v=20261202a"></script>
-  <script src="dati/incontri.js?v=20261214a"></script>
+  <script src="dati/incontri.js?v=20261231p"></script>
   <script src="dati/cartelli.js?v=20261202a"></script>
   <script src="dati/cutscene.js?v=20261214a"></script>
 
@@ -306,7 +298,7 @@
   <script src="dati/animazioni_mosse_essentials.js?v=20261202a"></script>
   <script src="js/animazioni-essentials.js?v=20261202a"></script>
   <script src="js/animazioni-smeraldo.js?v=20261231f"></script>
-  <script src="js/motore-smeraldo.js?v=20261231g"></script>
+  <script src="js/motore-smeraldo.js?v=20261231n"></script>
   <!-- Offset per-specie in battaglia (Essentials FRLG species_metrics.dat) -->
   <script src="dati/offset_sprite_battaglia.js?v=20261202a"></script>
   <script src="dati/evoluzioni.js?v=20261202a"></script>
@@ -322,9 +314,12 @@
   <script src="js/clusters.js?v=20261209a"></script>
   <script src="js/musica.js?v=20261208b"></script>
   <script src="js/tela-menu.js?v=20261231c"></script>
-  <script src="js/map.js?v=20261231h"></script>
-  <script src="js/ingresso-lotta.js?v=20261231k"></script>
-  <script src="js/battle.js?v=20261231j"></script>
-  <script src="js/app.js?v=20261231h"></script>
+  <script src="js/elenco-suoni.js?v=20261231n"></script>
+  <script src="js/suoni.js?v=20261231n"></script>
+  <script src="js/map.js?v=20261231p"></script>
+  <script src="js/ingresso-lotta.js?v=20261231m"></script>
+  <script src="js/interfaccia-lotta.js?v=20261231m"></script>
+  <script src="js/battle.js?v=20261231p"></script>
+  <script src="js/app.js?v=20261231p"></script>
 </body>
 </html>

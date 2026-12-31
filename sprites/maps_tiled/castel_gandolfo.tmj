@@ -4756,7 +4756,7 @@
                 {
                  "height":32,
                  "id":1,
-                 "name":"npc_1",
+                 "name":"cg_npc_1",
                  "opacity":1,
                  "properties":[
                         {
@@ -4779,7 +4779,7 @@
                 {
                  "height":32,
                  "id":2,
-                 "name":"npc_2",
+                 "name":"cg_npc_2",
                  "opacity":1,
                  "properties":[
                         {
@@ -4802,7 +4802,7 @@
                 {
                  "height":32,
                  "id":3,
-                 "name":"npc_3",
+                 "name":"cg_npc_3",
                  "opacity":1,
                  "properties":[
                         {
@@ -4825,7 +4825,7 @@
                 {
                  "height":32,
                  "id":4,
-                 "name":"npc_4",
+                 "name":"cg_npc_4",
                  "opacity":1,
                  "properties":[
                         {
@@ -4848,7 +4848,7 @@
                 {
                  "height":32,
                  "id":5,
-                 "name":"npc_5",
+                 "name":"cg_npc_5",
                  "opacity":1,
                  "properties":[
                         {
@@ -4871,7 +4871,7 @@
                 {
                  "height":32,
                  "id":6,
-                 "name":"npc_6",
+                 "name":"cg_npc_6",
                  "opacity":1,
                  "properties":[
                         {
@@ -4894,7 +4894,7 @@
                 {
                  "height":32,
                  "id":7,
-                 "name":"npc_7",
+                 "name":"cg_npc_7",
                  "opacity":1,
                  "properties":[
                         {

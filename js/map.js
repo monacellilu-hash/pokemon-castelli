@@ -2904,6 +2904,34 @@ const GameMap = (function () {
     return null;
   }
 
+  // ── File delle mappe (31 dic 2026) ──
+  // Le ultime mappe lette restano in memoria: rientrare in un posto non le
+  // riscarica. Online si usa la normale memoria del browser (GitHub Pages: al
+  // massimo 10 minuti, poi il browser controlla da sé se il file è cambiato);
+  // in locale mai, così Luca vede subito quello che salva in Tiled.
+  const IN_LOCALE = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
+  const MAPPE_IN_MEMORIA = 40;
+  const mappeLette = new Map();   // file → Promise del .tmj, la meno usata per prima
+  function leggiMappa(chiave) {
+    const file = MAPPE[chiave].file;
+    let p = mappeLette.get(file);
+    if (!p) {
+      p = fetch(file, IN_LOCALE ? { cache: 'no-store' } : undefined).then(r => {
+        if (!r.ok) throw new Error(file + ': ' + r.status);
+        return r.json();
+      });
+      p.catch(() => mappeLette.delete(file));
+    }
+    mappeLette.delete(file); mappeLette.set(file, p);
+    if (mappeLette.size > MAPPE_IN_MEMORIA) mappeLette.delete(mappeLette.keys().next().value);
+    return p;
+  }
+  // Una mappa che fa parte di un cluster porta con sé tutte le sue compagne.
+  function mappeDaCaricare(chiave) {
+    const c = trovaCluster(chiave);
+    return c ? Object.keys(CLUSTERS[c].mappe) : [chiave];
+  }
+
   // Restituisce il nome del cluster (CLUSTERS[...]) a cui appartiene una chiave
   // del registro MAPPE, o null se la mappa è "singola" (non fa parte di nessun
   // file .world convertito da strumenti/genera_clusters.py in js/clusters.js).
@@ -3152,14 +3180,6 @@ const GameMap = (function () {
   // sottocartelle per categoria (Civili/Donne, Civili/Uomini, Civili/Bambini,
   // Trainer, "Gdf & Cotral", Unici) — nessun file duplicato tra sottocartelle
   // (verificato). Usate come fallback (vedi NPC_SPRITE_INDEX sotto).
-  const NPC_SPRITE_DIRS = [
-    'sprites/npc e trainer/Civili/Uomini/',
-    'sprites/npc e trainer/Civili/Donne/',
-    'sprites/npc e trainer/Civili/Bambini/',
-    'sprites/npc e trainer/Trainer/',
-    'sprites/npc e trainer/Gdf & Cotral/',
-    'sprites/npc e trainer/Unici/',
-  ];
   // Sess. 14 ott 2026 (bug segnalato da Luca: "da ieri tutto più lento a
   // caricare"): il fix di ieri provava le 6 cartelle una alla volta IN
   // SEQUENZA, aspettando un errore di rete completo prima di provare la
@@ -3167,8 +3187,11 @@ const GameMap = (function () {
   // fallite e attese PRIMA di trovare quella giusta, per OGNI sprite NPC
   // caricato per la prima volta. Indice precalcolato (nome file → cartella
   // esatta, dalla struttura reale su disco) per andare dritti al file giusto
-  // al primo tentativo — NPC_SPRITE_DIRS resta solo come fallback per nomi
-  // non in elenco (sprite aggiunti dopo questo censimento).
+  // al primo tentativo. ELENCO COMPLETO (31 dic 2026): un nome che non è qui
+  // vuol dire "file che non esiste" e non si cerca nemmeno — provarlo in tutte
+  // le cartelle costava 12 richieste a vuoto per ogni NPC (fino a 20 secondi
+  // d'attesa a Rocca di Papa col telefono). Aggiungendo un file di sprite va
+  // aggiunta anche la sua riga qui.
   const NPC_SPRITE_INDEX = {
     'Capitano': 'Unici/', 'Capopalestra_Ariccia': 'Unici/', 'Capopalestra_Marino_Matilde': 'Unici/',
     'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
@@ -3180,44 +3203,44 @@ const GameMap = (function () {
     'Luogotenente_GdF_2': 'Gdf & Cotral/', 'Luogotenente_GdF_3': 'Gdf & Cotral/', 'Mamma_Baso': 'Civili/Donne/',
     'Marcus_superquattro': 'Unici/', 'Marinaio_spiaggia': 'Civili/Uomini/', 'NPC': 'Civili/Donne/',
     'NPC 01': 'Trainer/', 'NPC 02': 'Civili/Bambini/', 'NPC 03': 'Civili/Uomini/', 'NPC 04': 'Civili/Donne/',
-    'NPC 05': 'Civili/Uomini/', 'NPC 06': 'Civili/Uomini/', 'NPC 07': 'Civili/Uomini/', 'NPC 08': 'Civili/Donne/',
-    'NPC 09': 'Civili/Uomini/', 'NPC 10': 'Civili/Uomini/', 'NPC 11': 'Civili/Donne/', 'NPC 12': 'Civili/Uomini/',
-    'NPC 13': 'Civili/Uomini/', 'NPC 14': 'Civili/Donne/', 'NPC 15': 'Civili/Uomini/', 'NPC 16': 'Civili/Donne/',
-    'NPC 17': 'Civili/Uomini/', 'NPC 18': 'Civili/Uomini/', 'NPC 19': 'Civili/Uomini/',
-    'NPC 20_guards': 'Civili/Uomini/', 'NPC 21': 'Civili/Uomini/', 'NPC 22': 'Civili/Donne/',
-    'NPC 24': 'Civili/Uomini/', 'NPC 25': 'Civili/Uomini/', 'NPC 26': 'Civili/Donne/', 'NPC 27': 'Civili/Uomini/',
-    'NPC 28': 'Civili/Donne/', 'NPC 29': 'Civili/Uomini/', 'NPC 30': 'Civili/Donne/',
-    'NPC_RAGAZZA': 'Civili/Donne/', 'NPC_in città': 'Civili/Donne/',
-    'Nuotatore_spiaggia_fuori_acqua': 'Trainer/', 'Nuovo_professor_oak': 'Unici/',
-    'Primapalestra_capopalestra': 'Unici/', 'RIVALE_1': 'Unici/', 'Rivale_2': 'Unici/',
-    'Scenziato': 'Civili/Uomini/', 'Scenziato_donna': 'Unici/', 'Simone': 'Unici/',
+    'NPC 05': 'Civili/Uomini/', 'NPC 06': 'Civili/Uomini/', 'NPC 07': 'Civili/Uomini/',
+    'NPC 08': 'Civili/Donne/', 'NPC 09': 'Civili/Uomini/', 'NPC 10': 'Civili/Uomini/', 'NPC 11': 'Civili/Donne/',
+    'NPC 12': 'Civili/Uomini/', 'NPC 13': 'Civili/Uomini/', 'NPC 14': 'Civili/Donne/',
+    'NPC 15': 'Civili/Uomini/', 'NPC 16': 'Civili/Donne/', 'NPC 17': 'Civili/Uomini/',
+    'NPC 18': 'Civili/Uomini/', 'NPC 19': 'Civili/Uomini/', 'NPC 20_guards': 'Civili/Uomini/',
+    'NPC 21': 'Civili/Uomini/', 'NPC 22': 'Civili/Donne/', 'NPC 24': 'Civili/Uomini/',
+    'NPC 25': 'Civili/Uomini/', 'NPC 26': 'Civili/Donne/', 'NPC 27': 'Civili/Uomini/', 'NPC 28': 'Civili/Donne/',
+    'NPC 29': 'Civili/Uomini/', 'NPC 30': 'Civili/Donne/', 'NPC_RAGAZZA': 'Civili/Donne/',
+    'NPC_in città': 'Civili/Donne/', 'Nuotatore_spiaggia_fuori_acqua': 'Trainer/',
+    'Nuovo_professor_oak': 'Unici/', 'Primapalestra_capopalestra': 'Unici/', 'RIVALE_1': 'Unici/',
+    'Rivale_2': 'Unici/', 'Scenziato': 'Civili/Uomini/', 'Scenziato_donna': 'Unici/', 'Simone': 'Unici/',
     'alta montagna montecavo': 'Trainer/', 'donna': 'Trainer/', 'npc joy': 'Unici/',
-    'nuotatore_dentro_acqua(solo testa)': 'Trainer/', 'trainer_AROMALADY': 'Trainer/', 'trainer_BEAUTY': 'Trainer/',
-    'trainer_BIKER': 'Trainer/', 'trainer_BIRDKEEPER': 'Trainer/', 'trainer_BLACKBELT': 'Trainer/',
-    'trainer_BUGCATCHER': 'Trainer/', 'trainer_BURGLAR': 'Trainer/', 'trainer_CAMPER': 'Trainer/',
-    'trainer_CHAMPION': 'Unici/', 'trainer_CHANNELER': 'Trainer/', 'trainer_COOLTRAINER_F': 'Trainer/',
-    'trainer_COOLTRAINER_M': 'Trainer/', 'trainer_CRUSHGIRL': 'Trainer/', 'trainer_CUEBALL': 'Trainer/',
-    'trainer_ELITEFOUR_Agatha': 'Trainer/', 'trainer_ELITEFOUR_Bruno': 'Unici/',
-    'trainer_ELITEFOUR_Lance': 'Trainer/', 'trainer_ELITEFOUR_Lorelei': 'Trainer/', 'trainer_ENGINEER': 'Trainer/',
-    'trainer_F': 'Trainer/', 'trainer_FISHERMAN': 'Trainer/', 'trainer_GAMBLER': 'Trainer/',
-    'trainer_GENTLEMAN': 'Trainer/', 'trainer_HIKER': 'Trainer/', 'trainer_JUGGLER': 'Trainer/',
-    'trainer_LADY': 'Trainer/', 'trainer_LASS': 'Trainer/', 'trainer_LEADER_Blaine': 'Trainer/',
-    'trainer_LEADER_Brock': 'Trainer/', 'trainer_LEADER_Camilla': 'Unici/', 'trainer_LEADER_Erika': 'Trainer/',
-    'trainer_LEADER_Giovanni': 'Trainer/', 'trainer_LEADER_Koga': 'Trainer/', 'trainer_LEADER_Misty': 'Trainer/',
-    'trainer_LEADER_Sabrina': 'Trainer/', 'trainer_LEADER_Surge': 'Trainer/', 'trainer_M': 'Trainer/',
-    'trainer_PAINTER': 'Trainer/', 'trainer_PICNICKER': 'Trainer/', 'trainer_POKEMANIAC': 'Trainer/',
-    'trainer_POKEMONBREEDER': 'Trainer/', 'trainer_POKEMONRANGER_F': 'Trainer/',
-    'trainer_POKEMONRANGER_M': 'Trainer/', 'trainer_POKEMONTRAINER_Brendan': 'Trainer/',
-    'trainer_POKEMONTRAINER_Leaf': 'Trainer/', 'trainer_POKEMONTRAINER_Red': 'Trainer/',
-    'trainer_PROFESSOR': 'Trainer/', 'trainer_PSYCHIC_F': 'Trainer/', 'trainer_PSYCHIC_M': 'Trainer/',
-    'trainer_RIVAL': 'Unici/', 'trainer_ROCKER': 'Trainer/', 'trainer_ROCKETBOSS': 'Trainer/',
-    'trainer_RUINMANIAC': 'Trainer/', 'trainer_SAILOR': 'Trainer/', 'trainer_SCIENTIST': 'Trainer/',
-    'trainer_SUPERNERD': 'Trainer/', 'trainer_SWIMMER2_F': 'Trainer/', 'trainer_SWIMMER2_M': 'Trainer/',
-    'trainer_SWIMMER_F': 'Trainer/', 'trainer_SWIMMER_M': 'Trainer/', 'trainer_TAMER': 'Trainer/',
-    'trainer_TUBER2_F': 'Trainer/', 'trainer_TUBER2_M': 'Trainer/', 'trainer_TUBER_F': 'Trainer/',
-    'trainer_TUBER_M': 'Trainer/', 'trainer_TWINS': 'Trainer/', 'trainer_YOUNGCOUPLE': 'Trainer/',
-    'trainer_YOUNGCOUPLE_2': 'Trainer/', 'trainer_YOUNGSTER': 'Trainer/', 'trainer_rivale_2': 'Trainer/',
-    'uomo_città': 'Civili/Uomini/',
+    'nuotatore_dentro_acqua(solo testa)': 'Trainer/', 'trainer_AROMALADY': 'Trainer/',
+    'trainer_BEAUTY': 'Trainer/', 'trainer_BIKER': 'Trainer/', 'trainer_BIRDKEEPER': 'Trainer/',
+    'trainer_BLACKBELT': 'Trainer/', 'trainer_BUGCATCHER': 'Trainer/', 'trainer_BURGLAR': 'Trainer/',
+    'trainer_CAMPER': 'Trainer/', 'trainer_CHAMPION': 'Unici/', 'trainer_CHANNELER': 'Trainer/',
+    'trainer_COOLTRAINER_F': 'Trainer/', 'trainer_COOLTRAINER_M': 'Trainer/', 'trainer_CRUSHGIRL': 'Trainer/',
+    'trainer_CUEBALL': 'Trainer/', 'trainer_ELITEFOUR_Agatha': 'Trainer/', 'trainer_ELITEFOUR_Bruno': 'Unici/',
+    'trainer_ELITEFOUR_Lance': 'Trainer/', 'trainer_ELITEFOUR_Lorelei': 'Trainer/',
+    'trainer_ENGINEER': 'Trainer/', 'trainer_F': 'Trainer/', 'trainer_FISHERMAN': 'Trainer/',
+    'trainer_GAMBLER': 'Trainer/', 'trainer_GENTLEMAN': 'Trainer/', 'trainer_HIKER': 'Trainer/',
+    'trainer_JUGGLER': 'Trainer/', 'trainer_LADY': 'Trainer/', 'trainer_LASS': 'Trainer/',
+    'trainer_LEADER_Blaine': 'Trainer/', 'trainer_LEADER_Brock': 'Trainer/', 'trainer_LEADER_Camilla': 'Unici/',
+    'trainer_LEADER_Erika': 'Trainer/', 'trainer_LEADER_Giovanni': 'Trainer/', 'trainer_LEADER_Koga': 'Trainer/',
+    'trainer_LEADER_Misty': 'Trainer/', 'trainer_LEADER_Sabrina': 'Trainer/', 'trainer_LEADER_Surge': 'Trainer/',
+    'trainer_M': 'Trainer/', 'trainer_PAINTER': 'Trainer/', 'trainer_PICNICKER': 'Trainer/',
+    'trainer_POKEMANIAC': 'Trainer/', 'trainer_POKEMONBREEDER': 'Trainer/',
+    'trainer_POKEMONRANGER_F': 'Trainer/', 'trainer_POKEMONRANGER_M': 'Trainer/',
+    'trainer_POKEMONTRAINER_Brendan': 'Trainer/', 'trainer_POKEMONTRAINER_Leaf': 'Trainer/',
+    'trainer_POKEMONTRAINER_Red': 'Trainer/', 'trainer_PROFESSOR': 'Trainer/', 'trainer_PSYCHIC_F': 'Trainer/',
+    'trainer_PSYCHIC_M': 'Trainer/', 'trainer_RIVAL': 'Unici/', 'trainer_ROCKER': 'Trainer/',
+    'trainer_ROCKETBOSS': 'Trainer/', 'trainer_RUINMANIAC': 'Trainer/', 'trainer_SAILOR': 'Trainer/',
+    'trainer_SCIENTIST': 'Trainer/', 'trainer_SUPERNERD': 'Trainer/', 'trainer_SWIMMER2_F': 'Trainer/',
+    'trainer_SWIMMER2_M': 'Trainer/', 'trainer_SWIMMER_F': 'Trainer/', 'trainer_SWIMMER_M': 'Trainer/',
+    'trainer_TAMER': 'Trainer/', 'trainer_TUBER2_F': 'Trainer/', 'trainer_TUBER2_M': 'Trainer/',
+    'trainer_TUBER_F': 'Trainer/', 'trainer_TUBER_M': 'Trainer/', 'trainer_TWINS': 'Trainer/',
+    'trainer_YOUNGCOUPLE': 'Trainer/', 'trainer_YOUNGCOUPLE_2': 'Trainer/', 'trainer_YOUNGSTER': 'Trainer/',
+    'trainer_rivale_2': 'Trainer/', 'uomo_città': 'Civili/Uomini/',
   };
 
   // Alias per nomi sprite usati nelle mappe ma senza file dedicato: li mappiamo
@@ -3229,9 +3252,9 @@ const GameMap = (function () {
     'RIVALE_UOMO': 'RIVALE_1',
     'RIVALE_DONNA': 'Rivale_2',
     'ARQUEOLOGA': 'trainer_RUINMANIAC',   // archeologo delle rovine
-    'NPC_31': 'NPC 23', 'NPC_32': 'NPC 24', 'NPC_33': 'NPC 25',
+    'NPC_31': 'NPC 22', 'NPC_32': 'NPC 24', 'NPC_33': 'NPC 25',
     'NPC_34': 'NPC 26', 'NPC_35': 'NPC 27', 'NPC_36': 'NPC 28', 'NPC_37': 'NPC 29',
-    'CAMPIONE_SOLITARIO': 'trainer_CHAMPION',  // Il Solitario (boschetto segreto)
+    'CAMPIONE_SOLITARIO': 'Simone',            // Il Solitario (boschetto segreto)
     'NPC_GUARDIA': 'NPC 16',                    // guardiano del boschetto
     // ⭐ TUTTO il Team GdF (grunt, admin, capi) usa questo sprite (riservato: il
     // pool casuale di fallback NON lo usa mai). Era "NPC 20", cambiato in "NPC 01"
@@ -3462,6 +3485,12 @@ const GameMap = (function () {
     // SPLIT_ROW righe e crea una texture canvas per ciascuna fetta
     // (keyBase-0, keyBase-1, …). Registra il numero di fette in splitParts.
     async _caricaTilesetSplit(name) {
+      const attese = this._tilesetInArrivo || (this._tilesetInArrivo = {});
+      if (!attese[name]) attese[name] = this._tagliaTileset(name).catch(e => { delete attese[name]; throw e; });
+      return attese[name];
+    }
+
+    async _tagliaTileset(name) {
       const meta = TILESET_META[name];
       if (!meta || !meta.split) return;
       if (splitParts[name]) return;   // già caricato
@@ -3791,8 +3820,14 @@ const GameMap = (function () {
         if (typeof salvaPartita === 'function') salvaPartita();
       }
 
-      this._pulisciLayers();
       bloccato = true;
+      if (typeof Suoni !== 'undefined' && mappaCorrente) Suoni.fai(def.interno && !(mappaInfo && mappaInfo.interno) ? 'se_door' : 'se_exit', { volume: 0.7 });
+      // La mappa vecchia resta a schermo finché la nuova non è pronta (di solito
+      // lo è già, vedi _preparaVicine). Se la rete è lenta si va avanti comunque.
+      const giro = ++this._giroMappa || (this._giroMappa = 1);
+      await Promise.race([this._anticipa(chiave), new Promise(ok => setTimeout(ok, 1500))]);
+      if (giro !== this._giroMappa) return;   // nel frattempo è partito un altro cambio mappa
+      this._pulisciLayers();
 
       try {
         const nomeCluster = trovaCluster(chiave);
@@ -3825,20 +3860,52 @@ const GameMap = (function () {
       ultimaDirezionePremuta = null;
 
       bloccato = false;
+      this._preparaVicine();
+    }
+
+    // Scarica tutto quello che serve a una mappa (file, tileset grandi, figure)
+    // senza disegnare niente.
+    async _anticipa(chiave) {
+      await Promise.all(mappeDaCaricare(chiave).map(async k => {
+        try {
+          const tmj = await leggiMappa(k);
+          const figure = parseEventi(tmj).filter(ev => ev.tipo === 'npc' || ev.tipo === 'trainer');
+          await Promise.all([
+            ...parseTilesets(tmj).filter(ts => ts.split).map(ts => this._caricaTilesetSplit(ts.name)),
+            ...figure.map(ev => this._texDiNpc(ev.tipo, ev.id, ev)),
+          ]);
+        } catch (e) { /* ci riprova (e lo segnala) il caricamento vero */ }
+      }));
+    }
+
+    // Mentre si gioca prepara le mappe raggiungibili da qui, dalla porta più
+    // vicina alla più lontana, una alla volta: quando ci si entra è già tutto
+    // sul telefono. Si ferma appena si cambia mappa.
+    async _preparaVicine() {
+      const giro = this._giroMappa, qui = new Set(mappeDaCaricare(mappaCorrente)), mete = new Map();
+      const distanza = ev => Math.abs(ev.tx - posTile.tx) + Math.abs(ev.ty - posTile.ty);
+      for (const ev of eventiMappa) {
+        if (!['warp', 'uscita', 'porta'].includes(ev.tipo) || !ev.props.destinazione) continue;
+        const porta = typeof DATI_PORTE !== 'undefined' && DATI_PORTE[ev.props.destinazione];
+        const k = (porta && porta.mappa) || risolviMappa(ev.props.destinazione);
+        if (!k || !MAPPE[k] || qui.has(k)) continue;
+        mete.set(k, Math.min(mete.has(k) ? mete.get(k) : Infinity, distanza(ev)));
+      }
+      const ritorno = mappaStack[mappaStack.length - 1];
+      if (ritorno && !qui.has(ritorno.mappa)) mete.set(ritorno.mappa, 0);
+      const inOrdine = [...mete.keys()].sort((a, b) => mete.get(a) - mete.get(b)).slice(0, 24);
+      await new Promise(ok => setTimeout(ok, 300));
+      for (const k of inOrdine) {
+        if (giro !== this._giroMappa) return;
+        await this._anticipa(k);
+        await new Promise(ok => setTimeout(ok, 60));   // lascia respirare il gioco
+      }
     }
 
     // Carica UNA mappa (comportamento originale, invariato): mapW/mapH/collGrid/
     // eventiMappa descrivono solo quella mappa, in coordinate locali.
     async _caricaMappaSingola(chiave, def, arrivoX, arrivoY, spawnId, sourceKey) {
-      // cache:'no-store' (segnalato da Luca, 4 ott 2026: su mobile le
-      // correzioni alle mappe sembravano "non funzionare mai" - sospetto
-      // concreto, mai controllato prima: fetch() qui non aveva NESSUNA
-      // protezione dalla cache del browser, quindi poteva benissimo
-      // ricaricare sempre la versione vecchia di un .tmj già corretto su
-      // GitHub). Il file è piccolo (JSON), costa pochissimo riscaricarlo
-      // sempre fresco invece di rischiare di testare dati vecchi.
-      const resp = await fetch(def.file, { cache: 'no-store' });
-      const tmj  = await resp.json();
+      const tmj  = await leggiMappa(chiave);
 
       mapW      = tmj.width;
       mapH      = tmj.height;
@@ -3991,8 +4058,7 @@ const GameMap = (function () {
       // Fetch di tutti i .tmj del cluster in parallelo.
       const tmjPerChiave = {};
       await Promise.all(chiavi.map(async k => {
-        const resp = await fetch(MAPPE[k].file, { cache: 'no-store' });  // vedi nota in _caricaMappaSingola
-        tmjPerChiave[k] = await resp.json();
+        tmjPerChiave[k] = await leggiMappa(k);
       }));
 
       clusterOriginX = minX;
@@ -4207,6 +4273,7 @@ const GameMap = (function () {
         this._renderSplitLayer(data1d, ts, depth, wLocal, hLocal, offPxX, offPxY);
         return;
       }
+      if (!data1d.some(gid => gid >= ts.firstgid && gid < ts.nextGid)) return;
       const data2d = [];
       let hasTiles = false;
       for (let r = 0; r < hLocal; r++) {
@@ -4682,12 +4749,12 @@ const GameMap = (function () {
           tx: ev.tx, ty: ev.ty,
           homeTx: ev.tx, homeTy: ev.ty,
           dir,
-          movimento: String(ev.props.movimento || 'fisso').toLowerCase(),
+          movimento: this._movimentoNpc(ev),
           patuglia: !!(patuglia && dirCiclo),
           dirCiclo: dirCiclo || ['nord', 'sud'],
           direzioneCasuale,
           cicloIdx: 0,
-          raggio: parseInt(ev.props.raggio || '3', 10),
+          raggio: parseInt(ev.props.raggio || (ev.props.movimento ? '3' : '2'), 10),
           timer: Math.floor(Math.random() * 75),   // sfasa i timer per non muoverli all'unisono
           sprite: null,
           inMovimento: false,
@@ -5223,32 +5290,33 @@ const GameMap = (function () {
       const SPRITE_LARGHI = /^trainer_(BIKER|CUEBALL)$/i;
       const frameW = SPRITE_LARGHI.test(spriteFile) ? 48 : 32;
 
-      // Prova prima la cartella ESATTA dall'indice precalcolato (una sola
-      // richiesta, niente tentativi a vuoto) per ogni variante del nome;
-      // solo se nessuna è indicizzata (sprite non ancora censito) ripiega
-      // sul vecchio giro completo delle 6 cartelle.
-      const tentativi = [];
-      for (const nomeFile of candidati) {
-        const dirIndicizzata = NPC_SPRITE_INDEX[nomeFile];
-        if (dirIndicizzata) tentativi.push({ nomeFile, dir: 'sprites/npc e trainer/' + dirIndicizzata });
-      }
-      for (const nomeFile of candidati) {
-        for (const dir of NPC_SPRITE_DIRS) tentativi.push({ nomeFile, dir });
-      }
+      const nomeFile = candidati.find(n => NPC_SPRITE_INDEX[n]);
+      if (!nomeFile) return null;
+      const ok = await this._caricaFoglio(texKey, 'sprites/npc e trainer/' + NPC_SPRITE_INDEX[nomeFile] + nomeFile + '.png', frameW, 48);
+      return ok ? texKey : null;
+    }
 
-      for (const { nomeFile, dir } of tentativi) {
-        try {
-          await new Promise((ok, ko) => {
-            this.load.spritesheet(texKey, dir + nomeFile + '.png',
-              { frameWidth: frameW, frameHeight: 48 });
-            this.load.once('complete', ok);
-            this.load.once('loaderror', ko);
-            this.load.start();
-          });
-          return texKey;
-        } catch (e) { /* prova il prossimo tentativo */ }
+    // Carica un foglio di figure per conto suo, senza passare dalla coda di
+    // Phaser: così se ne possono chiedere tanti INSIEME (31 dic 2026). Se lo
+    // stesso foglio è già in arrivo si aspetta quello.
+    _caricaFoglio(texKey, url, frameWidth, frameHeight) {
+      if (this.textures.exists(texKey)) return Promise.resolve(true);
+      const attese = this._fogliInArrivo || (this._fogliInArrivo = new Map());
+      if (!attese.has(texKey)) {
+        attese.set(texKey, new Promise(ok => {
+          const img = new Image();
+          img.onload = () => {
+            if (!this.textures.exists(texKey)) {
+              const tex = this.textures.addSpriteSheet(texKey, img, { frameWidth, frameHeight });
+              if (tex && tex.setFilter) tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+            }
+            ok(true);
+          };
+          img.onerror = () => ok(false);
+          img.src = encodeURI(url);
+        }).finally(() => attese.delete(texKey)));
       }
-      return null;
+      return attese.get(texKey);
     }
 
     /* ══════════════════════════════════════════════════════════
@@ -5492,68 +5560,74 @@ const GameMap = (function () {
       }
     }
 
+    // Nome dello sprite di un NPC o allenatore: null = nessuno assegnato,
+    // undefined = non si deve proprio vedere.
+    _nomeSpriteNpc(tipo, id, ev) {
+      let spriteFile = null;
+
+
+      if (tipo === 'npc') {
+        const dati = (typeof DATI_NPC !== 'undefined') ? DATI_NPC[id] : null;
+        if (dati && dati.sprite) spriteFile = dati.sprite;
+      } else if (tipo === 'trainer') {
+        const dati = (typeof DATI_TRAINER !== 'undefined') ? DATI_TRAINER[id] : null;
+        if (dati && dati.sprite) spriteFile = dati.sprite;
+        // Rivale di sempre/Campione (sprite FISSO nei dati, es. rivale_via_vittoria
+        // e campione_remo): sprite dinamico su chi hai scelto al laboratorio, non
+        // quello fisso scritto nei dati (vedi SPRITE_RIVALE_SCELTO). NON tocca i
+        // rivali piazzati in giro per il mondo (dati.sprite assente, sprite letto
+        // da ev.props "RIVALE_UOMO"/"RIVALE_DONNA" — quelli restano entrambi
+        // sempre visibili, per design).
+        // Bug corretto 22 ott 2026: rivale2_via_vittoria ("l'ALTRO" rivale,
+        // dati.rivaleAltro) cadeva in questo stesso ramo e veniva swappato
+        // su stato.rivale come rivale_via_vittoria — i due finivano per
+        // mostrare LO STESSO sprite. Ora rivale2_via_vittoria risolve su
+        // altroRivale(), non su stato.rivale.
+        if (dati && dati.sprite && (dati.rivale || dati.rivaleAltro || dati.campioneLega) && typeof stato !== 'undefined') {
+          const rivaleTarget = dati.rivaleAltro
+            ? (typeof altroRivale === 'function' ? altroRivale() : null)
+            : stato.rivale;
+          if (rivaleTarget && rivaleTarget.nome && SPRITE_RIVALE_SCELTO[rivaleTarget.nome]) {
+            spriteFile = SPRITE_RIVALE_SCELTO[rivaleTarget.nome];
+          }
+        }
+        // I 2 rivali di Via Vittoria 5F restano invisibili per sempre dopo
+        // la cutscene finale (22 ott 2026, vedi RIVALI_DUO_VIA_VITTORIA):
+        // quello sfidato è già "battuto" (resta visibile come ogni altro
+        // trainer già battuto, non lo tocchiamo), quello che saluta e
+        // sparisce (nascondi_npc, solo per questa sessione) altrimenti
+        // tornerebbe visibile a ogni nuovo caricamento della mappa.
+        if (id === _rivaleViaVittoriaSalutaESparisce() && _duoRivaliViaVittoriaFinita()) return undefined;
+      }
+      // Fallback: se non c'è in DATI_*, usa la proprietà "sprite" messa in Tiled.
+      if (!spriteFile && ev.props && ev.props.sprite) spriteFile = ev.props.sprite;
+      return spriteFile;
+    }
+
+    // Texture di un NPC: la sua o, se non ne ha una (o il file manca e non è un
+    // personaggio della storia), una casuale ma sempre uguale per lo stesso id.
+    async _texDiNpc(tipo, id, ev) {
+      const assegnato = this._nomeSpriteNpc(tipo, id, ev);
+      if (assegnato === undefined) return null;
+      const texKey = assegnato && await this._caricaTexNpc(assegnato);
+      if (texKey) return texKey;
+      if (assegnato && isSpriteStoria(assegnato)) {
+        console.warn('[NPC] Sprite di un personaggio non trovato:', assegnato);
+        return null;   // personaggio della storia senza file → resta invisibile (va ripristinato)
+      }
+      return this._caricaTexNpc(spriteRandomPerId(id));
+    }
+
     async _creaSpritesNPC() {
       const DIR_FRAME = { nord: 13, sud: 1, est: 9, ovest: 5 };
+      // I leggendari hanno il loro _creaLeggendari. Le figure si chiedono tutte
+      // insieme: una alla volta, in una città, erano secondi di attesa.
+      const daCreare = npcStato.filter(st => st.tipo !== 'leggendario' && st.tipo !== 'leggendario_ambientale');
+      const texKeys = await Promise.all(daCreare.map(st => this._texDiNpc(st.tipo, st.id, st.ev)));
 
-      for (const st of npcStato) {
-        if (st.tipo === 'leggendario' || st.tipo === 'leggendario_ambientale') continue;   // sprite gestito da _creaLeggendari
-        const ev = st.ev;
-        const id = st.id;
-        let spriteFile = null;
-
-        if (st.tipo === 'npc') {
-          const dati = (typeof DATI_NPC !== 'undefined') ? DATI_NPC[id] : null;
-          if (dati && dati.sprite) spriteFile = dati.sprite;
-        } else if (st.tipo === 'trainer') {
-          const dati = (typeof DATI_TRAINER !== 'undefined') ? DATI_TRAINER[id] : null;
-          if (dati && dati.sprite) spriteFile = dati.sprite;
-          // Rivale di sempre/Campione (sprite FISSO nei dati, es. rivale_via_vittoria
-          // e campione_remo): sprite dinamico su chi hai scelto al laboratorio, non
-          // quello fisso scritto nei dati (vedi SPRITE_RIVALE_SCELTO). NON tocca i
-          // rivali piazzati in giro per il mondo (dati.sprite assente, sprite letto
-          // da ev.props "RIVALE_UOMO"/"RIVALE_DONNA" — quelli restano entrambi
-          // sempre visibili, per design).
-          // Bug corretto 22 ott 2026: rivale2_via_vittoria ("l'ALTRO" rivale,
-          // dati.rivaleAltro) cadeva in questo stesso ramo e veniva swappato
-          // su stato.rivale come rivale_via_vittoria — i due finivano per
-          // mostrare LO STESSO sprite. Ora rivale2_via_vittoria risolve su
-          // altroRivale(), non su stato.rivale.
-          if (dati && dati.sprite && (dati.rivale || dati.rivaleAltro || dati.campioneLega) && typeof stato !== 'undefined') {
-            const rivaleTarget = dati.rivaleAltro
-              ? (typeof altroRivale === 'function' ? altroRivale() : null)
-              : stato.rivale;
-            if (rivaleTarget && rivaleTarget.nome && SPRITE_RIVALE_SCELTO[rivaleTarget.nome]) {
-              spriteFile = SPRITE_RIVALE_SCELTO[rivaleTarget.nome];
-            }
-          }
-          // I 2 rivali di Via Vittoria 5F restano invisibili per sempre dopo
-          // la cutscene finale (22 ott 2026, vedi RIVALI_DUO_VIA_VITTORIA):
-          // quello sfidato è già "battuto" (resta visibile come ogni altro
-          // trainer già battuto, non lo tocchiamo), quello che saluta e
-          // sparisce (nascondi_npc, solo per questa sessione) altrimenti
-          // tornerebbe visibile a ogni nuovo caricamento della mappa.
-          if (id === _rivaleViaVittoriaSalutaESparisce() && _duoRivaliViaVittoriaFinita()) continue;
-        }
-        // Fallback: se non c'è in DATI_*, usa la proprietà "sprite" messa in Tiled.
-        if (!spriteFile && ev.props && ev.props.sprite) spriteFile = ev.props.sprite;
-
-        const assegnato = spriteFile;   // nome assegnato (il file potrebbe mancare)
-
-        // Nessuno sprite assegnato → è un filler: gli diamo uno sprite CASUALE
-        // (stabile per id), così non resta invisibile.
-        if (!spriteFile) spriteFile = spriteRandomPerId(id);
-
-        let texKey = await this._caricaTexNpc(spriteFile);
-
-        // Sprite assegnato ma file MANCANTE (es. NPC eliminato): se NON è un
-        // personaggio della storia, ripieghiamo su uno sprite filler casuale.
-        if (!texKey && assegnato && !isSpriteStoria(assegnato)) {
-          texKey = await this._caricaTexNpc(spriteRandomPerId(id));
-        }
-        if (!texKey) {
-          if (assegnato) console.warn('[NPC] Sprite di un personaggio non trovato:', assegnato);
-          continue;   // personaggio della storia senza file → resta invisibile (va ripristinato)
-        }
+      for (const [i, st] of daCreare.entries()) {
+        const texKey = texKeys[i];
+        if (!texKey) continue;
 
         const px = st.tx * tileSize + tileSize / 2;
         const py = (st.ty + 1) * tileSize;
@@ -5566,6 +5640,30 @@ const GameMap = (function () {
         st.sprite = spr;
         npcSprites.push(spr);
       }
+    }
+
+    // Come si muove un NPC: comanda Tiled, altrimenti la sua scheda in
+    // dati/npc.js (prima quel campo non lo leggeva nessuno: 77 abitanti segnati
+    // "random" stavano fermi). Chi fa da guardia o ha una scena resta al suo posto.
+    _movimentoNpc(ev) {
+      if (ev.props.movimento) return String(ev.props.movimento).toLowerCase();
+      const dati = (ev.tipo === 'npc' && typeof DATI_NPC !== 'undefined') ? DATI_NPC[ev.id] : null;
+      const legato = !dati || dati.gate || dati.cutscene || dati.azione ||
+        ev.props.gate === true || ev.props.gate === 'true';
+      return legato ? 'fisso' : String(dati.movimento || 'fisso').toLowerCase();
+    }
+
+    // Una passeggiata non deve portare un NPC su una porta, su un warp (o nella
+    // casella accanto) né in un passaggio stretto, dove sbarrerebbe la strada.
+    _vaBenePasseggiare(tx, ty) {
+      for (const e of eventiMappa) {
+        if (!/warp|porta|spawn|uscita/.test(e.tipo || '')) continue;
+        const x0 = e.tx0 ?? e.tx, x1 = e.tx1 ?? e.tx, y0 = e.ty0 ?? e.ty, y1 = e.ty1 ?? e.ty;
+        if (tx >= x0 - 1 && tx <= x1 + 1 && ty >= y0 - 1 && ty <= y1 + 1) return false;
+      }
+      if (acquaSurf && acquaSurf.has(tx + ',' + ty)) return false;   // non si cammina sull'acqua
+      const muro = (x, y) => x < 0 || y < 0 || x >= mapW || y >= mapH || !!(collGrid && collGrid[y] && collGrid[y][x] === 1);
+      return !(muro(tx - 1, ty) && muro(tx + 1, ty)) && !(muro(tx, ty - 1) && muro(tx, ty + 1));
     }
 
     // Una casella è libera per un NPC? (bordi, collisioni, player, altri NPC)
@@ -5614,7 +5712,7 @@ const GameMap = (function () {
             const fuoriRaggio = Math.abs(ntx - st.homeTx) > st.raggio ||
                                 Math.abs(nty - st.homeTy) > st.raggio;
 
-            if (!fuoriRaggio && this._liberoPerNPC(ntx, nty, st)) {
+            if (!fuoriRaggio && this._liberoPerNPC(ntx, nty, st) && this._vaBenePasseggiare(ntx, nty)) {
               st.tx = ntx; st.ty = nty;
               if (st.sprite) {
                 const px = ntx * tileSize + tileSize / 2;
@@ -10695,6 +10793,7 @@ const GameMap = (function () {
     _mostraEsclamazione(st) {
       return new Promise(resolve => {
         let txt = null;
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_pin');
         if (scena && st.sprite) {
           txt = scena.add.text(st.sprite.x, st.sprite.y - tileSize * 1.4, '!', {
             fontSize: '28px', fontStyle: 'bold', color: '#ffe14d',
@@ -11631,7 +11730,11 @@ const GameMap = (function () {
 
   // Collega i tasti di una schermata. I tasti a schermo mandano A = Invio, B = B.
   function _tastiMenu(scena, { su, giu, sinistra, destra, conferma, indietro }) {
-    const lega = (tasti, f) => { if (f) tasti.forEach(k => scena.input.keyboard.on(`keydown-${k}`, f)); };
+    const lega = (tasti, f) => {
+      if (!f) return;
+      const conSuono = (...a) => { if (typeof Suoni !== 'undefined') Suoni.fai('se_select', { volume: 0.7 }); return f(...a); };
+      tasti.forEach(k => scena.input.keyboard.on(`keydown-${k}`, conSuono));
+    };
     lega(['UP'], su);
     lega(['DOWN'], giu);
     lega(['LEFT'], sinistra);
@@ -11970,6 +12073,7 @@ const GameMap = (function () {
         { nome: 'Velocità testo', chiave: 'velocitaTesto', valori: OPZIONI_VELOCITA_TESTO.map(v => [v, OPZIONI_VELOCITA_LABEL[v]]) },
         // La musica cambia SUBITO, non alla prossima traccia.
         { nome: 'Musica', chiave: 'musicaAttiva', valori: siNo, dopo: () => { if (typeof Musica !== 'undefined') Musica.impostaMuto(!o.musicaAttiva); } },
+        { nome: 'Suoni e versi', chiave: 'suoniAttivi', valori: siNo },
         { nome: 'Animazioni lotta', chiave: 'animazioniBattaglia', valori: siNo },
         { nome: 'Esperienza condivisa', chiave: 'expCondivisa', valori: siNo },
         // 'shift' = dopo un KO si sceglie chi mandare in campo; 'set' = decide il gioco (js/battle.js).
