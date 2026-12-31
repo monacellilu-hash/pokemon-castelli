@@ -14724,7 +14724,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"safarizone_north_w7"
+                         "value":"safarizone_north_w6"
                         }, 
                         {
                          "name":"type",
@@ -14780,7 +14780,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"safarizone_center_w10"
+                         "value":"safarizone_center_w9"
                         }, 
                         {
                          "name":"type",

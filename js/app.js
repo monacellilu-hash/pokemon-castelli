@@ -2198,14 +2198,22 @@ function _concediOggettoMN(nomeMN) {
 // ── LEVEL CAP E TARATURA (14 dic 2026, richiesta di Luca) ──────────────────
 // Modalità DIFFICILE: i Pokémon dei capopalestra e dei loro gregari non usano i
 // livelli scritti nei dati, ma si calcolano dal level cap della palestra:
-//   capopalestra: il più debole = cap+5, l'asso = cap+7 (Frascati +2/+4 e
-//   Grottaferrata +3/+5, regola attenuata per le prime due palestre);
-//   gregari: da cap fino a cap+4 (Frascati cap-2..cap+1, Grottaferrata cap..cap+2).
+//   il margine sul cap CRESCE palestra dopo palestra (31 dic 2026, richiesta di Luca:
+//   sesta, settima e ottava devono essere dei muri), vedi la tabella qui sotto:
+//   capo = [più debole, asso], gregari = [più debole, più forte], sommati al cap.
+//   Marino è l'eccezione, attenuata: a quel punto si trovano pochi Pokémon adatti
+//   contro l'Acqua e lungo la strada ci sono solo 6 allenatori.
 // In FACILE restano i livelli scritti nei dati (poi -2 come sempre, in battle.js).
 const CAP_DOPO_OTTAVA_PALESTRA = 69;
 const FASCE_PALESTRA_DIFFICILE = {
-  1: { capo: [2, 4], gregari: [-2, 1] },
-  2: { capo: [3, 5], gregari: [0, 2] },
+  1: { capo: [2, 4],   gregari: [-2, 1] },
+  2: { capo: [3, 5],   gregari: [0, 2] },
+  3: { capo: [1, 2],   gregari: [-2, 0] },
+  4: { capo: [4, 6],   gregari: [0, 3] },
+  5: { capo: [5, 7],   gregari: [0, 4] },
+  6: { capo: [7, 9],   gregari: [1, 5] },
+  7: { capo: [8, 10],  gregari: [2, 6] },
+  8: { capo: [10, 11], gregari: [3, 7] },
 };
 function livelloPalestraDifficile(squadra, palestraId, ruolo, gruppoLivelli) {
   if (typeof stato === 'undefined' || stato.difficolta !== 'difficile' || !Array.isArray(squadra) || !squadra.length) return squadra;
@@ -2223,7 +2231,13 @@ function livelloPalestraDifficile(squadra, palestraId, ruolo, gruppoLivelli) {
 async function vinciPalestra(palestra) {
   if (!stato.medaglie.includes(palestra.id)) stato.medaglie.push(palestra.id);
 
-  const prossima = PALESTRE.find(p => p.ordine === palestra.ordine + 1);
+  // Palestre battute FUORI ORDINE (31 dic 2026, trovato col collaudo automatico): le prime
+  // quattro e poi Rocca/Albano/Ariccia si raggiungono anche saltandone una. Il cap si conta
+  // quindi dalle medaglie possedute (come nella migrazione al caricamento), mai dal numero
+  // della palestra appena vinta: prima poteva schizzare in alto e poi RIABBASSARSI.
+  // "prossima" (il consiglio su dove andare) è la prima palestra ancora da battere.
+  const prossimaPerCap = PALESTRE.find(p => p.ordine === stato.medaglie.length + 1);
+  const prossima = [...PALESTRE].sort((a, b) => a.ordine - b.ordine).find(p => !stato.medaglie.includes(p.id));
   // Dopo l'ultima palestra (Genzano, cap 63): il cap pre-Lega è 63, non 60
   // (richiesta esplicita di Luca 20 ott 2026 — prima della Lega il
   // Superquattro più forte arriva a 62-64, il Campione fino a 66, quindi un
@@ -2233,7 +2247,7 @@ async function vinciPalestra(palestra) {
   // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun level
   // cap, mai — resta sempre 101, non lo si abbassa a ogni medaglia.
   if (stato.difficolta !== 'facile') {
-    stato.levelCap = prossima ? prossima.levelCap : CAP_DOPO_OTTAVA_PALESTRA;
+    stato.levelCap = prossimaPerCap ? prossimaPerCap.levelCap : CAP_DOPO_OTTAVA_PALESTRA;
   }
 
   // F12: 8ª medaglia → sblocca Via Vittoria
