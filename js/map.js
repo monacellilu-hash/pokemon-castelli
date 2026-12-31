@@ -353,6 +353,28 @@ const GameMap = (function () {
       bloccaVuoti: true,
       latFissa: 41.8090, lonFissa: 12.6770,
     },
+    // Piani 3-6 (31 dic 2026): lava, ghiaccio, sogno, giardino di Mew.
+    // Le regole della torre stanno in js/villa.js.
+    'villa_aldobrandini_3f': {
+      file: 'sprites/maps_tiled/Villa_Aldobrandini_3f.tmj',
+      interno: true,
+      latFissa: 41.8090, lonFissa: 12.6770,
+    },
+    'villa_aldobrandini_4f': {
+      file: 'sprites/maps_tiled/Villa_Aldobrandini_4f.tmj',
+      interno: true,
+      latFissa: 41.8090, lonFissa: 12.6770,
+    },
+    'villa_aldobrandini_5f': {
+      file: 'sprites/maps_tiled/Villa_Aldobrandini_5f.tmj',
+      interno: true,
+      latFissa: 41.8090, lonFissa: 12.6770,
+    },
+    'villa_aldobrandini_6f': {
+      file: 'sprites/maps_tiled/Villa_Aldobrandini_6f.tmj',
+      interno: true,
+      latFissa: 41.8090, lonFissa: 12.6770,
+    },
     'frascati_ovest': {
       file: 'sprites/maps_tiled/frascati_ovest.tmj',
       latC: 41.8090, lonC: 12.6690,
@@ -3820,6 +3842,16 @@ const GameMap = (function () {
         if (typeof salvaPartita === 'function') salvaPartita();
       }
 
+      // Villa Aldobrandini: uscire o perdere = si ricomincia (js/villa.js)
+      if (typeof Villa !== 'undefined') {
+        const tornano = Villa.cambioMappa(mappaCorrente, chiave);
+        if (tornano) {
+          for (const id of tornano) trainerBattuti.delete(id);
+          if (typeof salvaPartita === 'function' && !Villa.dentro(chiave)) salvaPartita();
+          if (!Villa.dentro(chiave) && typeof mostraToast === 'function') mostraToast('🏛️ Hai lasciato la Villa: la prossima volta ricominci dal 1° piano.', 4000);
+        }
+      }
+
       bloccato = true;
       if (typeof Suoni !== 'undefined' && mappaCorrente) Suoni.fai(def.interno && !(mappaInfo && mappaInfo.interno) ? 'se_door' : 'se_exit', { volume: 0.7 });
       // La mappa vecchia resta a schermo finché la nuova non è pronta (di solito
@@ -3970,6 +4002,7 @@ const GameMap = (function () {
       this._applicaPorteScomparse();
       this._applicaIndovinelliBunkerino();
       this._applicaCollisioniOggettiTerra();
+      this._villaCarica();
 
       // ── Scelta del punto di spawn (Fix 3) ──
       // Priorità: spawn che combacia (per spawn_id o per mappa di provenienza)
@@ -5890,6 +5923,7 @@ const GameMap = (function () {
     /* ────────── GAME LOOP ────────── */
 
     update(_time, delta) {
+      this._villaSegueBuio();
       // Difesa in più oltre a "bloccato": se per qualunque motivo una
       // cutscene/lotta ha dimenticato di chiamare bloccaMovimento() in un
       // punto preciso (o l'ha richiamato in ritardo dopo un await), il
@@ -6276,8 +6310,9 @@ const GameMap = (function () {
       // o un dialogo (encounter/erba_alta calpestata durante lo scivolamento).
       if (ghiaccioTiles && ghiaccioTiles.has(newTx + ',' + newTy)) {
         scivolandoGhiaccio = true;
+        const giroScivolo = this._giroMappa;
         scena.time.delayedCall(dur, () => {
-          if (bloccato || (typeof stato !== 'undefined' && stato.incontroAttivo) ||
+          if (bloccato || giroScivolo !== this._giroMappa || posTile.tx !== newTx || posTile.ty !== newTy || (typeof stato !== 'undefined' && stato.incontroAttivo) ||
               (typeof dialogoInCorso !== 'undefined' && dialogoInCorso)) {
             scivolandoGhiaccio = false;
             return;
@@ -6916,7 +6951,10 @@ const GameMap = (function () {
         }
 
         if (typeof triggeraLeggendario === 'function') {
-          triggeraLeggendario(legId, liv, nome, null, () => { this._rigeneraNpc(); });
+          triggeraLeggendario(legId, liv, nome, null, esito => {
+            if (esito === 'vittoria' && legId === 151 && Villa.dentro(mappaCorrente)) Villa.mewSconfitto();
+            this._rigeneraNpc();
+          });
         }
         return;
       }
@@ -6943,6 +6981,11 @@ const GameMap = (function () {
       // cutscene_id). Stesso pattern gate di trigger_storia: condizione opzionale,
       // una_tantum per non poterla rigiocare a piacere.
       if (tipo === 'trigger_cutscene') {
+        // flag_fatto/messaggio_fatto: scena ripetibile finché quel flag è falso
+        if (ev.props.flag_fatto && stato.flags && stato.flags[ev.props.flag_fatto]) {
+          if (typeof mostraToast === 'function') mostraToast(ev.props.messaggio_fatto || 'Qui hai già finito.', 2500);
+          return;
+        }
         const cond = ev.props.condizione || ev.props.richiede;
         if (cond) {
           const esito = verificaCondizione(cond);
@@ -7688,7 +7731,7 @@ const GameMap = (function () {
             ...aspettoLotta(dati, null, rivaleLotta),
             squadra,
             dialogoSconfitta: dati.dialogo_dopo || '',
-            premioSoldi: dati.premio || 100,
+            premioSoldi: Villa.premio(trainerId, dati.premio || 100),
             oggettiCura: dati.oggettiCura || null,
           },
           tipoMusica: 'rivale',
@@ -10126,6 +10169,145 @@ const GameMap = (function () {
       this._checkTriggerProssimita();
       this._checkTriggerDoppiaProssimita();
       this._checkTriggerCutsceneEntra();
+      this._villaPasso();
+    }
+
+    /* ────────── VILLA ALDOBRANDINI, piani 3 e 5 (31 dic 2026) ──────────
+       Oggetti Tiled: 'ponte_fragile' (rettangolo lungo tutto il ponte, regge un
+       passaggio e poi brucia) e 'villa_leva' (casella: si attiva calpestandola).
+       Ponti e gemme stanno nel livello "edifici", l'unico che qui si tocca. */
+    _villaTile(tx, ty, nuovo) {
+      const wx = tx * tileSize + tileSize / 2, wy = ty * tileSize + tileSize / 2;
+      for (const o of layerObjects) {
+        if (o.depth !== 2) continue;
+        const t = o.layer.getTileAtWorldXY(wx, wy);
+        if (!t) continue;
+        const prima = { layer: o.layer, tx, ty, indice: t.index };
+        if (nuovo === undefined) o.layer.removeTileAt(tx, ty); else o.layer.putTileAt(nuovo, tx, ty);
+        return prima;
+      }
+      return null;
+    }
+
+    _villaTogliPonte(ev, conFiamme) {
+      let k = 0;
+      for (let ty = ev.ty0; ty <= ev.ty1; ty++) for (let tx = ev.tx0; tx <= ev.tx1; tx++) {
+        collGrid[ty][tx] = 1;
+        const via = () => { const p = this._villaTile(tx, ty); if (p) this._villaTolti.push(p); };
+        if (!conFiamme) { via(); continue; }
+        const giro = this._giroMappa;
+        this.time.delayedCall(70 * k++, () => {
+          if (giro !== this._giroMappa) return;   // si è già cambiata mappa
+          for (const [colore, lato] of [[0xff5a1f, 30], [0xffd45a, 18]]) {
+            const f = this.add.rectangle((tx + 0.5) * tileSize, (ty + 0.5) * tileSize, lato, lato, colore, 0.95).setDepth(15);
+            this.tweens.add({ targets: f, y: f.y - 14, scaleX: 0.2, scaleY: 0.5, alpha: 0, duration: 420, onComplete: () => f.destroy() });
+          }
+          via();
+        });
+      }
+      if (conFiamme && typeof Suoni !== 'undefined') Suoni.fai('se_m_ember');
+    }
+
+    // A ogni caricamento: ponti già bruciati, leve già attive, buio del sogno.
+    _villaCarica() {
+      this._villaTolti = []; this._villaPonte = null;
+      for (const o of this._villaScena || []) o.destroy();
+      this._villaScena = []; this._villaBuio = null;
+      if (typeof Villa === 'undefined' || !Villa.dentro(mappaCorrente)) return;
+      for (const ev of eventiMappa) {
+        if (ev.tipo === 'ponte_fragile' && Villa.pontiBruciati().includes(ev.id)) this._villaTogliPonte(ev, false);
+        if (ev.tipo === 'villa_leva' && stato.flags['villa3f_leva_' + ev.id]) this._villaTile(ev.tx, ev.ty, 67);
+      }
+      if (mappaCorrente === Villa.PIANO_SOGNO) this._villaCreaBuio();
+    }
+
+    _villaPasso() {
+      if (typeof Villa === 'undefined' || mappaCorrente !== Villa.PIANO_LAVA) return;
+      const { tx, ty } = posTile;
+      if (stato.flags.villa3f_boss_sconfitto) {
+        // Battuta Teodolinda i ponti tornano interi
+        if (this._villaTolti.length) {
+          for (const p of this._villaTolti) { p.layer.putTileAt(p.indice, p.tx, p.ty); collGrid[p.ty][p.tx] = 0; }
+          this._villaTolti = [];
+        }
+        return;
+      }
+      for (const ev of eventiMappa) {
+        if (ev.tipo !== 'villa_leva' || ev.tx !== tx || ev.ty !== ty || stato.flags['villa3f_leva_' + ev.id]) continue;
+        stato.flags['villa3f_leva_' + ev.id] = true;
+        this._villaTile(tx, ty, 67);
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_pin');
+        const n = Villa.leve();
+        if (typeof mostraToast === 'function') mostraToast(n < 3 ? `🔴 Leva attivata: ${n} su 3.` : '🟢 Tre leve su tre: il tasto di Teodolinda ora si può premere!', 3000);
+        if (typeof salvaPartita === 'function') salvaPartita();
+      }
+      const sopra = eventiMappa.find(ev => ev.tipo === 'ponte_fragile' &&
+        tx >= ev.tx0 && tx <= ev.tx1 && ty >= ev.ty0 && ty <= ev.ty1) || null;
+      const lasciato = this._villaPonte;
+      this._villaPonte = sopra;
+      if (lasciato && lasciato !== sopra) {
+        Villa.bruciaPonte(lasciato.id);
+        this._villaTogliPonte(lasciato, true);
+        if (typeof salvaPartita === 'function') salvaPartita();
+      }
+      if (!sopra) this._villaControllaBloccato();
+    }
+
+    // Nessun ponte raggiungibile e tasto non premibile: si rifà il piano.
+    _villaControllaBloccato() {
+      if (this._villaRiparto) return;
+      const visti = new Set([posTile.tx + ',' + posTile.ty]), coda = [[posTile.tx, posTile.ty]];
+      const tasto = eventiMappa.find(ev => ev.tipo === 'trigger_cutscene' && ev.props.cutscene_id === 'villa_aldobrandini_3f_sfida');
+      while (coda.length) {
+        const [x, y] = coda.pop();
+        if (tasto && tasto.tx === x && tasto.ty === y && Villa.leve() === 3) return;
+        if (eventiMappa.some(ev => ev.tipo === 'ponte_fragile' && x >= ev.tx0 && x <= ev.tx1 && y >= ev.ty0 && y <= ev.ty1)) return;
+        for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+          if (a < 0 || b < 0 || a >= mapW || b >= mapH || collGrid[b][a] === 1 || visti.has(a + ',' + b)) continue;
+          visti.add(a + ',' + b); coda.push([a, b]);
+        }
+      }
+      this._villaRiparto = true;
+      bloccaMovimento();
+      const riparti = async () => {
+        // Sull'isola può esserci un allenatore: prima si finisce la lotta
+        if (stato.incontroAttivo || dialogoInCorso || trainerSpotting) { setTimeout(riparti, 500); return; }
+        if (mappaCorrente !== Villa.PIANO_LAVA || stato.flags.villa3f_boss_sconfitto) { this._villaRiparto = false; sbloccaMovimento(); return; }
+        bloccaMovimento();
+        try {
+          if (typeof mostraDialogo === 'function') await mostraDialogo('Voce della Villa', ['Tutti i ponti intorno a te sono bruciati.', 'Il pavimento trema... la Villa ti riporta all\'inizio del piano.']);
+          Villa.azzeraLava();
+          await this.caricaMappa(Villa.PIANO_LAVA, undefined, undefined, 'da_villa_aldobrandini_2f');
+          if (typeof salvaPartita === 'function') salvaPartita();
+        } finally { this._villaRiparto = false; sbloccaMovimento(); }
+      };
+      setTimeout(riparti, 900);
+    }
+
+    // 5° piano: stelle nel vuoto e buio tutto intorno al giocatore.
+    _villaCreaBuio() {
+      const stelle = this.add.graphics().setDepth(0.5);
+      for (let i = 0; i < 260; i++) {
+        stelle.fillStyle([0xbeaaff, 0x7864dc, 0xffc8f0][i % 3], 0.9);
+        stelle.fillRect((i * 197 + 31) % (mapW * tileSize), (i * i * 53 + i * 71) % (mapH * tileSize), i % 4 ? 2 : 3, 2);
+      }
+      this._villaScena.push(stelle);
+      if (stato.flags.villa5f_boss_sconfitto) return;
+      if (!this.textures.exists('villa-buio')) {
+        const lato = 1024, tela = this.textures.createCanvas('villa-buio', lato, lato), c = tela.getContext();
+        const g = c.createRadialGradient(lato / 2, lato / 2, 46, lato / 2, lato / 2, 108);
+        g.addColorStop(0, 'rgba(6,2,26,0)'); g.addColorStop(1, 'rgba(6,2,26,0.93)');
+        c.fillStyle = g; c.fillRect(0, 0, lato, lato); tela.refresh();
+      }
+      this._villaBuio = this.add.image(0, 0, 'villa-buio').setScale(2.6).setDepth(9000);
+      this._villaScena.push(this._villaBuio);
+      this._villaSegueBuio();
+    }
+
+    _villaSegueBuio() {
+      if (!this._villaBuio || !playerSprite) return;
+      this._villaBuio.setPosition(playerSprite.x, playerSprite.y - tileSize / 2);
+      if (stato.flags.villa5f_boss_sconfitto) this._villaBuio.setVisible(false);
     }
 
     // I 3 cani leggendari al Lago di Nemi (Raikou/Entei/Suicune, piazzati
@@ -10357,7 +10539,7 @@ const GameMap = (function () {
 
       // Se entriamo in un interno (Centro, palestra, villa…) ricordiamo da dove
       // veniamo, UN TILE indietro dalla porta, così uscendo non ci si rientra subito.
-      if (MAPPE[chiaveDest] && MAPPE[chiaveDest].interno) {
+      if (MAPPE[chiaveDest] && MAPPE[chiaveDest].interno && chiaveDest !== mappaCorrente) {
         const bdx = facciata === 'right' ? -1 : facciata === 'left' ? 1 : 0;
         const bdy = facciata === 'down'  ? -1 : facciata === 'up'   ? 1 : 0;
         const rtx = Math.max(0, Math.min(mapW - 1, posTile.tx + bdx));
@@ -10618,6 +10800,12 @@ const GameMap = (function () {
         const vista = parseInt(vRaw, 10);
         if (!vista || vista <= 0) continue;
 
+        // Allenatore con `fermo: true` (Villa, 31 dic 2026): non ti viene
+        // incontro e non ti ferma mentre scivoli sul ghiaccio, ti sfida solo
+        // quando sei fermo sulla sua linea.
+        const fermo = this._trainerFermo(st);
+        if (fermo && (scivolandoGhiaccio || (giocatoreInMovimento && ghiaccioTiles && ghiaccioTiles.size))) continue;
+
         const { dx, dy } = this._dirDelta(st.dir);
         if (dx === 0 && dy === 0) continue;
 
@@ -10634,7 +10822,8 @@ const GameMap = (function () {
       }
 
       if (visti.length === 0) return;
-      if (visti.length === 1) {
+      // Con un allenatore `fermo` niente lotta in doppio: uno alla volta.
+      if (visti.length === 1 || visti.some(v => this._trainerFermo(v.st))) {
         this._trainerSpotta(visti[0].st, visti[0].id, visti[0].dati);
         return;
       }
@@ -10642,6 +10831,11 @@ const GameMap = (function () {
       // Per ora si prendono solo i primi due (il caso "3+ in doppio" non esiste
       // nel design attuale, vedi CLAUDE.md: solo 2 avversari alla volta).
       this._trainerSpottaDoppia(visti[0], visti[1]);
+    }
+
+    _trainerFermo(st) {
+      const f = st && st.ev && st.ev.props.fermo;
+      return f === true || f === 'true';
     }
 
     // Il trainer ti ha avvistato: "!" sopra la testa, poi cammina verso di te
@@ -10669,7 +10863,7 @@ const GameMap = (function () {
         // Cammina in linea retta nella direzione in cui guarda, fino ad essere
         // adiacente al giocatore (la casella davanti diventa quella del player).
         const { dx, dy } = this._dirDelta(st.dir);
-        let guard = 0;
+        let guard = this._trainerFermo(st) ? 30 : 0;   // `fermo`: sfida da dov'è
         while (guard++ < 30) {
           const nx = st.tx + dx, ny = st.ty + dy;
           if (nx === posTile.tx && ny === posTile.ty) break;   // sei davanti a lui
@@ -10846,6 +11040,7 @@ const GameMap = (function () {
       // sulla mappa, es. dentro una cutscene).
       const idFisico = (ev && ev.id) || id;
       trainerBattuti.add(idFisico);
+      Villa.premioPreso(idFisico);
       if (!stato.allenatoriBattuti) stato.allenatoriBattuti = [];
       if (!stato.allenatoriBattuti.includes(idFisico)) stato.allenatoriBattuti.push(idFisico);
       if (!stato.allenatoriBattutiGiorno) stato.allenatoriBattutiGiorno = {};
@@ -11236,7 +11431,7 @@ const GameMap = (function () {
             // dati.premio ?? invece di || : uno 0 esplicito (allenatori senza
             // ricompensa, es. Bosco del Signor Tuscolo) non deve ripiegare
             // sul default 100 solo perché 0 è falsy.
-            premioSoldi: dati.premio != null ? dati.premio : 100,
+            premioSoldi: Villa.premio((ev && ev.id) || id, dati.premio != null ? dati.premio : 100),
             oggettiCura: dati.oggettiCura || null,
             senzaExp: !!dati.senzaExp,
             // Superquattro/Campione (20 ott 2026, bug trovato verificando una
@@ -14606,7 +14801,7 @@ const GameMap = (function () {
     debugNpcAttivi, debugCondizione, debugChiamaMetodo, debugImpostaPosTile, debugCollisione, debugValoreTile, debugSpawnList,
     temaBattaglia, mappaConsenteVolo, mappaAttuale, aggiornaVeloTempo,
     aggiornaVeloMeteo, contestoMeteo, aggiornaFollowerSpecie,
-    debugCutscene, debugIncontri, avviaSfidaPorchettari, avviaSfidaParentiRocco, avviaLatiosLatiasScena,
+    debugCutscene, giocaCutscene: debugCutscene, debugIncontri, avviaSfidaPorchettari, avviaSfidaParentiRocco, avviaLatiosLatiasScena,
     avviaEpilogoBasoCotralRocca, avviaLottaOsservatorioSingola,
     posizioneAttualeSalvabile, stackAttualeSalvabile, ripristinaStack,
     apriMenuNativo, apriBoxNativo, apriMarketNativo, apriSelezioneSquadraPalestra, chiudiMenuNativo, tornaAMenuNativo, menuNativoAttivo,

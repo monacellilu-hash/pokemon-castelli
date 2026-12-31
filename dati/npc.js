@@ -2775,4 +2775,20 @@ const DATI_NPC = {
       'Una brutta tradizione. Oggi ce se limita a battagliare coi Pokémon, per fortuna.'],
   },
 
+  // ── VILLA ALDOBRANDINI, piani 3-5: Teodolinda accanto al suo tasto ──
+  'villa_teodolinda_3f': {
+    sprite: 'trainer_LADY', ritratto: 'LADY', nome: 'Teodolinda', direzione: 'sud', movimento: 'fisso',
+    dialoghiCondizionali: [{ condizione: 'villa3f_boss_sconfitto', righe: ['I ponti sono di nuovo interi. La scala è alle mie spalle.'] }],
+    dialogo: ['Ogni ponte ti regge una volta sola, poi brucia.', 'Attiva le 3 leve sulle isole e torna qui a premere il tasto.'],
+  },
+  'villa_teodolinda_4f': {
+    sprite: 'trainer_LADY', ritratto: 'LADY', nome: 'Teodolinda', direzione: 'sud', movimento: 'fisso',
+    dialoghiCondizionali: [{ condizione: 'villa4f_boss_sconfitto', righe: ['Di sopra comincia il sogno. Tieni a mente i piani che hai scalato.'] }],
+    dialogo: ['Sul ghiaccio si scivola fino al primo ostacolo. Sulla neve ci si ferma.', 'Hai trovato la strada: ora premi il tasto.'],
+  },
+  'villa_teodolinda_5f_1': { sprite: 'trainer_LADY', ritratto: 'LADY', nome: 'Teodolinda?', direzione: 'sud', movimento: 'fisso', azione: 'villaTeodolinda1' },
+  'villa_teodolinda_5f_2': { sprite: 'trainer_LADY', ritratto: 'LADY', nome: 'Teodolinda?', direzione: 'sud', movimento: 'fisso', azione: 'villaTeodolinda2' },
+  'villa_teodolinda_5f_3': { sprite: 'trainer_LADY', ritratto: 'LADY', nome: 'Teodolinda?', direzione: 'sud', movimento: 'fisso', azione: 'villaTeodolinda3' },
+  'villa_teodolinda_5f_4': { sprite: 'trainer_LADY', ritratto: 'LADY', nome: 'Teodolinda?', direzione: 'sud', movimento: 'fisso', azione: 'villaTeodolinda4' },
+
 };

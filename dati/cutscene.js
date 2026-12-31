@@ -1112,3 +1112,57 @@ CUTSCENE['villa_aldobrandini_2f_sfida'] = [
   { tipo: 'flag', nome: 'villa2f_boss_sconfitto', valore: true, richiede_flag: 'villa2f_risposta_sfida' },
   { tipo: 'flag', nome: 'villa2f_risposta_sfida', valore: false, richiede_flag: 'villa2f_risposta_sfida' },
 ];
+
+/* ── VILLA ALDOBRANDINI, la torre (31 dic 2026) ── regole all'ingresso, tasti
+   dei piani 3 e 4 (stesso schema di 1 e 2), Mew nel giardino in cima. Il
+   5° piano (4 Teodolinde) è in js/villa.js perché cambia a ogni tentativo. ── */
+CUTSCENE['villa_regole'] = [
+  { tipo: 'dialogo', nome: 'Teodolinda', testo: [
+    'Benvenuto nella torre di Villa Aldobrandini. Sono sei piani, e io ti aspetto quasi a ogni scala.',
+    'Le regole sono poche. Qui non c\'è nessun Centro Pokémon: ti curi solo con quello che hai nello zaino.',
+    'Se esci dalla Villa, o se perdi, ricominci dal primo piano.',
+    'In cima c\'è un giardino. Chi ci vive si fa vedere solo da chi arriva fin lassù.',
+  ] },
+];
+
+CUTSCENE['villa_aldobrandini_3f_sfida'] = [
+  { tipo: 'dialogo', nome: 'Teodolinda', testo: ['Tre leve, un solo giro sui ponti. Hai fatto bene i conti.'] },
+  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa3f_risposta_sfida' },
+  { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa3f_risposta_sfida', testo: ['Va bene. Io non vado da nessuna parte.'] },
+  { tipo: 'battaglia', trainer: 'villa_aldobrandini_3f_boss', richiede_flag: 'villa3f_risposta_sfida' },
+  { tipo: 'flag', nome: 'villa3f_boss_sconfitto', valore: true, richiede_flag: 'villa3f_risposta_sfida' },
+  { tipo: 'flag', nome: 'villa3f_risposta_sfida', valore: false, richiede_flag: 'villa3f_risposta_sfida' },
+];
+
+CUTSCENE['villa_aldobrandini_4f_sfida'] = [
+  { tipo: 'dialogo', nome: 'Teodolinda', testo: ['Tredici scivolate, forse di più. E sei arrivato lo stesso.'] },
+  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa4f_risposta_sfida' },
+  { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa4f_risposta_sfida', testo: ['Va bene. Io non vado da nessuna parte.'] },
+  { tipo: 'battaglia', trainer: 'villa_aldobrandini_4f_boss', richiede_flag: 'villa4f_risposta_sfida' },
+  { tipo: 'flag', nome: 'villa4f_boss_sconfitto', valore: true, richiede_flag: 'villa4f_risposta_sfida' },
+  { tipo: 'flag', nome: 'villa4f_risposta_sfida', valore: false, richiede_flag: 'villa4f_risposta_sfida' },
+];
+
+CUTSCENE['villa_6f_nascondino'] = [
+  { tipo: 'flag', nome: 'villa6f_mew_1', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'aspetta', ms: 700 },
+  { tipo: 'dialogo', nome: '???', testo: ['Mew?'] },
+  { tipo: 'flag', nome: 'villa6f_mew_1', valore: false },
+  { tipo: 'flag', nome: 'villa6f_mew_2', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'aspetta', ms: 700 },
+  { tipo: 'dialogo', nome: '???', testo: ['Mew! Mew!'] },
+  { tipo: 'flag', nome: 'villa6f_mew_2', valore: false },
+  { tipo: 'flag', nome: 'villa6f_gioco_finito', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'dialogo', nome: '', testo: ['Qualcosa di piccolo e rosa è volato verso la fontana.'] },
+];
+
+CUTSCENE['villa_6f_vuoto'] = [
+  { tipo: 'dialogo', nome: '', testo: [
+    'Il giardino è silenzioso. Ti senti osservato, ma non c\'è nessuno.',
+    'Forse chi vive qui ha ancora paura di Mewtwo, al Bunkerino di Colonna.',
+  ] },
+  { tipo: 'flag', nome: 'villa6f_vuoto_visto', valore: true },
+];
