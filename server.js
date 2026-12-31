@@ -20,6 +20,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.tmj':  'application/json; charset=utf-8',
   '.png':  'image/png',
+  '.wasm': 'application/wasm',
   '.jpg':  'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif':  'image/gif',
