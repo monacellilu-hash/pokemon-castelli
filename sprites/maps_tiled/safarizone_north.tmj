@@ -15862,7 +15862,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"safarizone_west_w1"
+                         "value":"safarizone_west_w0"
                         }, 
                         {
                          "name":"type",
@@ -15918,7 +15918,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"safarizone_west_w4"
+                         "value":"safarizone_west_w3"
                         }, 
                         {
                          "name":"type",
@@ -15974,7 +15974,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"safarizone_east_w1"
+                         "value":"safarizone_east_w0"
                         }, 
                         {
                          "name":"type",
@@ -16002,7 +16002,7 @@
                         {
                          "name":"spawn_id",
                          "type":"string",
-                         "value":"safarizone_center_w3"
+                         "value":"safarizone_center_w4"
                         }, 
                         {
                          "name":"type",

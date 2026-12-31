@@ -2223,7 +2223,13 @@ function livelloPalestraDifficile(squadra, palestraId, ruolo, gruppoLivelli) {
 async function vinciPalestra(palestra) {
   if (!stato.medaglie.includes(palestra.id)) stato.medaglie.push(palestra.id);
 
-  const prossima = PALESTRE.find(p => p.ordine === palestra.ordine + 1);
+  // Palestre battute FUORI ORDINE (31 dic 2026, trovato col collaudo automatico): le prime
+  // quattro e poi Rocca/Albano/Ariccia si raggiungono anche saltandone una. Il cap si conta
+  // quindi dalle medaglie possedute (come nella migrazione al caricamento), mai dal numero
+  // della palestra appena vinta: prima poteva schizzare in alto e poi RIABBASSARSI.
+  // "prossima" (il consiglio su dove andare) è la prima palestra ancora da battere.
+  const prossimaPerCap = PALESTRE.find(p => p.ordine === stato.medaglie.length + 1);
+  const prossima = [...PALESTRE].sort((a, b) => a.ordine - b.ordine).find(p => !stato.medaglie.includes(p.id));
   // Dopo l'ultima palestra (Genzano, cap 63): il cap pre-Lega è 63, non 60
   // (richiesta esplicita di Luca 20 ott 2026 — prima della Lega il
   // Superquattro più forte arriva a 62-64, il Campione fino a 66, quindi un
@@ -2233,7 +2239,7 @@ async function vinciPalestra(palestra) {
   // Modalità FACILE (richiesta esplicita di Luca, 2 dic 2026): nessun level
   // cap, mai — resta sempre 101, non lo si abbassa a ogni medaglia.
   if (stato.difficolta !== 'facile') {
-    stato.levelCap = prossima ? prossima.levelCap : CAP_DOPO_OTTAVA_PALESTRA;
+    stato.levelCap = prossimaPerCap ? prossimaPerCap.levelCap : CAP_DOPO_OTTAVA_PALESTRA;
   }
 
   // F12: 8ª medaglia → sblocca Via Vittoria
