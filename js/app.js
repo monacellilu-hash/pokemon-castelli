@@ -4311,7 +4311,8 @@ async function triggeraLeggendario(id, livello, nomeSpec, dialogo, onFineExtra) 
           const rimasti = 3 - info.tentativi;
           terminaIncontro(esito);
           if (onFineExtra) onFineExtra(esito);
-          mostraToast(`⚠️ ${nomeSpec} sconfitto! Riapparirà tra 7 giorni. (${rimasti} chance rimast${rimasti === 1 ? 'a' : 'e'})`, 7000);
+          if (stato.flags.villa_mew_fuggito && id === 151) mostraToast('🌸 Mew è volato via ridendo. Lo ritroverai rifacendo la torre della Villa.', 7000);
+          else mostraToast(`⚠️ ${nomeSpec} sconfitto! Riapparirà tra 7 giorni. (${rimasti} chance rimast${rimasti === 1 ? 'a' : 'e'})`, 7000);
         }
         salvaPartita();
       } else {

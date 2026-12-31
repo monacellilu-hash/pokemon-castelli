@@ -2088,12 +2088,12 @@ const DATI_TRAINER = {
     sprite: 'Simone', ritratto: 'Simone', vista: 1,
     classe: 'Campione', nome: 'Simone',
     squadra: [
-      { id: 376, livello: 88, mosse: ['meteor-mash', 'earthquake', 'psychic', 'rock-slide'] },        // Metagross
-      { id: 149, livello: 88, mosse: ['dragon-claw', 'extreme-speed', 'earthquake', 'thunder-punch'] }, // Dragonite
-      { id: 350, livello: 89, mosse: ['surf', 'ice-beam', 'toxic', 'recover'], prediligeCura: true },  // Milotic
-      { id: 248, livello: 90, mosse: ['rock-slide', 'crunch', 'earthquake', 'fire-blast'] },           // Tyranitar
-      { id: 373, livello: 90, mosse: ['dragon-claw', 'flamethrower', 'earthquake', 'aerial-ace'] },    // Salamence
-      { id: 251, livello: 92, mosse: ['psychic', 'giga-drain', 'ancient-power', 'recover'], prediligeCura: true },  // Celebi (l'asso)
+      { id: 376, livello: 94, mosse: ['meteor-mash', 'earthquake', 'psychic', 'rock-slide'] },        // Metagross
+      { id: 149, livello: 94, mosse: ['dragon-claw', 'extreme-speed', 'earthquake', 'thunder-punch'] }, // Dragonite
+      { id: 350, livello: 95, mosse: ['surf', 'ice-beam', 'toxic', 'recover'], prediligeCura: true },  // Milotic
+      { id: 248, livello: 96, mosse: ['rock-slide', 'crunch', 'earthquake', 'fire-blast'] },           // Tyranitar
+      { id: 373, livello: 96, mosse: ['dragon-claw', 'flamethrower', 'earthquake', 'aerial-ace'] },    // Salamence
+      { id: 251, livello: 98, mosse: ['psychic', 'giga-drain', 'ancient-power', 'recover'], prediligeCura: true },  // Celebi (l'asso)
     ],
     oggettiCura: [{ chiave: 'curatotale', quantita: 4 }],
     dialogo_prima: 'Hai attraversato tutto il Tuscolo per arrivare fin qui. Bene. Allora sei pronto.',
@@ -5696,7 +5696,7 @@ const DATI_TRAINER = {
       { id: 383, livello: 87, mosse: ['earthquake', 'fire-blast', 'rock-slide', 'solar-beam'] }, // Groudon
     ],
     dialogo_prima: 'Qui la mia squadra è al completo. Non sarà come al piano di sotto.',
-    dialogo_dopo: 'Sei arrivato più in alto di chiunque altro. Se hai già fatto i conti con Mewtwo, guardati intorno: qualcuno di piccolo e rosa ti sta aspettando.',
+    dialogo_dopo: 'Anche il prato è tuo. Ma la torre è alta sei piani, e di sopra il pavimento brucia. Ti aspetto lassù.',
     premio: 8000,
   },
 
@@ -5856,6 +5856,195 @@ const DATI_TRAINER = {
     dialogo_prima: 'Le ombre der tempio me sussurrano che sei tu er prescelto… o er prossimo da spaventà.',
     dialogo_dopo: 'Le ombre ridono. A me me tocca stà zitta.',
     premio: 660,
+  },
+
+  /* ── VILLA ALDOBRANDINI, piani 3-5 (31 dic 2026) ── Teodolinda cambia squadra
+     a ogni piano; gli allenatori normali sono fermi al loro posto (`fermo` in
+     Tiled) perché sul ghiaccio fanno da appoggio per scivolare. ── */
+  'villa_aldobrandini_3f_boss': {
+    sprite: 'trainer_LADY', ritratto: 'LADY', vista: 5,
+    classe: 'Guardiana della Villa', nome: 'Teodolinda',
+    squadra: [
+      { id: 6, livello: 86, mosse: ['flamethrower', 'dragon-claw', 'air-slash', 'earthquake'] }, // Charizard
+      { id: 59, livello: 86, mosse: ['flare-blitz', 'extreme-speed', 'crunch', 'thunder-fang'] }, // Arcanine
+      { id: 323, livello: 86, mosse: ['earthquake', 'fire-blast', 'rock-slide', 'amnesia'] }, // Camerupt
+      { id: 306, livello: 87, mosse: ['iron-head', 'earthquake', 'stone-edge', 'dragon-claw'] }, // Aggron
+      { id: 208, livello: 87, mosse: ['iron-tail', 'earthquake', 'rock-slide', 'crunch'] }, // Steelix
+      { id: 244, livello: 89, mosse: ['flare-blitz', 'stone-edge', 'extreme-speed', 'crunch'] }, // Entei
+    ],
+    oggettiCura: [{ chiave: 'curatotale', quantita: 1 }],
+    dialogo_prima: 'I ponti dietro di te sono cenere. Si va solo avanti.',
+    dialogo_dopo: 'La lava si calma, i ponti tornano interi. Copriti bene: sopra fa freddo.',
+    premio: 9000,
+  },
+  'villa_aldobrandini_4f_boss': {
+    sprite: 'trainer_LADY', ritratto: 'LADY', vista: 5,
+    classe: 'Guardiana della Villa', nome: 'Teodolinda',
+    squadra: [
+      { id: 131, livello: 88, mosse: ['ice-beam', 'surf', 'thunderbolt', 'body-slam'] }, // Lapras
+      { id: 124, livello: 88, mosse: ['ice-beam', 'psychic', 'lovely-kiss', 'shadow-ball'] }, // Jynx
+      { id: 362, livello: 88, mosse: ['ice-beam', 'crunch', 'earthquake', 'explosion'] }, // Glalie
+      { id: 221, livello: 89, mosse: ['earthquake', 'icicle-crash', 'rock-slide', 'ice-shard'] }, // Piloswine
+      { id: 378, livello: 89, mosse: ['ice-beam', 'thunderbolt', 'amnesia', 'hyper-beam'] }, // Regice
+      { id: 245, livello: 91, mosse: ['surf', 'ice-beam', 'calm-mind', 'rest'] }, // Suicune
+    ],
+    oggettiCura: [{ chiave: 'curatotale', quantita: 2 }],
+    dialogo_prima: 'Non sei scivolato via. Vediamo se resti in piedi anche adesso.',
+    dialogo_dopo: 'Neanche il ghiaccio ti ha fermato. Al prossimo piano non fidarti dei tuoi occhi.',
+    premio: 10000,
+  },
+  'villa_aldobrandini_5f_boss': {
+    sprite: 'trainer_LADY', ritratto: 'LADY', vista: 5,
+    classe: 'Guardiana della Villa', nome: 'Teodolinda',
+    squadra: [
+      { id: 65, livello: 90, mosse: ['psychic', 'shadow-ball', 'focus-blast', 'calm-mind'] }, // Alakazam
+      { id: 282, livello: 90, mosse: ['psychic', 'moonblast', 'thunderbolt', 'calm-mind'] }, // Gardevoir
+      { id: 196, livello: 90, mosse: ['psychic', 'shadow-ball', 'calm-mind', 'morning-sun'] }, // Espeon
+      { id: 289, livello: 91, mosse: ['body-slam', 'earthquake', 'shadow-claw', 'slack-off'] }, // Slaking
+      { id: 381, livello: 92, mosse: ['luster-purge', 'dragon-claw', 'ice-beam', 'recover'] }, // Latios
+      { id: 384, livello: 93, mosse: ['outrage', 'extreme-speed', 'earthquake', 'air-slash'] }, // Rayquaza
+    ],
+    oggettiCura: [{ chiave: 'curatotale', quantita: 3 }],
+    dialogo_prima: 'Questa è la mia squadra migliore. Dopo di me c\'è solo il giardino.',
+    dialogo_dopo: 'Il sogno finisce qui. Sali piano: lassù c\'è qualcuno che non ama il rumore.',
+    premio: 12000,
+  },
+  // Squadra vera da villaSquadraDitto() (js/villa.js): questa è solo la riserva
+  'villa_aldobrandini_5f_ditto': {
+    sprite: 'trainer_LADY', ritratto: 'LADY', vista: 5,
+    classe: 'Falsa Guardiana', nome: 'Teodolinda?',
+    squadra: [{ id: 132, livello: 85 }],
+    dialogo_prima: 'Ditto?',
+    dialogo_dopo: 'Il Ditto si scioglie e scappa via.',
+    premio: 1500,
+  },
+  'villa_aldobrandini_3f_1': {
+    sprite: 'trainer_BURGLAR', ritratto: 'BURGLAR', vista: 4,
+    classe: 'Ladro', nome: 'Ettore',
+    squadra: [{ id: 229, livello: 79 }, { id: 126, livello: 80 }],
+    dialogo_prima: 'Volevo rubare l\'argenteria. Poi il ponte è bruciato.',
+    dialogo_dopo: 'Guarda bene i ponti prima di correre: uno sbagliato e resti qui con me.',
+    premio: 2600,
+  },
+  'villa_aldobrandini_3f_2': {
+    sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 4,
+    classe: 'Montanaro', nome: 'Sante',
+    squadra: [{ id: 76, livello: 79 }, { id: 208, livello: 79 }, { id: 232, livello: 80 }],
+    dialogo_prima: 'In montagna la roccia almeno non cola!',
+    dialogo_dopo: 'Le leve sono tre: in basso a destra, e le due in alto ai lati.',
+    premio: 2600,
+  },
+  'villa_aldobrandini_3f_3': {
+    sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 4,
+    classe: 'Cintura Nera', nome: 'Ivano',
+    squadra: [{ id: 68, livello: 80 }, { id: 237, livello: 80 }],
+    dialogo_prima: 'Mi alleno a cinquanta gradi. Tu?',
+    dialogo_dopo: 'Uff. Vado a cercare un po\' d\'acqua.',
+    premio: 2600,
+  },
+  'villa_aldobrandini_3f_4': {
+    sprite: 'trainer_BURGLAR', ritratto: 'BURGLAR', vista: 4,
+    classe: 'Ladro', nome: 'Rocco',
+    squadra: [{ id: 59, livello: 80 }, { id: 110, livello: 81 }],
+    dialogo_prima: 'L\'isola di mezzo è mia!',
+    dialogo_dopo: 'Prendila, prendila. Tanto scotta.',
+    premio: 2600,
+  },
+  'villa_aldobrandini_3f_5': {
+    sprite: 'trainer_RUINMANIAC', ritratto: 'RUINMANIAC', vista: 4,
+    classe: 'Archeologo', nome: 'Ulisse',
+    squadra: [{ id: 323, livello: 80 }, { id: 324, livello: 81 }, { id: 105, livello: 80 }],
+    dialogo_prima: 'Queste leve hanno quattrocento anni. Non toccarle!',
+    dialogo_dopo: 'E va bene, toccala. Ma piano.',
+    premio: 2600,
+  },
+  'villa_aldobrandini_3f_6': {
+    sprite: 'trainer_BLACKBELT', ritratto: 'BLACKBELT', vista: 4,
+    classe: 'Cintura Nera', nome: 'Dario',
+    squadra: [{ id: 62, livello: 80 }, { id: 297, livello: 81 }],
+    dialogo_prima: 'Chi passa di qui passa da me.',
+    dialogo_dopo: 'Passa, passa.',
+    premio: 2600,
+  },
+  'villa_aldobrandini_4f_1': {
+    sprite: 'trainer_COOLTRAINER_M', ritratto: 'COOLTRAINER_M', vista: 4,
+    classe: 'Fantallenatore', nome: 'Leandro',
+    squadra: [{ id: 215, livello: 82 }, { id: 221, livello: 82 }, { id: 131, livello: 83 }],
+    dialogo_prima: 'Fermo dove sei! Tanto sul ghiaccio non puoi fare altro.',
+    dialogo_dopo: 'Io da qui non mi muovo: se ti serve un appoggio, usami pure.',
+    premio: 2800,
+  },
+  'villa_aldobrandini_4f_2': {
+    sprite: 'trainer_COOLTRAINER_F', ritratto: 'COOLTRAINER_F', vista: 4,
+    classe: 'Fantallenatrice', nome: 'Isotta',
+    squadra: [{ id: 124, livello: 82 }, { id: 87, livello: 83 }],
+    dialogo_prima: 'Hai le scarpe sbagliate per questo piano.',
+    dialogo_dopo: 'Quando ti fermi sulla neve, pensa bene a dove andare.',
+    premio: 2800,
+  },
+  'villa_aldobrandini_4f_3': {
+    sprite: 'trainer_POKEMONRANGER_F', ritratto: 'POKEMONRANGER_F', vista: 4,
+    classe: 'Ranger', nome: 'Neve',
+    squadra: [{ id: 362, livello: 83 }, { id: 365, livello: 83 }],
+    dialogo_prima: 'Mi chiamo Neve. No, non è uno scherzo.',
+    dialogo_dopo: 'I buchi riportano all\'ingresso. Io ne ho provati undici.',
+    premio: 2800,
+  },
+  'villa_aldobrandini_4f_4': {
+    sprite: 'trainer_POKEMONRANGER_M', ritratto: 'POKEMONRANGER_M', vista: 4,
+    classe: 'Ranger', nome: 'Corrado',
+    squadra: [{ id: 91, livello: 82 }, { id: 362, livello: 82 }, { id: 230, livello: 83 }],
+    dialogo_prima: 'Ti sei fermato proprio davanti a me. Che mira!',
+    dialogo_dopo: 'Mi si sono gelati anche i baffi.',
+    premio: 2800,
+  },
+  'villa_aldobrandini_5f_1': {
+    sprite: 'trainer_PSYCHIC_M', ritratto: 'PSYCHIC_M', vista: 4,
+    classe: 'Sensitivo', nome: 'Morfeo',
+    squadra: [{ id: 65, livello: 84 }, { id: 196, livello: 84 }],
+    dialogo_prima: 'Stai dormendo. O sto dormendo io?',
+    dialogo_dopo: 'Da qui il sogno continua nella gemma VIOLA.',
+    premio: 3000,
+  },
+  'villa_aldobrandini_5f_2': {
+    sprite: 'trainer_PSYCHIC_F', ritratto: 'PSYCHIC_F', vista: 4,
+    classe: 'Sensitiva', nome: 'Selene',
+    squadra: [{ id: 282, livello: 84 }, { id: 178, livello: 84 }],
+    dialogo_prima: 'Ti ho già visto in un sogno. Perdevi.',
+    dialogo_dopo: 'Allora era un altro sogno... La gemma giusta qui è la ROSSA.',
+    premio: 3000,
+  },
+  'villa_aldobrandini_5f_3': {
+    sprite: 'trainer_JUGGLER', ritratto: 'JUGGLER', vista: 4,
+    classe: 'Giocoliere', nome: 'Fosco',
+    squadra: [{ id: 122, livello: 84 }, { id: 97, livello: 84 }, { id: 202, livello: 84 }],
+    dialogo_prima: 'Una gemma, due gemme, tre gemme! Quale sarà?',
+    dialogo_dopo: 'Bravo! Da qui si va avanti con la AZZURRA.',
+    premio: 3000,
+  },
+  'villa_aldobrandini_5f_4': {
+    sprite: 'trainer_GENTLEMAN', ritratto: 'GENTLEMAN', vista: 4,
+    classe: 'Gentiluomo', nome: 'Ottavio',
+    squadra: [{ id: 289, livello: 85 }, { id: 143, livello: 84 }],
+    dialogo_prima: 'Mi sono addormentato nel 1598. Che ore sono?',
+    dialogo_dopo: 'Prenda la VIOLA, e mi svegli quando esce.',
+    premio: 3000,
+  },
+  'villa_aldobrandini_5f_5': {
+    sprite: 'trainer_PSYCHIC_F', ritratto: 'PSYCHIC_F', vista: 4,
+    classe: 'Sensitiva', nome: 'Iride',
+    squadra: [{ id: 344, livello: 84 }, { id: 356, livello: 85 }],
+    dialogo_prima: 'Il buio ti segue. Io no.',
+    dialogo_dopo: 'La gemma ROSSA. Sembra un pericolo, invece è la strada.',
+    premio: 3000,
+  },
+  'villa_aldobrandini_5f_6': {
+    sprite: 'trainer_PSYCHIC_M', ritratto: 'PSYCHIC_M', vista: 4,
+    classe: 'Sensitivo', nome: 'Aurelio',
+    squadra: [{ id: 376, livello: 84 }, { id: 65, livello: 85 }],
+    dialogo_prima: 'Sei a un passo dalla cima. È qui che si sbaglia.',
+    dialogo_dopo: 'La AZZURRA porta in cima. Lassù quattro volti uguali: chi sbaglia un ricordo della scalata non è lei.',
+    premio: 3000,
   },
 
 };
