@@ -22,6 +22,7 @@ const TelaMenu = (function () {
     testo: '#2b2f3a', testoDebole: '#5b6270', chiaro: '#ffffff', chiaroDebole: '#c3d8e6',
     linea: '#d3ceb8', maschio: '#1870d8', femmina: '#d8302a', sale: '#1a8a48', scende: '#d6342c',
   };
+  const RITAGLI = {}; // contorno del disegno per ogni sprite già visto
   const FONT = "'Press Start 2P', monospace";
 
   class TelaMenu {
@@ -89,6 +90,7 @@ const TelaMenu = (function () {
       c.fillRect(0, 0, this.canvas.width, this.canvas.height);
       c.setTransform(dpr * s, 0, 0, dpr * s, Math.round(offX * dpr), Math.round(offY * dpr));
       c.imageSmoothingEnabled = false;
+      c.letterSpacing = '0.01px'; // evita che "fi" diventi un simbolo unico
       this._disegna(this);
     }
 
@@ -112,6 +114,7 @@ const TelaMenu = (function () {
       if (opz.max) while (dim > 6 && c.measureText(str).width > opz.max) { dim -= 0.5; c.font = `${dim}px ${FONT}`; }
       c.textAlign = opz.allinea || 'left';
       c.textBaseline = 'middle';
+      if (opz.contorno) { c.strokeStyle = opz.contorno; c.lineWidth = Math.max(2.5, dim / 3); c.lineJoin = 'round'; c.strokeText(str, x, y); }
       if (opz.ombra) { c.fillStyle = opz.ombra; c.fillText(str, x + 1, y + 1); }
       c.fillStyle = opz.colore || COLORI.testo;
       c.fillText(str, x, y);
@@ -145,17 +148,43 @@ const TelaMenu = (function () {
       return this.scena.textures.get(chiave).getSourceImage();
     }
 
+    // Sprite centrato e più grande possibile dentro il riquadro: toglie il
+    // vuoto attorno al disegno, che cambia molto da un Pokémon all'altro.
+    sprite(chiave, x, y, w, h, max = 2) {
+      const src = this._sorgente(chiave);
+      if (!src) return;
+      const b = RITAGLI[chiave] || (RITAGLI[chiave] = this._contorno(src));
+      const k = Math.min(w / b.w, h / b.h, max);
+      this.ctx.drawImage(src, b.x, b.y, b.w, b.h, x + (w - b.w * k) / 2, y + (h - b.h * k) / 2, b.w * k, b.h * k);
+    }
+    _contorno(src) {
+      const W = src.width, H = src.height, tutto = { x: 0, y: 0, w: W, h: H };
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const c = cv.getContext('2d');
+        c.drawImage(src, 0, 0);
+        const d = c.getImageData(0, 0, W, H).data;
+        let x0 = W, y0 = H, x1 = -1, y1 = -1;
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 10) {
+          if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j;
+        }
+        return x1 < 0 ? tutto : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+      } catch (e) { return tutto; } // immagine non leggibile: si usa intera
+    }
+
     // Pannello originale allungato SOLO nelle parti dritte: gli angoli (lato
     // "ang" nell'immagine) restano identici, mai deformati. k = ingrandimento.
-    pannello(chiave, x, y, w, h, ang, k) {
+    // ritaglio (facoltativo) = [x, y, larghezza, altezza] dentro l'immagine.
+    pannello(chiave, x, y, w, h, ang, k, ritaglio) {
       const src = this._sorgente(chiave);
       if (!src) { this.rett(x, y, w, h, COLORI.testata, 8); return; }
-      const sw = src.width, sh = src.height, a = ang * k;
+      const [rx, ry, sw, sh] = ritaglio || [0, 0, src.width, src.height], a = ang * k;
       const X = [[0, ang, x, a], [ang, sw - 2 * ang, x + a, w - 2 * a], [sw - ang, ang, x + w - a, a]];
       const Y = [[0, ang, y, a], [ang, sh - 2 * ang, y + a, h - 2 * a], [sh - ang, ang, y + h - a, a]];
       // +0.5 di sovrapposizione: evita le righine fra un pezzo e l'altro.
       X.forEach(([sx, sl, dx, dl], i) => Y.forEach(([sy, st, dy, dt], j) => {
-        if (dl > 0 && dt > 0) this.ctx.drawImage(src, sx, sy, sl, st, dx, dy, dl + (i < 2 ? 0.5 : 0), dt + (j < 2 ? 0.5 : 0));
+        if (dl > 0 && dt > 0) this.ctx.drawImage(src, rx + sx, ry + sy, sl, st, dx, dy, dl + (i < 2 ? 0.5 : 0), dt + (j < 2 ? 0.5 : 0));
       }));
     }
 
@@ -242,6 +271,43 @@ const TelaMenu = (function () {
         this.testo(p.cosa, x + p.wt + 5, y + 0.5, { dim, colore: COLORI.chiaroDebole });
         x += p.wt + 5 + p.wc + gap;
       });
+    }
+
+    // Tabella etichetta/valore che occupa tutta l'altezza data.
+    righe(righe, r) {
+      const C = COLORI, h = Math.min(34, r.h / righe.length);
+      righe.forEach(([nome, valore, segno], i) => {
+        const y = r.y + i * h + h / 2;
+        const wn = this.testo(nome, r.x, y, { dim: 10, colore: C.testoDebole, max: r.w * 0.55 });
+        if (segno) this.freccia(segno > 0 ? 'su' : 'giu', r.x + r.w - 52, y, 4, segno > 0 ? C.sale : C.scende);
+        this.testo(valore, r.x + r.w, y, { dim: 10, allinea: 'right', max: r.w - wn - 14, colore: segno > 0 ? C.sale : segno < 0 ? C.scende : C.testo });
+        if (i < righe.length - 1) this.rett(r.x, r.y + (i + 1) * h - 0.5, r.w, 1, C.linea);
+      });
+      return r.y + righe.length * h;
+    }
+
+    // Linguette in cima a un riquadro chiaro. Ritorna il riquadro sotto.
+    linguette(nomi, attiva, z) {
+      const hL = this.verticale ? 28 : 22, wL = (z.w - 4 * (nomi.length - 1)) / nomi.length;
+      nomi.forEach((nome, i) => {
+        const x = z.x + i * (wL + 4);
+        this.rett(x, z.y, wL, hL + 8, i === attiva ? COLORI.carta : COLORI.testata, 6);
+        this.testo(nome, x + wL / 2, z.y + hL / 2 + 1, { dim: 9, allinea: 'center', max: wL - 6, colore: i === attiva ? COLORI.testo : COLORI.chiaroDebole });
+      });
+      const p = { x: z.x, y: z.y + hL, w: z.w, h: z.h - hL };
+      this.rett(p.x, p.y, p.w, p.h, COLORI.carta, 8);
+      this.rett(p.x, p.y, p.w, 8, COLORI.carta);
+      return p;
+    }
+
+    // Piccola Poké Ball disegnata (x, y = centro).
+    ball(x, y, r) {
+      const c = this.ctx;
+      const arco = (da, a, col) => { c.beginPath(); c.arc(x, y, r, da, a); c.closePath(); c.fillStyle = col; c.fill(); };
+      arco(0, 7, '#fff'); arco(Math.PI, 2 * Math.PI, '#e03838');
+      c.strokeStyle = '#2b2f3a'; c.lineWidth = r * 0.25;
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.moveTo(x - r, y); c.lineTo(x + r, y); c.stroke();
+      c.beginPath(); c.arc(x, y, r * 0.3, 0, 7); c.fillStyle = '#fff'; c.fill(); c.stroke();
     }
 
     // Menu a comparsa: voci = [{testo, colore?}], cursore = voce scelta.
