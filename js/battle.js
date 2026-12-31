@@ -1272,9 +1272,26 @@ const Battle = (function () {
     el.style.top = (-oy * scala) + 'px';
   }
 
+  // ── Suoni (js/suoni.js): se manca qualcosa la lotta va avanti in silenzio ──
+  const suono = (nome, opzioni) => (typeof Suoni !== 'undefined' ? Suoni.fai(nome, opzioni) : null);
+  // Il mio lato suona a sinistra, quello avversario a destra.
+  const latoDi = ist => { const el = elementoSprite(ist); return el && el.id.startsWith('nemico') ? 0.5 : -0.5; };
+  function versoDi(ist, ritmo) {
+    if (ist && typeof Suoni !== 'undefined') Suoni.verso(ist.id, { ritmo, lato: latoDi(ist) });
+  }
+  // Chi c'è dietro uno sprite (per il verso quando esce dalla Ball).
+  function pokemonDiSprite(id) {
+    if (!modoDoppia) return id === 'nemico-sprite' ? nemico : mio;
+    return (id.startsWith('nemico') ? doppiaNemiciAttivi : doppiaMieiAttivi)[id.endsWith('-2') ? 1 : 0];
+  }
+
   // Il Pokémon sconfitto scivola giù, col suo verso, prima del messaggio.
-  function animaKO(ist) {
+  async function animaKO(ist) {
     const el = elementoSprite(ist);
+    // Come nell'originale: verso più grave del solito, poi il tonfo mentre cade.
+    versoDi(ist, 0.8);
+    await new Promise(r => setTimeout(r, durataFx(450)));
+    suono('se_faint', { lato: latoDi(ist) });
     return el ? InterfacciaLotta.ko(el, durataFx(450)) : Promise.resolve();
   }
 
@@ -1552,6 +1569,7 @@ const Battle = (function () {
 
       // Volo ad arco fino al punto d'arrivo (fonte vera, vedi
       // _lancioArcoBall) — PRIMA di tremolare/aprirsi, che restano identici a prima.
+      suono('se_ball_throw', { lato: lato === 'nemico' ? 0.5 : -0.5, volume: 0.6 });
       await _lancioArcoBall(ball, cx, cy, lato, lancio && lancio.da);
       clearInterval(timerRotazioneEntrata);
       ball.style.backgroundPosition = '0 0'; // ferma su una posa chiusa
@@ -1574,6 +1592,7 @@ const Battle = (function () {
       ball.style.backgroundSize = `${dim}px ${dimH}px`;
       ball.style.backgroundPosition = '0 0'; // unica immagine del foglio "aperta"
       ball.style.transform = 'translate(-50%, -50%)';
+      suono('se_ball_open', { lato: lato === 'nemico' ? 0.5 : -0.5 });
       if (typeof IngressoLotta !== 'undefined') IngressoLotta.scintille(cx, cy, durataFx);
       await new Promise(r => setTimeout(r, durataFx(120)));
 
@@ -1586,6 +1605,7 @@ const Battle = (function () {
       el.classList.remove('sprite-cresce');
       void el.offsetWidth;
       el.classList.add('sprite-cresce');
+      versoDi(pokemonDiSprite(el.id));
       await new Promise(r => setTimeout(r, durataFx(250)));
       ball.remove();
       await new Promise(r => setTimeout(r, durataFx(200)));
@@ -1636,6 +1656,7 @@ const Battle = (function () {
     ball.style.backgroundImage = `url('${encodeURI(CARTELLA_BALL_FX + 'ball_' + nome + '.png')}')`;
     ball.style.backgroundSize = `${dim * 8}px ${dimH}px`;
     campo.appendChild(ball);
+    suono('se_ball_throw', { lato: -0.4 });
 
     // Rotazione dei fotogrammi mentre vola (indipendente dal volo stesso)
     let frame = 0;
@@ -1665,6 +1686,7 @@ const Battle = (function () {
     ball.style.top = aFinale.y + 'px';
 
     // Il nemico viene "risucchiato" dentro la Ball
+    suono('se_ball_open', { lato: 0.4 });
     aEl.style.transition = `opacity ${durataFx(180)}ms ease-in, transform ${durataFx(180)}ms ease-in`;
     aEl.style.opacity = '0';
     aEl.style.transform = 'scale(0.15)';
@@ -1680,6 +1702,7 @@ const Battle = (function () {
     ball.style.backgroundImage = `url('${encodeURI(CARTELLA_BALL_FX + 'ball_' + nome + '.png')}')`;
     ball.style.backgroundSize = `${dim * 8}px ${dimH}px`;
     ball.style.backgroundPosition = '0 0'; // richiusa
+    suono('se_ball_bounce_1', { lato: 0.4 });
     await new Promise(r => setTimeout(r, durataFx(160)));
 
     return ball;
@@ -1690,12 +1713,14 @@ const Battle = (function () {
   async function animaScossaBall(ball) {
     ball.style.animation = 'none';
     void ball.offsetWidth;
+    suono('se_ball', { lato: 0.4 });
     ball.style.animation = `fx-ball-scossa ${durataFx(420)}ms ease-in-out`;
     await new Promise(r => setTimeout(r, durataFx(420)));
   }
 
   // Cattura riuscita: la Ball scompare (dissolvenza), il nemico non ricompare.
   async function animaCatturaRiuscita(ball) {
+    suono('se_ball_trade', { lato: 0.4 });
     ball.style.transition = `opacity ${durataFx(320)}ms ease-out`;
     ball.style.opacity = '0';
     await new Promise(r => setTimeout(r, durataFx(320)));
@@ -1712,6 +1737,8 @@ const Battle = (function () {
     ball.style.backgroundImage = `url('${encodeURI(CARTELLA_BALL_FX + 'ball_' + nome + '_open.png')}')`;
     ball.style.backgroundSize = `${dim}px ${dim * 2}px`;
     ball.style.backgroundPosition = '0 0'; // il foglio "_open" ha una sola immagine
+    suono('se_ball_open', { lato: 0.4 });
+    versoDi(nemico);
     await new Promise(r => setTimeout(r, durataFx(180)));
     ball.remove();
     aEl.style.transition = `opacity ${durataFx(220)}ms ease-out, transform ${durataFx(220)}ms ease-out`;
@@ -1805,6 +1832,7 @@ const Battle = (function () {
     return MotoreSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), {
       turno, resta, potenza: mossa.potenza || 0, meteo: meteoBattaglia,
       velocita: statoGioco && statoGioco.velocita,
+      versi: [att.id, bersaglio.id],
     });
   }
 
@@ -2424,6 +2452,7 @@ const Battle = (function () {
       colpiAndati += 1;
       ultimoEff = eff;
       ultimoDanno = danno;
+      suono(eff > 1 ? 'se_super_effective' : eff < 1 ? 'se_not_effective' : 'se_effective', { lato: latoDi(dif) });
       lampeggia(dif);
       aggiornaPannelli();
       // Abilità di contatto del difensore (Statica/Velenopunto/Corpofiamma):
@@ -3507,6 +3536,7 @@ const Battle = (function () {
     if (ist.exp > expMassima) { ist.exp = expMassima; capRaggiunto = true; }
 
     if (!silenzioso) await di(`${ist.nome} guadagna ${exp} Punti Esperienza!`);
+    if (mostraBarra) { const s = suono('se_exp'); if (s) setTimeout(s.ferma, durataFx(450)); }
     if (mostraBarra) aggiornaPannelli();   // la barra si riempie fino al punto raggiunto ORA (CSS transition)
 
     // Sale di livello finché l'EXP lo consente (e il cap lo permette)
@@ -3536,6 +3566,7 @@ const Battle = (function () {
       };
 
       if (!mostraBarra) aggiornaPannelli();
+      if (!silenzioso) suono('mus_level_up');
       await di(`✨ ${ist.nome} sale al livello ${ist.livello}!`);
 
       if (mostraBarra) {
@@ -3929,6 +3960,7 @@ const Battle = (function () {
     prob = Math.min(0.95, Math.max(0.25, prob));
 
     if (fugaGarantita || Math.random() < prob) {
+      suono('se_flee');
       await di('Fuga riuscita! 🏃');
       fineBattaglia('fuga');
     } else {
@@ -4486,6 +4518,7 @@ const Battle = (function () {
     if (inCorso) return;
     inCorso = true;
     if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
+    if (typeof Suoni !== 'undefined') { Suoni.prepara(); ((opzioni.stato && opzioni.stato.squadra) || []).slice(0, 2).forEach(p => p && Suoni.caricaVerso(p.id)); }
     statoGioco = opzioni.stato;
     onFine = opzioni.onFine || null;
     modalita = opzioni.allenatore ? 'allenatore' : 'selvatico';
@@ -4622,6 +4655,7 @@ const Battle = (function () {
       ]);
       IngressoLotta.mostraInfo('nemico', durataFx);
     } else {
+      versoDi(nemico);
       IngressoLotta.mostraInfo('nemico', durataFx);
       await di(`Un ${nemico.nome} selvatico appare! (Lv.${nemico.livello})`);
     }
@@ -5307,6 +5341,7 @@ const Battle = (function () {
     if (inCorso) return;
     inCorso = true;
     if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
+    if (typeof Suoni !== 'undefined') { Suoni.prepara(); ((opzioni.stato && opzioni.stato.squadra) || []).slice(0, 2).forEach(p => p && Suoni.caricaVerso(p.id)); }
     modoDoppia = true;
     attacchiRitardati = [];   // nessuna "premonizione" residua da una lotta precedente
     statoGioco = opzioni.stato;

@@ -23,7 +23,7 @@ const MotoreSmeraldo = (function () {
   const PIC = 192;                 // lato delle immagini dei Pokémon nel motore
   const MAX_FOTOGRAMMI = 900;      // rete di sicurezza: 15 secondi
   const ATTESA_MAX = 4000;         // quanto aspettare il file la prima volta
-  const FILE = 'js/motore-smeraldo.wasm?v=1';
+  const FILE = 'js/motore-smeraldo.wasm?v=2';
 
   // Posti del GBA: 0 = mio, 1 = nemico, 2 = mio secondo, 3 = nemico secondo.
   const POSTI = ['giocatore-sprite', 'nemico-sprite', 'giocatore-sprite-2', 'nemico-sprite-2'];
@@ -191,6 +191,20 @@ const MotoreSmeraldo = (function () {
       // Da qui i Pokémon li disegna il motore: quelli veri si nascondono.
       campo.forEach(el => { if (el) { nascosti.push([el, el.style.visibility]); el.style.visibility = 'hidden'; } });
 
+      // Effetti sonori chiesti dal motore in questo fotogramma (js/suoni.js).
+      const conSuoni = typeof Suoni !== 'undefined';
+      const suona = () => {
+        const v = new Int16Array(motore.memory.buffer, motore.ms_suoni(), 65);
+        for (let i = 0; i < v[0]; i++) {
+          const cosa = v[1 + i * 2], lato = v[2 + i * 2];
+          if (cosa === 0x2000) Suoni.zitto();
+          else if (cosa < 0x1000) Suoni.numero(cosa, lato);
+          else if (opzioni.versi) {   // Ruggito, Boato, Granvoce…: 1 = chi attacca, 2 = bersaglio
+            const modo = (cosa - 0x1000) & 15, chi = opzioni.versi[((cosa - 0x1000) >> 4) - 1];
+            Suoni.verso(chi, { ritmo: modo === 3 ? 1.35 : modo === 7 || modo === 8 ? 0.8 : modo >= 9 ? 1.15 : 1, lato: Math.max(-1, Math.min(1, lato / 64)) });
+          }
+        }
+      };
       const ms = 1000 / 60 / Math.max(1, opzioni.velocita || 1);
       await new Promise((ok, errore) => {
         let prima = performance.now(), resto = 0, n = 0;
@@ -198,7 +212,7 @@ const MotoreSmeraldo = (function () {
           try {
             resto = Math.min(resto + Math.max(0, ora - prima), 100); prima = ora;
             let fine = false, passi = 0;
-            while (resto >= ms && !fine) { resto -= ms; passi++; fine = !motore.ms_passo() || ++n > MAX_FOTOGRAMMI; }
+            while (resto >= ms && !fine) { resto -= ms; passi++; fine = !motore.ms_passo() || ++n > MAX_FOTOGRAMMI; if (conSuoni) suona(); }
             if (passi) disegna();
             if (fine) ok(); else requestAnimationFrame(giro);
           } catch (e) { errore(e); }
