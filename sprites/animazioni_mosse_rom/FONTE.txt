@@ -290,3 +290,9 @@ shock_3.png — graphics/battle_anims/sprites/shock_3.png (pret/pokeemerald)
   Sorgente: src/battle_anim_electric.c -> AnimThunderboltOrb/_Step
   (19 ott 2026 — Metodo 1: elemento che mancava del tutto nella prima
   versione della coreografia, segnalato da Luca che se lo ricordava bene).
+
+sm_*.png — usati da js/animazioni-smeraldo.js (stessa fonte pret/pokeemerald):
+  graphics/battle_anims/sprites/ (denti, impatto, terra, fulmini, scintille,
+  sfere) e graphics/battle_anims/backgrounds/ (sfondo scuro, temporale, onda di
+  Surf, ricomposti dalle rispettive mappe di tessere; l'onda ha 7 fotogrammi,
+  uno per ogni passo della rotazione della tavolozza originale).

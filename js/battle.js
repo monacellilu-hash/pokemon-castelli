@@ -1283,6 +1283,7 @@ const Battle = (function () {
     impostaSpriteConCache('giocatore-sprite', mio.sprite.retro || mio.sprite.fronte || '');
     applicaOffsetSpecie($('nemico-sprite'), nemico.id, 'front');
     applicaOffsetSpecie($('giocatore-sprite'), mio.id, mio.sprite.retro ? 'back' : 'front');
+    aggiornaVisibilita(mio); aggiornaVisibilita(nemico);
     if (nascondiSubito) {
       $('nemico-sprite').style.opacity = '0';
       $('giocatore-sprite').style.opacity = '0';
@@ -1774,6 +1775,26 @@ const Battle = (function () {
     return latoPerBattler.get(chi) || (chi === nemico ? 'nemico' : 'giocatore');
   }
 
+  // Volo e Fossa: finché è in cielo o sottoterra il Pokémon non si vede.
+  function aggiornaVisibilita(chi) {
+    const el = chi && elementoSprite(chi);
+    if (el) el.style.visibility = (chi.seminvulnerabile === 'fly' || chi.seminvulnerabile === 'dig') ? 'hidden' : '';
+  }
+
+  // Primo turno di Volo/Fossa: il Pokémon sale in cielo o scava.
+  async function animaCarica(att, dif, mossa) {
+    const conAnimazioni = !(statoGioco && statoGioco.opzioni && statoGioco.opzioni.animazioniBattaglia === false);
+    const bersaglio = Array.isArray(dif) ? dif[0] : dif;
+    if (conAnimazioni && bersaglio && typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa, 'carica')) {
+      try {
+        await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), { fase: 'carica', velocita: statoGioco && statoGioco.velocita });
+      } catch (e) {
+        console.error('[Battle] Errore nella carica di', mossa.nome, '— turno NON bloccato:', e);
+      }
+    }
+    aggiornaVisibilita(att);
+  }
+
   // Dispatcher: riproduce l'animazione precisa estratta da Pokémon Essentials
   // (dati/animazioni_mosse_essentials.js + js/animazioni-essentials.js), con
   // fallback allo scintillio/scossa schermo generico se la mossa non risulta
@@ -1791,6 +1812,16 @@ const Battle = (function () {
     if (typeof statoGioco !== 'undefined' && statoGioco && statoGioco.opzioni &&
         statoGioco.opzioni.animazioniBattaglia === false) {
       scuotiSchermo();
+      return;
+    }
+
+    // Mosse già rifatte sullo script originale di Smeraldo (js/animazioni-smeraldo.js).
+    if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa)) {
+      try {
+        await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglioReale), { velocita: statoGioco && statoGioco.velocita });
+      } catch (e) {
+        console.error('[Battle] Errore nell\'animazione di', mossa.nome, '— turno NON bloccato:', e);
+      }
       return;
     }
 
@@ -2316,7 +2347,8 @@ const Battle = (function () {
     for (let colpo = 1; colpo <= numColpi; colpo++) {
       if (dif.hpAttuale <= 0) break;
 
-      await animaMossa(att, dif, mossa);
+      // Terremoto e Surf riempiono tutto lo schermo: con più bersagli si vedono una volta sola.
+      if (!(opzioni.silenzioso && (mossa.nome === 'earthquake' || mossa.nome === 'surf'))) await animaMossa(att, dif, mossa);
 
       // MOD 6B: se il bersaglio si è protetto (Protezione/Individuazione),
       // niente effetto — blocca anche i colpi successivi della sequenza.
@@ -2721,6 +2753,7 @@ const Battle = (function () {
       if (MOSSE_SEMINVULNERABILI.has(mossa.nome)) att.seminvulnerabile = mossa.nome;
       if (mossa.pp !== undefined && mossa.pp < 900) mossa.pp = Math.max(0, mossa.pp - 1);
       await di(`${etichettaAtt} ${MOSSE_DUE_TURNI[mossa.nome]}!`);
+      await animaCarica(att, dif, mossa);
       return;
     }
     if (inCaricaQuesta) { att.inCarica = null; att.seminvulnerabile = null; }
@@ -2785,6 +2818,7 @@ const Battle = (function () {
     } else {
       await eseguiMossa(att, dif, mossa, etichettaAtt, etichettaDif, inCaricaQuesta);
     }
+    if (inCaricaQuesta) aggiornaVisibilita(att);   // anche se il colpo è andato a vuoto
 
     // MOD 6B: fine della FURIA → confusione per la stanchezza
     if (att.furia && att.furia.nome === mossa.nome) {
@@ -4725,6 +4759,7 @@ const Battle = (function () {
       } else {
         $('giocatore-sprite' + suf).src = '';
       }
+      aggiornaVisibilita(n); aggiornaVisibilita(m);
     });
   }
 
