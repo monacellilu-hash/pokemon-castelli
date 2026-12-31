@@ -67,7 +67,7 @@ const IngressoLotta = (() => {
   }
 
   // ---- Scena ----
-  const LATO_FIGURA = 128;     // 64px originali × 2, come i Pokémon avversari
+  const LATO_FIGURA = 112;     // un filo meno dei Pokémon (128): coi piedi sul disco i più alti uscirebbero in cima
   const LATO_DORSO = 160;      // come il Pokémon del giocatore visto di spalle
   let nemici = [];             // figure avversarie, per slot
   let dorso = null;
@@ -144,13 +144,26 @@ const IngressoLotta = (() => {
     return el;
   }
 
+  // Altezza (px nella zona) a cui poggiano i piedi: dentro il disco della
+  // piattaforma, un po' davanti al suo centro. Il disegno del terreno è alto
+  // 128 con il disco tra le righe 28 e 96; quello della Lega 64, tutto disco.
+  function piediSulTerreno(zona) {
+    const p = zona.querySelector('.piattaforma');
+    const bassa = p.offsetHeight <= 64;
+    const cima = bassa ? 0 : 28, fondo = bassa ? 64 : 96;
+    return p.offsetTop + (cima + fondo) / 2 + (fondo - cima) / 2 * 0.6;
+  }
+
   async function prepara({ nemici: allenatori, genere }) {
     const g = generazione;
     const file = allenatori.map(figura);
     const schiena = (genere === 'girl' || genere === 'F') ? 'dorso_girl' : 'dorso_boy';
     const pronte = await Promise.all([...file, schiena].map(f => f ? immagine(`${CARTELLA}${f}.png`) : false));
     if (g !== generazione) return;
-    file.forEach((f, i) => { nemici[i] = f && pronte[i] ? crea(zone('nemico')[i], f, LATO_FIGURA) : null; });
+    file.forEach((f, i) => {
+      nemici[i] = f && pronte[i] ? crea(zone('nemico')[i], f, LATO_FIGURA) : null;
+      if (nemici[i]) nemici[i].style.top = (piediSulTerreno(zone('nemico')[i]) - LATO_FIGURA) + 'px';
+    });
     if (pronte[file.length]) {
       // Il disegno è tagliato alla vita: sta sul bordo basso del campo, non
       // nella zona del Pokémon (che nelle doppie è più in alto e rimpicciolita).
