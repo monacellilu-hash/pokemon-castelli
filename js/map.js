@@ -12949,8 +12949,7 @@ const GameMap = (function () {
   class MarketScene extends Phaser.Scene {
     constructor() { super({ key: 'MarketScene' }); }
 
-    // modoIniziale: la risposta ad "acquistare o vendere?" data al commesso
-    // (apriMarketVenditore in app.js).
+    // modoIniziale ('compra'|'vendi'): linguetta aperta all'ingresso.
     init(dati) { this._modo = (dati && dati.modoIniziale) || 'compra'; }
 
     create() {
@@ -14049,10 +14048,7 @@ const GameMap = (function () {
   function apriBoxNativo() { apriMenuNativo('BoxScene'); }
 
   // Poké Market (modalità 'strumenti', aperto da un venditore/marker Tiled).
-  // modoIniziale ('compra'|'vendi', opzionale): richiesta esplicita di Luca
-  // (12 ott 2026) — l'NPC del market chiede prima "acquistare o vendere?"
-  // (vedi apriMarketVenditore in app.js), poi il Market nativo si apre già
-  // sulla scheda giusta invece di partire sempre da "Compra".
+  // modoIniziale ('compra'|'vendi', opzionale): linguetta aperta all'ingresso.
   function apriMarketNativo(modoIniziale) {
     apriMenuNativo('MarketScene', modoIniziale ? { modoIniziale } : undefined);
   }
