@@ -3298,6 +3298,17 @@ const GameMap = (function () {
     return null;
   }
 
+  // Aspetto di un allenatore da mostrare in lotta (js/ingresso-lotta.js): lo
+  // stesso personaggio che si vede sulla mappa, rivali compresi.
+  function aspettoLotta(dati, ev, rivale) {
+    dati = dati || {};
+    const r = rivale || risolviRivaleGiusto(dati, ev);
+    return {
+      sprite: (r && SPRITE_RIVALE_SCELTO[r.nome]) || dati.sprite || (ev && ev.props && ev.props.sprite) || '',
+      classe: dati.classe || '',
+    };
+  }
+
   // I 2 rivali di Via Vittoria 5F (Green/rivale_via_vittoria sempre fisso,
   // Blue/rivale2_via_vittoria sempre "l'altro"): una volta vista la cutscene
   // ('via_vittoria_due_rivali_facile/difficile', flag qui sotto), NESSUNO
@@ -7545,6 +7556,7 @@ const GameMap = (function () {
 
       let nomeLotta = dati.nome || trainerId;
       let squadra = dati.squadra;
+      let rivaleLotta = null;
       if (passoExtra && passoExtra.rivaleDinamico && typeof costruisciSquadraRivale === 'function') {
         // rivaleRif passato come NOME DI FUNZIONE (stringa), non come
         // riferimento diretto: dati/cutscene.js carica PRIMA di js/app.js
@@ -7556,6 +7568,7 @@ const GameMap = (function () {
           : passoExtra.rivaleRif;
         if (rivaleRif) {
           nomeLotta = rivaleRif.nome || nomeLotta;
+          rivaleLotta = rivaleRif;
           squadra = costruisciSquadraRivale(passoExtra.tappa || 6, passoExtra.assoLivello || null, rivaleRif);
         }
       }
@@ -7574,6 +7587,7 @@ const GameMap = (function () {
         Battle.avvia({
           allenatore: {
             nome: nomeLotta,
+            ...aspettoLotta(dati, null, rivaleLotta),
             squadra,
             dialogoSconfitta: dati.dialogo_dopo || '',
             premioSoldi: dati.premio || 100,
@@ -8301,7 +8315,7 @@ const GameMap = (function () {
       return new Promise(resolve => {
         stato.incontroAttivo = true;
         Battle.avvia({
-          allenatore: datiAllenatore,
+          allenatore: { ...datiAllenatore, ...aspettoLotta(datiAllenatore) },
           stato,
           onFine: (esito) => {
             stato.incontroAttivo = false;
@@ -8887,7 +8901,7 @@ const GameMap = (function () {
       // restarti a combattere da solo troppo presto in una doppia lunga.
       const alleatoCamilla = { nome: 'Camilla', squadra: [ { id: 59, livello: 58 }, { id: 38, livello: 57 }, { id: 157, livello: 57 } ] };
       const esito = await this._battagliaDoppiaAlleato(alleatoCamilla, [
-        { nome: dati.nome, squadra: dati.squadra, premioSoldi: dati.premio || 0 },
+        { nome: dati.nome, ...aspettoLotta(dati), squadra: dati.squadra, premioSoldi: dati.premio || 0 },
       ]);
       if (esito === 'vittoria') {
         if (!stato.flags) stato.flags = {};
@@ -9084,9 +9098,9 @@ const GameMap = (function () {
         // Luogotenente): il seguito narrativo lo mostra già il codice qui
         // sotto, a schermo di battaglia chiuso.
         esito = await this._battagliaDoppiaAlleato(alleatoCamilla, [
-          { nome: grunt1.ev.nome || 'Addetto CoTrAL', squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].squadra,
+          { nome: grunt1.ev.nome || 'Addetto CoTrAL', ...aspettoLotta(DATI_TRAINER['cotral_osservatorio_grunt_ext_1']), squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].squadra,
             premioSoldi: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].premio || 0 },
-          { nome: grunt2.ev.nome || 'Addetta CoTrAL', squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].squadra,
+          { nome: grunt2.ev.nome || 'Addetta CoTrAL', ...aspettoLotta(DATI_TRAINER['cotral_osservatorio_grunt_ext_2']), squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].squadra,
             premioSoldi: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].premio || 0 },
         ]);
       }
@@ -9282,8 +9296,8 @@ const GameMap = (function () {
           await mostraDialogo('Addetto Scelto', ['Due contro due, allora! Non farti illusioni, non basterà.']);
         }
         const esito1 = await this._battagliaDoppiaAlleato(alleatoBaso, [
-          { nome: grunt1.nome, squadra: grunt1.squadra, premioSoldi: grunt1.premio || 0 },
-          { nome: grunt2.nome, squadra: grunt2.squadra, premioSoldi: grunt2.premio || 0 },
+          { nome: grunt1.nome, ...aspettoLotta(grunt1), squadra: grunt1.squadra, premioSoldi: grunt1.premio || 0 },
+          { nome: grunt2.nome, ...aspettoLotta(grunt2), squadra: grunt2.squadra, premioSoldi: grunt2.premio || 0 },
         ]);
         if (esito1 !== 'vittoria') {
           stato.flags.cotral_rocca_cutscene_vista = false;
@@ -9314,8 +9328,8 @@ const GameMap = (function () {
       const nomeMarcello = (datiMarcello && datiMarcello.nome) || 'Marcello';
       const premioMarcello = (datiMarcello && datiMarcello.premio) || 0;
       const esito2 = await this._battagliaDoppiaAlleato(alleatoBaso, [
-        { nome: nomeMarcello, squadra: metaA, premioSoldi: Math.floor(premioMarcello / 2) },
-        { nome: nomeMarcello, squadra: metaB, premioSoldi: Math.ceil(premioMarcello / 2) },
+        { nome: nomeMarcello, ...aspettoLotta(datiMarcello), squadra: metaA, premioSoldi: Math.floor(premioMarcello / 2) },
+        { nome: nomeMarcello, ...aspettoLotta(datiMarcello), squadra: metaB, premioSoldi: Math.ceil(premioMarcello / 2) },
       ]);
       if (esito2 !== 'vittoria') {
         stato.flags.cotral_rocca_cutscene_vista = false;
@@ -9494,7 +9508,7 @@ const GameMap = (function () {
         const dopoDialogo = () => {
           Battle.avvia({
             allenatore: {
-              nome: dati.nome, squadra: dati.squadra,
+              nome: dati.nome, squadra: dati.squadra, ...aspettoLotta(dati),
               dialogoSconfitta: dati.dialogo_dopo || '', premioSoldi: dati.premio || 0,
               oggettiCura: dati.oggettiCura || null,
             },
@@ -9551,7 +9565,7 @@ const GameMap = (function () {
         const dopoDialogo = () => {
           Battle.avvia({
             allenatore: {
-              nome: dati.nome, squadra: dati.squadra,
+              nome: dati.nome, squadra: dati.squadra, ...aspettoLotta(dati),
               dialogoSconfitta: dati.dialogo_dopo || '', premioSoldi: dati.premio || 0,
               oggettiCura: dati.oggettiCura || null,
             },
@@ -10624,7 +10638,7 @@ const GameMap = (function () {
             v.st.ev.props.tappa || 1, parseInt(v.st.ev.props.asso_livello, 10) || null, rivaleGiusto);
         }
         return {
-          nome: nomeLotta, squadra,
+          nome: nomeLotta, squadra, ...aspettoLotta(v.dati, v.st.ev, rivaleGiusto),
           dialogoSconfitta: v.dati.dialogo_dopo || '',
           premioSoldi: v.dati.premio || 100,
         };
@@ -11117,6 +11131,7 @@ const GameMap = (function () {
           tipoMusica,
           allenatore: {
             nome: nomeLotta,
+            ...aspettoLotta(dati, ev, rivaleGiusto),
             squadra: squadra,
             dialogoSconfitta: dati.dialogo_dopo || '',
             // dati.premio ?? invece di || : uno 0 esplicito (allenatori senza
@@ -11215,6 +11230,7 @@ const GameMap = (function () {
       Battle.avvia({
         allenatore: {
           nome: nomeLotta,
+          ...aspettoLotta(dati, ev),
           squadra: squadraScalata,
           dialogoSconfitta: dati.dialogo_dopo || '',
           premioSoldi: Math.round((dati.premio || 100) / 2),
