@@ -912,7 +912,25 @@ function mostraDialogo(nome, righe) {
    risolto per il menu Start.
    ============================================================ */
 
-function mostraScelta(messaggio, testo1, testo2) {
+// Finestra di scelta aperta in questo momento: { muovi(dy), conferma(), annulla() }
+// oppure null. La usano i tasti a schermo (A, B, freccette) — vedi premiA,
+// premiB e _collegaDpad in js/map.js — per comandare la finestra.
+let sceltaAttiva = null;
+
+// Apre/chiude il collegamento coi tasti a schermo. In verticale la finestra
+// sta sopra i tasti, che restano toccabili (classe scelta-aperta, style.css).
+function _collegaScelta(overlay, comandi) {
+  sceltaAttiva = comandi;
+  document.body.classList.toggle('scelta-aperta', !!comandi);
+  if (!comandi) return;
+  const tasti = document.getElementById('tasti-select-start');
+  const r = tasti && tasti.getClientRects().length ? tasti.getBoundingClientRect() : null;
+  const sopraTasti = r && window.innerHeight > window.innerWidth;
+  overlay.style.paddingBottom = sopraTasti ? (window.innerHeight - r.top + 12) + 'px' : (overlay.id === 'overlay-scelta' ? '6vh' : '0');
+}
+
+// seAnnulla = valore restituito premendo B (di norma 2, cioè "No").
+function mostraScelta(messaggio, testo1, testo2, seAnnulla = 2) {
   return new Promise(resolve => {
     let overlay = document.getElementById('overlay-scelta');
     if (!overlay) {
@@ -957,6 +975,7 @@ function mostraScelta(messaggio, testo1, testo2) {
 
     function scegli(n) {
       overlay.style.display = 'none';
+      _collegaScelta(overlay, null);
       document.removeEventListener('keydown', suTastiera);
       resolve(n);
     }
@@ -975,7 +994,7 @@ function mostraScelta(messaggio, testo1, testo2) {
         scegli(cursore + 1);
       } else if (e.key === 'Escape' || e.key === 'b' || e.key === 'B') {
         e.stopPropagation();
-        scegli(2); // B = equivale a "No"/annulla, come nei giochi
+        scegli(seAnnulla); // B = equivale a "No"/annulla, come nei giochi
       }
     }
     document.addEventListener('keydown', suTastiera);
@@ -983,6 +1002,11 @@ function mostraScelta(messaggio, testo1, testo2) {
     righe[1].onclick = () => scegli(2);
     cursore = 0;
     aggiornaCursore();
+    _collegaScelta(overlay, {
+      muovi: () => { cursore = cursore === 0 ? 1 : 0; aggiornaCursore(); },
+      conferma: () => scegli(cursore + 1),
+      annulla: () => scegli(seAnnulla),
+    });
   });
 }
 
@@ -1027,7 +1051,7 @@ function mostraSceltaLista(messaggio, opzioni, descrizioni) {
                       padding:10px;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;
                       white-space:pre-line;"></div>` : ''}
           <div id="scelta-lista-righe" style="${conDescrizione ? 'flex:1;min-width:0;' : 'width:100%;'}
-                      display:flex;flex-direction:column;max-height:50vh;overflow-y:auto;"></div>
+                      display:flex;flex-direction:column;max-height:40vh;overflow-y:auto;"></div>
         </div>
       </div>`;
     const cont = overlay.querySelector('#scelta-lista-righe');
@@ -1056,6 +1080,7 @@ function mostraSceltaLista(messaggio, opzioni, descrizioni) {
     }
     function scegli(i) {
       overlay.style.display = 'none';
+      _collegaScelta(overlay, null);
       document.removeEventListener('keydown', suTastiera);
       resolve(i === tutte.length - 1 ? -1 : i);
     }
@@ -1070,6 +1095,11 @@ function mostraSceltaLista(messaggio, opzioni, descrizioni) {
     document.addEventListener('keydown', suTastiera);
     aggiornaCursore();
     overlay.style.display = 'flex';
+    _collegaScelta(overlay, {
+      muovi: (dy) => { cursore = (cursore + dy + tutte.length) % tutte.length; aggiornaCursore(); },
+      conferma: () => scegli(cursore),
+      annulla: () => scegli(tutte.length - 1),
+    });
   });
 }
 
@@ -2467,7 +2497,8 @@ async function interagisciRicordaMosse() {
   }
   let pagamentoScelto = 'soldi';
   if (haSquama) {
-    const sceltaPag = await mostraScelta('Come paghi?', '💗 Squama Cuore', `💰 ${COSTO_RICORDA_MOSSE}¥`);
+    const sceltaPag = await mostraScelta('Come paghi?', '💗 Squama Cuore', `💰 ${COSTO_RICORDA_MOSSE}¥`, 0);
+    if (!sceltaPag) { await mostraDialogo(nome, ['Torna quando vuoi.']); return; }   // B
     pagamentoScelto = sceltaPag === 1 ? 'squama' : 'soldi';
   }
   if (pagamentoScelto === 'soldi' && (stato.soldi || 0) < COSTO_RICORDA_MOSSE) {
@@ -2601,7 +2632,8 @@ async function apriMarketVenditore(idMarket) {
   marketTiledForzato = idMarket;
   // Market migrato a Scene nativa (MarketScene, map.js) — vedi apriMarketNativo().
   if (typeof GameMap !== 'undefined' && GameMap.apriMarketNativo) {
-    const scelta = await mostraScelta('Vuoi acquistare o vendere?', 'Acquista', 'Vendi');
+    const scelta = await mostraScelta('Vuoi acquistare o vendere?', 'Acquista', 'Vendi', 0);
+    if (!scelta) { marketTiledForzato = null; return; }   // B: si lascia perdere
     GameMap.apriMarketNativo(scelta === 2 ? 'vendi' : 'compra');
     return;
   }
@@ -5569,12 +5601,11 @@ const nascostoEl = (id) => {
 };
 
 function premiA() {
+  if (sceltaAttiva) { sceltaAttiva.conferma(); return; }
   if (stato.incontroAttivo) {
     if (typeof Battle !== 'undefined' && Battle.confermaCursore) Battle.confermaCursore();
     return;
   }
-  const sceltaEl = document.getElementById('overlay-scelta');
-  if (sceltaEl && sceltaEl.style.display === 'flex') { document.getElementById('scelta-btn1').click(); return; }
   if (!nascostoEl('overlay-dialogo')) { document.getElementById('dialogo-avanti').click(); return; }
   // Scena nativa aperta (Squadra/Zaino/Box/Market/Pausa/Scheda…): [A] a
   // schermo manda "keydown-ENTER" DIRETTAMENTE al KeyboardPlugin della
@@ -5597,12 +5628,11 @@ function premiA() {
 }
 
 function premiB() {
+  if (sceltaAttiva) { sceltaAttiva.annulla(); return; }
   if (stato.incontroAttivo) {
     if (typeof Battle !== 'undefined' && Battle.indietroCursore) Battle.indietroCursore();
     return;
   }
-  const sceltaEl = document.getElementById('overlay-scelta');
-  if (sceltaEl && sceltaEl.style.display === 'flex') { document.getElementById('scelta-btn2').click(); return; }
   if (!nascostoEl('overlay-dialogo')) { document.getElementById('dialogo-avanti').click(); return; }
   // Scena nativa aperta: [B] a schermo = "keydown-B" diretto (indietro/
   // annulla, stesso meccanismo di premiA sopra — stessa inversione di
@@ -5617,8 +5647,7 @@ function premiB() {
 function premiStart() {
   if (stato.incontroAttivo) return;
   if (!nascostoEl('overlay-dialogo')) return;
-  const sceltaEl = document.getElementById('overlay-scelta');
-  if (sceltaEl && sceltaEl.style.display === 'flex') return;
+  if (sceltaAttiva) return;
   if (!nascostoEl('pannello-menu')) { chiudiMenu(); return; }
   if (typeof GameMap !== 'undefined' && GameMap.menuNativoAttivo && GameMap.menuNativoAttivo()) return;
   if (typeof GameMap !== 'undefined' && GameMap.apriMenuNativo) GameMap.apriMenuNativo();
@@ -5628,7 +5657,7 @@ function premiStart() {
 // diceva sempre "non hai la bicicletta" anche quando ce l'hai — il toggle
 // vero esisteva solo sul tasto B dentro map.js, qui non veniva mai chiamato.
 function premiSelect() {
-  if (stato.incontroAttivo || !nascostoEl('overlay-dialogo') || !nascostoEl('pannello-menu')) return;
+  if (sceltaAttiva || stato.incontroAttivo || !nascostoEl('overlay-dialogo') || !nascostoEl('pannello-menu')) return;
   if (typeof GameMap !== 'undefined' && GameMap.menuNativoAttivo && GameMap.menuNativoAttivo()) return;
   if (typeof GameMap !== 'undefined' && GameMap.attivaBiciDaSelect) GameMap.attivaBiciDaSelect();
 }

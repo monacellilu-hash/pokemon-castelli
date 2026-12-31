@@ -2395,3 +2395,10 @@ html, body {
   border-radius: 10px; border: 2px solid #ffcb05; background: #10131a; color: #fff; box-sizing: border-box; }
 #input-github:focus { outline: none; border-color: #fff; }
 #github-errore { color: #ff7a7a; font-size: 13px; min-height: 16px; margin: 0; }
+
+/* Finestra di scelta aperta: i tasti a schermo restano sopra il velo scuro,
+   così A, B e le freccette la comandano (vedi _collegaScelta, js/app.js). */
+body.scelta-aperta #dpad,
+body.scelta-aperta #btn-b,
+body.scelta-aperta #btn-interagisci,
+body.scelta-aperta #tasti-select-start { z-index: 2001; }

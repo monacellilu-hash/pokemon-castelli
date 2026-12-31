@@ -3671,7 +3671,12 @@ const GameMap = (function () {
       const btnB = document.getElementById('btn-b');
       if (btnB) {
         let bPremuto = false;
-        const libero = () => !bloccato &&
+        // Con un menu o una scelta aperti [B] è SEMPRE "indietro", mai corsa:
+        // "bloccato" da solo non basta, perché chiudendo il dialogo del
+        // commesso o del PC il movimento si sblocca mentre il menu si apre
+        // (B non funzionava più lì, segnalato da Luca il 31 dic 2026).
+        const libero = () => !bloccato && !menuNativoAperto &&
+          !(typeof sceltaAttiva !== 'undefined' && sceltaAttiva) &&
           !(typeof stato !== 'undefined' && stato.incontroAttivo) &&
           !(typeof dialogoInCorso !== 'undefined' && dialogoInCorso);
         // preventDefault+stopPropagation (bug reale trovato 10 ott 2026,
@@ -3689,7 +3694,7 @@ const GameMap = (function () {
         btnB.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
           bPremuto = true;
-          if (libero()) corsaTouchAttiva = true;
+          corsaTouchAttiva = libero();
         });
         // Su touch, alzando il dito arrivano DUE eventi (pointerup e subito dopo
         // pointerleave): senza questo controllo ogni tocco di [B] valeva doppio
@@ -11291,6 +11296,11 @@ const GameMap = (function () {
         'btn-destra':   'keydown-RIGHT',
       };
       const attiva = (id, dx, dy) => {
+        if (typeof sceltaAttiva !== 'undefined' && sceltaAttiva) {
+          // Finestra di scelta aperta: su/giù muovono il suo cursore.
+          if (dy) sceltaAttiva.muovi(dy);
+          return;
+        }
         this.dpadDx = dx; this.dpadDy = dy;
         if (typeof stato !== 'undefined' && stato.incontroAttivo) {
           // Battaglia: il D-pad muove il cursore fra i pulsanti (vedi

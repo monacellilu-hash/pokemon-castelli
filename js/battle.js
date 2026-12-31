@@ -5335,7 +5335,8 @@ const Battle = (function () {
     let slot = mieiSlot[0];
     if (mieiSlot.length === 2) {
       const r = await mostraScelta('Quale Pokémon vuoi richiamare?',
-        doppiaMieiAttivi[0].nome, doppiaMieiAttivi[1].nome);
+        doppiaMieiAttivi[0].nome, doppiaMieiAttivi[1].nome, 0);
+      if (!r) return;   // B: nessun cambio
       slot = r === 2 ? 1 : 0;
     }
 
