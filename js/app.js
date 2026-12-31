@@ -2198,14 +2198,22 @@ function _concediOggettoMN(nomeMN) {
 // ── LEVEL CAP E TARATURA (14 dic 2026, richiesta di Luca) ──────────────────
 // Modalità DIFFICILE: i Pokémon dei capopalestra e dei loro gregari non usano i
 // livelli scritti nei dati, ma si calcolano dal level cap della palestra:
-//   capopalestra: il più debole = cap+5, l'asso = cap+7 (Frascati +2/+4 e
-//   Grottaferrata +3/+5, regola attenuata per le prime due palestre);
-//   gregari: da cap fino a cap+4 (Frascati cap-2..cap+1, Grottaferrata cap..cap+2).
+//   il margine sul cap CRESCE palestra dopo palestra (31 dic 2026, richiesta di Luca:
+//   sesta, settima e ottava devono essere dei muri), vedi la tabella qui sotto:
+//   capo = [più debole, asso], gregari = [più debole, più forte], sommati al cap.
+//   Marino è l'eccezione, attenuata: a quel punto si trovano pochi Pokémon adatti
+//   contro l'Acqua e lungo la strada ci sono solo 6 allenatori.
 // In FACILE restano i livelli scritti nei dati (poi -2 come sempre, in battle.js).
 const CAP_DOPO_OTTAVA_PALESTRA = 69;
 const FASCE_PALESTRA_DIFFICILE = {
-  1: { capo: [2, 4], gregari: [-2, 1] },
-  2: { capo: [3, 5], gregari: [0, 2] },
+  1: { capo: [2, 4],   gregari: [-2, 1] },
+  2: { capo: [3, 5],   gregari: [0, 2] },
+  3: { capo: [1, 2],   gregari: [-2, 0] },
+  4: { capo: [4, 6],   gregari: [0, 3] },
+  5: { capo: [5, 7],   gregari: [0, 4] },
+  6: { capo: [7, 9],   gregari: [1, 5] },
+  7: { capo: [8, 10],  gregari: [2, 6] },
+  8: { capo: [10, 11], gregari: [3, 7] },
 };
 function livelloPalestraDifficile(squadra, palestraId, ruolo, gruppoLivelli) {
   if (typeof stato === 'undefined' || stato.difficolta !== 'difficile' || !Array.isArray(squadra) || !squadra.length) return squadra;

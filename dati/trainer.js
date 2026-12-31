@@ -22,8 +22,8 @@ const DATI_TRAINER = {
     classe: 'Escursionista',
     nome: 'Learco',
     squadra: [
-      { id: 74, livello: 27 },
-      { id: 95, livello: 28 },
+      { id: 74, livello: 32 },
+      { id: 95, livello: 33 },
     ],
     dialogo_prima: 'Sali fin qui per la vista o per una lotta? Bene, offro entrambe!',
     dialogo_dopo: 'La roccia regge, la mia squadra un po\' meno...',
@@ -38,9 +38,9 @@ const DATI_TRAINER = {
     classe: 'Escursionista',
     nome: 'Bruno',
     squadra: [
-      { id: 111, livello: 32 },
-      { id: 74, livello: 31 },
-      { id: 27, livello: 34 },
+      { id: 111, livello: 40 },
+      { id: 74, livello: 39 },
+      { id: 27, livello: 42 },
     ],
     dialogo_prima: 'Quassù il vento è tagliente, ma i miei Pokémon di roccia non se ne accorgono nemmeno!',
     dialogo_dopo: 'Nemmeno la roccia più dura regge sempre...',
@@ -53,8 +53,8 @@ const DATI_TRAINER = {
     classe: 'Escursionista',
     nome: 'Italo',
     squadra: [
-      { id: 95, livello: 32 },
-      { id: 328, livello: 35 },
+      { id: 95, livello: 40 },
+      { id: 328, livello: 43 },
     ],
     dialogo_prima: 'Ti sei spinto fin quassù? Rispetto. Vediamo se hai anche la squadra giusta.',
     dialogo_dopo: 'Ok, ok, hai vinto. La vista da qui resta comunque la mia rivincita.',
@@ -68,8 +68,8 @@ const DATI_TRAINER = {
     classe: 'Astrofila',
     nome: 'Selene',
     squadra: [
-      { id: 100, livello: 27 },
-      { id: 25, livello: 29 },
+      { id: 100, livello: 32 },
+      { id: 25, livello: 34 },
     ],
     dialogo_prima: 'Studio i fulmini per l\'Osservatorio. Vediamo se i tuoi Pokémon reggono la scossa!',
     dialogo_dopo: 'Dati aggiornati: la tua squadra è più carica della mia.',
@@ -662,7 +662,7 @@ const DATI_TRAINER = {
   'all-lago-1': {
     sprite: 'trainer_FISHERMAN', ritratto: 'FISHERMAN', vista: 6,
     classe: 'Pescatore', nome: 'Nino',
-    squadra: [{ id: 60, livello: 37 }, { id: 129, livello: 38 }],
+    squadra: [{ id: 60, livello: 41 }, { id: 129, livello: 42 }],
     dialogo_prima: 'Il Lago Albano è pieno di sorprese. Anche i miei Pokémon lo sono!',
     dialogo_dopo: 'Oggi non abbocca niente per me.',
     premio: 340,
@@ -670,7 +670,7 @@ const DATI_TRAINER = {
   'all-lago-2': {
     sprite: 'trainer_SWIMMER_F', ritratto: 'SWIMMER_F', vista: 6,
     classe: 'Nuotatrice', nome: 'Wanda',
-    squadra: [{ id: 118, livello: 38 }, { id: 194, livello: 39 }],
+    squadra: [{ id: 118, livello: 42 }, { id: 194, livello: 43 }],
     dialogo_prima: 'Nuoto in questo lago da quando ero piccola. Vediamo se resisti alla mia squadra!',
     dialogo_dopo: 'Che tuffo, mi hai steso.',
     premio: 350,
@@ -678,7 +678,7 @@ const DATI_TRAINER = {
   'all-lago-3': {
     sprite: 'trainer_SWIMMER_M', ritratto: 'SWIMMER_M', vista: 6,
     classe: 'Nuotatore', nome: 'Renzo',
-    squadra: [{ id: 72, livello: 39 }, { id: 183, livello: 41 }],
+    squadra: [{ id: 72, livello: 43 }, { id: 183, livello: 45 }],
     dialogo_prima: 'Acqua fresca e Pokémon Acqua: la combinazione perfetta!',
     dialogo_dopo: 'Mi hai trascinato a fondo.',
     premio: 350,
@@ -686,7 +686,7 @@ const DATI_TRAINER = {
   'all-lago-4': {
     sprite: 'trainer_SWIMMER2_F', ritratto: 'SWIMMER2_F', vista: 6,
     classe: 'Nuotatrice', nome: 'Ilaria',
-    squadra: [{ id: 79, livello: 41 }, { id: 222, livello: 42 }],
+    squadra: [{ id: 79, livello: 45 }, { id: 222, livello: 46 }],
     dialogo_prima: 'Il fondale del lago nasconde più cose di quanto pensi.',
     dialogo_dopo: 'Affondo, in tutti i sensi.',
     premio: 370,
@@ -694,7 +694,7 @@ const DATI_TRAINER = {
   'all-lago-5': {
     sprite: 'trainer_SWIMMER2_M', ritratto: 'SWIMMER2_M', vista: 6,
     classe: 'Sommozzatore', nome: 'Beppe',
-    squadra: [{ id: 170, livello: 42 }, { id: 223, livello: 43 }],
+    squadra: [{ id: 170, livello: 46 }, { id: 223, livello: 47 }],
     dialogo_prima: 'Mi immergo ogni giorno. Ho visto cose che non hai visto tu... e anche Pokémon forti!',
     dialogo_dopo: 'Risalgo per riprendere fiato.',
     premio: 370,
@@ -702,7 +702,7 @@ const DATI_TRAINER = {
   'all-lago-6': {
     sprite: 'trainer_SAILOR', ritratto: 'SAILOR', vista: 6,
     classe: 'Velista', nome: 'Ottavio',
-    squadra: [{ id: 278, livello: 43 }, { id: 73, livello: 44 }],
+    squadra: [{ id: 278, livello: 46 }, { id: 73, livello: 47 }],
     dialogo_prima: 'Il vento sul lago è perfetto oggi. Peccato per te!',
     dialogo_dopo: 'Vento a favore tuo, stavolta.',
     premio: 390,
@@ -2161,8 +2161,8 @@ const DATI_TRAINER = {
     dialogo_prima: 'Ti stavo aspettando qui a Monte Porzio. Vediamo se hai imparato qualcosa lungo la strada!',
     dialogo_dopo: 'Bah. Va bene così, ma non pensare sia finita qui.',
     squadra: [
-      { id: 17, livello: 28 },
-      { id: 261, livello: 28 },
+      { id: 17, livello: 34 },
+      { id: 261, livello: 34 },
     ],
     premio: 1100,
   },
@@ -2174,9 +2174,9 @@ const DATI_TRAINER = {
     dialogo_prima: 'Che vista, eh? Peccato che tra un attimo penserai solo a difenderti.',
     dialogo_dopo: 'Il lago ti ha ammorbidito il cervello? Ci risentiamo.',
     squadra: [
-      { id: 17, livello: 42 },
-      { id: 262, livello: 42 },
-      { id: 64,  livello: 42 },
+      { id: 17, livello: 46 },
+      { id: 262, livello: 46 },
+      { id: 64,  livello: 46 },
     ],
     premio: 1400,
   },
@@ -2288,7 +2288,7 @@ const DATI_TRAINER = {
   'all-fg-1': {
     sprite: 'trainer_YOUNGSTER', ritratto: 'YOUNGSTER', vista: 4,
     classe: 'Escursionista', nome: 'Graziano',
-    squadra: [{ id: 16, livello: 7 }, { id: 19, livello: 9 }],
+    squadra: [{ id: 16, livello: 12 }, { id: 19, livello: 14 }],
     dialogo_prima: 'Scendo da Frascati a Grottaferrata a piedi ogni giorno. Tu fai lo stesso? Allora sfida!',
     dialogo_dopo: 'Sentiero libero.',
     premio: 380,
@@ -2296,7 +2296,7 @@ const DATI_TRAINER = {
   'all-fg-2': {
     sprite: 'trainer_LASS', ritratto: 'LASS', vista: 5,
     classe: 'Raccoglitrice', nome: 'Iva',
-    squadra: [{ id: 43, livello: 9 }, { id: 187, livello: 9 }],
+    squadra: [{ id: 43, livello: 14 }, { id: 187, livello: 14 }],
     dialogo_prima: 'Raccolgo olive e castagne su questa collina. E alleno Pokémon Erba tra un raccolto e l\'altro!',
     dialogo_dopo: 'Raccolta magra.',
     premio: 400,
@@ -2304,7 +2304,7 @@ const DATI_TRAINER = {
   'all-fg-3': {
     sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 15,
     classe: 'Paesaggista', nome: 'Erminio',
-    squadra: [{ id: 163, livello: 10 }, { id: 69, livello: 10 }],
+    squadra: [{ id: 163, livello: 15 }, { id: 69, livello: 15 }],
     dialogo_prima: 'Dipingo i paesaggi dei Castelli. Questo tratto è bellissimo. Tu invece sei un ostacolo!',
     dialogo_dopo: 'Aggiunto alla tela come vincitore.',
     premio: 420,
@@ -2312,7 +2312,7 @@ const DATI_TRAINER = {
   'all-fg-4': {
     sprite: 'trainer_BIKER', ritratto: 'BIKER', vista: 5,
     classe: 'Ciclista', nome: 'Pio',
-    squadra: [{ id: 163, livello: 11 }, { id: 16, livello: 11 }],
+    squadra: [{ id: 163, livello: 16 }, { id: 16, livello: 16 }],
     dialogo_prima: 'Scendo in bici! Non frenare, sfida!',
     dialogo_dopo: 'Frenata d\'emergenza.',
     premio: 440,
@@ -2320,7 +2320,7 @@ const DATI_TRAINER = {
   'all-fg-5': {
     sprite: 'trainer_LASS', ritratto: 'LASS', vista: 4,
     classe: 'Contadina', nome: 'Assuntina',
-    squadra: [{ id: 43, livello: 11 }, { id: 44, livello: 12 }],
+    squadra: [{ id: 43, livello: 16 }, { id: 44, livello: 17 }],
     dialogo_prima: 'Coltivo questo terreno da una vita. E alleno Pokémon Erba come coltivo: con amore e forza!',
     dialogo_dopo: 'Il campo cede.',
     premio: 460,
@@ -2328,7 +2328,7 @@ const DATI_TRAINER = {
   'all-fg-6': {
     sprite: 'trainer_BIRDKEEPER', ritratto: 'BIRDKEEPER', vista: 5,
     classe: 'Turista con mappa', nome: 'Rudolf',
-    squadra: [{ id: 161, livello: 12 }, { id: 263, livello: 12 }],
+    squadra: [{ id: 161, livello: 17 }, { id: 263, livello: 17 }],
     dialogo_prima: 'Sto cercando l\'Abbazia di San Nilo sulla mappa. Mentre aspetto ti sfido!',
     dialogo_dopo: 'Almeno ho trovato un\'altra cosa.',
     premio: 480,
@@ -2341,7 +2341,7 @@ const DATI_TRAINER = {
   'all-fg-7': {
     sprite: 'trainer_YOUNGSTER', ritratto: 'YOUNGSTER', vista: 4,
     classe: 'Escursionista', nome: 'Romildo',
-    squadra: [{ id: 19, livello: 12 }, { id: 16, livello: 14 }],
+    squadra: [{ id: 19, livello: 17 }, { id: 16, livello: 19 }],
     dialogo_prima: 'Quasi a Grottaferrata! Un\'ultima sfida prima di arrivare?',
     dialogo_dopo: 'Ci vediamo in città, allora.',
     premio: 480,
@@ -3275,7 +3275,7 @@ const DATI_TRAINER = {
   'all-p11-1': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
     classe: 'Escursionista', nome: 'Aldo',
-    squadra: [ { id: 74, livello: 19 }, { id: 66, livello: 20 } ],
+    squadra: [ { id: 74, livello: 36 }, { id: 66, livello: 37 } ],
     dialogo_prima: 'Sto sentiero porta su, verso Rocca di Papa. Occhio ar fiato!',
     dialogo_dopo: 'Eh, mo\' me sò stancato pure de perde\'.',
     premio: 540,
@@ -3283,7 +3283,7 @@ const DATI_TRAINER = {
   'all-p11-2': {
     sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
     classe: 'Scalatore', nome: 'Igor',
-    squadra: [ { id: 95, livello: 19 }, { id: 75, livello: 20 } ],
+    squadra: [ { id: 95, livello: 36 }, { id: 75, livello: 37 } ],
     dialogo_prima: 'Sti Pokémon de roccia so\' cresciuti tra sti sassi, mica pe\' gioco!',
     dialogo_dopo: 'Duri come er Monte Cavo, ma stavolta hai vinto tu.',
     premio: 560,
@@ -3294,7 +3294,7 @@ const DATI_TRAINER = {
   'all-p11-3': {
     sprite: 'trainer_CAMPER', ritratto: 'CAMPER', vista: 5,
     classe: 'Campeggiatore', nome: 'Ottaviano',
-    squadra: [ { id: 231, livello: 20 }, { id: 111, livello: 21 } ],
+    squadra: [ { id: 231, livello: 37 }, { id: 111, livello: 38 } ],
     dialogo_prima: 'Sto campeggiando qui da giorni. Vediamo se i miei Pokémon sono arrugginiti.',
     dialogo_dopo: 'Bella lotta, torno alla tenda.',
     premio: 550,
@@ -3313,7 +3313,7 @@ const DATI_TRAINER = {
   'all-p11-5': {
     sprite: 'trainer_PICNICKER', ritratto: 'PICNICKER', vista: 5,
     classe: 'Escursionista', nome: 'Genoveffa',
-    squadra: [ { id: 187, livello: 20 }, { id: 209, livello: 21 } ],
+    squadra: [ { id: 187, livello: 37 }, { id: 209, livello: 38 } ],
     dialogo_prima: 'Facevo un picnic tranquillo... ma una sfida non si rifiuta mai!',
     dialogo_dopo: 'Che peccato, si era freddato pure il panino.',
     premio: 540,

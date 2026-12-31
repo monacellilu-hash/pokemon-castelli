@@ -124,8 +124,12 @@ Si parte da **Roma** (Borgata Tuscolana) sulla **Via Tuscolana** verso i Castell
 ## LEVEL CAP E TARATURA (ritarati il 14 dicembre 2026 — vale questa sezione, non le vecchie)
 Cap prima di ogni palestra: **16, 23, 30, 37, 44, 50, 56, 62**; dopo l'8ª medaglia **69**; dopo la 1ª vittoria alla Lega **82**
 (`PALESTRE[].levelCap` in js/data.js, `CAP_DOPO_OTTAVA_PALESTRA` in js/app.js). I Pokémon del giocatore si fermano a cap-1.
-- **Difficile, capopalestra**: il Pokémon più debole = cap+5, l'asso = cap+7 (Frascati +2/+4 e Grottaferrata +3/+5, attenuato). Gregari: da cap a cap+4
-  (Frascati cap-2..cap+1, Grottaferrata cap..cap+2). Calcolato a runtime da `livelloPalestraDifficile` (js/app.js), NON dai livelli scritti nei dati.
+- **Difficile, capopalestra**: il margine sul cap CRESCE palestra dopo palestra (`FASCE_PALESTRA_DIFFICILE`, js/app.js), [più debole/asso]:
+  Frascati +2/+4 · Grottaferrata +3/+5 · Marino +1/+2 (eccezione voluta, attenuata) · Monte Porzio +4/+6 · Rocca +5/+7 · Albano +7/+9 · Ariccia +8/+10 ·
+  Genzano +10/+11. Sesta, settima e ottava devono restare dei MURI (richiesta di Luca). Calcolato a runtime da `livelloPalestraDifficile`, NON dai livelli nei dati.
+- **Level cap fuori ordine**: si conta dal NUMERO di medaglie possedute, non dalla palestra appena vinta.
+- **Selvatici volutamente PIÙ DEBOLI** della fascia (richiesta di Luca, 31 dic 2026): altrimenti converrebbe catturare invece di allenare. Non alzarli.
+- **Esperienza**: il cap non va raggiunto troppo facilmente; prima di aggiungere o alzare allenatori valuta quanta EXP totale danno in quella tappa.
 - **Facile**: nessun cap, livelli scritti nei dati (già ritarati) e -2 (battle.js).
 - Gli allenatori di percorso/dungeon in `dati/trainer.js` e gli incontri in `dati/incontri.js` seguono la stessa curva (per un livello nuovo scegli un valore coerente con
   la fascia: tra la palestra N e N+1 resta tra cap N e cap N+1).
