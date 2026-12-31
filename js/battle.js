@@ -1283,6 +1283,7 @@ const Battle = (function () {
     impostaSpriteConCache('giocatore-sprite', mio.sprite.retro || mio.sprite.fronte || '');
     applicaOffsetSpecie($('nemico-sprite'), nemico.id, 'front');
     applicaOffsetSpecie($('giocatore-sprite'), mio.id, mio.sprite.retro ? 'back' : 'front');
+    aggiornaVisibilita(mio); aggiornaVisibilita(nemico);
     if (nascondiSubito) {
       $('nemico-sprite').style.opacity = '0';
       $('giocatore-sprite').style.opacity = '0';
@@ -1774,12 +1775,48 @@ const Battle = (function () {
     return latoPerBattler.get(chi) || (chi === nemico ? 'nemico' : 'giocatore');
   }
 
+  // Volo e Fossa: finché è in cielo o sottoterra il Pokémon non si vede.
+  function aggiornaVisibilita(chi) {
+    const el = chi && elementoSprite(chi);
+    if (el) el.style.visibility = chi.seminvulnerabile ? 'hidden' : '';
+  }
+
+  // Il vero motore delle animazioni di Smeraldo (js/motore-smeraldo.js): copre
+  // tutte le mosse di prima, seconda e terza generazione. Risponde false se la
+  // mossa non c'è o se il motore non è disponibile.
+  // turno: 0 = carica (o primo colpo), 1 = attacco vero (o secondo colpo), ecc.
+  async function animaOriginale(att, bersaglio, mossa, turno, resta) {
+    if (typeof MotoreSmeraldo === 'undefined' || !MotoreSmeraldo.ha(mossa)) return false;
+    return MotoreSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), {
+      turno, resta, potenza: mossa.potenza || 0, meteo: meteoBattaglia,
+      velocita: statoGioco && statoGioco.velocita,
+    });
+  }
+
+  // Primo turno delle mosse a due turni: sale in cielo, scava, si carica di luce...
+  async function animaCarica(att, dif, mossa) {
+    const conAnimazioni = !(statoGioco && statoGioco.opzioni && statoGioco.opzioni.animazioniBattaglia === false);
+    const bersaglio = Array.isArray(dif) ? dif[0] : dif;
+    if (conAnimazioni && bersaglio) {
+      try {
+        if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa, 'carica')) {
+          await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), { fase: 'carica', velocita: statoGioco && statoGioco.velocita });
+        } else {
+          await animaOriginale(att, bersaglio, mossa, 0, !!att.seminvulnerabile);
+        }
+      } catch (e) {
+        console.error('[Battle] Errore nella carica di', mossa.nome, '— turno NON bloccato:', e);
+      }
+    }
+    aggiornaVisibilita(att);
+  }
+
   // Dispatcher: riproduce l'animazione precisa estratta da Pokémon Essentials
   // (dati/animazioni_mosse_essentials.js + js/animazioni-essentials.js), con
   // fallback allo scintillio/scossa schermo generico se la mossa non risulta
   // in MOSSA_ANIM_INDEX (non dovrebbe succedere: ogni mossa ha una risoluzione,
   // nel peggiore dei casi quella di Lotta Corpo a Corpo).
-  async function animaMossa(att, dif, mossa) {
+  async function animaMossa(att, dif, mossa, colpo = 1) {
     const colore = TIPO_COLORI[mossa.tipo] || '#ccc';
     const versoSe = (mossa.bersaglio === 'user' || mossa.bersaglio === 'users-field');
     const bersaglioReale = versoSe ? att : dif;
@@ -1792,6 +1829,23 @@ const Battle = (function () {
         statoGioco.opzioni.animazioniBattaglia === false) {
       scuotiSchermo();
       return;
+    }
+
+    // Mosse già rifatte sullo script originale di Smeraldo (js/animazioni-smeraldo.js).
+    if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa)) {
+      try {
+        await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglioReale), { velocita: statoGioco && statoGioco.velocita });
+      } catch (e) {
+        console.error('[Battle] Errore nell\'animazione di', mossa.nome, '— turno NON bloccato:', e);
+      }
+      return;
+    }
+
+    // Tutte le altre mosse di prima/seconda/terza generazione: animazione originale.
+    try {
+      if (await animaOriginale(att, bersaglioReale, mossa, MOSSE_DUE_TURNI[mossa.nome] ? 1 : colpo - 1, false)) return;
+    } catch (e) {
+      console.error('[Battle] Errore nell\'animazione originale di', mossa.nome, '— uso quella di riserva:', e);
     }
 
     if (typeof AnimazioniEssentials !== 'undefined' && AnimazioniEssentials.haAnimazione(mossa)) {
@@ -2309,6 +2363,7 @@ const Battle = (function () {
     }
 
     const numColpi = _numeroColpi(mossa, att);
+    if (!opzioni.silenzioso) att._animazioneVista = false;
     let colpiAndati = 0;
     let ultimoEff = 1;
     let ultimoDanno = 0;
@@ -2316,7 +2371,9 @@ const Battle = (function () {
     for (let colpo = 1; colpo <= numColpi; colpo++) {
       if (dif.hpAttuale <= 0) break;
 
-      await animaMossa(att, dif, mossa);
+      // Come in Smeraldo, una mossa che colpisce più bersagli si vede una volta sola.
+      if (!(opzioni.silenzioso && att._animazioneVista && typeof MotoreSmeraldo !== 'undefined' && MotoreSmeraldo.ha(mossa))) await animaMossa(att, dif, mossa, colpo);
+      att._animazioneVista = true;
 
       // MOD 6B: se il bersaglio si è protetto (Protezione/Individuazione),
       // niente effetto — blocca anche i colpi successivi della sequenza.
@@ -2721,6 +2778,7 @@ const Battle = (function () {
       if (MOSSE_SEMINVULNERABILI.has(mossa.nome)) att.seminvulnerabile = mossa.nome;
       if (mossa.pp !== undefined && mossa.pp < 900) mossa.pp = Math.max(0, mossa.pp - 1);
       await di(`${etichettaAtt} ${MOSSE_DUE_TURNI[mossa.nome]}!`);
+      await animaCarica(att, dif, mossa);
       return;
     }
     if (inCaricaQuesta) { att.inCarica = null; att.seminvulnerabile = null; }
@@ -2785,6 +2843,7 @@ const Battle = (function () {
     } else {
       await eseguiMossa(att, dif, mossa, etichettaAtt, etichettaDif, inCaricaQuesta);
     }
+    if (inCaricaQuesta) aggiornaVisibilita(att);   // anche se il colpo è andato a vuoto
 
     // MOD 6B: fine della FURIA → confusione per la stanchezza
     if (att.furia && att.furia.nome === mossa.nome) {
@@ -4534,6 +4593,7 @@ const Battle = (function () {
   async function avvia(opzioni) {
     if (inCorso) return;
     inCorso = true;
+    if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
     statoGioco = opzioni.stato;
     onFine = opzioni.onFine || null;
     modalita = opzioni.allenatore ? 'allenatore' : 'selvatico';
@@ -4725,6 +4785,7 @@ const Battle = (function () {
       } else {
         $('giocatore-sprite' + suf).src = '';
       }
+      aggiornaVisibilita(n); aggiornaVisibilita(m);
     });
   }
 
@@ -5463,6 +5524,7 @@ const Battle = (function () {
   async function avviaDoppia(opzioni) {
     if (inCorso) return;
     inCorso = true;
+    if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
     modoDoppia = true;
     attacchiRitardati = [];   // nessuna "premonizione" residua da una lotta precedente
     statoGioco = opzioni.stato;
