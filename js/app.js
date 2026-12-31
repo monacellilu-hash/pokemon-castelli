@@ -6282,7 +6282,9 @@ function aggiornaBottoneRepellente() {
   if (!btn) return;
   const chiavi = repellentiInZaino();
   const tot = chiavi.reduce((s, k) => s + (stato.zaino[k] || 0), 0);
-  if (tot > 0 && !stato.incontroAttivo) {
+  // Mai sopra un menu aperto: ricompare quando si chiude.
+  const inMenu = typeof GameMap !== 'undefined' && GameMap.menuNativoAttivo && GameMap.menuNativoAttivo();
+  if (tot > 0 && !stato.incontroAttivo && !inMenu) {
     const attivo = (stato.repellentePassi > 0) ? ` · ${stato.repellentePassi}` : '';
     btn.textContent = `🚷 Repellente (${tot})${attivo}`;
     btn.style.display = 'block';

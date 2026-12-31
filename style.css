@@ -2134,7 +2134,10 @@ html, body {
   font-size: 14px;
   pointer-events: none;
   animation: fadeInSu 0.25s ease;
-  white-space: nowrap;
+  width: max-content;       /* i messaggi lunghi vanno a capo, mai fuori schermo */
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  text-align: center;
 }
 
 #toast.nascosto {
