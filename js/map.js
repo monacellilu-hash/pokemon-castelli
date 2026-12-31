@@ -3403,25 +3403,6 @@ const GameMap = (function () {
     return LEG_NOME_ID[nome] || null;
   }
 
-  // Ruotare il telefono (mode RESIZE del gioco, vedi config più in basso)
-  // cambia davvero CW/CH, ma una schermata nativa calcola TUTTE le sue
-  // posizioni una volta sola in create(), con le dimensioni di QUEL
-  // momento — se ruoti dopo averla aperta resta quella vecchia e il
-  // cursore/i contenuti finiscono fuori schermo (bug segnalato da Luca,
-  // 10 ott 2026, su Box e Market in orizzontale). Fix generale: ogni
-  // schermata che lo richiama si ricostruisce da zero (scene.restart())
-  // appena la finestra cambia dimensione, ricalcolando tutto sulle
-  // misure vere. Il listener va rimosso alla chiusura della scena,
-  // altrimenti ad ogni restart se ne accumula uno in più.
-  function _collegaResizeRestart(scena, datiPerRestart) {
-    const handler = () => {
-      if (!scena.scene.isActive()) return;
-      scena.scene.restart(typeof datiPerRestart === 'function' ? datiPerRestart() : datiPerRestart);
-    };
-    scena.scale.on('resize', handler);
-    scena.events.once('shutdown', () => scena.scale.off('resize', handler));
-  }
-
   /* ══════════════════════════════════════════════════════════
      SCENA PHASER
      ══════════════════════════════════════════════════════════ */
@@ -11532,103 +11513,155 @@ const GameMap = (function () {
     { chiave: 'opzioni', etichetta: 'Opzioni', nativa: true },
   ];
 
+  // Icone delle voci del menu Start: x, y = centro.
+  const ICONE_MENU_START = {
+    pokedex(t, x, y) {
+      t.rett(x - 9, y - 11, 18, 22, '#d63a3a', 3, '#2b2f3a', 1.5);
+      t.rett(x - 5, y - 7, 6, 6, '#7fd4f5', 3, '#2b2f3a', 1);
+      t.rett(x - 5, y + 3, 10, 2, '#8f1f1f');
+      t.rett(x - 5, y + 6, 10, 2, '#8f1f1f');
+    },
+    squadra(t, x, y) { t.ball(x, y, 10); },
+    zaino(t, x, y) { t.sprite('ui-bag-pic-1', x - 13, y - 13, 26, 26); },
+    carta(t, x, y) {   // la testa del personaggio, dal suo sprite sulla mappa
+      const src = t._sorgente(stato.genere === 'F' ? 'player-girl-red' : 'player-red');
+      if (src) t.ctx.drawImage(src, 0, 0, 32, 30, x - 15, y - 15, 30, 28);
+    },
+    salva(t, x, y) {
+      t.rett(x - 10, y - 10, 20, 20, '#3c7fd0', 3, '#2b2f3a', 1.5);
+      t.rett(x - 5, y - 9, 10, 6, '#fff');
+      t.rett(x - 6, y + 1, 12, 8, '#e8e8e8');
+    },
+    opzioni(t, x, y) {
+      const c = t.ctx;
+      c.save();
+      c.translate(x, y);
+      c.fillStyle = '#6b7280';
+      for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); c.fillRect(-2.5, -11, 5, 6); }
+      c.beginPath(); c.arc(0, 0, 7.5, 0, 7); c.fill();
+      c.restore();
+      c.beginPath(); c.arc(x, y, 3, 0, 7); c.fillStyle = TelaMenu.COLORI.carta; c.fill();
+    },
+  };
+  let ultimaVoceStart = 0; // il menu si riapre sull'ultima voce usata
+
   class PauseMenuScene extends Phaser.Scene {
     constructor() { super({ key: 'PauseMenuScene' }); }
 
-    create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const femmina = typeof stato !== 'undefined' && stato.genere === 'F';
-      // "Scheda Allenatore" in Essentials reale non è un'etichetta generica:
-      // è il nome vero del giocatore (proc { next $player.name }).
-      const nomePg = (typeof stato !== 'undefined' && stato.nomeGiocatore) || (femmina ? 'Rossa' : 'Rosso');
-      const voci = VOCI_MENU_START.map(v => v.chiave === 'carta'
-        ? { ...v, etichetta: nomePg } : v);
-      this._voci = voci;
-
-      // Finestra-elenco ancorata in alto a destra, mappa viva e visibile
-      // dietro (GameScene è solo IN PAUSA, non fermata — vedi apriMenuNativo):
-      // niente più overlay opaco a schermo intero né titolo "MENU" centrale,
-      // che nell'originale (0293_UI_PauseMenu.rb) non esistono affatto.
-      const PADDING = 10, RIGA_H = 26, MARGINE = 8;
-      const font = { fontFamily: "'Press Start 2P', monospace", fontSize: '11px' };
-      // Larghezza minima sulla voce più lunga, misurata con un testo di prova.
-      const misura = this.add.text(0, 0, '', font).setVisible(false);
-      let largMax = 60;
-      voci.forEach(v => { misura.setText(v.etichetta); largMax = Math.max(largMax, misura.width); });
-      misura.destroy();
-      const largBox = largMax + PADDING * 2 + 14;   // +14 per il cursore ▶
-      const altBox = voci.length * RIGA_H + PADDING * 2;
-      const boxX = CW - MARGINE - largBox, boxY = MARGINE;
-
-      // Sfondo con lieve sfumatura verticale (approssimazione della
-      // windowskin reale di Essentials, blu chiaro→scuro) + bordo chiaro:
-      // non è il 9-slice esatto dell'originale (richiederebbe affettare
-      // Graphics/Windowskins/Window.png pixel per pixel), ma restituisce
-      // lo stesso "sapore" di finestra di sistema invece di un rettangolo
-      // piatto o — peggio — dello schermo intero oscurato di prima.
-      const bg = this.add.graphics().setDepth(1);
-      bg.fillGradientStyle(0x3858a8, 0x3858a8, 0x0c1840, 0x0c1840, 1);
-      bg.fillRect(boxX, boxY, largBox, altBox);
-      bg.lineStyle(2, 0xf0f4ff, 1);
-      bg.strokeRect(boxX, boxY, largBox, altBox);
-
-      this._cursore = 0;
-      this._testi = voci.map((voce, i) => {
-        const y = boxY + PADDING + i * RIGA_H + RIGA_H / 2;
-        const cursoreTxt = this.add.text(boxX + PADDING, y, '▶', {
-          fontFamily: "'Press Start 2P', monospace", fontSize: '11px', color: '#ffcb05',
-        }).setOrigin(0, 0.5).setDepth(2).setVisible(i === 0);
-        const testo = this.add.text(boxX + PADDING + 14, y, voce.etichetta, {
-          ...font, color: i === 0 ? '#ffcb05' : '#f0f4ff',
-        }).setOrigin(0, 0.5).setDepth(2);
-        return { cursoreTxt, testo };
-      });
-
-      // Ascoltatori diretti sugli eventi keydown-* invece del polling con
-      // JustDown() dentro update(): GameScene resta viva (solo in pausa)
-      // sotto questa Scene e tiene i suoi stessi tasti frecce/B "occupati"
-      // (this.cursors/this.biciKey) — con gli eventi non serve affidarsi al
-      // ciclo update() di QUESTA scena per intercettarli, più robusto.
-      this.input.keyboard.on('keydown-UP',   () => this._spostaCursore(-1));
-      this.input.keyboard.on('keydown-DOWN', () => this._spostaCursore(1));
-      this.input.keyboard.on('keydown-ENTER', () => this._conferma());
-      this.input.keyboard.on('keydown-SPACE', () => this._conferma());
-      this.input.keyboard.on('keydown-ESC', () => this._esci());
-      this.input.keyboard.on('keydown-B', () => this._esci());
-    }
-
-    _esci() {
-      this.scene.stop();
-      if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
-    }
-
-    _spostaCursore(delta) {
-      this._testi[this._cursore].cursoreTxt.setVisible(false);
-      this._testi[this._cursore].testo.setColor('#f0f4ff');
-      this._cursore = (this._cursore + delta + this._voci.length) % this._voci.length;
-      this._testi[this._cursore].cursoreTxt.setVisible(true);
-      this._testi[this._cursore].testo.setColor('#ffcb05');
-    }
-
-    // Chiave voce → Scene nativa che la mostra (aggiungere qui man mano che
-    // si migrano le altre sezioni, insieme a VOCI_MENU_START più sopra).
+    // Chiave voce → Scene nativa che la mostra.
     static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', salva: 'SalvaScene', opzioni: 'OpzioniScene' };
 
-    _conferma() {
-      const voce = VOCI_MENU_START[this._cursore];
-      if (voce.nativa) {
-        this.scene.stop();
-        this.scene.launch(PauseMenuScene.SCENA_PER_VOCE[voce.chiave] || 'PartyScene');
-      } else {
-        this.scene.stop();
-        if (typeof window.apriSezioneMenuDaSceneNativa === 'function') {
-          window.apriSezioneMenuDaSceneNativa(voce.chiave);
-        }
-      }
+    preload() {
+      if (!this.textures.exists('ui-bag-pic-1')) this.load.image('ui-bag-pic-1', 'sprites/ui/bag/bag_1.png');
     }
 
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      // Come in Essentials, la voce della Scheda Allenatore è il nome del giocatore.
+      const nomePg = stato.nomeGiocatore || (stato.genere === 'F' ? 'Rossa' : 'Rosso');
+      this._voci = VOCI_MENU_START.map(v => ({ ...v, etichetta: v.etichetta || nomePg }));
+      this._cursore = ultimaVoceStart;
+      // Trasparente: la mappa (in pausa) resta visibile dietro la finestra.
+      this._tela = new TelaMenu(this, (t) => this._disegna(t), { trasparente: true });
+      this._tela.ridisegna();
+
+      const muovi = (d) => {
+        this._cursore = ultimaVoceStart = (this._cursore + d + this._voci.length) % this._voci.length;
+        this._tela.ridisegna();
+      };
+      const conferma = () => {
+        this.scene.stop();
+        this.scene.launch(PauseMenuScene.SCENA_PER_VOCE[this._voci[this._cursore].chiave], {});
+      };
+      const esci = () => {
+        this.scene.stop();
+        if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
+      };
+      _tastiMenu(this, { su: () => muovi(-1), giu: () => muovi(1), conferma, indietro: esci });
+    }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, n = this._voci.length;
+      const w = 148, x = t.w - w - 8, y = 8;
+      const hR = Math.min(42, (t.h - 30) / n), h = n * hR + 14;
+      t.rett(x, y, w, h, C.carta, 10, C.bordo, 3);
+      this._voci.forEach((v, i) => {
+        const yr = y + 7 + i * hR, yc = yr + hR / 2;
+        if (i === this._cursore) t.rett(x + 7, yr + 1, w - 14, hR - 2, C.giallo, 6);
+        ICONE_MENU_START[v.chiave](t, x + 28, yc);
+        t.testo(v.etichetta, x + 48, yc + 0.5, { dim: 10, max: w - 58 });
+      });
+      // Giorno, ora e soldi: sotto la finestra, o di fianco se è basso.
+      const xi = t.verticale ? x : x - w - 8, yi = t.verticale ? y + h + 8 : y;
+      t.rett(xi, yi, w, 60, C.testata, 10, C.bordo, 3);
+      t.testo(`Giorno ${stato.tempo.giorno}`, xi + 10, yi + 19, { dim: 8, colore: C.chiaroDebole, max: w - 66 });
+      t.testo(formatOrario(stato.tempo.minuti), xi + w - 12, yi + 19, { dim: 9, colore: C.chiaro, allinea: 'right' });
+      t.testo(_prezzoIt(stato.soldi || 0), xi + w - 12, yi + 42, { dim: 11, colore: C.giallo, allinea: 'right', max: w - 24 });
+    }
+  }
+
+  // ── Pezzi comuni ai menu disegnati con TelaMenu ──
+  function _prezzoIt(n) { return `₽ ${n.toLocaleString('it-IT')}`; }
+
+  // Collega i tasti di una schermata. I tasti a schermo mandano A = Invio, B = B.
+  function _tastiMenu(scena, { su, giu, sinistra, destra, conferma, indietro }) {
+    const lega = (tasti, f) => { if (f) tasti.forEach(k => scena.input.keyboard.on(`keydown-${k}`, f)); };
+    lega(['UP'], su);
+    lega(['DOWN'], giu);
+    lega(['LEFT'], sinistra);
+    lega(['RIGHT'], destra);
+    lega(['ENTER', 'SPACE'], conferma);
+    lega(['ESC', 'B'], indietro);
+  }
+
+  const _chiaveIconaOggetto = (o) => (o.img ? `oggetto-icona-${o.img}` : null);
+  function _caricaIconeOggetti(scena, oggetti, poi) {
+    _caricaMancanti(scena, oggetti.filter(o => o.img).map(o => [_chiaveIconaOggetto(o), CARTELLA_ICONE_OGGETTI + o.img]), poi);
+  }
+  function _iconaOggetto(t, o, x, y, d) {
+    const k = _chiaveIconaOggetto(o);
+    if (k && t._sorgente(k)) t.sprite(k, x, y, d, d);
+    else t.testo(o.icona || '?', x + d / 2, y + d / 2, { dim: d * 0.6, allinea: 'center' });
+  }
+
+  // Scheda dell'oggetto scelto + elenco (Borsa e Market), sotto le linguette.
+  // righe = [{ oggetto, destra, spento }]; sotto = riga piccola nella scheda;
+  // zaino = immagine da mettere in alto a destra (solo in verticale).
+  function _schedaEElencoOggetti(t, p, righe, cursore, sotto, vuoto, zaino = null) {
+    const C = TelaMenu.COLORI;
+    const su = t.verticale, wS = su ? p.w : p.w * 0.38, hS = su ? 134 : p.h;
+    if (su) { // due riquadri staccati
+      t.rett(p.x, p.y, p.w, p.h, C.fondo);
+      t.rett(p.x, p.y, p.w, 20, C.carta);
+      t.rett(p.x, p.y, p.w, hS, C.carta, 8);
+      t.rett(p.x, p.y + hS + 8, p.w, p.h - hS - 8, C.carta, 8);
+    } else t.rett(p.x + wS, p.y + 10, 1, p.h - 20, C.linea);
+    const elenco = su ? { x: p.x, y: p.y + hS + 8, w: p.w, h: p.h - hS - 8 } : { x: p.x + wS, y: p.y, w: p.w - wS, h: p.h };
+    if (!righe.length) {
+      t.paragrafo(vuoto, p.x + 14, p.y + 28, wS - 28, { dim: 9, passo: 16, colore: C.testoDebole });
+      return;
+    }
+    const o = righe[cursore].oggetto, x = p.x + 10, y = p.y + 10;
+    t.rett(x, y, 60, 60, '#cfe3d0', 8);
+    _iconaOggetto(t, o, x + 6, y + 6, 48);
+    if (su) {
+      const wT = wS - (zaino ? 148 : 92);
+      if (zaino) t.sprite(zaino, p.x + p.w - 58, p.y + 18, 48, 48);
+      t.testo(o.nome, x + 72, y + 16, { dim: 12, max: wT });
+      t.testo(sotto, x + 72, y + 40, { dim: 9, colore: C.testoDebole, max: wT });
+    } else {
+      t.testo(sotto, x + 70, y + 30, { dim: 9, colore: C.testoDebole, max: wS - 88 });
+      t.testo(o.nome, x, y + 76, { dim: 10, max: wS - 20 });
+    }
+    const yD = y + (su ? 76 : 96);
+    t.paragrafo(o.descrizione || '', x + 2, yD, wS - 24, { dim: 8, passo: 13, maxAltezza: p.y + hS - yD });
+    t.elenco(elenco, righe.length, cursore, 36, (i, r, scelta) => {
+      const { oggetto, destra, spento } = righe[i], yc = r.y + r.h / 2;
+      const colore = spento ? '#a09a86' : C.testo;
+      _iconaOggetto(t, oggetto, r.x + 7, yc - 13, 26);
+      const wd = destra ? t.testo(destra, r.x + r.w - 10, yc, { dim: su ? 10 : 8, allinea: 'right', colore }) : 0;
+      t.testo(oggetto.nome, r.x + 43, yc, { dim: 10, colore, max: r.w - 63 - wd });
+    });
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -11904,103 +11937,70 @@ const GameMap = (function () {
     constructor() { super({ key: 'OpzioniScene' }); }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      this.add.text(CW / 2, 26, 'OPZIONI', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '18px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      const o = stato.opzioni;
+      const siNo = [[true, 'Sì'], [false, 'No']];
       this._voci = [
-        { chiave: 'velocitaTesto', etichetta: 'Velocità testo' },
-        { chiave: 'animazioniBattaglia', etichetta: 'Animazioni battaglia' },
-        { chiave: 'expCondivisa', etichetta: 'Esperienza condivisa' },
-        { chiave: 'musicaAttiva', etichetta: 'Musica' },
-        { chiave: 'stileLotta', etichetta: 'Stile lotta' },
-        { chiave: 'github', etichetta: 'Account GitHub' },
+        { nome: 'Velocità testo', chiave: 'velocitaTesto', valori: OPZIONI_VELOCITA_TESTO.map(v => [v, OPZIONI_VELOCITA_LABEL[v]]) },
+        // La musica cambia SUBITO, non alla prossima traccia.
+        { nome: 'Musica', chiave: 'musicaAttiva', valori: siNo, dopo: () => { if (typeof Musica !== 'undefined') Musica.impostaMuto(!o.musicaAttiva); } },
+        { nome: 'Animazioni lotta', chiave: 'animazioniBattaglia', valori: siNo },
+        { nome: 'Esperienza condivisa', chiave: 'expCondivisa', valori: siNo },
+        // 'shift' = dopo un KO si sceglie chi mandare in campo; 'set' = decide il gioco (js/battle.js).
+        { nome: 'Dopo un KO', chiave: 'stileLotta', valori: [['shift', 'Scelgo io'], ['set', 'Automatico']] },
+        { nome: 'Account GitHub', github: true },
       ];
       this._cursore = 0;
-      const y0 = CH * 0.35;
-      this._righe = this._voci.map((v, i) => {
-        const y = y0 + i * 44;
-        const cursoreTxt = this.add.text(CW / 2 - 200, y, '▶', {
-          fontFamily: "'Press Start 2P', monospace", fontSize: '13px', color: '#ffcb05',
-        }).setOrigin(0, 0.5).setDepth(2).setVisible(i === 0);
-        const etichettaTxt = this.add.text(CW / 2 - 170, y, v.etichetta, {
-          fontFamily: "'Press Start 2P', monospace", fontSize: '13px', color: '#f0f4ff',
-        }).setOrigin(0, 0.5).setDepth(2);
-        const valoreTxt = this.add.text(CW / 2 + 170, y, '', {
-          fontFamily: "'Press Start 2P', monospace", fontSize: '13px', color: '#ffcb05',
-        }).setOrigin(1, 0.5).setDepth(2);
-        return { cursoreTxt, etichettaTxt, valoreTxt };
-      });
-      this._aggiornaValori();
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
 
-      this.add.text(CW / 2, CH - 16, '↑↓ scegli · ←→ o A cambia · B torna al menu', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      this.input.keyboard.on('keydown-UP', () => this._muoviCursore(-1));
-      this.input.keyboard.on('keydown-DOWN', () => this._muoviCursore(1));
-      this.input.keyboard.on('keydown-LEFT', () => this._cambiaValore(-1));
-      this.input.keyboard.on('keydown-RIGHT', () => this._cambiaValore(1));
-      // [A] cambia il valore come ▶ (4 dic 2026, segnalato da Luca: "il Sì/No
-      // della musica non va"). Da telefono il tasto A manda "Invio" al menu,
-      // che qui prima non era ascoltato: premendo A sulla voce non succedeva
-      // nulla, si poteva cambiare solo con le frecce ◀ ▶ del D-pad.
-      this.input.keyboard.on('keydown-ENTER', () => this._cambiaValore(1));
-      this.input.keyboard.on('keydown-SPACE', () => this._cambiaValore(1));
-      const tornaAlMenu = () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
-    }
-
-    _aggiornaValori() {
-      this._righe.forEach((r, i) => {
-        const chiave = this._voci[i].chiave;
-        let testo;
-        if (chiave === 'velocitaTesto') testo = OPZIONI_VELOCITA_LABEL[stato.opzioni.velocitaTesto];
-        else if (chiave === 'stileLotta') testo = stato.opzioni.stileLotta === 'set' ? 'Fisso' : 'Scelta';
-        else if (chiave === 'github') testo = (typeof githubUtente === 'function' && githubUtente()) ? '@' + githubUtente().slice(0, 14) : 'Accedi';
-        else testo = stato.opzioni[chiave] ? 'Sì' : 'No';
-        r.valoreTxt.setText(testo);
+      const muovi = (d) => { this._cursore = (this._cursore + d + this._voci.length) % this._voci.length; this._tela.ridisegna(); };
+      _tastiMenu(this, {
+        su: () => muovi(-1), giu: () => muovi(1),
+        sinistra: () => this._cambia(-1), destra: () => this._cambia(1), conferma: () => this._cambia(1),
+        indietro: () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); },
       });
     }
 
-    _muoviCursore(delta) {
-      this._righe[this._cursore].cursoreTxt.setVisible(false);
-      this._cursore = (this._cursore + delta + this._voci.length) % this._voci.length;
-      this._righe[this._cursore].cursoreTxt.setVisible(true);
+    _attivo(v) {
+      const i = v.valori.findIndex(([val]) => val === stato.opzioni[v.chiave]);
+      if (i >= 0) return i;
+      return v.chiave === 'stileLotta' ? 0 : v.valori.length - 1; // mai impostata
     }
 
-    _cambiaValore(delta) {
-      const chiave = this._voci[this._cursore].chiave;
-      if (chiave === 'github') {   // apre l'overlay di accesso (non è un valore da ruotare)
-        if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._aggiornaValori());
+    _cambia(d) {
+      const v = this._voci[this._cursore];
+      if (v.github) { // apre l'accesso, non è un valore da scegliere
+        if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._tela.ridisegna());
         return;
       }
-      if (chiave === 'velocitaTesto') {
-        const idx = OPZIONI_VELOCITA_TESTO.indexOf(stato.opzioni.velocitaTesto);
-        const nuovo = (idx + delta + OPZIONI_VELOCITA_TESTO.length) % OPZIONI_VELOCITA_TESTO.length;
-        stato.opzioni.velocitaTesto = OPZIONI_VELOCITA_TESTO[nuovo];
-      } else if (chiave === 'stileLotta') {
-        // 'set' = fisso: dopo un KO il gioco manda in campo da solo il
-        // prossimo Pokémon, niente scelta. 'shift' (default) = scelta: si
-        // può decidere ogni volta chi mandare in campo (vedi js/battle.js).
-        stato.opzioni.stileLotta = stato.opzioni.stileLotta === 'set' ? 'shift' : 'set';
-      } else {
-        stato.opzioni[chiave] = !stato.opzioni[chiave];
-        // Musica on/off: deve avere effetto SUBITO, non solo al prossimo
-        // cambio di traccia (altrimenti sembra "non funzionare" finché non
-        // si cambia mappa).
-        if (chiave === 'musicaAttiva' && typeof Musica !== 'undefined') {
-          Musica.impostaMuto(!stato.opzioni.musicaAttiva);
-        }
-      }
+      stato.opzioni[v.chiave] = v.valori[(this._attivo(v) + d + v.valori.length) % v.valori.length][0];
+      if (v.dopo) v.dopo();
       if (typeof salvaPartita === 'function') salvaPartita();
-      this._aggiornaValori();
+      this._tela.ridisegna();
+    }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, su = t.verticale, n = this._voci.length;
+      const z = t.cornice('OPZIONI', '', [['▲▼', 'Scegli'], ['◀▶', 'Cambia'], ['B', 'Indietro']]);
+      const gap = su ? 6 : 4, h = Math.min(66, (z.h - gap * (n - 1)) / n);
+      this._voci.forEach((v, i) => {
+        const y = z.y + i * (h + gap), scelta = i === this._cursore;
+        t.rett(z.x, y, z.w, h, scelta ? C.cartaScelta : C.carta, 8, scelta ? C.giallo : null, 3);
+        // In verticale i valori stanno sotto il nome, in orizzontale di fianco.
+        const wNome = su ? z.w - 28 : z.w * 0.44;
+        t.testo(v.nome, z.x + 14, su ? y + h * 0.27 : y + h / 2, { dim: 10, max: wNome - 8 });
+        const utente = v.github && typeof githubUtente === 'function' && githubUtente();
+        const valori = v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
+        const attivo = v.github ? 0 : this._attivo(v);
+        const x0 = su ? z.x + 14 : z.x + wNome + 10, wTot = z.x + z.w - 14 - x0;
+        const w = (wTot - (valori.length - 1) * 6) / valori.length, hB = su ? h * 0.38 : h - 12, yB = su ? y + h * 0.5 : y + 6;
+        valori.forEach((nome, k) => {
+          const x = x0 + k * (w + 6);
+          t.rett(x, yB, w, hB, k === attivo ? C.testata : C.cartaScura, 5);
+          t.testo(nome, x + w / 2, yB + hB / 2 + 0.5, { dim: 9, allinea: 'center', max: w - 8, colore: k === attivo ? C.chiaro : '#8b8672' });
+        });
+      });
     }
   }
 
@@ -12013,13 +12013,6 @@ const GameMap = (function () {
      il prossimo passo concordato con Luca, non è una funzione rotta,
      semplicemente questa prima versione mostra solo la rosa.
      ══════════════════════════════════════════════════════════ */
-
-  // Risoluzione virtuale = quella degli asset UI originali di Essentials
-  // (Graphics/UI/Party/bg.png è 512×384): si disegna tutto in queste
-  // coordinate fisse dentro un Container, poi il Container viene scalato per
-  // riempire lo schermo reale (letterbox, mai stirato) — così le coordinate
-  // lette dagli script Ruby di Essentials (UI_Party.rb) si applicano 1:1.
-  const UI_PARTY_W = 512, UI_PARTY_H = 384;
 
   // Chiave texture Phaser per lo sprite/icona di un Pokémon: basata
   // sull'URL (identità della specie), MAI sulla posizione in squadra —
@@ -12588,51 +12581,39 @@ const GameMap = (function () {
     constructor() { super({ key: 'PCMenuScene' }); }
 
     create() {
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      this.add.text(CW / 2, CH * 0.28, '💻 PC', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '18px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-
+      this.input.enabled = false; // solo tasti, vedi PartyScene
       this._voci = [
-        { etichetta: '📦 Box', azione: () => { this.scene.stop(); this.scene.launch('BoxScene'); } },
-        { etichetta: '🛏️ Dormi fino alle...', azione: () => { this.scene.stop(); this.scene.launch('DormiScene'); } },
-        { etichetta: '🏆 Lista campioni Lega', azione: () => { this.scene.stop(); this.scene.launch('CampioniScene'); } },
-        ...((typeof stato !== 'undefined' && stato.flags && stato.flags.legaCompletata) ? [{ etichetta: '🌍 Albo d\'oro mondiale', azione: () => { this.scene.stop(); this.scene.launch('CampioniScene', { mondiale: true }); } }] : []),
-        { etichetta: '↩ Esci', azione: () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); } },
+        { nome: 'Box', sotto: 'Deposita e prendi i Pokémon', icona: '📦', scena: 'BoxScene' },
+        { nome: 'Dormi', sotto: 'Cura la squadra e scegli l\'ora', icona: '🌙', scena: 'DormiScene' },
+        { nome: 'Campioni della Lega', sotto: 'Le tue vittorie', icona: '🏆', scena: 'CampioniScene' },
       ];
+      if (stato.flags && stato.flags.legaCompletata) {
+        this._voci.push({ nome: 'Albo d\'oro mondiale', sotto: 'I campioni di tutti i giocatori', icona: '🌍', scena: 'CampioniScene', dati: { mondiale: true } });
+      }
       this._cursore = 0;
-      const y0 = CH * 0.42;
-      this._righe = this._voci.map((v, i) => {
-        const y = y0 + i * 46;
-        const cursoreTxt = this.add.text(CW / 2 - 140, y, '▶', {
-          fontFamily: "'Press Start 2P', monospace", fontSize: '13px', color: '#ffcb05',
-        }).setOrigin(0, 0.5).setDepth(2).setVisible(i === 0);
-        const etichettaTxt = this.add.text(CW / 2 - 110, y, v.etichetta, {
-          fontFamily: 'Arial', fontSize: '15px', color: '#f0f4ff',
-        }).setOrigin(0, 0.5).setDepth(2);
-        return { cursoreTxt, etichettaTxt };
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const muovi = (d) => { this._cursore = (this._cursore + d + this._voci.length) % this._voci.length; this._tela.ridisegna(); };
+      _tastiMenu(this, {
+        su: () => muovi(-1), giu: () => muovi(1),
+        conferma: () => { const v = this._voci[this._cursore]; this.scene.stop(); this.scene.launch(v.scena, v.dati || {}); },
+        indietro: () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); },
       });
+    }
 
-      this.add.text(CW / 2, CH - 16, '↑↓ scegli · A conferma · B esce', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      const muovi = (d) => {
-        this._righe[this._cursore].cursoreTxt.setVisible(false);
-        this._cursore = (this._cursore + d + this._voci.length) % this._voci.length;
-        this._righe[this._cursore].cursoreTxt.setVisible(true);
-      };
-      this.input.keyboard.on('keydown-UP', () => muovi(-1));
-      this.input.keyboard.on('keydown-DOWN', () => muovi(1));
-      const conferma = () => this._voci[this._cursore].azione();
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-      const esci = () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); };
-      this.input.keyboard.on('keydown-ESC', esci);
-      this.input.keyboard.on('keydown-B', esci);
+    _disegna(t) {
+      const C = TelaMenu.COLORI, n = this._voci.length;
+      const z = t.cornice('PC', 'Centro Pokémon', [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Esci']]);
+      const h = Math.min(72, (z.h - 8 * (n - 1)) / n), d = h - 24;
+      this._voci.forEach((v, i) => {
+        const y = z.y + i * (h + 8), scelta = i === this._cursore;
+        t.rett(z.x, y, z.w, h, scelta ? C.cartaScelta : C.carta, 8, scelta ? C.giallo : null, 3);
+        t.rett(z.x + 12, y + 12, d, d, '#cfe0ee', 8);
+        t.testo(v.icona, z.x + 12 + d / 2, y + h / 2 + 1, { dim: d / 2, allinea: 'center' });
+        const x = z.x + d + 26, w = z.x + z.w - 12 - x;
+        t.testo(v.nome, x, y + h * 0.36, { dim: 11, max: w });
+        t.testo(v.sotto, x, y + h * 0.67, { dim: 8, colore: C.testoDebole, max: w });
+      });
     }
   }
 
@@ -12647,84 +12628,74 @@ const GameMap = (function () {
     init(dati) { this._mondiale = !!(dati && dati.mondiale); }
 
     create() {
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      if (this._mondiale) { this._creaMondiale(CW, CH); return; }
-      const lista = ((typeof stato !== 'undefined' && stato.campioniLega) || []).slice().reverse();
-      // Corpo scorrevole (sotto il titolo)
-      const contenitore = this.add.container(0, 0).setDepth(2);
-      const stile = (px, col) => ({ fontFamily: 'Arial', fontSize: px + 'px', color: col, wordWrap: { width: CW - 40 } });
-      let y = 70;
-      if (!lista.length) {
-        contenitore.add(this.add.text(CW / 2, CH * 0.4, 'Nessun campione, per ora.\nSconfiggi la Lega di Colonna\nper entrare nella Sala della Fama!', { ...stile(15, '#f0f4ff'), align: 'center', wordWrap: { width: CW - 40 } }).setOrigin(0.5));
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._primo = 0;      // prima scheda visibile
+      this._schede = [];    // [{ titolo, sotto, squadra }]
+      this._messaggio = '';
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      const unisci = (...pezzi) => pezzi.filter(Boolean).join(' · ');
+      if (this._mondiale) this._caricaMondiale(unisci);
+      else {
+        this._mostra((stato.campioniLega || []).slice().reverse().map(c => {
+          const d = new Date(c.data);
+          const data = isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          return { titolo: `N° ${c.n} - ${c.giocatore}`, sotto: unisci(data, c.rivale && `vs ${c.rivale}`, c.difficolta), squadra: c.squadra || [] };
+        }), 'Nessun campione, per ora. Sconfiggi la Lega di Colonna per entrare nella Sala della Fama!');
       }
-      for (const c of lista) {
-        const d = new Date(c.data);
-        const dataTxt = isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        const t1 = this.add.text(20, y, `🏆 N° ${c.n} — ${c.giocatore}`, { ...stile(15, '#ffcb05') });
-        contenitore.add(t1); y += t1.height + 4;
-        const extra = [dataTxt, c.rivale ? 'vs ' + c.rivale : '', c.difficolta].filter(Boolean).join(' · ');
-        if (extra) { const t2 = this.add.text(20, y, extra, stile(12, '#9fb0d8')); contenitore.add(t2); y += t2.height + 4; }
-        const sq = (c.squadra || []).map(p => `${p.nome} Lv${p.livello}`).join(', ');
-        const t3 = this.add.text(20, y, sq, stile(12, '#f0f4ff')); contenitore.add(t3); y += t3.height + 18;
-      }
-      // Titolo fisso sopra al corpo (sfondo pieno per coprire lo scorrimento)
-      this.add.rectangle(CW / 2, 28, CW, 56, 0x0c1840, 1).setDepth(3);
-      this.add.text(CW / 2, 28, '🏆 Campioni della Lega', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(4);
-      this.add.text(CW / 2, CH - 14, '↑↓ scorri · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
-
-      const maxScroll = Math.max(0, y - (CH - 40));
-      let scroll = 0;
-      const vai = (d) => { scroll = Math.max(0, Math.min(maxScroll, scroll + d)); contenitore.y = -scroll; };
-      this.input.keyboard.on('keydown-UP', () => vai(-60));
-      this.input.keyboard.on('keydown-DOWN', () => vai(60));
+      const vai = (d) => { this._primo = Phaser.Math.Clamp(this._primo + d, 0, Math.max(0, this._schede.length - 1)); this._tela.ridisegna(); };
       const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
-      this.input.keyboard.on('keydown-ESC', indietro);
-      this.input.keyboard.on('keydown-B', indietro);
-      this.input.keyboard.on('keydown-ENTER', indietro);
-      this.input.keyboard.on('keydown-SPACE', indietro);
+      _tastiMenu(this, {
+        su: () => vai(-1), giu: () => vai(1), indietro,
+        conferma: this._mondiale ? () => { if (typeof iscriviCampioneMondiale === 'function') iscriviCampioneMondiale(); } : indietro,
+      });
+    }
+
+    // Albo d'oro MONDIALE: legge campioni/albo.json dal repository (vedi app.js).
+    _caricaMondiale(unisci) {
+      this._mostra([], 'Carico l\'albo...');
+      fetch(URL_ALBO_MONDIALE, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(albo => {
+        const lista = (albo.campioni || []).slice().reverse();
+        this._mostra(lista.map((c, i) => ({
+          titolo: `${lista.length - i}. ${c.nome} (@${c.github})`,
+          sotto: unisci(c.data, c.rivale && `vs ${c.rivale}`, c.difficolta, c.vittorie > 1 && `${c.vittorie} vittorie`),
+          squadra: c.squadra || [],
+        })), 'Nessun campione iscritto, per ora. Sii il primo: premi A!');
+      }).catch(() => this._mostra([], 'Albo non raggiungibile. Controlla la connessione e riprova.'));
+    }
+
+    _mostra(schede, seVuoto) {
+      if (this._tela.chiusa) return; // uscito mentre l'albo si caricava
+      this._schede = schede;
+      this._messaggio = seVuoto;
+      this._tela.ridisegna();
+      const icone = [...new Set(schede.flatMap(s => s.squadra.map(p => chiaveIconaPokemon(p.nome))))];
+      _caricaMancanti(this, icone.map(c => [`pkm-icon-${c}`, `sprites/pokemon_icons/${c}.png`]), () => this._tela.ridisegna());
+    }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, n = this._schede.length;
+      const aiuti = this._mondiale ? [['▲▼', 'Scorri'], ['A', 'Iscriviti'], ['B', 'Indietro']] : [['▲▼', 'Scorri'], ['B', 'Indietro']];
+      const z = t.cornice(this._mondiale ? 'ALBO MONDIALE' : 'CAMPIONI', n ? `${this._primo + 1}/${n}` : '', aiuti);
+      if (!n) {
+        t.rett(z.x, z.y, z.w, 110, C.carta, 8);
+        t.paragrafo(this._messaggio, z.x + 16, z.y + 28, z.w - 32, { dim: 9, passo: 18, maxAltezza: 82 });
+        return;
+      }
+      const quante = Math.max(1, Math.floor((z.h + 6) / 118)), h = Math.min(130, (z.h - 6 * (quante - 1)) / quante);
+      this._schede.slice(this._primo, this._primo + quante).forEach((s, i) => {
+        const y = z.y + i * (h + 6), w = (z.w - 20) / 6;
+        t.rett(z.x, y, z.w, h, C.carta, 8);
+        t.testo('🏆', z.x + 20, y + 19, { dim: 14, allinea: 'center' });
+        t.testo(s.titolo, z.x + 36, y + 18, { dim: 11, max: z.w - 48 });
+        t.testo(s.sotto, z.x + 12, y + 37, { dim: 8, colore: C.testoDebole, max: z.w - 24 });
+        s.squadra.slice(0, 6).forEach((p, k) => {
+          const x = z.x + 10 + k * w;
+          t.sprite(`pkm-icon-${chiaveIconaPokemon(p.nome)}`, x + 2, y + 48, w - 4, h - 72, 1.25);
+          t.testo(`Lv.${p.livello}`, x + w / 2, y + h - 13, { dim: 8, allinea: 'center', max: w - 2 });
+        });
+      });
     }
   }
-
-
-  // Albo d'oro MONDIALE: legge campioni/albo.json dal repository (vedi app.js).
-  CampioniScene.prototype._creaMondiale = function (CW, CH) {
-    const stile = (px, col) => ({ fontFamily: 'Arial', fontSize: px + 'px', color: col, wordWrap: { width: CW - 40 } });
-    this.add.text(CW / 2, 28, '🌍 Albo d\'oro mondiale', {
-      fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4,
-    }).setOrigin(0.5).setDepth(4);
-    this.add.text(CW / 2, CH - 14, '↑↓ scorri · A iscriviti / accedi · B torna al PC', { fontFamily: 'Arial', fontSize: '12px', color: '#888' }).setOrigin(0.5).setDepth(4);
-    const msg = this.add.text(CW / 2, CH * 0.4, 'Carico l\'albo...', { ...stile(15, '#f0f4ff'), align: 'center' }).setOrigin(0.5).setDepth(2);
-    const contenitore = this.add.container(0, 0).setDepth(2);
-    let scroll = 0, maxScroll = 0;
-    const vai = (d) => { scroll = Math.max(0, Math.min(maxScroll, scroll + d)); contenitore.y = -scroll; };
-    this.input.keyboard.on('keydown-UP', () => vai(-60));
-    this.input.keyboard.on('keydown-DOWN', () => vai(60));
-    this.input.keyboard.on('keydown-SPACE', () => { if (typeof iscriviCampioneMondiale === 'function') iscriviCampioneMondiale(); });
-    this.input.keyboard.on('keydown-ENTER', () => { if (typeof iscriviCampioneMondiale === 'function') iscriviCampioneMondiale(); });
-    const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
-    this.input.keyboard.on('keydown-ESC', indietro);
-    this.input.keyboard.on('keydown-B', indietro);
-    fetch(URL_ALBO_MONDIALE, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(albo => {
-      if (!this.sys || !this.sys.isActive()) return;
-      const lista = (albo.campioni || []).slice().reverse();
-      if (!lista.length) { msg.setText('Nessun campione iscritto, per ora.\nSii il primo: premi A!'); return; }
-      msg.destroy();
-      let y = 70;
-      lista.forEach((c, i) => {
-        const t1 = this.add.text(20, y, `🏆 ${lista.length - i}. ${c.nome} (@${c.github})`, stile(15, '#ffcb05')); contenitore.add(t1); y += t1.height + 4;
-        const extra = [c.data, c.rivale ? 'vs ' + c.rivale : '', c.difficolta, c.vittorie > 1 ? c.vittorie + ' vittorie' : ''].filter(Boolean).join(' · ');
-        const t2 = this.add.text(20, y, extra, stile(12, '#9fb0d8')); contenitore.add(t2); y += t2.height + 4;
-        const t3 = this.add.text(20, y, (c.squadra || []).map(p => `${p.nome} Lv${p.livello}`).join(', '), stile(12, '#f0f4ff')); contenitore.add(t3); y += t3.height + 18;
-      });
-      this.add.rectangle(CW / 2, 28, CW, 56, 0x0c1840, 1).setDepth(3);
-      this.add.text(CW / 2, 28, '🌍 Albo d\'oro mondiale', { fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(4);
-      maxScroll = Math.max(0, y - (CH - 40));
-    }).catch(() => { if (this.sys && this.sys.isActive()) msg.setText('Albo non raggiungibile.\nControlla la connessione e riprova.'); });
-  };
 
   /* ══════════════════════════════════════════════════════════
      DORMI — orologio digitale per scegliere l'ora del risveglio
@@ -12738,58 +12709,48 @@ const GameMap = (function () {
     constructor() { super({ key: 'DormiScene' }); }
 
     create() {
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      this.add.text(CW / 2, CH * 0.22, '🛏️ Dormi fino alle...', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-
-      // Parte dall'ora attuale +1 (richiesta implicita: non ha senso
-      // proporre di default l'ora in cui ti trovi già).
-      const oraOra = (typeof stato !== 'undefined' && stato.tempo) ? Math.floor(stato.tempo.minuti / 60) : 8;
-      this._ora = (oraOra + 1) % 24;
-
-      this._orologioTxt = this.add.text(CW / 2, CH * 0.45, '', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '40px', color: '#ffffff',
-        stroke: '#000', strokeThickness: 5,
-      }).setOrigin(0.5).setDepth(2);
-      this._iconaTxt = this.add.text(CW / 2, CH * 0.6, '', {
-        fontSize: '28px',
-      }).setOrigin(0.5).setDepth(2);
-
-      this.add.text(CW / 2, CH - 16, '↑↓ cambia ora · A conferma · B annulla', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      this._aggiorna();
-
-      const cambia = (d) => { this._ora = (this._ora + d + 24) % 24; this._aggiorna(); };
-      this.input.keyboard.on('keydown-UP', () => cambia(1));
-      this.input.keyboard.on('keydown-DOWN', () => cambia(-1));
-      // ←/→ saltano di 6 ore, utile per non dover scorrere 23 volte.
-      this.input.keyboard.on('keydown-LEFT', () => cambia(-6));
-      this.input.keyboard.on('keydown-RIGHT', () => cambia(6));
-
-      const conferma = () => {
-        this.scene.stop();
-        if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
-        if (typeof eseguiDormi === 'function') eseguiDormi(this._ora * 60);
-      };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-      const annulla = () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); };
-      this.input.keyboard.on('keydown-ESC', annulla);
-      this.input.keyboard.on('keydown-B', annulla);
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._ora = (Math.floor(stato.tempo.minuti / 60) + 1) % 24; // parte dall'ora dopo
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const cambia = (d) => { this._ora = (this._ora + d + 24) % 24; this._tela.ridisegna(); };
+      const chiudi = () => { this.scene.stop(); if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene(); };
+      _tastiMenu(this, {
+        su: () => cambia(1), giu: () => cambia(-1), sinistra: () => cambia(-6), destra: () => cambia(6),
+        conferma: () => { chiudi(); if (typeof eseguiDormi === 'function') eseguiDormi(this._ora * 60); },
+        indietro: chiudi,
+      });
     }
 
-    _aggiorna() {
-      this._orologioTxt.setText(`${String(this._ora).padStart(2, '0')}:00`);
-      const notte = this._ora >= 21 || this._ora < 6;
-      const mattina = this._ora >= 6 && this._ora < 12;
-      const pomeriggio = this._ora >= 12 && this._ora < 18;
-      this._iconaTxt.setText(notte ? '🌙 Notte' : mattina ? '🌅 Mattina' : pomeriggio ? '☀️ Pomeriggio' : '🌆 Sera');
+    _disegna(t) {
+      const C = TelaMenu.COLORI, c = t.ctx;
+      const z = t.cornice('DORMI', '', [['▲▼', '1 ora'], ['◀▶', '6 ore'], ['A', 'Dormi'], ['B', 'Annulla']]);
+      // Stesse fasce del gioco (vedi fasciaOraria in app.js): il cielo cambia colore.
+      const fasce = [
+        { nome: 'Notte', cielo: ['#141d45', '#2c3a78', '#4a5a9c'], scuro: true },
+        { nome: 'Mattina', cielo: ['#f6a85a', '#fbd9a0', '#cfe6f2'] },
+        { nome: 'Pomeriggio', cielo: ['#58b4ee', '#a8dcf8', '#e8f6fc'] },
+        { nome: 'Sera', cielo: ['#6a4a94', '#d8708a', '#f8b070'], scuro: true },
+      ];
+      const h = this._ora, attiva = h >= 21 || h < 6 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3;
+      const f = fasce[attiva], colore = f.scuro ? C.chiaro : C.testo;
+      const g = c.createLinearGradient(0, z.y, 0, z.y + z.h);
+      f.cielo.forEach((col, i) => g.addColorStop(i / 2, col));
+      t.rett(z.x, z.y, z.w, z.h, g, 8);
+      // In orizzontale c'è meno altezza: stesse cose, più vicine.
+      const cx = t.w / 2, su = t.verticale, hO = su ? 84 : 58, y = z.y + (su ? 84 : 62);
+      t.testo('A che ora ti svegli?', cx, z.y + (su ? 34 : 20), { dim: 11, allinea: 'center', colore });
+      t.freccia('su', cx, y - 14, su ? 9 : 7, colore);
+      t.rett(cx - 100, y, 200, hO, C.testata, 12, C.bordo, 4);
+      t.testo(`${String(h).padStart(2, '0')}:00`, cx, y + hO / 2 + 3, { dim: su ? 32 : 26, allinea: 'center', colore: C.giallo });
+      t.freccia('giu', cx, y + hO + 14, su ? 9 : 7, colore);
+      const yF = y + hO + (su ? 60 : 34), w = (z.w - 38) / 4;
+      fasce.forEach((ff, i) => {
+        const x = z.x + 10 + i * (w + 6);
+        t.rett(x, yF, w, 26, i === attiva ? C.giallo : 'rgba(255,255,255,.6)', 5);
+        t.testo(ff.nome, x + w / 2, yF + 13.5, { dim: 8, allinea: 'center', max: w - 6 });
+      });
+      t.testo('La squadra viene curata', cx, su ? z.y + z.h - 24 : yF + 42, { dim: 9, allinea: 'center', max: z.w - 30, colore: su && !f.scuro ? C.testo : colore });
     }
   }
 
@@ -12978,336 +12939,114 @@ const GameMap = (function () {
   class MarketScene extends Phaser.Scene {
     constructor() { super({ key: 'MarketScene' }); }
 
-    init(data) {
-      // modoIniziale: impostato da apriMarketNativo() dopo la scelta
-      // "acquistare o vendere?" fatta all'NPC — vedi apriMarketVenditore in
-      // app.js. Letto una volta sola qui (non in create(), che può girare
-      // più volte con scene.restart() cambiando scheda da dentro).
-      this._modoIniziale = (data && data.modoIniziale) || 'compra';
-    }
-
-    preload() {
-      if (!this.textures.exists('ui-mart-bg')) this.load.image('ui-mart-bg', 'sprites/ui/mart/bg.png');
-    }
+    // modoIniziale: la risposta ad "acquistare o vendere?" data al commesso
+    // (apriMarketVenditore in app.js).
+    init(dati) { this._modo = (dati && dati.modoIniziale) || 'compra'; }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      _collegaResizeRestart(this);
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      // Sfondo reale del Poké Market di Essentials (stesso trattamento di
-      // ZainoScene: immagine a piena schermata + velo scuro per leggibilità).
-      this.add.image(CW / 2, CH / 2, 'ui-mart-bg').setDisplaySize(CW, CH).setDepth(0);
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0a0e18, 0.55).setDepth(0.5);
-      this.add.text(CW / 2, 24, '🛒 MARKET', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '16px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, CH - 16, 'B esce dal Market', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, 52, `💰 Il tuo portafoglio: ₽ ${(stato.soldi || 0).toLocaleString('it-IT')}`, {
-        fontFamily: 'Arial', fontSize: '13px', color: '#fff',
-      }).setOrigin(0.5).setDepth(2);
-
-      const market = (typeof marketVicino === 'function') ? marketVicino() : null;
-      if (!market) {
-        this.add.text(CW / 2, CH / 2, 'Per comprare, avvicinati al 🛒 Poké Market di un comune\n(di fianco al Centro Pokémon).', {
-          fontFamily: 'Arial', fontSize: '14px', color: '#ccc', align: 'center', wordWrap: { width: CW - 100 },
-        }).setOrigin(0.5).setDepth(2);
-        this._collegaUscita();
-        return;
-      }
-
-      this.add.text(CW / 2, 82, `Poké Market di ${market.comune}`, {
-        fontFamily: 'Arial', fontSize: '14px', color: '#ffcb05', fontStyle: 'bold',
-      }).setOrigin(0.5).setDepth(2);
-
-      this._market = market;
-      // Compra/Vendi (richiesta esplicita di Luca, 9 ott 2026: "al Market
-      // non si può vendere" — introdotta la vendita a metà prezzo). Due
-      // scheda cliccabili in alto; TAB le alterna anche da tastiera.
-      //
-      // Fix overlap mobile (10 ott 2026): prima erano messe a ±70px fissi
-      // dal centro, senza guardare quanto sono larghe DAVVERO le due
-      // etichette (emoji+testo non hanno una larghezza fissa) né quanto è
-      // largo lo schermo — su mobile finivano per sovrapporsi. Ora si
-      // creano prima, si MISURA la loro larghezza reale (displayWidth) e
-      // si posizionano fianco a fianco con un margine garantito; se anche
-      // così non ci stanno nello schermo (CW troppo stretto), si impilano
-      // una sopra l'altra invece di sovrapporsi.
-      this._modo = this._modoIniziale;
-      const stileTab = (attivo) => ({
-        fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold',
-        color: attivo ? '#ffcb05' : '#888',
-        backgroundColor: attivo ? '#28304a' : '#1a2940', padding: { x: 10, y: 4 },
-      });
-      this._tabCompra = this.add.text(0, 100, '🛒 Compra', stileTab(this._modo === 'compra'))
-        .setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-      this._tabVendi = this.add.text(0, 100, '💰 Vendi', stileTab(this._modo === 'vendi'))
-        .setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-      const margineTab = 8;
-      const largTotale = this._tabCompra.displayWidth + margineTab + this._tabVendi.displayWidth;
-      if (largTotale <= CW - 20) {
-        this._tabCompra.setPosition(CW / 2 - (this._tabCompra.displayWidth + margineTab) / 2, 100);
-        this._tabVendi.setPosition(CW / 2 + (this._tabVendi.displayWidth + margineTab) / 2, 100);
-      } else {
-        // Schermo troppo stretto per stare fianco a fianco: una sopra
-        // l'altra, spostando giù anche tutto quello che viene dopo.
-        this._tabCompra.setPosition(CW / 2, 92);
-        this._tabVendi.setPosition(CW / 2, 92 + this._tabCompra.displayHeight + margineTab);
-      }
-      this._ySottoTab = Math.max(this._tabCompra.y, this._tabVendi.y) + this._tabCompra.displayHeight / 2 + 10;
-      this._tabCompra.on('pointerdown', () => this._cambiaModo('compra'));
-      this._tabVendi.on('pointerdown', () => this._cambiaModo('vendi'));
-      this.input.keyboard.on('keydown-TAB', () => this._cambiaModo(this._modo === 'compra' ? 'vendi' : 'compra'));
-
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._market = (typeof marketVicino === 'function') ? marketVicino() : null;
       this._cursore = 0;
-      // Contatore quantità (sess. 1 ott 2026, richiesta di Luca): "Compra"
-      // non acquista subito un pezzo solo, apre un contatore (↑ aumenta,
-      // ↓ diminuisce) sulla riga selezionata; un secondo [A]/clic conferma.
-      this._modoQuantita = false;
-      this._quantita = 1;
-      this._costruisciLista();
-      this._caricaECaricaLista();
+      this._quantita = null; // null = finestra della quantità chiusa
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._aggiornaMerce();
 
-      // Cursore a tastiera: ↑/↓ scelgono l'oggetto (o la quantità, se il
-      // contatore è aperto), A/Invio apre il contatore e poi conferma.
-      this.input.keyboard.on('keydown-UP', () => {
-        if (this._modoQuantita) this._cambiaQuantita(1);
-        else this._muoviCursore(-1);
-      });
-      this.input.keyboard.on('keydown-DOWN', () => {
-        if (this._modoQuantita) this._cambiaQuantita(-1);
-        else this._muoviCursore(1);
-      });
-      const conferma = () => this._confermaOAttivaQuantita();
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-
-      this._collegaUscita();
-    }
-
-    // Ricostruisce _merce in base alla modalità: 'compra' = merce del
-    // market (come sempre), 'vendi' = tutto lo zaino con un prezzo (le
-    // chiavi/MN non vendibili non hanno "prezzo" in OGGETTI, escluse da sole).
-    _costruisciLista() {
-      if (this._modo === 'vendi') {
-        // La Masterball non si vende MAI (richiesta esplicita di Luca, 25 ott
-        // 2026): va esclusa a parte, ha "prezzo" come ogni altra Ball (serve
-        // per calcolare il costo di ACQUISTO a Cenciarels) ma qui è il lato
-        // vendita, dove non deve mai comparire.
-        this._merce = Object.keys(stato.zaino || {})
-          .filter(chiave => chiave !== 'masterball' && (stato.zaino[chiave] || 0) > 0 && OGGETTI[chiave] && OGGETTI[chiave].prezzo)
-          .map(chiave => ({ chiave, oggetto: OGGETTI[chiave] }));
-      } else {
-        this._merce = (this._market ? this._market.merce : [])
-          .map(chiave => OGGETTI[chiave] ? { chiave, oggetto: OGGETTI[chiave] } : null).filter(Boolean);
-      }
-      this._cursore = Math.min(this._cursore || 0, Math.max(0, this._merce.length - 1));
-    }
-
-    _cambiaModo(modo) {
-      if (this._modo === modo) return;
-      this._modo = modo;
-      this._modoQuantita = false;
-      this._quantita = 1;
-      this._scrollLista = 0;
-      this._tabCompra.setStyle({ color: modo === 'compra' ? '#ffcb05' : '#888' })
-        .setBackgroundColor(modo === 'compra' ? '#28304a' : '#1a2940');
-      this._tabVendi.setStyle({ color: modo === 'vendi' ? '#ffcb05' : '#888' })
-        .setBackgroundColor(modo === 'vendi' ? '#28304a' : '#1a2940');
-      this._costruisciLista();
-      this._caricaECaricaLista();
-    }
-
-    _caricaECaricaLista() {
-      let daCaricare = 0;
-      (this._merce || []).forEach(({ oggetto }) => {
-        if (!oggetto.img) return;
-        const key = `oggetto-icona-${oggetto.img}`;
-        if (!this.textures.exists(key)) { this.load.image(key, CARTELLA_ICONE_OGGETTI + oggetto.img); daCaricare++; }
-      });
-      if (daCaricare > 0) { this.load.once('complete', () => this._disegnaLista()); this.load.start(); }
-      else this._disegnaLista();
-    }
-
-    // Massimo pezzi acquistabili/vendibili in un colpo: in compra quanti te
-    // ne puoi permettere, in vendi quanti ne hai — comunque non più di 99.
-    _quantitaMassima(oggetto, chiave) {
-      if (this._modo === 'vendi') return Math.max(1, Math.min(99, stato.zaino[chiave] || 1));
-      const perPortafoglio = oggetto.prezzo > 0 ? Math.floor((stato.soldi || 0) / oggetto.prezzo) : 99;
-      return Math.max(1, Math.min(99, perPortafoglio));
-    }
-
-    _muoviCursore(delta) {
-      if (!this._merce || this._merce.length === 0) return;
-      this._cursore = Phaser.Math.Clamp(this._cursore + delta, 0, this._merce.length - 1);
-      this._disegnaLista();
-    }
-
-    _cambiaQuantita(delta) {
-      const v = this._merce[this._cursore];
-      if (!v) return;
-      const max = this._quantitaMassima(v.oggetto, v.chiave);
-      this._quantita = Phaser.Math.Clamp(this._quantita + delta, 1, max);
-      this._disegnaLista();
-    }
-
-    // Primo [A]/clic su "Compra"/"Vendi": apre il contatore quantità (parte
-    // da 1). Secondo [A]/clic (contatore già aperto sulla stessa riga):
-    // compra/vende davvero quella quantità e richiude il contatore.
-    _confermaOAttivaQuantita() {
-      const v = this._merce[this._cursore];
-      if (!v) return;
-      if (this._modo === 'compra' && (stato.soldi || 0) < v.oggetto.prezzo) return;
-      if (this._modo === 'vendi' && (stato.zaino[v.chiave] || 0) <= 0) return;
-      if (!this._modoQuantita) {
-        this._modoQuantita = true;
-        this._quantita = 1;
-        this._disegnaLista();
-        return;
-      }
-      if (this._modo === 'vendi') vendiOggetto(v.chiave, this._quantita);
-      else compraOggetto(v.chiave, this._quantita);
-      this._modoQuantita = false;
-      this._quantita = 1;
-      this.scene.restart();
-    }
-
-    _collegaUscita() {
-      const uscire = () => {
-        // Col contatore quantità aperto, B/ESC annulla SOLO quello (non
-        // esce dal Market) — altrimenti un tocco di troppo ti ributta fuori.
-        if (this._modoQuantita) {
-          this._modoQuantita = false;
-          this._quantita = 1;
-          this._disegnaLista();
-          return;
+      const muovi = (d) => {
+        if (this._quantita !== null) this._cambiaQuantita(-d);
+        else {
+          this._cursore = Phaser.Math.Clamp(this._cursore + d, 0, Math.max(0, this._merce.length - 1));
+          this._tela.ridisegna();
         }
-        this.scene.stop();
-        marketTiledForzato = null;
-        if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
       };
-      this.input.keyboard.on('keydown-ESC', uscire);
-      this.input.keyboard.on('keydown-B', uscire);
+      // ◀▶: Compra/Vendi; con la finestra della quantità aperta, 10 pezzi alla volta.
+      const lato = (d) => {
+        if (this._quantita !== null) { this._cambiaQuantita(d * 10); return; }
+        if (!this._market) return;
+        this._modo = this._modo === 'compra' ? 'vendi' : 'compra';
+        this._cursore = 0;
+        this._aggiornaMerce();
+      };
+      _tastiMenu(this, {
+        su: () => muovi(-1), giu: () => muovi(1), sinistra: () => lato(-1), destra: () => lato(1),
+        conferma: () => this._conferma(),
+        indietro: () => {
+          if (this._quantita !== null) { this._quantita = null; this._tela.ridisegna(); return; }
+          this.scene.stop();
+          marketTiledForzato = null;
+          if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
+        },
+      });
     }
 
-    _disegnaLista() {
-      if (this._elementiLista) this._elementiLista.forEach(e => e.destroy());
-      this._elementiLista = [];
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const top = this._ySottoTab || 110, righeAltezza = 64;
-      if (this._modo === 'vendi' && (!this._merce || this._merce.length === 0)) {
-        this._elementiLista.push(this.add.text(CW / 2, CH / 2, 'Non hai nulla da vendere nello zaino.', {
-          fontFamily: 'Arial', fontSize: '14px', color: '#ccc',
-        }).setOrigin(0.5).setDepth(3));
-        return;
-      }
-      // Lista a finestra scorrevole (fix "cursore fuori schermo in
-      // orizzontale", 10 ott 2026): prima ogni riga veniva piazzata a
-      // un'altezza fissa (top + i*64) senza mai controllare se superava
-      // CH — su schermi bassi (telefono ruotato) le righe in fondo
-      // finivano semplicemente fuori dall'area visibile, cursore incluso.
-      // Ora si calcola quante righe entrano davvero nello spazio
-      // disponibile e si scorre la finestra per tenere sempre visibile
-      // quella selezionata.
-      const areaBassoMargine = 40; // spazio per "B esce dal Market"
-      const righeVisibili = Math.max(1, Math.floor((CH - areaBassoMargine - top) / righeAltezza));
-      if (this._scrollLista === undefined) this._scrollLista = 0;
-      if (this._cursore < this._scrollLista) this._scrollLista = this._cursore;
-      if (this._cursore >= this._scrollLista + righeVisibili) this._scrollLista = this._cursore - righeVisibili + 1;
-      this._scrollLista = Phaser.Math.Clamp(this._scrollLista, 0, Math.max(0, (this._merce || []).length - righeVisibili));
-      const merceVisibile = (this._merce || []).map((v, i) => ({ v, i }))
-        .slice(this._scrollLista, this._scrollLista + righeVisibili);
-      if ((this._merce || []).length > righeVisibili) {
-        this._elementiLista.push(this.add.text(CW - 14, top - 14, `${this._scrollLista + 1}-${Math.min(this._scrollLista + righeVisibili, this._merce.length)}/${this._merce.length}`, {
-          fontFamily: 'Arial', fontSize: '10px', color: '#888',
-        }).setOrigin(1, 0.5).setDepth(3));
-      }
-      merceVisibile.forEach(({ v: { chiave, oggetto }, i }) => {
-        const y = top + (i - this._scrollLista) * righeAltezza;
-        const conCursore = i === this._cursore;
-        const riga = this.add.rectangle(CW / 2, y, CW - 60, righeAltezza - 8, conCursore ? 0x2a3f66 : 0x1a2940, 0.9)
-          .setStrokeStyle(conCursore ? 2 : 0, 0xffcb05).setDepth(2)
-          .setInteractive({ useHandCursor: true });
-        riga.on('pointerdown', () => { this._cursore = i; this._disegnaLista(); });
-        this._elementiLista.push(riga);
+    // 'compra' = merce del negozio; 'vendi' = lo zaino, solo ciò che ha un
+    // prezzo (niente MN/chiavi). La Masterball non si vende MAI (25 ott 2026).
+    _aggiornaMerce() {
+      const chiavi = !this._market ? [] : this._modo === 'compra' ? this._market.merce
+        : Object.keys(stato.zaino || {}).filter(k => k !== 'masterball' && stato.zaino[k] > 0 && OGGETTI[k] && OGGETTI[k].prezzo);
+      this._merce = chiavi.filter(k => OGGETTI[k]).map(k => ({ chiave: k, oggetto: OGGETTI[k] }));
+      this._cursore = Phaser.Math.Clamp(this._cursore, 0, Math.max(0, this._merce.length - 1));
+      this._tela.ridisegna();
+      _caricaIconeOggetti(this, this._merce.map(m => m.oggetto), () => this._tela.ridisegna());
+    }
 
-        const iconKey = oggetto.img ? `oggetto-icona-${oggetto.img}` : null;
-        if (iconKey && this.textures.exists(iconKey)) {
-          this._elementiLista.push(this.add.image(60, y, iconKey).setDisplaySize(32, 32).setDepth(3));
-        } else {
-          this._elementiLista.push(this.add.text(60, y, oggetto.icona || '❔', { fontSize: '20px' }).setOrigin(0.5).setDepth(3));
-        }
+    _prezzo(chiave) { return this._modo === 'vendi' ? prezzoVendita(chiave) : OGGETTI[chiave].prezzo; }
 
-        const posseduti = stato.zaino[chiave] || 0;
-        const prezzoRiga = this._modo === 'vendi' ? prezzoVendita(chiave) : oggetto.prezzo;
-        this._elementiLista.push(this.add.text(95, y - 16, `${oggetto.nome}   ₽ ${prezzoRiga.toLocaleString('it-IT')}`, {
-          fontFamily: 'Arial', fontSize: '13px', color: '#fff', fontStyle: 'bold',
-        }).setOrigin(0, 0.5).setDepth(3));
-        this._elementiLista.push(this.add.text(95, y + 4, oggetto.descrizione || '', {
-          fontFamily: 'Arial', fontSize: '10px', color: '#aaa', wordWrap: { width: CW - 280 },
-        }).setOrigin(0, 0.5).setDepth(3));
-        const inQuantita = conCursore && this._modoQuantita;
-        if (!inQuantita) {
-          this._elementiLista.push(this.add.text(95, y + 20, `Ne hai: ${posseduti}`, {
-            fontFamily: 'Arial', fontSize: '10px', color: '#888',
-          }).setOrigin(0, 0.5).setDepth(3));
-        }
+    // Quanti pezzi al massimo: quelli che puoi pagare, o quelli che hai. Mai più di 99.
+    _massimo(chiave) {
+      const prezzo = this._prezzo(chiave);
+      const max = this._modo === 'vendi' ? stato.zaino[chiave] || 0 : prezzo > 0 ? Math.floor((stato.soldi || 0) / prezzo) : 99;
+      return Math.max(1, Math.min(99, max));
+    }
+    _cambiaQuantita(d) {
+      this._quantita = Phaser.Math.Clamp(this._quantita + d, 1, this._massimo(this._merce[this._cursore].chiave));
+      this._tela.ridisegna();
+    }
 
-        const troppoCaro = this._modo === 'vendi' ? posseduti <= 0 : (stato.soldi || 0) < oggetto.prezzo;
-
-        // Riga col contatore quantità aperto: frecce −/+ cliccabili, numero
-        // al centro, "Conferma" al posto di "Compra" (richiesta di Luca:
-        // comprare più di un pezzo alla volta invece che uno per uno).
-        if (inQuantita) {
-          const max = this._quantitaMassima(oggetto, chiave);
-          const btnMeno = this.add.text(CW - 150, y, '−', {
-            fontFamily: 'Arial', fontSize: '18px', color: this._quantita > 1 ? '#ffcb05' : '#555',
-            backgroundColor: '#28304a', padding: { x: 10, y: 2 },
-          }).setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-          btnMeno.on('pointerdown', () => this._cambiaQuantita(-1));
-          this._elementiLista.push(btnMeno);
-
-          this._elementiLista.push(this.add.text(CW - 115, y, String(this._quantita), {
-            fontFamily: 'Arial', fontSize: '15px', color: '#fff', fontStyle: 'bold',
-          }).setOrigin(0.5).setDepth(3));
-
-          const btnPiu = this.add.text(CW - 80, y, '+', {
-            fontFamily: 'Arial', fontSize: '18px', color: this._quantita < max ? '#ffcb05' : '#555',
-            backgroundColor: '#28304a', padding: { x: 10, y: 2 },
-          }).setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-          btnPiu.on('pointerdown', () => this._cambiaQuantita(1));
-          this._elementiLista.push(btnPiu);
-
-          const btnConferma = this.add.text(CW - 30, y, '✓', {
-            fontFamily: 'Arial', fontSize: '18px', color: '#4caf50',
-            backgroundColor: '#28304a', padding: { x: 10, y: 4 },
-          }).setOrigin(0.5).setDepth(3).setInteractive({ useHandCursor: true });
-          btnConferma.on('pointerdown', () => this._confermaOAttivaQuantita());
-          this._elementiLista.push(btnConferma);
-
-          this._elementiLista.push(this.add.text(95, y + 20, `Ne hai: ${posseduti}   ·   Totale: ₽ ${(prezzoRiga * this._quantita).toLocaleString('it-IT')}`, {
-            fontFamily: 'Arial', fontSize: '10px', color: '#ffcb05',
-          }).setOrigin(0, 0.5).setDepth(3));
+    // Prima A: apre la finestra della quantità. Seconda A: compra/vende.
+    _conferma() {
+      const v = this._merce[this._cursore];
+      if (!v) return;
+      if (this._quantita === null) {
+        if (this._modo === 'compra' && (stato.soldi || 0) < v.oggetto.prezzo) {
+          if (typeof mostraToast === 'function') mostraToast('Non hai abbastanza soldi!');
           return;
         }
+        this._quantita = 1;
+        this._tela.ridisegna();
+        return;
+      }
+      const q = this._quantita;
+      this._quantita = null;
+      if (this._modo === 'vendi') vendiOggetto(v.chiave, q); else compraOggetto(v.chiave, q);
+      this._aggiornaMerce();
+    }
 
-        const btn = this.add.text(CW - 90, y, this._modo === 'vendi' ? 'Vendi' : 'Compra', {
-          fontFamily: 'Arial', fontSize: '13px',
-          color: troppoCaro ? '#666' : '#ffcb05',
-          backgroundColor: '#28304a', padding: { x: 12, y: 6 },
-        }).setOrigin(0.5).setDepth(3);
-        if (!troppoCaro) {
-          btn.setInteractive({ useHandCursor: true });
-          btn.on('pointerdown', () => {
-            this._cursore = i;
-            this._confermaOAttivaQuantita();
-          });
-        }
-        this._elementiLista.push(btn);
-      });
+    _disegna(t) {
+      const C = TelaMenu.COLORI, compra = this._modo === 'compra', q = this._quantita;
+      const aiuti = q !== null ? [['▲▼', '1'], ['◀▶', '10'], ['A', compra ? 'Compra' : 'Vendi'], ['B', 'Annulla']]
+        : [['◀▶', 'Compra/Vendi'], ['A', 'Quantità'], ['B', 'Esci']];
+      const z = t.cornice('MARKET', _prezzoIt(stato.soldi || 0), aiuti);
+      const p = t.linguette(['COMPRA', 'VENDI'], compra ? 0 : 1, z);
+      const scelto = this._merce[this._cursore];
+      const righe = this._merce.map(({ chiave, oggetto }) => ({
+        oggetto, destra: _prezzoIt(this._prezzo(chiave)), spento: compra && oggetto.prezzo > (stato.soldi || 0),
+      }));
+      _schedaEElencoOggetti(t, p, righe, this._cursore, scelto ? `Ne hai ${stato.zaino[scelto.chiave] || 0}` : '',
+        !this._market ? 'Per comprare, vai al Poké Market di un comune.' : compra ? 'Il negozio è vuoto.' : 'Non hai nulla da vendere.');
+      if (q === null) return;
+
+      // Finestra della quantità.
+      t.rett(0, 0, t.w, t.h, 'rgba(8,16,26,.5)');
+      const w = 260, h = 150, x = (t.w - w) / 2, y = Math.max(20, (t.h - h) / 2 - 20), cx = x + w / 2;
+      t.rett(x, y, w, h, C.carta, 10, C.bordo, 3);
+      t.testo(scelto.oggetto.nome, cx, y + 21, { dim: 11, allinea: 'center', max: w - 24 });
+      t.freccia('su', cx, y + 43, 7, C.testo);
+      t.rett(cx - 38, y + 54, 76, 34, C.giallo, 6);
+      t.testo(q, cx, y + 72, { dim: 17, allinea: 'center' });
+      t.freccia('giu', cx, y + 99, 7, C.testo);
+      t.rett(x + 12, y + 113, w - 24, 1, C.linea);
+      t.testo(compra ? 'Totale' : 'Ricavi', x + 16, y + 132, { dim: 10, colore: C.testoDebole });
+      t.testo(_prezzoIt(this._prezzo(scelto.chiave) * q), x + w - 16, y + 132, { dim: 12, allinea: 'right', max: w - 110 });
     }
   }
 
@@ -13324,205 +13063,94 @@ const GameMap = (function () {
      funziona comunque).
      ══════════════════════════════════════════════════════════ */
 
-  // Sfondi reali di Essentials per tasca (stessi numeri delle tasche
-  // originali: 1=Oggetti, 3=Poké Ball, 8=Oggetti Chiave — le nostre 3 tasche
-  // semplificate mappano su quelle più vicine per tema/colore).
-  const ZAINO_SFONDO_TASCA = { 1: '1', 2: '8', 3: '3' };
+  // Tasca (zainoTascaAttiva) → linguetta e disegno dello zaino originale.
+  const ZAINO_TASCHE = [
+    { id: 1, nome: 'OGGETTI', disegno: 1 },
+    { id: 2, nome: 'CHIAVE', disegno: 8 },
+    { id: 3, nome: 'BALL', disegno: 3 },
+  ];
 
   class ZainoScene extends Phaser.Scene {
     constructor() { super({ key: 'ZainoScene' }); }
 
     preload() {
-      Object.values(ZAINO_SFONDO_TASCA).forEach(n => {
-        if (!this.textures.exists(`ui-bag-bg-${n}`)) this.load.image(`ui-bag-bg-${n}`, `sprites/ui/bag/bg_${n}.png`);
+      ZAINO_TASCHE.forEach(({ disegno: n }) => {
         if (!this.textures.exists(`ui-bag-pic-${n}`)) this.load.image(`ui-bag-pic-${n}`, `sprites/ui/bag/bag_${n}.png`);
       });
     }
 
-    create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      // Stessa tecnica di PartyScene/PartyDetailScene: risoluzione virtuale
-      // = risoluzione reale dell'asset (512×384), scalata e centrata (mai
-      // deformata) — necessario per far combaciare i pannelli/riquadri
-      // DISEGNATI DENTRO bg_N.png (non generati dal codice!) con quello che
-      // disegniamo sopra. Prima venivano stirati a piena finestra (CW×CH),
-      // per questo lista/pulsanti sforavano il pannello reale dell'arte.
-      const scala = Math.min(CW / UI_PARTY_W, CH / UI_PARTY_H);
-      const offX = (CW - UI_PARTY_W * scala) / 2, offY = (CH - UI_PARTY_H * scala) / 2;
-      this._scala = scala; this._offX = offX; this._offY = offY;
+    // dati {cursore, mtmn}: tornando da "Usa" si resta sullo stesso oggetto.
+    create(dati) {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._cursore = (dati && dati.cursore) || 0;
+      // Le MT/MN stanno in una lista propria, dentro la tasca Chiave (14 ott 2026).
+      this._mtMnAperto = !!(dati && dati.mtmn);
+      this._info = null; // scheda della mossa di una MT/MN, se aperta
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._aggiorna();
 
-      const tascaOra = typeof zainoTascaAttiva !== 'undefined' ? zainoTascaAttiva : 1;
-      const nSfondo = ZAINO_SFONDO_TASCA[tascaOra] || '1';
-
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x101018, 1).setDepth(0);
-      this._layer = this.add.container(offX, offY).setScale(scala).setDepth(1);
-      this._layer.add(this.add.image(0, 0, `ui-bag-bg-${nSfondo}`).setOrigin(0, 0));
-
-      // Bordi REALI del pannello lista, misurati pixel-per-pixel sull'asset
-      // (uguali per ogni tasca): la lista/le scritte non devono mai sforare
-      // questi bordi (segnalato da Luca con le due barre verticali). Il
-      // riquadro bianco piccolo (icona oggetto) e la zona grigia sotto
-      // (descrizione) sono anch'essi disegnati DENTRO bg_N.png, non da noi:
-      // qui li "riempiamo" con l'icona/testo veri invece di lasciarli vuoti.
-      // x1 leggermente più stretto del bordo misurato (489): il pannello ha
-      // un piccolo bordo/ombra decorativo vicino allo spigolo che altrimenti
-      // tagliava l'ultima lettera di "Usa".
-      this._pannello = { x0: 192, x1: 479, y0: 26, y1: 268 };
-      this._rigaH = 34;
-      this._iconaFooter = { x: 47, y: 333 };
-      this._descFooter = { x: 94, y: 300, w: 400 };
-
-      this._idTasche = [1, 2, 3];
-      const tascheDef = [
-        { id: 1, etichetta: '🎒 Oggetti' },
-        { id: 2, etichetta: '🗝️ Chiave' },
-        { id: 3, etichetta: '🔴 Ball' },
-      ];
-      // Nella colonna rosa a sinistra del pannello lista (spazio libero
-      // nell'arte reale), impilate in verticale.
-      tascheDef.forEach((t, i) => {
-        const attiva = tascaOra === t.id;
-        const testo = this.add.text(95, 50 + i * 40, t.etichetta, {
-          fontFamily: 'Arial', fontSize: '13px', color: attiva ? '#fff8d8' : '#5a2e42', fontStyle: 'bold',
-          backgroundColor: attiva ? '#a8375a' : 'rgba(255,255,255,0.4)', padding: { x: 8, y: 5 },
-        }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-        testo.on('pointerdown', () => { zainoTascaAttiva = t.id; this.scene.restart(); });
-        this._layer.add(testo);
-      });
-
-      this.add.text(CW / 2, Math.max(4, offY - 6), '🎒 ZAINO', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '14px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5, 1).setDepth(2);
-      this.add.text(CW / 2, CH - 6, 'B torna al menu', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#888',
-      }).setOrigin(0.5, 1).setDepth(2);
-
-      this._scroll = 0;
-      this._cursoreLista = 0;
-      // Sess. 14 ott 2026 (richiesta esplicita di Luca): nella tasca Chiave,
-      // gli oggetti chiave veri e le MT/MN non stanno più mischiati nella
-      // stessa lista — le MT/MN vivono in una sotto-schermata propria,
-      // raggiunta da una voce "📀 MT/MN" (vedi _raccogliVoci/conferma qui sotto).
-      this._mtMnAperto = false;
-      this._voci = this._raccogliVoci();
-
-      // Carica le icone reali (stessa cartella/nomi già usati altrove) prima
-      // di disegnare — batch, come per gli sprite Squadra.
-      let daCaricare = 0;
-      this._voci.forEach(v => {
-        if (!v.img) return;
-        const key = `oggetto-icona-${v.img}`;
-        if (!this.textures.exists(key)) { this.load.image(key, CARTELLA_ICONE_OGGETTI + v.img); daCaricare++; }
-      });
-      if (daCaricare > 0) {
-        this.load.once('complete', () => this._disegnaLista());
-        this.load.start();
-      } else {
-        this._disegnaLista();
-      }
-
-      this.input.on('wheel', (_p, _go, _dx, dy) => {
-        this._scroll = Phaser.Math.Clamp(this._scroll + dy * 0.5, 0, this._scrollMax || 0);
-        this._disegnaLista();
-      });
-
-      // Cursore a tastiera: ←/→ cambiano tasca, ↑/↓ scorrono la lista (con
-      // auto-scroll), A/Invio attiva "Usa" sulla voce col cursore — stesso
-      // principio richiesto da Luca per ogni menu: un cursore vero, non solo
-      // il click del mouse.
-      this.input.keyboard.on('keydown-LEFT', () => {
-        const i = this._idTasche.indexOf(tascaOra);
-        zainoTascaAttiva = this._idTasche[(i - 1 + this._idTasche.length) % this._idTasche.length];
-        this.scene.restart();
-      });
-      this.input.keyboard.on('keydown-RIGHT', () => {
-        const i = this._idTasche.indexOf(tascaOra);
-        zainoTascaAttiva = this._idTasche[(i + 1) % this._idTasche.length];
-        this.scene.restart();
-      });
-      this.input.keyboard.on('keydown-UP',   () => this._muoviCursoreLista(-1));
-      this.input.keyboard.on('keydown-DOWN', () => this._muoviCursoreLista(1));
-      const conferma = () => {
-        const v = this._voci[this._cursoreLista];
-        if (!v) return;
-        if (v.apriMtMn) {
-          this._mtMnAperto = true; this._cursoreLista = 0; this._scroll = 0;
-          this._voci = this._raccogliVoci(); this._disegnaLista();
-          return;
-        }
-        if (v.apriMappaRegione) {
-          this.scene.stop();
-          this.scene.launch('MappaRegioneScene');
-          return;
-        }
-        if (!v.usabile) return;
-        const disabilitato = (!v.diretto && stato.squadra.length === 0);
-        if (disabilitato) return;
-        if (v.diretto) {
-          if (v.oggetto.categoria === 'fuga') usaFuneDiFuga(v.chiave);
-          else usaRepellente(v.chiave);
-          this.scene.restart();
-          return;
-        }
-        // Stesso comportamento del click su "Usa" (vedi _disegnaLista più in
-        // basso): il popup descrizione della MT/MN va mostrato SEMPRE prima
-        // di scegliere il Pokémon, anche confermando da tastiera — bug reale
-        // (12 ott 2026): questo percorso duplicava la logica del bottone e
-        // saltava dritto a ZainoBersaglioScene, ignorando il popup.
-        const vaiAlBersaglio = () => {
-          this.scene.stop();
-          this.scene.launch('ZainoBersaglioScene', { chiave: v.chiave });
-        };
-        if (v.oggetto.categoria === 'mt' || v.oggetto.categoria === 'mn') {
-          this._mostraInfoMossa(v.chiave, v.oggetto, vaiAlBersaglio);
-        } else {
-          vaiAlBersaglio();
-        }
+      const muovi = (d) => {
+        if (this._info || !this._voci.length) return;
+        this._cursore = Phaser.Math.Clamp(this._cursore + d, 0, this._voci.length - 1);
+        this._tela.ridisegna();
       };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-
-      // Espansione "ℹ️" (dettagli MT/MN) anche da tastiera (richiesta
-      // esplicita di Luca, 9 ott 2026: niente più funzioni raggiungibili
-      // SOLO col mouse) — SHIFT apre/chiude l'info della MT/MN selezionata.
-      this.input.keyboard.on('keydown-SHIFT', () => {
-        const v = this._voci[this._cursoreLista];
-        if (!v || (v.oggetto.categoria !== 'mt' && v.oggetto.categoria !== 'mn')) return;
-        if (this._infoMossaBox) this._chiudiInfoMossa();
-        else this._mostraInfoMossa(v.chiave, v.oggetto);
-      });
-
-      const tornaAlMenu = () => {
-        if (this._infoMossaBox) { this._chiudiInfoMossa(); return; }
-        if (this._mtMnAperto) {
-          this._mtMnAperto = false; this._cursoreLista = 0; this._scroll = 0;
-          this._voci = this._raccogliVoci(); this._disegnaLista();
-          return;
-        }
-        this.scene.stop();
-        this.scene.launch('PauseMenuScene');
+      const cambiaTasca = (d) => {
+        if (this._info) return;
+        const i = ZAINO_TASCHE.findIndex(x => x.id === zainoTascaAttiva);
+        zainoTascaAttiva = ZAINO_TASCHE[(i + d + ZAINO_TASCHE.length) % ZAINO_TASCHE.length].id;
+        this._apriLista(false);
       };
-      this.input.keyboard.on('keydown-ESC', tornaAlMenu);
-      this.input.keyboard.on('keydown-B', tornaAlMenu);
+      _tastiMenu(this, {
+        su: () => muovi(-1), giu: () => muovi(1), sinistra: () => cambiaTasca(-1), destra: () => cambiaTasca(1),
+        conferma: () => this._conferma(),
+        indietro: () => {
+          if (this._info) { this._info = null; this._tela.ridisegna(); return; }
+          if (this._mtMnAperto) { this._apriLista(false); return; }
+          this.scene.stop();
+          this.scene.launch('PauseMenuScene');
+        },
+      });
     }
 
-    _muoviCursoreLista(delta) {
-      if (this._voci.length === 0) return;
-      this._cursoreLista = Phaser.Math.Clamp(this._cursoreLista + delta, 0, this._voci.length - 1);
-      // Auto-scroll: tiene la riga col cursore dentro l'area visibile
-      // (coordinate virtuali, vedi this._pannello).
-      const rigaH = this._rigaH, areaAlto = this._pannello.y0, areaBasso = this._pannello.y1;
-      const yRiga = areaAlto + rigaH / 2 + this._cursoreLista * rigaH - this._scroll;
-      if (yRiga - rigaH / 2 < areaAlto) {
-        this._scroll -= (areaAlto - (yRiga - rigaH / 2));
-      } else if (yRiga + rigaH / 2 > areaBasso) {
-        this._scroll += (yRiga + rigaH / 2 - areaBasso);
+    _apriLista(mtmn) {
+      this._mtMnAperto = mtmn;
+      this._cursore = 0;
+      this._aggiorna();
+    }
+
+    _aggiorna() {
+      this._voci = this._raccogliVoci();
+      this._cursore = Phaser.Math.Clamp(this._cursore, 0, Math.max(0, this._voci.length - 1));
+      this._tela.ridisegna();
+      _caricaIconeOggetti(this, this._voci.map(v => v.oggetto), () => this._tela.ridisegna());
+    }
+
+    _conferma() {
+      const v = this._voci[this._cursore];
+      if (!v || !v.usabile) return;
+      if (v.apriMtMn) { this._apriLista(true); return; }
+      if (v.apriMappaRegione) { this.scene.stop(); this.scene.launch('MappaRegioneScene'); return; }
+      if (v.oggetto.categoria === 'fuga') {
+        if (!fugaVietataQui()) { // si esce dal menu PRIMA di cambiare mappa
+          this.scene.stop();
+          if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
+        }
+        usaFuneDiFuga(v.chiave);
+        return;
       }
-      this._scroll = Phaser.Math.Clamp(this._scroll, 0, this._scrollMax || 0);
-      this._disegnaLista();
+      if (v.diretto) { usaRepellente(v.chiave); this._aggiorna(); return; }
+      if (!stato.squadra.length) return;
+      // MT/MN: prima si legge cosa fa la mossa (12 ott 2026), poi si sceglie il Pokémon.
+      if ((v.oggetto.categoria === 'mt' || v.oggetto.categoria === 'mn') && !this._info) { this._apriInfoMossa(v.oggetto); return; }
+      this.scene.stop();
+      this.scene.launch('ZainoBersaglioScene', { chiave: v.chiave, torna: { cursore: this._cursore, mtmn: this._mtMnAperto } });
+    }
+
+    _apriInfoMossa(oggetto) {
+      const info = this._info = { mossa: null, avviso: 'Caricamento...' };
+      this._tela.ridisegna();
+      PokeAPI.getMossa(oggetto.mossa).then(d => { info.mossa = d; }, () => { info.avviso = 'Errore di connessione: riprova più tardi.'; })
+        .then(() => this._tela.ridisegna());
     }
 
     // Voci della tasca attiva: { chiave, oggetto, quanti, img, usabile, diretto }
@@ -13599,233 +13227,38 @@ const GameMap = (function () {
       return { chiave, oggetto, quanti, img: oggetto.img, usabile: suBersaglio || diretto, diretto };
     }
 
-    _disegnaLista() {
-      if (this._elementiLista) this._elementiLista.forEach(e => e.destroy());
-      this._elementiLista = [];
-      if (this._maskGraphics) this._maskGraphics.destroy();
-      const P = this._pannello, rigaH = this._rigaH;
+    _disegna(t) {
+      const v = this._voci[this._cursore];
+      const azione = !v || !v.usabile ? null : v.apriMtMn || v.apriMappaRegione ? 'Apri' : 'Usa';
+      const aiuti = this._info ? [['A', 'Scegli il Pokémon'], ['B', 'Annulla']]
+        : [['◀▶', 'Tasca'], ['▲▼', 'Scegli'], ...(azione ? [['A', azione]] : []), ['B', this._mtMnAperto ? 'Indietro' : 'Esci']];
+      const z = t.cornice(this._mtMnAperto ? 'BORSA: MT/MN' : 'BORSA', '', aiuti);
+      const tasca = ZAINO_TASCHE.findIndex(x => x.id === zainoTascaAttiva);
+      const p = t.linguette(ZAINO_TASCHE.map(x => x.nome), tasca, z);
+      const vuoto = zainoTascaAttiva === 3 ? 'Non hai nessuna Ball. Comprale al Poké Market.'
+        : zainoTascaAttiva === 2 ? (this._mtMnAperto ? 'Non hai nessuna MT/MN.' : 'Non hai oggetti chiave.')
+        : 'Nessun oggetto. Compra al Poké Market di un comune.';
+      const righe = this._voci.map(x => ({ oggetto: x.oggetto, destra: x.quanti != null ? `x${x.quanti}` : '' }));
+      _schedaEElencoOggetti(t, p, righe, this._cursore, v && v.quanti != null ? `Ne hai ${v.quanti}` : '', vuoto, `ui-bag-pic-${ZAINO_TASCHE[tasca].disegno}`);
+      if (this._info) this._disegnaInfoMossa(t);
+    }
 
-      if (this._voci.length === 0) {
-        const tasca = typeof zainoTascaAttiva !== 'undefined' ? zainoTascaAttiva : 1;
-        const msg = tasca === 3 ? 'Non hai nessuna Ball.\nComprale al Poké Market.'
-          : tasca === 2 ? (this._mtMnAperto ? 'Non hai nessuna MT/MN.' : 'Non hai oggetti chiave.')
-          : 'Nessun oggetto.\nCompra al Poké Market\ndi un comune.';
-        const t = this.add.text((P.x0 + P.x1) / 2, (P.y0 + P.y1) / 2, msg, {
-          fontFamily: 'Arial', fontSize: '11px', color: '#555', align: 'center', wordWrap: { width: P.x1 - P.x0 - 16 },
-        }).setOrigin(0.5);
-        this._layer.add(t);
-        this._elementiLista.push(t);
-        this._disegnaFooterOggetto(null);
-        return;
-      }
-
-      this._scrollMax = Math.max(0, this._voci.length * rigaH - (P.y1 - P.y0));
-
-      // Maschera in coordinate SCHERMO (il Container è scalato): le righe
-      // fuori dal pannello reale non devono disegnarsi sopra tasche/titolo
-      // quando si scorre. Ricreata ad ogni redraw, la precedente va distrutta
-      // per non accumulare Graphics orfani.
-      this._maskGraphics = this.make.graphics();
-      const a = { x: this._offX + P.x0 * this._scala, y: this._offY + P.y0 * this._scala };
-      const b = { x: this._offX + P.x1 * this._scala, y: this._offY + P.y1 * this._scala };
-      this._maskGraphics.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
-      const mask = this._maskGraphics.createGeometryMask();
-
-      // Righe compatte (solo nome × quantità, come nel gioco vero — icona e
-      // descrizione ora vivono SOLO nei due riquadri fissi in basso, per
-      // l'oggetto col cursore, non più ripetute riga per riga).
-      this._voci.forEach((v, i) => {
-        const y = P.y0 + rigaH / 2 + i * rigaH - this._scroll;
-        if (y < P.y0 - rigaH || y > P.y1 + rigaH) return; // fuori vista, non crearla
-
-        const conCursore = i === this._cursoreLista;
-        const riga = this.add.rectangle((P.x0 + P.x1) / 2, y, P.x1 - P.x0 - 6, rigaH - 4,
-          conCursore ? 0xf3c4d6 : 0xffffff, conCursore ? 1 : 0)
-          .setStrokeStyle(conCursore ? 2 : 0, 0xa8375a).setDepth(2).setMask(mask)
-          .setInteractive({ useHandCursor: true });
-        riga.on('pointerdown', () => { this._cursoreLista = i; this._disegnaLista(); });
-        this._layer.add(riga); this._elementiLista.push(riga);
-
-        const nomeQta = v.quanti != null ? `${v.oggetto.nome} ×${v.quanti}` : v.oggetto.nome;
-        const nome = this.add.text(P.x0 + 8, y, nomeQta, {
-          fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold',
-          color: conCursore ? '#3a1020' : '#3a3a3a',
-        }).setOrigin(0, 0.5).setDepth(3).setMask(mask);
-        this._layer.add(nome); this._elementiLista.push(nome);
-
-        let xUsa = P.x1 - 8;
-        if (v.oggetto.categoria === 'mt' || v.oggetto.categoria === 'mn') {
-          // Espansione "ℹ️" (integrata su richiesta di Luca): stesso identico
-          // contenuto del popup dettagli mossa del vecchio pannello DOM
-          // (creaCardMt in app.js) — resta un overlay a schermo intero,
-          // fuori dal Container, per non dover ricalcolare le altezze.
-          xUsa = P.x1 - 26;
-          const infoBtn = this.add.text(P.x1 - 6, y, 'ℹ️', { fontSize: '11px' })
-            .setOrigin(1, 0.5).setDepth(3).setMask(mask).setInteractive({ useHandCursor: true });
-          infoBtn.on('pointerdown', () => this._mostraInfoMossa(v.chiave, v.oggetto));
-          this._layer.add(infoBtn); this._elementiLista.push(infoBtn);
-        }
-
-        if (v.usabile) {
-          const disabilitato = (!v.diretto && !v.apriMtMn && !v.apriMappaRegione && stato.squadra.length === 0);
-          const btn = this.add.text(xUsa, y, (v.apriMtMn || v.apriMappaRegione) ? 'Apri' : 'Usa', {
-            fontFamily: 'Arial', fontSize: '11px', fontStyle: 'bold',
-            color: disabilitato ? '#bbb' : '#a8375a',
-          }).setOrigin(1, 0.5).setDepth(3).setMask(mask);
-          if (!disabilitato) {
-            btn.setInteractive({ useHandCursor: true });
-            btn.on('pointerdown', () => {
-              if (v.apriMtMn) {
-                this._mtMnAperto = true; this._cursoreLista = 0; this._scroll = 0;
-                this._voci = this._raccogliVoci(); this._disegnaLista();
-                return;
-              }
-              if (v.apriMappaRegione) {
-                this.scene.stop();
-                this.scene.launch('MappaRegioneScene');
-                return;
-              }
-              if (v.diretto) {
-                if (v.oggetto.categoria === 'fuga') usaFuneDiFuga(v.chiave);
-                else usaRepellente(v.chiave);
-                this.scene.restart();
-                return;
-              }
-              const vaiAlBersaglio = () => {
-                this.scene.stop();
-                this.scene.launch('ZainoBersaglioScene', { chiave: v.chiave });
-              };
-              // Richiesta esplicita di Luca (12 ott 2026): insegnando una MT/MN
-              // la descrizione della mossa (tipo/categoria/PP/effetto) deve
-              // comparire SEMPRE, non solo premendo l'ℹ️ a parte — poi si passa
-              // alla scelta del Pokémon. Stesso popup già usato da _mostraInfoMossa,
-              // ora richiudibile anche da tastiera (A/Invio/Spazio), non solo ✕.
-              if (v.oggetto.categoria === 'mt' || v.oggetto.categoria === 'mn') {
-                this._mostraInfoMossa(v.chiave, v.oggetto, vaiAlBersaglio);
-              } else {
-                vaiAlBersaglio();
-              }
-            });
-          }
-          this._layer.add(btn); this._elementiLista.push(btn);
-        }
+    _disegnaInfoMossa(t) {
+      const C = TelaMenu.COLORI, d = this._info.mossa;
+      t.rett(0, 0, t.w, t.h - (t.verticale ? 26 : 20), 'rgba(8,16,26,.5)');
+      const w = Math.min(t.w - 24, 340), h = 196, x = (t.w - w) / 2, y = Math.max(8, (t.h - h) / 2 - 16);
+      t.rett(x, y, w, h, C.carta, 10, C.bordo, 3);
+      if (!d) { t.paragrafo(this._info.avviso, x + 16, y + 28, w - 32, { dim: 9, passo: 16 }); return; }
+      t.testo(d.nomeIt, x + 16, y + 24, { dim: 13, max: w - 32 });
+      t.tipo(d.tipo, x + 16, y + 40, 90, 18);
+      t.testo(classeMossaIt(d.classe), x + 118, y + 49, { dim: 9, colore: C.testoDebole, max: w - 134 });
+      [['Potenza', d.potenza || '-'], ['Precisione', d.precisione || '-'], ['PP', d.ppMax]].forEach(([nome, val], i) => {
+        const wc = (w - 44) / 3, xc = x + 16 + i * (wc + 6);
+        t.rett(xc, y + 68, wc, 40, C.cartaScura, 6);
+        t.testo(nome, xc + wc / 2, y + 80, { dim: 7, allinea: 'center', colore: C.testoDebole, max: wc - 6 });
+        t.testo(val, xc + wc / 2, y + 97, { dim: 11, allinea: 'center' });
       });
-
-      this._disegnaFooterOggetto(this._voci[this._cursoreLista] || null);
-    }
-
-    // I due riquadri in basso (icona grande + descrizione) sono disegnati
-    // DENTRO bg_N.png (coordinate misurate sull'asset, this._iconaFooter/
-    // this._descFooter): qui li riempiamo con l'oggetto col cursore, come
-    // fa l'originale (@sprites["itemicon"]/@sprites["itemtext"] aggiornati
-    // ad ogni spostamento del cursore in UI_Bag.rb).
-    _disegnaFooterOggetto(v) {
-      if (this._footerObjs) this._footerObjs.forEach(o => o.destroy());
-      this._footerObjs = [];
-      const { x: ix, y: iy } = this._iconaFooter;
-      if (v) {
-        const key = v.img ? `oggetto-icona-${v.img}` : null;
-        if (key && this.textures.exists(key)) {
-          const icona = this.add.image(ix, iy, key).setDisplaySize(48, 48).setOrigin(0.5);
-          this._layer.add(icona); this._footerObjs.push(icona);
-        } else {
-          const emoji = this.add.text(ix, iy, v.oggetto.icona || '❔', { fontSize: '28px' }).setOrigin(0.5);
-          this._layer.add(emoji); this._footerObjs.push(emoji);
-        }
-      }
-      const { x: dx, y: dy, w: dw } = this._descFooter;
-      const desc = this.add.text(dx, dy, v ? (v.oggetto.descrizione || '') : 'Chiudi lo zaino.', {
-        fontFamily: 'Arial', fontSize: '12px', color: '#e8e8ec', wordWrap: { width: dw },
-      }).setOrigin(0, 0);
-      this._layer.add(desc); this._footerObjs.push(desc);
-    }
-
-    // Overlay coi dettagli di una mossa (MT/MN): nome, tipo, categoria,
-    // potenza/precisione/PP, effetto in italiano — stessi dati/stesse frasi
-    // di descriviEffettoMossa() in app.js (riusata, non riscritta).
-    // onChiudi (opzionale): richiamata quando l'overlay si chiude, in
-    // qualunque modo (✕, A/Invio/Spazio, B/Esc) — usata dal pulsante "Usa"
-    // per passare automaticamente alla scelta del Pokémon dopo aver letto.
-    async _mostraInfoMossa(chiave, oggetto, onChiudi) {
-      this._chiudiInfoMossa();
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const box = [];
-      const bg = this.add.rectangle(CW / 2, CH / 2, CW - 100, 200, 0x0d1220, 0.97)
-        .setStrokeStyle(2, 0xffcb05).setDepth(10).setInteractive();
-      box.push(bg);
-      const chiudi = this.add.text(CW / 2 + (CW - 100) / 2 - 20, CH / 2 - 90, '✕', {
-        fontSize: '18px', color: '#fff',
-      }).setOrigin(0.5).setDepth(11).setInteractive({ useHandCursor: true });
-      const chiudiEProsegui = () => { this._chiudiInfoMossa(); if (onChiudi) onChiudi(); };
-      chiudi.on('pointerdown', chiudiEProsegui);
-      box.push(chiudi);
-      const continua = this.add.text(CW / 2, CH / 2 + 85, 'A / Invio per continuare', {
-        fontFamily: 'Arial', fontSize: '11px', color: '#999',
-      }).setOrigin(0.5).setDepth(11);
-      box.push(continua);
-      const tastiChiudi = ['keydown-ENTER', 'keydown-SPACE', 'keydown-ESC', 'keydown-B'];
-      const handlerTasti = () => chiudiEProsegui();
-      tastiChiudi.forEach(ev => this.input.keyboard.once(ev, handlerTasti));
-      this._infoMossaTasti = { eventi: tastiChiudi, handler: handlerTasti };
-      const caricamento = this.add.text(CW / 2, CH / 2, 'Caricamento…', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#ccc',
-      }).setOrigin(0.5).setDepth(11);
-      box.push(caricamento);
-      this._infoMossaBox = box;
-
-      let d;
-      try {
-        d = await PokeAPI.getMossa(oggetto.mossa);
-      } catch (e) {
-        caricamento.setText('Errore di connessione: riprova più tardi.');
-        return;
-      }
-      if (!this._infoMossaBox || !this._infoMossaBox.includes(caricamento)) return; // chiuso nel frattempo
-      caricamento.destroy();
-      box.splice(box.indexOf(caricamento), 1);
-
-      const top = CH / 2 - 80;
-      const nomeTxt = this.add.text(CW / 2, top, `${d.nomeIt}  (${d.nomeEn})`, {
-        fontFamily: 'Arial', fontSize: '15px', color: '#fff', fontStyle: 'bold',
-      }).setOrigin(0.5).setDepth(11);
-      box.push(nomeTxt);
-
-      const hexStr = TIPO_COLORI[d.tipo] || '#888888';
-      const coloreTipo = parseInt(hexStr.replace('#', ''), 16);
-      this.add.rectangle(CW / 2 - 90, top + 28, 70, 18, coloreTipo).setDepth(11).setOrigin(0.5);
-      const badgeTipo = this.add.text(CW / 2 - 90, top + 28, TIPO_NOMI[d.tipo] || d.tipo, {
-        fontSize: '10px', color: '#fff', fontStyle: 'bold',
-      }).setOrigin(0.5).setDepth(12);
-      box.push(badgeTipo);
-      const classeTxt = this.add.text(CW / 2 - 30, top + 28, classeMossaIt(d.classe), {
-        fontFamily: 'Arial', fontSize: '12px', color: '#ccc',
-      }).setOrigin(0, 0.5).setDepth(11);
-      box.push(classeTxt);
-
-      const statTxt = this.add.text(CW / 2, top + 54,
-        `Potenza: ${d.potenza ?? '—'}   ·   Precisione: ${d.precisione != null ? d.precisione : '—'}   ·   PP: ${d.ppMax}`, {
-        fontFamily: 'Arial', fontSize: '12px', color: '#e8e8e8',
-      }).setOrigin(0.5).setDepth(11);
-      box.push(statTxt);
-
-      const effettoTxt = this.add.text(CW / 2, top + 82, descriviEffettoMossa(d), {
-        fontFamily: 'Arial', fontSize: '11px', color: '#9ec8ff', align: 'center',
-        wordWrap: { width: CW - 160 },
-      }).setOrigin(0.5, 0).setDepth(11);
-      box.push(effettoTxt);
-    }
-
-    _chiudiInfoMossa() {
-      if (this._infoMossaBox) { this._infoMossaBox.forEach(e => e.destroy()); this._infoMossaBox = null; }
-      // Rimuove gli ascoltatori .once ancora in sospeso (es. se si è chiuso
-      // con ✕ invece che da tastiera, gli altri 3 tasti registrati
-      // resterebbero altrimenti in attesa e scatterebbero più tardi, fuori
-      // contesto, su una pressione qualunque).
-      if (this._infoMossaTasti) {
-        const { eventi, handler } = this._infoMossaTasti;
-        eventi.forEach(ev => this.input.keyboard.off(ev, handler));
-        this._infoMossaTasti = null;
-      }
+      t.paragrafo(descriviEffettoMossa(d), x + 16, y + 126, w - 32, { dim: 8, passo: 14, maxAltezza: 60 });
     }
   }
 
@@ -14157,142 +13590,91 @@ const GameMap = (function () {
   class ZainoBersaglioScene extends Phaser.Scene {
     constructor() { super({ key: 'ZainoBersaglioScene' }); }
 
-    init(data) { this._chiave = data.chiave; }
+    init(dati) { this._chiave = dati.chiave; this._torna = dati.torna || {}; }
 
     create() {
-      // Niente click/tocco qui (richiesta esplicita di Luca, 10 ott 2026): solo tastiera (freccette + A/Invio/Spazio = conferma, B/Esc = indietro). Causa del problema precedente: provare a farlo da FUORI (subito dopo new Phaser.Game) non funzionava perché le scene non sono ancora registrate in quel momento — va fatto qui, dentro ogni create().
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x141420, 1).setDepth(0);
-      const oggetto = OGGETTI[this._chiave];
-      const quanti = stato.zaino[this._chiave] || 0;
-      this.add.text(CW / 2, 30, `${oggetto.icona || ''} ${oggetto.nome} (×${quanti}) — su quale Pokémon?`, {
-        fontFamily: 'Arial', fontSize: '14px', color: '#fff', align: 'center', wordWrap: { width: CW - 60 },
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, CH - 16, 'B annulla e torna allo Zaino', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._occupato = false;
+      this._cursore = 0;     // posizione fra i Pokémon validi (le uova non ricevono oggetti)
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      _caricaMancanti(this, this._validi().map(i => chiaveIconaPokemon(stato.squadra[i].nome)).map(c => [`pkm-icon-${c}`, `sprites/pokemon_icons/${c}.png`]), () => this._tela.ridisegna());
 
-      const squadra = stato.squadra || [];
-      let daCaricare = 0;
-      squadra.forEach((pkm, idx) => {
-        if (pkm.uovo) return;
-        const url = pkm.sprite && pkm.sprite.fronte;
-        const key = `bersaglio-icon-${idx}`;
-        if (url && !this.textures.exists(key)) { this.load.image(key, url); daCaricare++; }
-      });
-      if (daCaricare > 0) { this.load.once('complete', () => this._disegna(squadra)); this.load.start(); }
-      else this._disegna(squadra);
-
-      // Cursore a tastiera sulla griglia 2 colonne (stesso schema di
-      // PartyScene) — richiesta di Luca: un cursore vero anche qui.
-      this._validi = squadra.map((p, i) => (p && !p.uovo) ? i : null).filter(i => i !== null);
-      this._cursore = this._validi[0] ?? -1;
-      const COLS = 2;
-      const posValida = (idx) => this._validi.indexOf(idx);
-      const muoviCursore = (dRow, dCol) => {
-        if (this._cursore < 0) return;
-        const pos = posValida(this._cursore);
-        const col = Phaser.Math.Clamp((pos % COLS) + dCol, 0, COLS - 1);
-        const target = Math.floor(pos / COLS + dRow) * COLS + col;
-        const nuovo = this._validi.includes(target) ? target : this._validi.reduce(
-          (migliore, i) => Math.abs(posValida(i) - target) < Math.abs(posValida(migliore) - target) ? i : migliore, this._validi[0]
-        );
-        this._cursore = nuovo;
-        this._disegna(squadra);
+      const muovi = (d) => {
+        const n = this._validi().length;
+        if (!n || this._occupato) return;
+        this._cursore = (this._cursore + d + n) % n;
+        this._tela.ridisegna();
       };
-      this.input.keyboard.on('keydown-UP',    () => muoviCursore(-1, 0));
-      this.input.keyboard.on('keydown-DOWN',  () => muoviCursore(1, 0));
-      this.input.keyboard.on('keydown-LEFT',  () => muoviCursore(0, -1));
-      this.input.keyboard.on('keydown-RIGHT', () => muoviCursore(0, 1));
-      const conferma = () => { if (this._cursore >= 0) this._scegli(this._cursore); };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-
-      const tornaAllZaino = () => { this.scene.stop(); this.scene.launch('ZainoScene'); };
-      this.input.keyboard.on('keydown-ESC', tornaAllZaino);
-      this.input.keyboard.on('keydown-B', tornaAllZaino);
-    }
-
-    _disegna(squadra) {
-      if (this._cella) this._cella.forEach(e => e.destroy());
-      this._cella = [];
-      const CW = this.cameras.main.width;
-      const COLS = 2, cellW = Math.min(320, (CW - 60) / COLS), cellH = 78;
-      const startX = CW / 2 - (cellW * COLS) / 2 + cellW / 2, startY = 110;
-      let riga = 0;
-
-      // Schede verdi/rosse per compatibilità MT (richiesta esplicita di
-      // Luca, 12 ott 2026): SOLO per le MT (le MN sono sempre insegnabili,
-      // niente controllo compatibilità — vedi usaOggettoSu in app.js). Se
-      // manca il dato di compatibilità per qualche motivo, nessun colore
-      // (stesso comportamento permissivo del controllo vero in app.js:
-      // meglio non colorare che dare un'informazione sbagliata).
-      const oggettoCorrente = OGGETTI[this._chiave];
-      const controllaCompat = oggettoCorrente.categoria === 'mt' && typeof MT_COMPATIBILITA !== 'undefined';
-
-      squadra.forEach((pkm, idx) => {
-        if (pkm.uovo) return;
-        const col = riga % COLS, rowN = Math.floor(riga / COLS);
-        riga++;
-        const cx = startX + col * cellW, cy = startY + rowN * (cellH + 10);
-
-        const conCursore = idx === this._cursore;
-        let coloreBordo = conCursore ? 0xffcb05 : 0x3a3a4a;
-        let spessoreBordo = conCursore ? 3 : 2;
-        if (controllaCompat) {
-          const compatibili = MT_COMPATIBILITA[pkm.id];
-          const compatibile = !compatibili || compatibili.includes(oggettoCorrente.mossa);
-          if (!conCursore) { coloreBordo = compatibile ? 0x3ecf4a : 0xe5484d; spessoreBordo = 2; }
-          else coloreBordo = compatibile ? 0x6bff78 : 0xff6b6b;   // cursore sopra: stessa info, più chiara
-        }
-        const sfondo = this.add.rectangle(cx, cy, cellW - 10, cellH, conCursore ? 0x2a3f66 : 0x1a2940, 0.9)
-          .setStrokeStyle(spessoreBordo, coloreBordo).setDepth(1).setInteractive({ useHandCursor: true });
-        sfondo.on('pointerover', () => { if (!conCursore) sfondo.setFillStyle(0x2a3f66, 0.9); });
-        sfondo.on('pointerout',  () => { if (!conCursore) sfondo.setFillStyle(0x1a2940, 0.9); });
-        sfondo.on('pointerdown', () => { this._cursore = idx; this._scegli(idx); });
-        this._cella.push(sfondo);
-
-        const key = `bersaglio-icon-${idx}`;
-        if (this.textures.exists(key)) {
-          this._cella.push(this.add.image(cx - cellW / 2 + 40, cy, key).setDisplaySize(52, 52).setOrigin(0.5).setDepth(2));
-        }
-        this._cella.push(this.add.text(cx - cellW / 2 + 74, cy - 18, `${pkm.nome}  Lv.${pkm.livello}`, {
-          fontFamily: 'Arial', fontSize: '12px', color: '#fff', fontStyle: 'bold',
-        }).setOrigin(0, 0.5).setDepth(2));
-        const hpPct = pkm.hpMax > 0 ? Math.max(0, pkm.hpAttuale / pkm.hpMax) : 0;
-        const colHp = hpPct > 0.5 ? 0x4caf50 : (hpPct > 0.2 ? 0xffb300 : 0xe53935);
-        const barraW = cellW - 100;
-        this._cella.push(this.add.rectangle(cx - cellW / 2 + 74, cy + 2, barraW, 7, 0x333333).setOrigin(0, 0.5).setDepth(2));
-        this._cella.push(this.add.rectangle(cx - cellW / 2 + 74, cy + 2, Math.max(1, barraW * hpPct), 7, colHp).setOrigin(0, 0.5).setDepth(2));
-        this._cella.push(this.add.text(cx - cellW / 2 + 74, cy + 18, `${pkm.hpAttuale}/${pkm.hpMax} HP${pkm.hpAttuale <= 0 ? ' · KO' : ''}`, {
-          fontFamily: 'Arial', fontSize: '11px', color: '#ccc',
-        }).setOrigin(0, 0.5).setDepth(2));
+      _tastiMenu(this, {
+        su: () => muovi(-1), giu: () => muovi(1),
+        conferma: () => this._usa(),
+        indietro: () => { if (!this._occupato) this._tornaAlloZaino(); },
       });
     }
 
-    async _scegli(idx) {
-      const oggetto = OGGETTI[this._chiave];
+    _validi() { return stato.squadra.map((p, i) => (p && !p.uovo ? i : -1)).filter(i => i >= 0); }
+    _tornaAlloZaino() { this.scene.stop(); this.scene.launch('ZainoScene', this._torna); }
+
+    async _usa() {
+      const idx = this._validi()[this._cursore], oggetto = OGGETTI[this._chiave];
+      if (idx === undefined || this._occupato) return;
       if (oggetto.categoria === 'pietra' || oggetto.categoria === 'scambio') {
-        // Vedi commento in testa alla classe: usciamo dal menu nativo PRIMA,
-        // poi lasciamo che usaOggettoSu segua il suo flusso originale
-        // (chiudiMenu DOM, che a quel punto non ha più nulla da chiudere, +
-        // avviaEvoluzione).
+        // Vedi commento in testa alla classe: si esce dal menu PRIMA dell'evoluzione.
         this.scene.stop();
         if (typeof GameMap !== 'undefined' && GameMap.chiudiMenuNativo) GameMap.chiudiMenuNativo();
         await usaOggettoSu(this._chiave, idx);
         return;
       }
-      await usaOggettoSu(this._chiave, idx);
-      // usaOggettoSu richiama al suo interno renderScegliBersaglio (DOM,
-      // innocuo/non visibile qui): ridisegniamo la versione nativa con i
-      // dati aggiornati (quantità, HP...).
-      if ((stato.zaino[this._chiave] || 0) > 0) {
-        this.scene.restart();
+      this._occupato = true; // un A di troppo non deve usare due oggetti insieme
+      try { await usaOggettoSu(this._chiave, idx); } finally { this._occupato = false; }
+      if (this._tela.chiusa) return;
+      if ((stato.zaino[this._chiave] || 0) > 0) this._tela.ridisegna();
+      else this._tornaAlloZaino();
+    }
+
+    // Solo per le MT: il Pokémon può impararla? null = non si sa / non serve
+    // (stesso controllo permissivo di usaOggettoSu in app.js).
+    _compatibile(pkm, oggetto) {
+      if (oggetto.categoria !== 'mt' || typeof MT_COMPATIBILITA === 'undefined') return null;
+      const lista = MT_COMPATIBILITA[pkm.id];
+      return !lista || lista.includes(oggetto.mossa);
+    }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, o = OGGETTI[this._chiave], su = t.verticale;
+      const z = t.cornice(o.categoria === 'mt' || o.categoria === 'mn' ? 'INSEGNA' : 'USA', `x${stato.zaino[this._chiave] || 0}`,
+        [['▲▼', 'Scegli'], ['A', 'Usa'], ['B', 'Indietro']]);
+      const a = su ? { ...z, h: 76 } : { ...z, w: z.w * 0.34 };
+      t.rett(a.x, a.y, a.w, a.h, C.carta, 8);
+      t.rett(a.x + 8, a.y + 8, 60, 60, '#cfe3d0', 8);
+      _iconaOggetto(t, o, a.x + 14, a.y + 14, 48);
+      if (su) {
+        t.testo(o.nome, a.x + 80, a.y + 26, { dim: 12, max: a.w - 92 });
+        t.testo('Su quale Pokémon?', a.x + 80, a.y + 50, { dim: 9, colore: C.testoDebole, max: a.w - 92 });
       } else {
-        this.scene.stop();
-        this.scene.launch('ZainoScene');
+        t.testo(o.nome, a.x + 10, a.y + 88, { dim: 10, max: a.w - 20 });
+        t.paragrafo('Su quale Pokémon?', a.x + 10, a.y + 110, a.w - 20, { dim: 9, passo: 15, colore: C.testoDebole });
       }
+      const b = su ? { x: z.x, y: z.y + 82, w: z.w, h: z.h - 82 } : { x: a.x + a.w + 6, y: z.y, w: z.w - a.w - 6, h: z.h };
+      const gap = 5, h = Math.min(62, (b.h - gap * 5) / 6);
+      this._validi().forEach((i, riga) => {
+        const pkm = stato.squadra[i], y = b.y + riga * (h + gap), scelto = riga === this._cursore;
+        t.rett(b.x, y, b.w, h, scelto ? C.cartaScelta : C.carta, 7, scelto ? C.giallo : null, 3);
+        t.sprite(`pkm-icon-${chiaveIconaPokemon(pkm.nome)}`, b.x + 8, y + 2, 44, h - 4, 1.25);
+        const xb = b.x + b.w * 0.6, wb = b.x + b.w - 12 - xb;
+        t.testo(pkm.nome, b.x + 60, y + h * 0.32, { dim: 10, max: xb - b.x - 68 });
+        t.testo(`Lv.${pkm.livello}`, b.x + 60, y + h * 0.72, { dim: 8, colore: C.testoDebole });
+        const ok = this._compatibile(pkm, o);
+        if (ok !== null) {
+          t.etichetta(ok ? 'Può' : 'Non può', xb, y + h / 2 - 9, wb, 18, ok ? C.sale : C.scende, 8);
+          return;
+        }
+        t.barraPS(xb, y + h * 0.32 - 4, wb, 9, pkm);
+        const cond = pkm.hpAttuale > 0 && pkm.condizione && SIGLE_STATO_SOMMARIO[pkm.condizione.tipo];
+        if (cond) t.etichetta(cond, xb, y + h * 0.72 - 7, 34, 14, COLORI_STATO[pkm.condizione.tipo] || '#888', 7);
+        t.testo(pkm.hpAttuale <= 0 ? 'KO' : `${pkm.hpAttuale}/${pkm.hpMax}`, b.x + b.w - 12, y + h * 0.74, { dim: 8, allinea: 'right', colore: pkm.hpAttuale <= 0 ? C.scende : C.testo });
+      });
     }
   }
 
@@ -14681,6 +14063,7 @@ const GameMap = (function () {
     // cambiato — unico punto centrale da cui rientrano TUTTI i menu nativi.
     if (scena && scena._aggiornaFollowerSpecie) scena._aggiornaFollowerSpecie();
     if (typeof aggiornaHUD === 'function') aggiornaHUD();
+    if (typeof aggiornaBottoneRepellente === 'function') aggiornaBottoneRepellente();
   }
   window.chiudiMenuNativoDaScene = chiudiMenuNativo;
 

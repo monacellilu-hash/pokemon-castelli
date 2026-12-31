@@ -26,7 +26,9 @@ const TelaMenu = (function () {
   const FONT = "'Press Start 2P', monospace";
 
   class TelaMenu {
-    constructor(scena, disegna) {
+    // opz.trasparente: niente sfondo (si vede la mappa) e disegno in alto a destra.
+    constructor(scena, disegna, opz = {}) {
+      this.trasparente = !!opz.trasparente;
       this.scena = scena;
       this._disegna = disegna;
       this.canvas = document.createElement('canvas');
@@ -82,12 +84,14 @@ const TelaMenu = (function () {
         : Math.min(zona.w / 450, zona.h / 300, 2);
       this.w = Math.min(zona.w / s, this.verticale ? 460 : 640);
       this.h = this.verticale ? zona.h / s : Math.min(zona.h / s, 480);
-      const offX = zona.x + (zona.w - this.w * s) / 2;
-      const offY = this.verticale ? zona.y : zona.y + (zona.h - this.h * s) / 2;
+      const offX = zona.x + (zona.w - this.w * s) / (this.trasparente ? 1 : 2);
+      const offY = this.verticale || this.trasparente ? zona.y : zona.y + (zona.h - this.h * s) / 2;
       const c = this.ctx;
       c.setTransform(1, 0, 0, 1, 0, 0);
-      c.fillStyle = COLORI.fondo;
-      c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      if (!this.trasparente) { // cambiare misura al canvas lo ha già ripulito
+        c.fillStyle = COLORI.fondo;
+        c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      }
       c.setTransform(dpr * s, 0, 0, dpr * s, Math.round(offX * dpr), Math.round(offY * dpr));
       c.imageSmoothingEnabled = false;
       c.letterSpacing = '0.01px'; // evita che "fi" diventi un simbolo unico
@@ -298,6 +302,24 @@ const TelaMenu = (function () {
       this.rett(p.x, p.y, p.w, p.h, COLORI.carta, 8);
       this.rett(p.x, p.y, p.w, 8, COLORI.carta);
       return p;
+    }
+
+    // Elenco che scorre tenendo il cursore in vista. riga(i, {x,y,w,h}, scelta)
+    // disegna il contenuto; hRiga = altezza indicativa di una riga.
+    elenco(area, quante, cursore, hRiga, riga) {
+      const n = Math.max(1, Math.floor((area.h - 10) / hRiga)), h = (area.h - 10) / n;
+      const primo = Math.max(0, Math.min(quante - n, cursore - Math.floor(n / 2)));
+      for (let k = 0; k < n && primo + k < quante; k++) {
+        const i = primo + k, r = { x: area.x + 5, y: area.y + 5 + k * h, w: area.w - 14, h };
+        const scelta = i === cursore;
+        if (scelta || i % 2) this.rett(r.x, r.y + 1, r.w, h - 2, scelta ? COLORI.giallo : '#ece7d4', 5);
+        riga(i, r, scelta);
+      }
+      if (quante > n) {
+        const hB = area.h - 16, x = area.x + area.w - 7;
+        this.rett(x, area.y + 8, 3, hB, COLORI.linea, 1.5);
+        this.rett(x, area.y + 8 + hB * primo / quante, 3, hB * n / quante, COLORI.testoDebole, 1.5);
+      }
     }
 
     // Piccola Poké Ball disegnata (x, y = centro).
