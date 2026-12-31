@@ -1284,10 +1284,11 @@ const Battle = (function () {
     applicaOffsetSpecie($('nemico-sprite'), nemico.id, 'front');
     applicaOffsetSpecie($('giocatore-sprite'), mio.id, mio.sprite.retro ? 'back' : 'front');
     aggiornaVisibilita(mio); aggiornaVisibilita(nemico);
-    if (nascondiSubito) {
-      $('nemico-sprite').style.opacity = '0';
-      $('giocatore-sprite').style.opacity = '0';
-    }
+    // 'nemico'/'giocatore' = solo chi sta entrando adesso; true = entrambi
+    // (inizio lotta). Nascondere sempre entrambi faceva sparire l'altro
+    // Pokémon, già in campo, a ogni cambio (corretto 31 dic 2026).
+    if (nascondiSubito === true || nascondiSubito === 'nemico') $('nemico-sprite').style.opacity = '0';
+    if (nascondiSubito === true || nascondiSubito === 'giocatore') $('giocatore-sprite').style.opacity = '0';
   }
 
   // Fa lampeggiare lo sprite colpito
@@ -1464,16 +1465,19 @@ const Battle = (function () {
   // matematica in virgola fissa della console (usa TranslateAnimHorizontalArc,
   // molto specifica del GBA), ma la stessa forma: arco su e giù, rotazione
   // durante il volo, atterraggio sul punto dove poi si apre.
-  async function _lancioArcoBall(ball, cx, cy, lato) {
+  async function _lancioArcoBall(ball, cx, cy, lato, da) {
     // Punto di partenza: dal basso a sinistra per il proprio Pokémon (come
     // se il lancio venisse da chi gioca, in basso fuori campo), dall'alto a
     // destra per un nemico/allenatore (l'avversario è sempre lì) — stessa
     // logica di "chi lancia sta da un lato" del gioco vero.
-    const partenza = lato === 'nemico'
+    // Se c'è una figura che lancia (ingresso di inizio lotta), "da" è la sua mano.
+    const partenza = da ? da : lato === 'nemico'
       ? { x: cx + 90, y: cy - 120 }
       : { x: cx - 90, y: cy + 110 };
     const DURATA_MS = durataFx(420);
-    const ALTEZZA_ARCO = 70; // px in spazio locale 512×384
+    // px in spazio locale 512×384; dalla mano dell'avversario più basso, o la
+    // Ball uscirebbe dal bordo alto.
+    const ALTEZZA_ARCO = da && lato === 'nemico' ? 34 : 70;
     await new Promise(resolve => {
       const inizio = performance.now();
       function passo(ora) {
@@ -1497,7 +1501,7 @@ const Battle = (function () {
   // 'nemico' o 'giocatore'. Per gli incontri selvatici il nemico non ha una
   // Ball propria: appare direttamente, solo il Pokémon del giocatore la usa
   // sempre (come nei giochi originali).
-  async function animaEntrataPokemon(lato, elId) {
+  async function animaEntrataPokemon(lato, elId, lancio) {
     const el = $(elId || (lato === 'nemico' ? 'nemico-sprite' : 'giocatore-sprite'));
     const campo = $('battaglia-schermo');
     const rC = campo.getBoundingClientRect();
@@ -1542,7 +1546,7 @@ const Battle = (function () {
 
       // Volo ad arco fino al punto d'arrivo (fonte vera, vedi
       // _lancioArcoBall) — PRIMA di tremolare/aprirsi, che restano identici a prima.
-      await _lancioArcoBall(ball, cx, cy, lato);
+      await _lancioArcoBall(ball, cx, cy, lato, lancio && lancio.da);
       clearInterval(timerRotazioneEntrata);
       ball.style.backgroundPosition = '0 0'; // ferma su una posa chiusa
 
@@ -1551,9 +1555,12 @@ const Battle = (function () {
       // il doppio della sua larghezza) — non c'è un secondo frame da mostrare,
       // si sostituisce solo il foglio, con un piccolo schiacciamento prima
       // (come ballOpenUp in Essentials: squish poi unsquish).
-      ball.classList.add('ball-scossa');
-      await new Promise(r => setTimeout(r, durataFx(380)));
-      ball.classList.remove('ball-scossa');
+      // Lanciata a inizio lotta: si apre appena arriva, come nell'originale.
+      if (!lancio) {
+        ball.classList.add('ball-scossa');
+        await new Promise(r => setTimeout(r, durataFx(380)));
+        ball.classList.remove('ball-scossa');
+      }
       ball.style.transition = `transform ${durataFx(90)}ms ease-out`;
       ball.style.transform = 'translate(-50%, -50%) scaleX(1.25) scaleY(0.8)';
       await new Promise(r => setTimeout(r, durataFx(90)));
@@ -1561,6 +1568,7 @@ const Battle = (function () {
       ball.style.backgroundSize = `${dim}px ${dimH}px`;
       ball.style.backgroundPosition = '0 0'; // unica immagine del foglio "aperta"
       ball.style.transform = 'translate(-50%, -50%)';
+      if (typeof IngressoLotta !== 'undefined') IngressoLotta.scintille(cx, cy, durataFx);
       await new Promise(r => setTimeout(r, durataFx(120)));
 
       // Il Pokémon inizia a "crescere" mentre la Ball sparisce in dissolvenza
@@ -3335,7 +3343,7 @@ const Battle = (function () {
     // chiamate che il percorso del KO (nemicoSconfitto) già fa dopo aver
     // cambiato "nemico" — senza, lo sprite restava quello del Pokémon
     // RITIRATO (HP/nome/pannello del nuovo Pokémon, ma sprite vecchio).
-    aggiornaSprite(true);
+    aggiornaSprite('nemico');
     aggiornaPannelli();
     await di(`${etichettaNemico()} ritira ${vecchio.nome}!`);
     await animaEntrataPokemon('nemico');
@@ -3962,7 +3970,7 @@ const Battle = (function () {
     azzeraModificatori(mio); // gli sbalzi di statistica si resettano al cambio
     mio.inCarica = null; mio.deveRicaricare = false; mio.seminvulnerabile = null; // il cambio annulla carica/ricarica
     mio.furia = null; mio.confusione = 0; mio.protetto = false; mio.protConsecutivi = 0; // MOD 6B
-    aggiornaSprite(true);
+    aggiornaSprite('giocatore');
     aggiornaPannelli();
     await animaEntrataPokemon('giocatore');
     await di(`Vai! ${mio.nome}!`);
@@ -4116,7 +4124,7 @@ const Battle = (function () {
       }
       indiceNemico = prossimoIndice;
       nemico = squadraNemica[indiceNemico];
-      aggiornaSprite(true);
+      aggiornaSprite('nemico');
       aggiornaPannelli();
       await animaEntrataPokemon('nemico');
       const rimasti = squadraNemica.filter(p => p && p.hpAttuale > 0).length;
@@ -4137,6 +4145,8 @@ const Battle = (function () {
 
     // Vittoria definitiva
     if (modalita === 'allenatore') {
+      $('nemico-sprite').style.opacity = '0';   // il suo posto lo prende l'allenatore
+      IngressoLotta.tornanoNemici(durataFx);
       await di(`Hai sconfitto ${datiAllenatore.nome}! 🎉`);
       // Ricompensa in denaro (F9.2): l'allenatore paga il vincitore
       if (datiAllenatore.premioSoldi) {
@@ -4672,6 +4682,7 @@ const Battle = (function () {
       : 'Un Pokémon selvatico sta arrivando...';
     $('nemico-sprite').src = '';
     $('giocatore-sprite').src = '';
+    IngressoLotta.nascondi();
 
     try {
       if (modalita === 'allenatore') {
@@ -4701,6 +4712,7 @@ const Battle = (function () {
       }
     } catch (err) {
       console.error('[Battle] Errore nel creare il nemico:', err);
+      IngressoLotta.pulisci();
       await di('⚠️ Errore di connessione: la lotta non può iniziare!');
       fineBattaglia('errore');
       return;
@@ -4709,16 +4721,33 @@ const Battle = (function () {
     aggiornaSprite(true);
     aggiornaPannelli();
 
-    if (modalita === 'allenatore') {
+    // Ingresso classico (js/ingresso-lotta.js): i due lati scorrono in campo,
+    // l'allenatore si presenta e manda fuori il suo Pokémon, poi tocca a te.
+    const conAllenatore = modalita === 'allenatore';
+    // Prima gli sprite: finché mancano, le zone hanno un'altra altezza e le
+    // figure salterebbero di posto a metà scena.
+    await Promise.all(['nemico-sprite', 'giocatore-sprite'].map(id => attendiSpriteCaricato(id)));
+    // Il selvatico è già sulla sua piattaforma mentre entra.
+    if (!conAllenatore) $('nemico-sprite').style.opacity = '';
+    await IngressoLotta.prepara({ nemici: conAllenatore ? [datiAllenatore] : [], genere: statoGioco.genere });
+    await IngressoLotta.scorri(durataFx, !conAllenatore);
+    if (conAllenatore) {
       await di(`${datiAllenatore.nome} vuole lottare! (${squadraNemica.length} Pokémon)`);
-      await animaEntrataPokemon('nemico');
-      await di(`${datiAllenatore.nome} manda in campo ${nemico.nome}!`);
+      IngressoLotta.esconoNemici(durataFx);
+      await Promise.all([
+        di(`${datiAllenatore.nome} manda in campo ${nemico.nome}!`),
+        animaEntrataPokemon('nemico', null, { da: IngressoLotta.manoNemico() }),
+      ]);
+      IngressoLotta.mostraInfo('nemico', durataFx);
     } else {
-      await animaEntrataPokemon('nemico');
+      IngressoLotta.mostraInfo('nemico', durataFx);
       await di(`Un ${nemico.nome} selvatico appare! (Lv.${nemico.livello})`);
     }
-    await animaEntrataPokemon('giocatore');
-    await di(`Vai! ${mio.nome}!`);
+    await Promise.all([
+      di(`Vai! ${mio.nome}!`),
+      IngressoLotta.lancioGiocatore(durataFx).then(da => animaEntrataPokemon('giocatore', null, { da })),
+    ]);
+    IngressoLotta.mostraInfo('giocatore', durataFx);
     // Abilità all'ingresso (Intimidate/meteo automatico): il nemico è
     // sceso in campo per primo, quindi la sua eventualmente scatta prima.
     await attivaAbilitaIngresso(nemico, etichettaNemico(), mio, mio.nome);
@@ -5456,6 +5485,8 @@ const Battle = (function () {
       if (typeof Musica !== 'undefined') {
         Musica.suonaVittoria(tipoBattagliaMusica === 'rivale' ? 'allenatore' : tipoBattagliaMusica);
       }
+      $('nemico-sprite').style.opacity = $('nemico-sprite-2').style.opacity = '0';
+      IngressoLotta.tornanoNemici(durataFx);
       await di('Hai vinto la lotta in doppio! 🎉');
       let premio = 0;
       const dialoghi = [];
@@ -5606,6 +5637,7 @@ const Battle = (function () {
       const el = $(id);
       if (el) el.src = '';
     });
+    IngressoLotta.nascondi();
 
     try {
       doppiaBanchi = [[], []];
@@ -5637,6 +5669,7 @@ const Battle = (function () {
       }
     } catch (err) {
       console.error('[Battle] Errore nel creare gli avversari della doppia:', err);
+      IngressoLotta.pulisci();
       await di('⚠️ Errore di connessione: la lotta non può iniziare!');
       fineBattagliaDoppia('errore');
       return;
@@ -5644,6 +5677,13 @@ const Battle = (function () {
 
     aggiornaSprite();
     aggiornaPannelli();
+    const SPRITE_DOPPIA = ['nemico-sprite', 'nemico-sprite-2', 'giocatore-sprite', 'giocatore-sprite-2'];
+    SPRITE_DOPPIA.forEach(id => { $(id).style.opacity = '0'; });
+    await Promise.all(SPRITE_DOPPIA.map(id => attendiSpriteCaricato(id)));   // vedi avvia()
+    // Stesso nome nei due slot (boss diviso in due metà) = una figura sola.
+    const figureNemiche = doppiaAllenatori.filter((a, i) => a && (i === 0 || a.nome !== doppiaAllenatori[0].nome || a.sprite !== doppiaAllenatori[0].sprite));
+    await IngressoLotta.prepara({ nemici: figureNemiche, genere: statoGioco.genere });
+    await IngressoLotta.scorri(durataFx, false);
 
     // Un solo boss "diviso" in 2 slot (stesso nome ripetuto, es. Marcello con
     // le sue 6 Pokémon) legge male come "Marcello e Marcello": frase diversa
@@ -5658,20 +5698,28 @@ const Battle = (function () {
         ? `${doppiaAllenatori[0].nome} scende in campo con tutta la sua squadra!`
         : `${doppiaAllenatori[0].nome} e ${doppiaAllenatori[1].nome} vogliono lottare insieme!`);
     }
-    await Promise.all([
-      animaEntrataPokemon('nemico', 'nemico-sprite'),
-      doppiaNemiciAttivi[1] ? animaEntrataPokemon('nemico', 'nemico-sprite-2') : Promise.resolve(),
-    ]);
     // Nome dell'allenatore dello slot 1: se il bench è condiviso è lo STESSO
     // allenatore dello slot 0 (doppiaAllenatori[1] non esiste in quel caso).
     const nomeAllenatoreSlot1 = doppiaAllenatori[1] ? doppiaAllenatori[1].nome : doppiaAllenatori[0].nome;
-    await di(`${doppiaAllenatori[0].nome} manda in campo ${doppiaNemiciAttivi[0].nome}!` +
-      (doppiaNemiciAttivi[1] ? ` ${nomeAllenatoreSlot1} manda in campo ${doppiaNemiciAttivi[1].nome}!` : ''));
+    IngressoLotta.esconoNemici(durataFx);
     await Promise.all([
-      animaEntrataPokemon('giocatore', 'giocatore-sprite'),
-      doppiaMieiAttivi[1] ? animaEntrataPokemon('giocatore', 'giocatore-sprite-2') : Promise.resolve(),
+      di(`${doppiaAllenatori[0].nome} manda in campo ${doppiaNemiciAttivi[0].nome}!` +
+        (doppiaNemiciAttivi[1] ? ` ${nomeAllenatoreSlot1} manda in campo ${doppiaNemiciAttivi[1].nome}!` : '')),
+      animaEntrataPokemon('nemico', 'nemico-sprite', { da: IngressoLotta.manoNemico(0) }),
+      doppiaNemiciAttivi[1] ? animaEntrataPokemon('nemico', 'nemico-sprite-2', { da: IngressoLotta.manoNemico(1) }) : null,
     ]);
-    await di(`Vai! ${doppiaMieiAttivi[0].nome}!` + (doppiaMieiAttivi[1] ? ` Vai! ${doppiaMieiAttivi[1].nome}!` : ''));
+    IngressoLotta.mostraInfo('nemico', durataFx);
+    await Promise.all([
+      di(`Vai! ${doppiaMieiAttivi[0].nome}!` + (doppiaMieiAttivi[1] ? ` Vai! ${doppiaMieiAttivi[1].nome}!` : '')),
+      IngressoLotta.lancioGiocatore(durataFx).then(da => Promise.all([
+        animaEntrataPokemon('giocatore', 'giocatore-sprite', { da }),
+        // La Ball dell'alleato non parte dalla mia mano ma da fuori campo.
+        doppiaMieiAttivi[1] ? animaEntrataPokemon('giocatore', 'giocatore-sprite-2', { da: modoAlleato ? null : da }) : null,
+      ])),
+    ]);
+    IngressoLotta.mostraInfo('giocatore', durataFx);
+    // Uno slot rimasto vuoto non deve restare trasparente per chi ci entrerà dopo.
+    SPRITE_DOPPIA.forEach(id => { $(id).style.opacity = ''; });
 
     if (meteoBattaglia) {
       const inizio = {

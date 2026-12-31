@@ -1960,6 +1960,7 @@ async function _sceltaRivale(chi) {
   Battle.avvia({
     allenatore: {
       nome: dati.nome,
+      sprite: spriteRivaleLotta(dati.nome),
       squadra: [{ id: dati.idStarter, livello: LIVELLO_STARTER }],
       premioSoldi: 500,
       dialogoSconfitta: 'Cosa?! Non è possibile!',
@@ -2064,6 +2065,7 @@ async function interagisciPalestra(idPalestra) {
     Battle.avvia({
       allenatore: {
         nome: nomeRivale,
+        sprite: spriteRivaleLotta(nomeRivale),
         squadra: squadraRemo,
         premioSoldi: tappa.premioSoldi,
         dialogoSconfitta: tappa.dialogoSconfittaRemo,
@@ -2158,6 +2160,7 @@ async function interagisciPalestra(idPalestra) {
   Battle.avvia({
     allenatore: {
       nome: palestra.capopalestra.nome,
+      sprite: spriteDaNomeLotta(palestra.capopalestra.nome),
       squadra: livelloPalestraDifficile(palestra.capopalestra.squadra, palestra.id, 'capo'),
       premioSoldi: palestra.capopalestra.premioSoldi,
       dialogoSconfitta: palestra.capopalestra.dialogoSconfitta,
@@ -5178,6 +5181,7 @@ async function avviaPassoLega() {
     Battle.avvia({
       allenatore: {
         nome:             `${membro.classe} ${membro.nome}`,
+        sprite:           spriteDaNomeLotta(membro.nome),
         squadra,
         premioSoldi:      membro.premioSoldi,
         dialogoSconfitta: membro.dialogoSconfitta,
@@ -5226,6 +5230,7 @@ async function avviaPassoLega() {
     Battle.avvia({
       allenatore: {
         nome:             `Campione ${nomeCampione}`,
+        sprite:           spriteRivaleLotta(nomeCampione),
         squadra:          teamRemo,
         premioSoldi:      REMO_LEGA.premioSoldi,
         dialogoSconfitta: Array.isArray(REMO_LEGA.dialogoSconfitta)
@@ -7437,6 +7442,16 @@ function alPasso(nuovaPosizione, veroPasso = true) {
       }
     }
   }
+}
+
+// Aspetto in lotta (js/ingresso-lotta.js) per chi non è avviato da js/map.js:
+// i rivali per nome, capipalestra e Superquattro cercati tra gli allenatori.
+function spriteRivaleLotta(nome) {
+  return nome === 'Blue' ? 'Rivale_2' : 'RIVALE_1';
+}
+function spriteDaNomeLotta(nome) {
+  const d = Object.values(DATI_TRAINER).find(t => t.nome === nome && /Capopalestra|Superquattro/.test(t.classe || ''));
+  return d ? d.sprite : '';
 }
 
 // ── Scelta del personaggio (ragazzo/ragazza) — primissima schermata ────────
