@@ -69,27 +69,12 @@ const DATI_NPC = {
   },
   'npc_hint_marino1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: [
-      'Dopo Castel Gandolfo c\'è chi spacca le rocce a mani nude — tornaci con la medaglia di Monte Porzio.',
-      'Cerchi il Tunnel Roccioso? È a nord-est, sopra la strada per Genzano: lo chiamano Via dei Laghi.',
-    ],
+    dialogo: ['Le rocce che sbarrano la strada si spaccano, ma solo con la medaglia di Monte Porzio. A Castel Gandolfo c\'è chi insegna come.', 'Cerchi il Tunnel Roccioso? È a nord-est, sopra la strada per Genzano: lo chiamano Via dei Laghi.'],
   },
   // Duplicati del precedente (richiesta 3 nov 2026): due passanti diversi,
   // uno dentro Marino e uno a Castel Gandolfo stessa, riusano orfani già
   // presenti sui rispettivi .tmj (npc_9/npc_13 su marino, npc_1/npc_5 su
   // castel_gandolfo — mai assegnati a nessuno finora).
-  'npc_9': {
-    nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: [
-      'A Castel Gandolfo c\'è chi ti insegna a spaccare le rocce, ma solo con la medaglia di Monte Porzio.',
-    ],
-  },
-  'npc_13': {
-    nome: 'Passante', direzione: 'ovest', movimento: 'fisso',
-    dialogo: [
-      'Il Tunnel Roccioso sta a nord-est, sopra la strada per Genzano — lo chiamano Via dei Laghi.',
-    ],
-  },
   'npc_hint_castelgandolfo1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
@@ -100,13 +85,6 @@ const DATI_NPC = {
   // Duplicato del precedente (richiesta 3 nov 2026): riusa 'npc_4', unico
   // id generico libero su castel_gandolfo.tmj che NON collide con quelli
   // (anch'essi "npc_N") già usati sopra su marino.tmj.
-  'npc_4': {
-    nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: [
-      'Serve la medaglia di Monte Porzio per spaccare le rocce qui intorno.',
-      'Poi su, verso Via dei Laghi, si apre il Tunnel Roccioso.',
-    ],
-  },
 
   /* ── NPC all'ingresso di ogni palestra (richiesta esplicita di Luca,
      10 ott 2026): spiega il tipo della palestra (NON le superefficacie,
@@ -185,7 +163,7 @@ const DATI_NPC = {
   // trasformarla in "Sorella" e aggiungere una vera Mamma a parte (sprite
   // Leader Misty) — vedi npc_casamia_1f_mamma sotto.
   'npc_casamia_1f_1': {
-    sprite: 'NPC 02', nome: 'Sorella', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_TWINS', nome: 'Sorella', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ci siamo trasferiti qui a Via Gasperina da poco, lo sai no?', 'È comoda vicino alla metro.'],
   },
   // 24 ott 2026, richiesta esplicita di Luca: dopo la Lega, la Mamma dà il
@@ -221,19 +199,19 @@ const DATI_NPC = {
      trigger niente di speciale, subito dopo racconta il rapimento e dona la
      MN Forza (una tantum), dopo ancora resta un dialogo di attesa. ── */
   'rocca_npc1': {
-    sprite: 'NPC 04', nome: 'Escursionista', direzione: 'nord', movimento: 'fisso',
+    sprite: 'trainer_HIKER', nome: 'Escursionista', direzione: 'nord', movimento: 'fisso',
     azione: 'interagisciRoccaNpc1',
   },
 
   // Museo delle Navi di Nemi — 2 ostaggi del Team GdF (sessione 12 agosto).
   // Dialogo diverso prima/dopo la sconfitta del capo (stato.flags.museoLiberato).
   'ostaggio_museo_1': {
-    sprite: 'scienziato', nome: 'Custode del Museo',
+    sprite: 'NPC 21', nome: 'Custode del Museo',
     direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciOstaggioMuseo1',
   },
   'ostaggio_museo_2': {
-    sprite: 'scienziato', nome: 'Visitatore spaventato',
+    sprite: 'NPC 27', nome: 'Visitatore spaventato',
     direzione: 'nord', movimento: 'fisso',
     azione: 'interagisciOstaggioMuseo2',
   },
@@ -252,8 +230,8 @@ const DATI_NPC = {
     sprite: 'Luogotenente_GdF_2', nome: 'Michela',
     direzione: 'nord', movimento: 'fisso', dialogo: [],
   },
-  'museo_grunt_a': { sprite: 'GDF_GRUNT_SPRITE', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso', dialogo: [] },
-  'museo_grunt_b': { sprite: 'GDF_GRUNT_SPRITE', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso', dialogo: [] },
+  'museo_grunt_a': { sprite: 'GdF_grunt_uomo', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso', dialogo: [] },
+  'museo_grunt_b': { sprite: 'GdF_grunt_uomo', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso', dialogo: [] },
 
   // Sess. 18 ott 2026 (bug segnalato da Luca): "museo_cenciarels" qui sotto
   // (quella con le missioni) non ha MAI avuto un oggetto Tiled corrispondente
@@ -286,12 +264,12 @@ const DATI_NPC = {
     dialogo: ['Ancora non ci credo, siamo liberi.', 'Le pietre però sono in pericolo. Sto cercando di capire cosa possiamo fare.'],
   },
   'museo_scienziato_2_prig': {
-    sprite: 'NPC 12', nome: 'Scienziato rapito',
+    sprite: 'trainer_SCIENTIST', nome: 'Scienziato rapito',
     direzione: 'est', movimento: 'fisso',
     dialogo: ['Il GdF ci tiene qui per le pietre... hanno detto che le porteranno via.', 'Ti prego, non farli scappare!'],
   },
   'museo_scienziato_2_lib': {
-    sprite: 'NPC 12', nome: 'Scienziato',
+    sprite: 'trainer_SCIENTIST', nome: 'Scienziato',
     direzione: 'sud', movimento: 'fisso',
     dialogo: ['Grazie a te siamo salvi.', 'Se Cenciarels ti ha dato un fossile, trattalo bene: sono reperti rarissimi.'],
   },
@@ -299,12 +277,12 @@ const DATI_NPC = {
   // Laboratorio del Prof. Castagno (Borgata Tuscolana) — 2 assistenti,
   // sessione 12 agosto. Il primo regala una Pozione una tantum.
   'scienziato_lab_1': {
-    sprite: 'scienziato', nome: 'Assistente del professore',
+    sprite: 'trainer_SCIENTIST', nome: 'Assistente del professore',
     direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciScienziatoLab1',
   },
   'scienziato_lab_2': {
-    sprite: 'scienziato', nome: 'Assistente del professore',
+    sprite: 'Scenziato_donna', nome: 'Assistente del professore',
     direzione: 'nord', movimento: 'fisso',
     dialogo: [
       'Il professor Castagno sta preparando qualcosa di grosso nel retro del laboratorio.',
@@ -324,7 +302,7 @@ const DATI_NPC = {
   // Marino — NON quando sconfiggi il grunt qui, che resta liberamente
   // battibile ma non apre nulla da solo, vedi "Prima visita" in quel file).
   'gdf_gate_grotta_vulcano': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Settimia', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'GdF_grunt_donna', nome: 'Recluta GdF', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Fermo lì. I piani interni restano sigillati finché il Comandante non viene fermato per davvero.'],
   },
   // Infiltrato dentro la Grotta del Vulcano (grotta_vulcano_1f.tmj, sess. 7
@@ -333,7 +311,7 @@ const DATI_NPC = {
   // poi, ogni volta che gli riparli, cura la squadra come un Centro Pokémon
   // improvvisato — vedi curaSquadraGrottaVulcano() in js/app.js.
   'gdf_infiltrato_grotta_vulcano': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso',
+    sprite: 'GdF_grunt_uomo', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso',
     azione: 'curaSquadraGrottaVulcano',
   },
   // Scienziato tenuto prigioniero dal GdF (3° piano, sess. 8 set 2026):
@@ -446,7 +424,7 @@ const DATI_NPC = {
   // Gate palestra Rocca di Papa: sparisce quando stato.flags.baso_tornato è
   // vero (sessione 8 agosto, cutscene "Baso è via").
   'gate_palestra_baso': {
-    sprite: 'NPC 09', nome: 'Celso', direzione: 'nord', movimento: 'fisso',
+    sprite: 'NPC 17', nome: 'Celso', direzione: 'nord', movimento: 'fisso',
     dialogo: ['Baso non c\'è, non vedi che sta succedendo?'],
   },
   // Gate davanti a casa di Gianluca (operatore funivia, rapito dal CoTrAL):
@@ -496,24 +474,24 @@ const DATI_NPC = {
   // Tiled (movimento/direzione invariati, NON toccare il .tmx/.tmj per questo
   // test), la cutscene lo raggiunge camminando dalla sua posizione reale.
   'pallet_oldman': {
-    sprite: 'NPC 05', nome: 'Osvaldo',
+    sprite: 'NPC 10', nome: 'Osvaldo',
     direzione: 'sud',
     movimento: 'random',
-    dialogo: ['AO NAMOOOO. IL VINO DELI CASTELLIIIII'],
+    dialogo: ['Aoooo! Il vino dei Castelliiii! Vai su, vai, e portamene un fiasco!'],
   },
 
   'pallet_girl': {
-    sprite: 'npc girl', nome: 'Italia',
+    sprite: 'NPC 04', nome: 'Italia',
     direzione: 'sud',
     movimento: 'fisso',
-    dialogo: ['Preso il pokemon si? guarda che qua ti rubano tutto'],
+    dialogo: ['L\'hai preso il Pokémon, sì? Tienitelo stretto, che in Borgata sparisce pure l\'ombra.'],
   },
 
   'pallet_man': {
-    sprite: 'NPC 10', nome: 'Alcide',
+    sprite: 'NPC 18', nome: 'Alcide',
     direzione: 'ovest',
     movimento: 'fisso',
-    dialogo: ['Casa del nipote del professore. Dicono sia abusiva, non entrerei fossi in te'],
+    dialogo: ['Quella è la casa del nipote del Professore. Dicono che non sia proprio in regola: io fossi in te non entrerei.'],
   },
 
   // Gate a nord di Borgata Tuscolana (sess. 29 set 2026, richiesta esplicita
@@ -521,13 +499,13 @@ const DATI_NPC = {
   // "Percorso 1 - Frascati" — impediscono di lasciare la città prima di aver
   // scelto lo starter dal Professore. Spariscono da soli (gate:true,
   // condizione:starterScelto) appena lo scegli.
-  'gate_borgata_nord_1': { sprite: 'NPC 16', nome: 'Palmira', direzione: 'sud', movimento: 'fisso',
+  'gate_borgata_nord_1': { sprite: 'NPC 28', nome: 'Palmira', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Aspetta! Non puoi andartene senza un Pokémon al tuo fianco.', 'Vai prima dal Professor Castagno, nel laboratorio qui in paese.'] },
   'gate_borgata_nord_2': { sprite: 'NPC 03', nome: 'Ezio', direzione: 'sud', movimento: 'fisso',
     dialogo: ['I Castelli sono pericolosi per chi viaggia da solo, senza un Pokémon!'] },
   'gate_borgata_nord_3': { sprite: 'NPC 22', nome: 'Iole', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Il laboratorio è qui in paese: il Professore ti aspetta.'] },
-  'gate_borgata_nord_4': { sprite: 'NPC 03', nome: 'Oreste', direzione: 'sud', movimento: 'fisso',
+  'gate_borgata_nord_4': { sprite: 'NPC 17', nome: 'Oreste', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Torna indietro: prima lo starter, poi il viaggio!'] },
   'gate_borgata_nord_5': { sprite: 'NPC 26', nome: 'Zaira', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Nessuno passa di qui senza un Pokémon al fianco.'] },
@@ -589,7 +567,7 @@ const DATI_NPC = {
     dialogo: ['Il piano di sopra è ancora in ristrutturazione, torna più avanti!'],
   },
   'pokecenter cliente 1': {
-    sprite: 'NPC 02', nome: 'Visitatrice', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 26', nome: 'Visitatrice', direzione: 'sud', movimento: 'random',
     dialogo: ['Sto aspettando che curino il mio Pokémon.'],
   },
   'pokecenter cliente 2': {
@@ -608,7 +586,7 @@ const DATI_NPC = {
     dialogo: ['Benvenuto a Frascati! Qui se cerchi le vigne sei nel posto giusto.'],
   },
   'fra_sud_npc2': {
-    sprite: 'NPC 02', nome: 'Nerina', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'NPC 28', nome: 'Nerina', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['L\'ospedale è laggiù. Ma per i Pokémon meglio il Centro!'],
   },
   'fra_sud_npc3': {
@@ -617,7 +595,7 @@ const DATI_NPC = {
               'Ma i cancelli sono sempre chiusi.'],
   },
   'fra_sud_npc4': {
-    sprite: 'NPC 04', nome: 'Teodolinda', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 04', nome: 'Marta', direzione: 'sud', movimento: 'fisso',
     dialogo: ['La palestra di Frascati è del tipo Erba. Donnie non perdona!'],
   },
 
@@ -632,11 +610,11 @@ const DATI_NPC = {
   },
   'fra_centro_npc3': {
     sprite: 'NPC 07', nome: 'Fra\' Potatore', direzione: 'est', movimento: 'random',
-    dialogo: ['Il vino dei Castelli è famoso in tutto il mondo!'],
+    dialogo: ['Poto le vigne da quando ero un bambino. Ogni tralcio tagliato bene è una bottiglia in più.'],
     azione: 'donaTaglioFrascati',   // dà la MN Taglio dopo la palestra
   },
   'fra_centro_npc4': {
-    sprite: 'NPC 07', nome: 'Attilio', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'NPC 21', nome: 'Attilio', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Hai già visitato la Villa Aldobrandini? Si dice apra solo ai Campioni...'],
   },
 
@@ -668,7 +646,7 @@ const DATI_NPC = {
     dialogo: ['Dicono che tra le rovine antiche si nasconda un Pokémon misterioso...'],
   },
   'fra_nord_npc3': {
-    sprite: 'NPC 09', nome: 'Everardo', direzione: 'nord', movimento: 'fisso',
+    sprite: 'NPC 19', nome: 'Everardo', direzione: 'nord', movimento: 'fisso',
     dialogo: ['Questa è la parte alta di Frascati. Che aria fresca!'],
   },
   'fra_nord_npc4': {
@@ -686,7 +664,7 @@ const DATI_NPC = {
     dialogo: ['Quella fontana è bellissima... ma a volte sembra quasi viva.'],
   },
   'fra_ovest_npc3': {
-    sprite: 'NPC 14', nome: 'Corinna', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'NPC 26', nome: 'Corinna', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Mio nonno racconta storie strane su questa piazza. Leggende, dice lui.'],
   },
   'fra_ovest_npc4': {
@@ -696,7 +674,7 @@ const DATI_NPC = {
 
   /* ── Tuscolo Ingresso (verso i Boschi del Tuscolo) ── */
   'tusc_ing_npc1': {
-    sprite: 'NPC 16', nome: 'Fosca', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 28', nome: 'Fosca', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Oltre questi alberi iniziano i Boschi del Tuscolo. Tieni gli occhi aperti!'],
   },
   'tusc_ing_npc2': {
@@ -731,15 +709,15 @@ const DATI_NPC = {
      loro squadre estratte a sorte (sistema a pool, vedi data.js/battle.js) —
      nessuno sa mai in anticipo chi affronterà davvero. ── */
   'npc_lega_entrata_superquattro_3': {
-    sprite: 'NPC 17', nome: 'Allenatore', direzione: 'nord', movimento: 'fisso',
+    sprite: 'trainer_COOLTRAINER_M', nome: 'Allenatore', direzione: 'nord', movimento: 'fisso',
     dialogo: ['Il Superquattro non ha una squadra fissa: ogni sfida pescano 6 Pokémon da un pool più ampio. Non puoi prepararti del tutto!'],
   },
   'npc_lega_entrata_superquattro_4': {
-    sprite: 'NPC 26', nome: 'Allenatrice', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_COOLTRAINER_F', nome: 'Allenatrice', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ho sentito che ognuno dei Superquattro ha un "Core": il Pokémon più forte del suo pool, esce sempre per ultimo.'],
   },
   'npc_lega_entrata_superquattro_5': {
-    sprite: 'NPC 13', nome: 'Lottatore', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'trainer_BLACKBELT', nome: 'Lottatore', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Io punto tutto sui tipi: Lotta, Roccia, Buio e Terra per il primo. Ma la squadra cambia ogni volta, quindi occhio.'],
   },
   'npc_lega_entrata_superquattro_6': {
@@ -747,7 +725,7 @@ const DATI_NPC = {
     dialogo: ['Il Campione è l\'unico che non cambia mai: è il tuo rivale di sempre, quello che hai scelto al laboratorio. Buona fortuna, ne avrai bisogno.'],
   },
   'npc_lega_entrata_superquattro_7': {
-    sprite: 'NPC 10', nome: 'Allenatore', direzione: 'est', movimento: 'fisso',
+    sprite: 'trainer_GENTLEMAN', nome: 'Allenatore', direzione: 'est', movimento: 'fisso',
     dialogo: ['Niente leggendari nei pool del Superquattro, almeno quello è garantito.'],
   },
   'npc_lega_entrata_superquattro_8': {
@@ -795,7 +773,7 @@ const DATI_NPC = {
     dialogo: ['Benvenuto al Grande Magazzino! Sei al piano terra.'],
   },
   'npc_dept_random_3': {
-    sprite: 'NPC 06', nome: 'Cliente', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 19', nome: 'Cliente', direzione: 'sud', movimento: 'random',
     dialogo: ['Le Poké Ball qui costano un po\' care, ma valgono il prezzo.'],
   },
   'npc_dept_random_4': {
@@ -807,7 +785,7 @@ const DATI_NPC = {
     dialogo: ['Sto cercando un regalo per il mio Pokémon preferito.'],
   },
   'npc_dept_random_6': {
-    sprite: 'NPC 09', nome: 'Cliente', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 25', nome: 'Cliente', direzione: 'sud', movimento: 'random',
     dialogo: ['Le MT qui sopra sono utilissime per completare la squadra.'],
   },
   'npc_dept_random_7': {
@@ -843,7 +821,7 @@ const DATI_NPC = {
     dialogo: ['Le scale sono tante, ma la vista dal tetto vale la salita.'],
   },
   'npc_condominio_random_5': {
-    sprite: 'NPC 09', nome: 'Inquilino', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 17', nome: 'Inquilino', direzione: 'sud', movimento: 'random',
     dialogo: ['Ho appena traslocato qui, ancora mi perdo tra i piani.'],
   },
   'npc_condominio_random_6': {
@@ -885,23 +863,23 @@ const DATI_NPC = {
   'npc_nemi_daycare_nonna': {
     // Sprite 'npc joy' tolto (19 ott 2026, richiesta Luca): riservato
     // SOLO all'infermiera dei Centri Pokémon, non va condiviso con altri NPC.
-    sprite: 'NPC 04', nome: 'Nonna dell\'Asilo', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 11', nome: 'Nonna dell\'Asilo', direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciPensione',
   },
 
   /* -- NPC delle case Genzano/Albano estratte da FireRed (sess. 5 ott
      2026, batch_case2.py): un abitante per casa, chiacchiere locali. -- */
   'npc_genzano_casa7_1_1': {
-    sprite: 'NPC 09', nome: 'Amedeo', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ai miei tempi i Pokemon si allevavano con pazienza, mica con le app.'],
+    sprite: 'NPC 10', nome: 'Amedeo', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Prima di cambiare squadra a ogni sconfitta, prova a cambiare idea. Costa meno.'],
   },
   'npc_genzano_casa7_1_2': {
     sprite: 'NPC 03', nome: 'Dino', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Da grande voglio fare il Capopalestra!'],
+    dialogo: ['Da grande voglio fare il Capopalestra! Tipo Fuoco, come Camilla. Mamma ha già nascosto i fiammiferi.'],
   },
   'npc_genzano_casa8_1_1': {
     sprite: 'NPC 04', nome: 'Rosina', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Il mio gatto non va d accordo coi Pokemon di casa, che muso!'],
+    dialogo: ['Il gatto e il Vulpix si contendono lo stesso cuscino. Per ora vince il cuscino.'],
   },
   // Spunto "da smarrimento" (3 nov 2026, richiesta esplicita di Luca):
   // Monte Porzio, vicino alla palestra — dove andare dopo Biretta.
@@ -918,12 +896,9 @@ const DATI_NPC = {
   // percorso_montepo_2.tmj.
   'npc_percorso_montepo_2_1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: [
-      'Con 4 medaglie, torna a Castel Gandolfo: i ricercatori lì regalano una MN.',
-      'Il Museo delle Navi sta sopra il Lago di Nemi, se ti interessa.',
-    ],
+    dialogo: ['Ho visto il Museo delle Navi, sopra il Lago di Nemi. Due navi grandi come palazzi, per una gita in barca di Caligola!', 'E tu, quando avrai quattro Medaglie, passa da Castel Gandolfo: i ricercatori lì regalano una MN.'],
   },
-  'npc_percorso_montepo_2_3': {
+  'npc_percorso_montepo_2_3': { sprite: 'NPC 28',
     nome: 'Passante', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Qui intorno al deserto girano voci su qualcosa di raro... chissà se è vero o solo una leggenda.'],
   },
@@ -938,196 +913,196 @@ const DATI_NPC = {
   // Duplicato del precedente (richiesta 3 nov 2026): stesso indizio detto
   // da un secondo NPC già dentro la Zona Safari, riusa l'orfano libero
   // 'npc_safarizone_center_1' su safarizone_center.tmj.
-  'npc_safarizone_center_1': {
+  'npc_safarizone_center_1': { sprite: 'trainer_POKEMONRANGER_M',
     nome: 'Guardiano', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Con la Medaglia Scudo, chi dimostra di meritarselo qui dentro ottiene il permesso di Volo.'],
   },
   'npc_albano_casadoppia_luxury_1_1': {
     sprite: 'NPC 22', nome: 'Samanta', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Mi sono iscritta al Fan Club, ci vediamo li di sicuro!'],
+    dialogo: ['Il Fan Club dei Pokémon mi ha rifiutata. Dicono che parlo troppo del mio Clefairy. Ti ho parlato del mio Clefairy?'],
   },
   'npc_albano_casadoppia_luxury_1_2': {
-    sprite: 'NPC 21', nome: 'Marietto', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Il mio gatto non va d accordo coi Pokemon di casa, che muso!'],
+    sprite: 'NPC 02', nome: 'Marietto', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Il mio gatto non va d\'accordo con i Pokémon di casa. Che muso!'],
   },
   'npc_albano_casadoppia_luxury_1_3': {
-    sprite: 'NPC 06', nome: 'Il Barone', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Mi sono allenato tutta l estate, provami se vuoi!'],
+    sprite: 'trainer_GENTLEMAN', nome: 'Il Barone', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Un tempo ero un allenatore temuto. Oggi mi temono solo i camerieri.'],
   },
   'npc_albano_casadoppia_luxury_1_4': {
-    sprite: 'NPC 26', nome: 'Signora Pina', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Questa casa l ho fatta costruire io, bella eh?'],
+    sprite: 'NPC 11', nome: 'Signora Pina', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Questa casa l\'ho fatta costruire io. Bella, eh? Le fondamenta sono romane: gratis.'],
   },
   'npc_albano_casadoppia_luxury_1_5': {
-    sprite: 'NPC 24', nome: 'Er Metallaro', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Qui ad Albano si mangia bene, provate le fraschette!'],
+    sprite: 'trainer_ROCKER', nome: 'Er Metallaro', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Provo con la band in cantina. I vicini hanno mandato un Loudred a lamentarsi. L\'abbiamo preso come cantante.'],
   },
   'npc_albano_casadoppia_luxury_1_6': {
     sprite: 'NPC 28', nome: 'Donatella', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['La musica e i Pokemon di Roccia, una combinazione vincente.'],
+    dialogo: ['Musica a tutto volume e Pokémon Roccia: tremano solo i bicchieri.'],
   },
   'npc_albano_casadoppia_luxury_1_7': {
-    sprite: 'NPC 25', nome: 'Maestro Nazzareno', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Appena posso mi faccio un giro alla Zona Safari.'],
+    sprite: 'NPC 21', nome: 'Maestro Nazzareno', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Insegno pianoforte. Il mio allievo migliore è un Mr. Mime, ma suona solo pianoforti invisibili.'],
   },
   'npc_albano_casadoppia_luxury_1_8': {
     sprite: 'NPC 12', nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['L allenamento non finisce mai, manco in casa.'],
+    dialogo: ['Ogni mattina venti flessioni. Il Machop ne fa duecento, ma con meno stile.'],
   },
   'npc_albano_casadoppia_luxury_1_9': {
     sprite: 'NPC 27', nome: 'Vicino di casa', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Se cerchi la Zona Safari, sta poco piu in la.'],
+    dialogo: ['Abito alla porta accanto. Ufficialmente sono venuto a chiedere il sale. Tre ore fa.'],
   },
   'npc_albano_casadoppia_luxury_1_10': {
-    sprite: 'NPC 14', nome: 'Jessica', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Se cerchi la Zona Safari, sta poco piu in la.'],
+    sprite: 'NPC 30', nome: 'Jessica', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Ho perso un orecchino nella Zona Safari. Adesso lo porta un Paras, e gli sta pure bene.'],
   },
   'npc_albano_casadoppia_luxury_2_1': {
     sprite: 'NPC 30', nome: 'Carmelina', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Hai gia visto la Zona Safari? Dicono sia pazzesca.'],
+    dialogo: ['Se vai alla Zona Safari, muoviti piano e porta pazienza. Io ho portato i tacchi: un errore.'],
   },
   'npc_albano_casadoppia_luxury_2_2': {
-    sprite: 'NPC 29', nome: 'Sandrino', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Giochiamo a nascondino dietro quella siepe, vieni pure tu!'],
+    sprite: 'NPC 02', nome: 'Sandrino', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Giochiamo a nascondino? Conta tu! Io mi nascondo dietro la tenda. ...Non dovevo dirlo.'],
   },
   'npc_albano_casadoppia_luxury_2_3': {
-    sprite: 'NPC 06', nome: 'Don Learco', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Mi sono allenato tutta l estate, provami se vuoi!'],
+    sprite: 'trainer_GENTLEMAN', nome: 'Don Ferrante', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Il tuo sguardo mi piace, ragazzo. Ricorda: si perde quando si smette di imparare.'],
   },
   'npc_albano_casadoppia_luxury_2_4': {
     sprite: 'NPC 04', nome: 'Signora Elsa', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Il comfort prima di tutto, caro il mio allenatore.'],
+    dialogo: ['Il comfort prima di tutto: poltrona, tisana e uno Skitty sulle ginocchia.'],
   },
   'npc_albano_casadoppia_luxury_2_5': {
     sprite: 'NPC 03', nome: 'Robbo', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Qui ad Albano si mangia bene, provate le fraschette!'],
+    dialogo: ['Conosco tutte le fraschette da qui ad Ariccia. Le ho studiate a fondo. Al dolce mi fermo sempre.'],
   },
   'npc_albano_casadoppia_luxury_2_6': {
-    sprite: 'NPC 08', nome: 'Fiorella', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['La musica e i Pokemon di Roccia, una combinazione vincente.'],
+    sprite: 'NPC 08', nome: 'Greta', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Giorgia una volta mi ha regalato un sasso. Era un Geodude. È stata una sorpresa per tutti e tre.'],
   },
   'npc_albano_casadoppia_luxury_2_7': {
-    sprite: 'NPC 05', nome: 'Sensei Learco', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Appena posso mi faccio un giro alla Zona Safari.'],
+    sprite: 'trainer_BLACKBELT', nome: 'Sensei Taro', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['La roccia non si vince con la forza. Si vince con l\'acqua. E con l\'erba. Insomma, con i tipi giusti.'],
   },
   'npc_albano_casadoppia_luxury_2_8': {
     sprite: 'NPC 12', nome: 'Curiosone', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['L allenamento non finisce mai, manco in casa.'],
+    dialogo: ['Chi abita qui? Quanto costa l\'affitto? È vero il lampadario? Scusa, sono curioso.'],
   },
   'npc_albano_casadoppia_luxury_2_9': {
-    sprite: 'NPC 06', nome: 'Fortunato', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Se cerchi la Zona Safari, sta poco piu in la.'],
+    sprite: 'NPC 17', nome: 'Fortunato', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Ho vinto un Porygon alla lotteria. Non so ancora da che parte si guarda.'],
   },
   'npc_albano_casadoppia_luxury_2_10': {
     sprite: 'NPC 07', nome: 'Toto', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Se cerchi la Zona Safari, sta poco piu in la.'],
+    dialogo: ['La Zona Safari? Dietro il paese. Serve il biglietto, ma il divertimento è compreso.'],
   },
   'npc_albano_casa7_1_1': {
-    sprite: 'NPC 09', nome: 'Remigio', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ai miei tempi i Pokemon si allevavano con pazienza, mica con le app.'],
+    sprite: 'NPC 10', nome: 'Remigio', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Il mio primo Pokémon era un Poliwag del lago. Il secondo pure. Il terzo indovina.'],
   },
   'npc_albano_casa7_1_2': {
     sprite: 'NPC 03', nome: 'Peppino', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Da grande voglio fare il Capopalestra!'],
+    dialogo: ['Nonno conosce solo i Poliwag. Io però gli ho fatto vedere un Aron, e ha detto: «Bel Poliwag».'],
   },
   'npc_albano_casa7_2_1': {
-    sprite: 'NPC 09', nome: 'Sid', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Qui si vive bene, tranquillo e con una bella vista.'],
+    sprite: 'NPC 19', nome: 'Sid', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Dal balcone vedo la Via Appia. Duemila anni e ancora c\'è traffico.'],
   },
   'npc_albano_casa7_2_2': {
-    sprite: 'NPC 03', nome: 'Sor Augusto', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Hai visto quanti turisti per la sagra?'],
+    sprite: 'NPC 10', nome: 'Sor Augusto', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Qui sotto ci sono le cisterne dei legionari. Tengono ancora l\'acqua. Il mio rubinetto no.'],
   },
   'npc_albano_casa7_3_1': {
-    sprite: 'NPC 09', nome: 'Sor Italo', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ai miei tempi i Pokemon si allevavano con pazienza, mica con le app.'],
+    sprite: 'NPC 18', nome: 'Sor Italo', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Avevo un orto con vista lago. Poi è arrivato un Tangela, e adesso ho un Tangela con vista lago.'],
   },
   'npc_albano_casa7_3_2': {
-    sprite: 'NPC 03', nome: 'Sor Learco', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Hai visto quanti turisti per la sagra?'],
+    sprite: 'NPC 13', nome: 'Vinicio', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Mi alleno nella palestra di Giorgia. Prima lezione: spostare un masso. Seconda lezione: rimetterlo a posto.'],
   },
   'npc_albano_casa5_1_1': {
     sprite: 'NPC 11', nome: 'Graziella', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ho visto gente partire per la Zona Safari stamattina presto.'],
+    dialogo: ['Stamattina è partita una comitiva per la Zona Safari. Cappelli, binocoli e nemmeno un panino. Dilettanti.'],
   },
   'npc_albano_casa5_1_2': {
     sprite: 'NPC 14', nome: 'Lucilla', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['La Zona Safari attira gente da tutto il Lazio.'],
+    dialogo: ['Faccio il pane con le noci. Se avanza, lo porto agli Zigzagoon. Non avanza mai: agli Zigzagoon ci pensano loro.'],
   },
   'npc_albano_casa5_2_1': {
-    sprite: 'NPC 16', nome: 'Morena', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['La musica e i Pokemon di Roccia, una combinazione vincente.'],
+    sprite: 'NPC 28', nome: 'Morena', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Il tramonto, da Albano, cade dritto in mare. Ci si fidanza tutti qui, è inevitabile.'],
   },
   'npc_albano_casa5_2_2': {
     sprite: 'NPC 13', nome: 'Lallo', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['La Zona Safari attira gente da tutto il Lazio.'],
+    dialogo: ['Ci siamo fidanzati guardando il tramonto. Pioveva, ma lei racconta la versione bella.'],
   },
   'npc_albano_casa5_3_1': {
     sprite: 'NPC 10', nome: 'Cavalier Osvaldo', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ho visto gente partire per la Zona Safari stamattina presto.'],
+    dialogo: ['Le Terme di Caracalla? Quelle di Cellomaio sono più comode: ci arrivo in pantofole.'],
   },
   'npc_albano_casa5_3_2': {
     sprite: 'NPC 22', nome: 'Signora Iole', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Albano e cresciuta tanto dall anno scorso.'],
+    dialogo: ['Osvaldo esce in pantofole. Io faccio finta di non conoscerlo.'],
   },
   'npc_albano_casa6_1_1': {
-    sprite: 'NPC 09', nome: 'Maestro Attilio', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Appena posso mi faccio un giro alla Zona Safari.'],
+    sprite: 'NPC 21', nome: 'Maestro Attilio', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Insegno storia alla scuola del paese. La Seconda Legione Partica si accampò proprio qui, con tanto di elefanti... Donphan, dico io.'],
   },
   'npc_albano_casa6_2_1': {
     sprite: 'NPC 11', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Questa casa luxury e proprio bella, vero?'],
+    dialogo: ['Lo zerbino dice «Benvenuti». L\'ha scritto mio marito, io non ero d\'accordo.'],
   },
   'npc_albano_casa6_3_1': {
     sprite: 'NPC 11', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Questa casa luxury e proprio bella, vero?'],
+    dialogo: ['Prendi una caramella. No, non una Rara: di quelle all\'anice.'],
   },
 
   /* -- NPC del Condominio x2 di Albano (clone di celadon_condominio,
      sess. 5 ott 2026): parlano della Zona Safari come richiesto. -- */
   'npc_albano_condominio_a_random_1': {
     sprite: 'NPC 03', nome: 'Ferdinando', direzione: 'sud', movimento: 'random',
-    dialogo: ['Da quassu si vede benissimo il cancello della Zona Safari.'],
+    dialogo: ['L\'ascensore è rotto dal \'98. L\'amministratore dice che è questione di giorni.'],
   },
   'npc_albano_condominio_a_random_2': {
     sprite: 'NPC 04', nome: 'Wanda', direzione: 'sud', movimento: 'random',
-    dialogo: ['Ho sentito dire che nella Zona Safari ci sono Pokemon introvabili altrove.'],
+    dialogo: ['Nella Zona Safari ci sono Pokémon che altrove non trovi. Mia figlia ha riportato un Pinsir. In salotto.'],
   },
   'npc_albano_condominio_a_random_3': {
-    sprite: 'NPC 05', nome: 'Learco', direzione: 'sud', movimento: 'random',
-    dialogo: ['Il mio vicino lavora come guida alla Zona Safari, un lavoro fantastico.'],
+    sprite: 'NPC 05', nome: 'Lamberto', direzione: 'sud', movimento: 'random',
+    dialogo: ['Il mio vicino fa la guida alla Zona Safari. La sera racconta tutto, soprattutto le parti con le corna.'],
   },
   'npc_albano_condominio_a_random_4': {
-    sprite: 'NPC 26', nome: 'Palmira', direzione: 'sud', movimento: 'random',
-    dialogo: ['La sera si vedono le luci della Zona Safari da questa finestra.'],
+    sprite: 'NPC 26', nome: 'Fernanda', direzione: 'sud', movimento: 'random',
+    dialogo: ['Stendo i panni e il Taillow del terzo piano si porta via le mollette. Ne ho contate quaranta.'],
   },
   'npc_albano_condominio_a_random_5': {
-    sprite: 'NPC 07', nome: 'Osvaldo', direzione: 'sud', movimento: 'random',
-    dialogo: ['Dicono che per entrare nella Zona Safari servano palline speciali.'],
+    sprite: 'NPC 07', nome: 'Guglielmo', direzione: 'sud', movimento: 'random',
+    dialogo: ['Là dentro, al Safari, le tue Ball non valgono: ti danno quelle loro. Trenta, contate.'],
   },
   'npc_albano_condominio_a_random_6': {
     sprite: 'NPC 08', nome: 'Ines', direzione: 'sud', movimento: 'random',
-    dialogo: ['Albano e tranquilla, a parte il viavai per la Zona Safari.'],
+    dialogo: ['Al secondo piano il wi-fi non prende. In compenso prende benissimo il mio Magnemite.'],
   },
   'npc_albano_condominio_a_random_7': {
-    sprite: 'NPC 09', nome: 'Dario', direzione: 'sud', movimento: 'random',
-    dialogo: ['Da quassu si vede benissimo il cancello della Zona Safari.'],
+    sprite: 'NPC 19', nome: 'Dario', direzione: 'sud', movimento: 'random',
+    dialogo: ['Il palazzo trema ogni volta che Giorgia si allena. Ormai ci regolo l\'orologio.'],
   },
   'npc_albano_condominio_a_random_8': {
     sprite: 'NPC 28', nome: 'Concetta', direzione: 'sud', movimento: 'random',
-    dialogo: ['Ho sentito dire che nella Zona Safari ci sono Pokemon introvabili altrove.'],
+    dialogo: ['Nel sugo ci va l\'alloro, non il Chikorita. L\'ho dovuto spiegare a mio nipote.'],
   },
   'npc_albano_condominio_a_random_9': {
     sprite: 'NPC 10', nome: 'Aldo', direzione: 'sud', movimento: 'random',
-    dialogo: ['Il mio vicino lavora come guida alla Zona Safari, un lavoro fantastico.'],
+    dialogo: ['Tre piani a piedi, due volte al giorno. Ecco perché sono ancora così in forma.'],
   },
   'npc_albano_condominio_a_random_10': {
-    sprite: 'NPC 30', nome: 'Pierina', direzione: 'sud', movimento: 'random',
-    dialogo: ['La sera si vedono le luci della Zona Safari da questa finestra.'],
+    sprite: 'NPC 30', nome: 'Clara', direzione: 'sud', movimento: 'random',
+    dialogo: ['La sera, dalla mia finestra, i Volbeat del Safari sembrano le luci di Natale.'],
   },
   'npc_albano_condominio_a_random_11': {
     sprite: 'NPC 13', nome: 'Bruno', direzione: 'sud', movimento: 'random',
-    dialogo: ['Dicono che per entrare nella Zona Safari servano palline speciali.'],
+    dialogo: ['Vieni su al tetto anche tu per stare in pace? Allora stiamo in pace insieme.'],
   },
   'npc_albano_condominio_a_random_12': {
     sprite: 'NPC 14', nome: 'Adele', direzione: 'sud', movimento: 'random',
@@ -1137,7 +1112,7 @@ const DATI_NPC = {
      ott 2026): consegna un fossile + 5000, aspetta un giorno, il Pokemon
      arriva direttamente nel Box. Vedi interagisciRianimaFossiliGenzano. -- */
   'npc_rianima_fossili_genzano': {
-    sprite: 'scienziato', nome: 'Scienziato', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_SCIENTIST', nome: 'Scienziato', direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciRianimaFossiliGenzano',
   },
 
@@ -1145,11 +1120,11 @@ const DATI_NPC = {
      Ricorda Mosse ed Elimina Mosse. Vedi interagisciRicordaMosse/
      interagisciEliminaMosse in app.js. -- */
   'npc_albano_ricorda_mosse': {
-    sprite: 'NPC 09', nome: 'Anziano', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 10', nome: 'Anziano', direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciRicordaMosse',
   },
   'npc_albano_elimina_mosse': {
-    sprite: 'NPC 08', nome: 'Vecchietta', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 11', nome: 'Vecchietta', direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciEliminaMosse',
   },
 
@@ -1195,7 +1170,7 @@ const DATI_NPC = {
     dialogo: ['Le nuove Poké Ball sono formidabili, dovresti provarle!'],
   },
   'dentro il market cliente 2': {
-    sprite: 'NPC 06', nome: 'Cliente', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 22', nome: 'Cliente', direzione: 'sud', movimento: 'random',
     dialogo: ['Quelle pozioni ti salvano contro i trainer più forti.'],
   },
   'dentro il market cliente 3': {
@@ -1226,7 +1201,7 @@ const DATI_NPC = {
     dialogo: ["Qui l'aria di montagna fa bene, ma i miei Pokémon Roccia non hanno mai freddo comunque."],
   },
   'npc_pokecenter_genzano_1': {
-    sprite: 'NPC 14', nome: 'Baldassarre', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 10', nome: 'Baldassarre', direzione: 'sud', movimento: 'random',
     dialogo: ["Sei arrivato apposta per l'Infiorata? È lo spettacolo dell'anno, qui a Genzano."],
   },
 
@@ -1264,7 +1239,7 @@ const DATI_NPC = {
      Papa, coerente con "vincendo Rocca di Papa si sblocca l'accesso al Percorso 7 e
      la Spiaggia di Albano" — da confermare/aggiustare con Luca). */
   'guardia_via_dei_laghi_p7': {
-    sprite: 'NPC 12', nome: 'Guardia forestale', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_POKEMONRANGER_M', nome: 'Guardia forestale', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Da qui in poi il sentiero è franoso, nun se passa senza esperienza.',
       'Torna quando avrai qualche Medaglia in più.',
@@ -1315,7 +1290,7 @@ const DATI_NPC = {
      "condizione":"medaglia:frascati" (nuovo token di verificaCondizione) —
      sparisce da solo appena hai la Medaglia Vigna, nessun codice ulteriore. */
   'villa_torlonia_guardiano': {
-    sprite: 'NPC 12_capitano', nome: 'Custode', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'NPC 20_guards', nome: 'Custode', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Villa Torlonia è riservata a chi ha già dimostrato il proprio valore. Fatti rivedere con una Medaglia in tasca!'],
   },
 
@@ -1331,19 +1306,19 @@ const DATI_NPC = {
   },
 
   'venditore speciale genzano': {
-    sprite: 'NPC 07', nome: 'Anselmo', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 07', nome: 'Evelino', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Pietre evolutive, qui a due passi dall\'Infiorata. Prezzi da vera fiera, eh.'],
     azione: 'apriVenditoreSpecialeGenzano',
   },
 
   /* ── Market di Monte Porzio Catone (mappa dedicata) ── */
   'pokemon market venditore monteporzio': {
-    sprite: 'NPC 21', nome: 'Learco', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 21', nome: 'Ubaldo', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Benvenuto al Poké Market di Monte Porzio! Cosa ti serve?'],
     azione: 'apriMarketMonteporzio',
   },
   'venditore speciale monteporzio': {
-    sprite: 'NPC 04', nome: 'Palmira', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 04', nome: 'Ludmilla', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Qui all\'Osservatorio ci arrivano cose rare da tutta Italia. Pietre evolutive, a prezzo giusto per la qualità.'],
     azione: 'apriVenditoreSpecialeMonteporzio',
   },
@@ -1367,7 +1342,7 @@ const DATI_NPC = {
     azione: 'apriMarketAriccia',
   },
   'venditore speciale ariccia': {
-    sprite: 'NPC 11', nome: 'Serafina', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 11', nome: 'Sora Lalla', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Qui ad Ariccia le pietre le teniamo all\'ombra, così durano di più. Cosa ti serve?'],
     azione: 'apriVenditoreSpecialeAriccia',
   },
@@ -1376,7 +1351,7 @@ const DATI_NPC = {
   // Guardiano: blocca il sentiero finché non hai completato la Lega (gate nel TMJ).
   // Compare SOLO finché la condizione "post_lega" è falsa (lo gestisce map.js).
   'bosch_guardiano': {
-    sprite: 'NPC_GUARDIA', nome: 'Filiberto', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_POKEMONRANGER_M', nome: 'Filiberto', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Ehi, aspetta.',
       'Questo sentiero porta a qualcuno che non incontra chiunque.',
@@ -1462,15 +1437,13 @@ const DATI_NPC = {
     ],
   },
   'grotta_npc3': {
-    sprite: 'NPC_52', nome: 'Eufemia',
+    sprite: 'NPC 14', nome: 'Eufemia',
     direzione: 'est',
     movimento: 'fisso',
-    dialogo: [
-      'L\'Abbazia di San Nilo è qui dal 1004. Mille anni di silenzio... e di Pokémon Psico.',
-    ],
+    dialogo: ['L\'Abbazia di San Nilo è qui dal 1004. Mille anni di silenzio... e di Pokémon Psico.'],
   },
   'grotta_npc4': {
-    sprite: 'NPC_53', nome: 'Celestino',
+    sprite: 'NPC 17', nome: 'Celestino',
     direzione: 'sud',
     movimento: 'random',
     dialogo: [
@@ -1478,7 +1451,7 @@ const DATI_NPC = {
     ],
   },
   'parcheggio_npc5': {
-    sprite: 'NPC_54', nome: 'Marianna',
+    sprite: 'NPC 26', nome: 'Marianna',
     direzione: 'ovest',
     movimento: 'fisso',
     dialogo: [
@@ -1487,7 +1460,7 @@ const DATI_NPC = {
     ],
   },
   'monaco_abbazia': {
-    sprite: 'NPC_MONACO', nome: 'Terzilio',
+    sprite: 'NPC 18', nome: 'Terzilio',
     direzione: 'sud',
     movimento: 'fisso',
     dialogo: [
@@ -1498,7 +1471,7 @@ const DATI_NPC = {
   // Porta dell'Abbazia presidiata dal Team GdF: BLOCCO che sparisce con 7 Medaglie
   // (gate + condizione "medaglie>=7"). Finché è lì, sbarra l'ingresso all'Abbazia.
   'gdf_porta_abbazia': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Gelsomina',
+    sprite: 'GdF_grunt_donna', nome: 'Gelsomina',
     direzione: 'sud',
     movimento: 'fisso',
     dialogo: [
@@ -1528,7 +1501,7 @@ const DATI_NPC = {
      quindi appare solo a condizione vera). Blocca l'accesso finché non si
      costruisce/risolve la scena del furto delle Orb (Atto 4). */
   'gdf_gate_nemi': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Assuntina',
+    sprite: 'GdF_grunt_donna', nome: 'Assuntina',
     direzione: 'nord',
     movimento: 'fisso',
     dialogo: [
@@ -1594,7 +1567,7 @@ const DATI_NPC = {
   },
   'monteporzio_npc4': {
     sprite: 'NPC_53',
-    nome: 'Palmira',
+    nome: 'Ersilia',
     direzione: 'sud',
     movimento: 'random',
     dialogo: [
@@ -1623,8 +1596,8 @@ const DATI_NPC = {
   },
   // Gate all'Osservatorio: sparisce a 4 medaglie
   'scienziato osservatorio': {
-    sprite: 'scienziato',
-    nome: 'Dott. Anselmi',
+    sprite: 'trainer_SCIENTIST',
+    nome: 'Dott. Ansuini',
     direzione: 'sud',
     movimento: 'fisso',
     dialogo: [
@@ -1634,7 +1607,7 @@ const DATI_NPC = {
   },
   // Gate verso Via Vittoria: sparisce a 8 medaglie
   'controllore': {
-    sprite: 'controllore',
+    sprite: 'NPC 20_guards',
     nome: 'Genoveffo',
     direzione: 'sud',
     movimento: 'fisso',
@@ -1654,7 +1627,7 @@ const DATI_NPC = {
     azione: 'interagisciRiapprendiMosse',
   },
   'albano_npc3': {
-    sprite: 'NPC 16', nome: 'Perpetua', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 14', nome: 'Perpetua', direzione: 'sud', movimento: 'random',
     dialogo: ['Albano Laziale, Palestra Roccia! Giorgia non fa sconti a nessuno.'],
   },
   'albano_npc4': {
@@ -1705,7 +1678,7 @@ const DATI_NPC = {
     dialogo: ["Medaglia Fraschetta, se chiama. Buffo, no? Ma i lottatori de tipo Buio nun so' mica da ride."],
   },
   'ariccia_npc4': {
-    sprite: 'NPC 09', nome: 'Severino', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 17', nome: 'Severino', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Ho visto certi tipi strani girà co' furgoni CoTrAL dalle parti der locale d'Adriano. A me nun me piace pe' niente."],
   },
   'ariccia_npc5': {
@@ -1772,7 +1745,7 @@ const DATI_NPC = {
   // bici" dopo la catena famiglia_laghi_1→4 (vedi interagisciGuaritoreLaghi
   // in js/app.js). Mancava qui — l'NPC sulla mappa non faceva nulla.
   'guaritore_laghi': {
-    sprite: 'NPC 09', nome: 'Guaritore dei Laghi', direzione: 'ovest', movimento: 'fisso',
+    sprite: 'NPC 15', nome: 'Guaritore dei Laghi', direzione: 'ovest', movimento: 'fisso',
     azione: 'interagisciGuaritoreLaghi',
   },
 
@@ -1784,11 +1757,11 @@ const DATI_NPC = {
   // Scambiati su richiesta di Luca (6 ott 2026): non trovava "_1" in mappa,
   // ora il donatore è "_2" (OBJ_EVENT_GFX_SCHOOL_KID_M).
   'npc_castel_gandolfo_casa4_1_1': {
-    sprite: 'NPC 12', nome: 'Reclutatore', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_HIKER', nome: 'Reclutatore', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Qui formiamo spaccatori di rocce per tutti i Castelli. Dura disciplina, ma ne vale la pena.'],
   },
   'npc_castel_gandolfo_casa4_1_2': {
-    sprite: 'NPC 19', nome: 'Spaccatore', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_BLACKBELT', nome: 'Spaccatore', direzione: 'sud', movimento: 'fisso',
     azione: 'interagisciDonatoreSpaccaroccia',
   },
   'via_laghi_infermiera': {
@@ -1802,7 +1775,7 @@ const DATI_NPC = {
 
   /* ── Tunnel Roccioso 4F — scena Latios/Latias (sessione 6 agosto) ── */
   'npc_latios_latias_tunnel': {
-    sprite: 'NPC 09', nome: 'Celestino', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 09', nome: 'Eusebio', direzione: 'sud', movimento: 'fisso',
     azione: 'avviaLatiosLatiasScena',
   },
   'ariccia_sagra_1': {
@@ -1819,27 +1792,27 @@ const DATI_NPC = {
      blocca il passaggio "per la porchetta" in questo periodo — stesso tono
      romanesco scherzoso degli altri NPC della Sagra qui sopra. -- */
   'npc_ariccia_casa1_1_1': {
-    sprite: 'NPC 14', nome: 'Pierina', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 14', nome: 'Sora Nena', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Pure li grunt der GdF stanno giù a bloccà la strada pe' Genzano... embè, famo a capisse, è periodo de Sagra, se vonno beve 'no spritz pure loro!"],
   },
   'npc_ariccia_casa1_2_1': {
-    sprite: 'NPC 09', nome: 'Learco', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 09', nome: 'Sor Mario', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Io nun ciò gnente contro li grunt, basta che me portano 'na fetta de porchetta pure a me quanno torneno de guardia."],
   },
   'npc_ariccia_casa5_1_1': {
-    sprite: 'NPC 12', nome: 'Remigio', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 12', nome: 'Capitan Nando', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Ogni anno è a stessa storia: finché c'è a Sagra, quelli der GdF nun se move da davanti ar barile. Mejo così, va'."],
   },
   'npc_ariccia_casa5_1_2': {
-    sprite: 'NPC 14', nome: 'Palmira', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 14', nome: 'Nunzia', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Ho visto du' grunt litigà pe' l'urtima fetta de porchetta. Manco fossero in missione segreta, questi."],
   },
   'npc_ariccia_casa5_2_1': {
-    sprite: 'NPC 10', nome: 'Severino', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 10', nome: 'Nonno Righetto', direzione: 'sud', movimento: 'fisso',
     dialogo: ["A Sagra è l'unica cosa che mette d'accordo tutti quanti, pure chi dovrebbe blocca' a strada."],
   },
   'npc_ariccia_casa5_2_2': {
-    sprite: 'NPC 16', nome: 'Ortensia', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 14', nome: 'Ortensia', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Fino a che nun finisce a Sagra, qui nun se passa manco pagando. Io però nun me lamento, c'è er vino bono."],
   },
   'npc_ariccia_casa6_1_1': {
@@ -1847,7 +1820,7 @@ const DATI_NPC = {
     dialogo: ["Pure li grunt tengheno sete come tutti quanti, nun je se po' da' torto in periodo de Sagra."],
   },
   'npc_ariccia_casa6_2_1': {
-    sprite: 'NPC 13', nome: 'Adalgiso', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 13', nome: 'Otello', direzione: 'sud', movimento: 'fisso',
     dialogo: ["Me sa che a strada pe' Genzano resta chiusa finché nun finisce er vino. E qui er vino nun finisce mai."],
   },
 
@@ -1868,7 +1841,7 @@ const DATI_NPC = {
     ],
   },
   'npc_gigante_dormiente_laghi': {
-    sprite: 'NPC 11', nome: 'Escursionista', direzione: 'nord', movimento: 'fisso',
+    sprite: 'trainer_HIKER', nome: 'Escursionista', direzione: 'nord', movimento: 'fisso',
     dialogo: [
       'Il Tunnel Roccioso, proprio qui davanti, è l\'unica strada rimasta per Monte Porzio.',
       'Quella sul Percorso 5 è bloccata da un colosso che dorme della grossa: nessuno ha il coraggio di svegliarlo.',
@@ -1893,15 +1866,15 @@ const DATI_NPC = {
   // 7ª palestra (Ariccia stessa): il gioco non lo dice mai esplicitamente,
   // il giocatore lo scopre solo continuando ad avanzare.
   'grunt_sagra_1': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Marcellina', direzione: 'est', movimento: 'fisso',
+    sprite: 'GdF_grunt_donna', nome: 'Marcellina', direzione: 'est', movimento: 'fisso',
     dialogo: ['Alt! Nessuno passa: prima la Sagra della Porchetta, poi tutto il resto.'],
   },
   'grunt_sagra_2': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Aristide', direzione: 'est', movimento: 'fisso',
+    sprite: 'GdF_grunt_uomo', nome: 'Aristide', direzione: 'est', movimento: 'fisso',
     dialogo: ['Hai sentito il collega? La porchetta viene prima di tutto. Levate!'],
   },
   'grunt_sagra_3': {
-    sprite: 'GDF_GRUNT_SPRITE', nome: 'Veronica', direzione: 'est', movimento: 'fisso',
+    sprite: 'GdF_grunt_donna', nome: 'Veronica', direzione: 'est', movimento: 'fisso',
     dialogo: ['Genzano può aspettare. Qui si mangia.'],
   },
 
@@ -1955,15 +1928,15 @@ const DATI_NPC = {
   // Grunt decorativi (solo scenografia, "tutta la gente è lì" — richiesta di
   // Luca): spariscono insieme al resto quando la cutscene finisce.
   'cotral_grunt_deco_1': {
-    sprite: 'COTRAL_GRUNT_SPRITE', nome: 'Olimpio', direzione: 'sud', movimento: 'fisso',
+    sprite: 'Grunt_Cotral_uomo', nome: 'Olimpio', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Non hai visto niente.'],
   },
   'cotral_grunt_deco_2': {
-    sprite: 'COTRAL_GRUNT_SPRITE', nome: 'Desolina', direzione: 'sud', movimento: 'fisso',
+    sprite: 'Grunt_Cotral_donna', nome: 'Desolina', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Non hai visto niente.'],
   },
   'cotral_grunt_deco_3': {
-    sprite: 'COTRAL_GRUNT_SPRITE', nome: 'Erminio', direzione: 'sud', movimento: 'fisso',
+    sprite: 'Grunt_Cotral_uomo', nome: 'Erminio', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Non hai visto niente.'],
   },
   // Visibile fin dall'inizio (ostaggio, parte della scenografia della
@@ -1997,7 +1970,7 @@ const DATI_NPC = {
 
   // Market e Erborista (dentro pokemon-castelli-poke_market_colonna.tmj).
   'pokemon market venditore colonna': {
-    sprite: 'NPC 26', nome: 'Palmira', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 26', nome: 'Marzia', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Benvenuto al Poké Market di Colonna! Qui trovi solo roba seria, da fine avventura.'],
     azione: 'apriMarketColonna',
   },
@@ -2038,12 +2011,12 @@ const DATI_NPC = {
     dialogo: ['Nun ce crederai, ma quelli der CoTrAL se so\' fatti vedè puro da queste parti...', 'Mah, so\' solo voci, eh.'],
   },
   'colonna2_gate_3': {
-    sprite: 'NPC 04', nome: 'Signore', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 19', nome: 'Signore', direzione: 'sud', movimento: 'fisso',
     azione: 'regaloColonna2Gate3',
     dialogo: ['Tiè, pija questa, che te po\' sempre servì!'],
   },
   'colonna2_gate_4': {
-    sprite: 'NPC 08', nome: 'Anziano', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 10', nome: 'Anziano', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ar me tempo, Colonna era solo quattro case e un campo.', 'Mo guarda che è diventata, co\' tutti sti allenatori in giro!'],
   },
 
@@ -2053,7 +2026,7 @@ const DATI_NPC = {
     dialogo: ['Siamo arrivati fin qui! Si sente l\'energia nell\'aria, la Lega è proprio dietro l\'angolo.'],
   },
   'colonna_npc_lega_2': {
-    sprite: 'NPC 08', nome: 'Anziano di Colonna', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 18', nome: 'Anziano di Colonna', direzione: 'sud', movimento: 'random',
     dialogo: ['Il Campione è imbattuto da anni, dicono. Ci vuole una squadra fortissima per sfidarlo.'],
   },
 
@@ -2061,7 +2034,7 @@ const DATI_NPC = {
   // piazza (richiesta esplicita di Luca: "a pezzi da più npc" — il
   // giocatore deve parlarci con 4/5 per farsi un'idea completa).
   'colonna_npc_cotral_lore_1': {
-    sprite: 'NPC 02', nome: 'Abitante', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 17', nome: 'Abitante', direzione: 'sud', movimento: 'random',
     dialogo: ['Hai visto quella statua enorme in piazza? Il Team CoTrAL l\'ha tirata su dal nulla, in una notte.'],
   },
   'colonna_npc_cotral_lore_2': {
@@ -2073,7 +2046,7 @@ const DATI_NPC = {
     dialogo: ['Ho sentito dire che vogliono controllare il meteo... ma che c\'entra una statua con la pioggia?'],
   },
   'colonna_npc_cotral_lore_4': {
-    sprite: 'NPC 09', nome: 'Abitante', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 21', nome: 'Abitante', direzione: 'sud', movimento: 'random',
     dialogo: ['Prima erano solo tizi con la tuta arancione, ora si comportano come una setta. Io la piazza la evito, di sera.'],
   },
   'colonna_npc_cotral_lore_5': {
@@ -2095,15 +2068,15 @@ const DATI_NPC = {
     dialogo: ['Ho visto nascere questa città, prima qui c\'era solo un casale. Poi è arrivata la Lega e tutto è cambiato.'],
   },
   'npc_colonna_casa2_1_2': {
-    sprite: 'NPC 06', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 19', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
     dialogo: ['A Colonna ci chiamano tutti "la Città dei Campioni", ma io un campione vero l\'ho visto solo una volta, da lontano.'],
   },
   'npc_colonna_casa2_1_5': {
-    sprite: 'NPC 10', nome: 'Bambino', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 02', nome: 'Bambino', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Da grande voglio sfidare la Lega! Ora vado a letto presto per crescere forte come i Pokémon del Superquattro.'],
   },
   'npc_colonna_casa2_1_6': {
-    sprite: 'NPC 16', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 22', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Quelli della Lega non si fanno mai vedere in giro. Vivono tutti dentro, dicono, non si sa manco come sono messi di persona.'],
   },
   'npc_colonna_casa2_1_7': {
@@ -2115,7 +2088,7 @@ const DATI_NPC = {
   // ── Casa piccola 2: colore + indizio velato sul tipo di "Pres" (2ª sala:
   // Drago/Elettro/Acqua) + ricompensa MT Fulmine ──
   'npc_colonna_casa2_2_1': {
-    sprite: 'NPC 25', nome: 'Pescatore', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_FISHERMAN', nome: 'Pescatore', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ho sentito dire che nella 2ª sala della Lega si sente odore di salmastro, anche se siamo lontani dal mare. Boh, voci.'],
   },
   'npc_colonna_casa2_2_2': {
@@ -2123,7 +2096,7 @@ const DATI_NPC = {
     dialogo: ['Un turista mi ha detto che ha sentito un ruggito e poi un tuono fortissimo, dalla 2ª sala. Chissà che roba tengono lì.'],
   },
   'npc_colonna_casa2_2_5': {
-    sprite: 'NPC 13', nome: 'Pensionato', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 18', nome: 'Pensionato', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ai miei tempi la Lega manco esisteva. Ora i ragazzi non pensano ad altro.'],
   },
   'npc_colonna_casa2_2_6': {
@@ -2131,7 +2104,7 @@ const DATI_NPC = {
     dialogo: ['Dicono che il secondo della Lega abbia un Pokémon che vola e sputa fulmini insieme. Io non ci credo, ma mai dire mai.'],
   },
   'npc_colonna_casa2_2_7': {
-    sprite: 'NPC 24', nome: 'Elettricista', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_ENGINEER', nome: 'Elettricista', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Tieni, questa MT l\'ho vinta a una fiera e non mi serve. Magari a te sì, specie contro chi nuota.'],
     azione: 'interagisciDonoColonnaCasa2_2',
   },
@@ -2139,11 +2112,11 @@ const DATI_NPC = {
   // ── Casadoppia Luxury 1: indizio velato su "Dema" (3ª sala: Folletto/
   // Volante/Psico) + ricompensa MT Psichico ──
   'npc_colonna_casadoppia_luxury_1_1': {
-    sprite: 'NPC 05', nome: 'Gentiluomo', direzione: 'sud', movimento: 'random',
+    sprite: 'trainer_GENTLEMAN', nome: 'Gentiluomo', direzione: 'sud', movimento: 'random',
     dialogo: ['Questa casa l\'ho comprata col premio della prima sfida alla Lega. Non l\'ho mai più rivinto, eh eh.'],
   },
   'npc_colonna_casadoppia_luxury_1_2': {
-    sprite: 'NPC 11', nome: 'Dama', direzione: 'sud', movimento: 'random',
+    sprite: 'trainer_LADY', nome: 'Dama', direzione: 'sud', movimento: 'random',
     dialogo: ['La terza sala della Lega ha un\'aria strana, quasi fatata. Ho sentito dire che chi ci entra si sente osservato dalla mente.'],
   },
   'npc_colonna_casadoppia_luxury_1_3': {
@@ -2159,11 +2132,11 @@ const DATI_NPC = {
     dialogo: ['Il quarto della Lega si veste sempre di metallo, anche fuori dalle lotte. Un tipo strano.'],
   },
   'npc_colonna_casadoppia_luxury_2_2': {
-    sprite: 'NPC 27', nome: 'Pensionato', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 10', nome: 'Pensionato', direzione: 'sud', movimento: 'random',
     dialogo: ['Dicono che l\'ultima sala prima del Campione luccichi come se fosse sott\'acqua, ma è tutta corazzata di acciaio. Strano combinato.'],
   },
   'npc_colonna_casadoppia_luxury_2_3': {
-    sprite: 'NPC 25', nome: 'Antiquario', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 21', nome: 'Antiquario', direzione: 'sud', movimento: 'random',
     dialogo: ['Qui vendo solo cose rare, ma questa te la regalo: una Palla Ombra può servire contro chi si crede invincibile.'],
     azione: 'interagisciDonoColonnaLuxury2',
   },
@@ -2172,15 +2145,15 @@ const DATI_NPC = {
   // Roccia/Buio/Terra) + ricompensa MT Gelo Raggio (per bilanciare, non per
   // coprire il tipo) ──
   'npc_colonna_casadoppia_luxury_3_1': {
-    sprite: 'NPC 09', nome: 'Allenatore', direzione: 'sud', movimento: 'random',
+    sprite: 'trainer_COOLTRAINER_M', nome: 'Allenatore', direzione: 'sud', movimento: 'random',
     dialogo: ['Il primo della Lega mena duro e non parla tanto. Un suo Pokémon pesa più di un camioncino, giuro.'],
   },
   'npc_colonna_casadoppia_luxury_3_2': {
-    sprite: 'NPC 15', nome: 'Minatore in pensione', direzione: 'sud', movimento: 'random',
+    sprite: 'trainer_HIKER', nome: 'Minatore in pensione', direzione: 'sud', movimento: 'random',
     dialogo: ['Ho lavorato nelle cave vicino alla prima sala per anni. Si sentivano ruggiti nel buio, mai capito da dove venissero davvero.'],
   },
   'npc_colonna_casadoppia_luxury_3_3': {
-    sprite: 'NPC 27', nome: 'Viaggiatrice', direzione: 'sud', movimento: 'random',
+    sprite: 'trainer_PICNICKER', nome: 'Viaggiatrice', direzione: 'sud', movimento: 'random',
     dialogo: ['Prima di partire per la Via Vittoria, prendi questa: il ghiaccio fa sempre comodo, pure coi caldi di agosto.'],
     azione: 'interagisciDonoColonnaLuxury3',
   },
@@ -2235,20 +2208,20 @@ const DATI_NPC = {
   // altri qui dentro): civili veri, mai coinvolti nel complotto — servono a
   // seminare il dubbio sui leggendari-uccello e il meteo (richiesta esplicita
   // di Luca, sess. 28 set 2026: "iniziamo a mettere il dubbio").
-  'osservatorio_ricercatore_1f_a': { sprite: 'NPC 02', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', dialogo: [
+  'osservatorio_ricercatore_1f_a': { sprite: 'trainer_SCIENTIST', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', dialogo: [
     'Stiamo analizzando le anomalie di temperatura di quest\'anno. Dati interessanti, devo dire.',
     'Sa una cosa strana? Studiando i leggendari abbiamo capito che alcuni uccelli influenzano il meteo. Zapdos, per dirne uno, si aggira spesso qui intorno a Monte Porzio.',
     'Se qualcuno riuscisse a "convincerlo" a restare... potrebbe pilotare il tempo a piacimento. Per fortuna è solo teoria, eh.',
   ] },
-  'osservatorio_ricercatore_1f_b': { sprite: 'NPC 08', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', dialogo: ['Abbiamo installato nuovi sensori pluviometrici. Presto sapremo di più.'] },
-  'osservatorio_ricercatore_1f_c': { sprite: 'NPC 12', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', dialogo: ['Il direttore è molto impegnato ultimamente. Riunioni su riunioni.'] },
-  'osservatorio_ricercatore_2f_a': { sprite: 'NPC 16', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', dialogo: [
+  'osservatorio_ricercatore_1f_b': { sprite: 'Scenziato_donna', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', dialogo: ['Abbiamo installato nuovi sensori pluviometrici. Presto sapremo di più.'] },
+  'osservatorio_ricercatore_1f_c': { sprite: 'trainer_SUPERNERD', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', dialogo: ['Il direttore è molto impegnato ultimamente. Riunioni su riunioni.'] },
+  'osservatorio_ricercatore_2f_a': { sprite: 'Scenziato_donna', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', dialogo: [
     'Il secondo piano è dedicato all\'analisi dei dati satellitari.',
     'Tra noi ricercatori è quasi una leggenda: certi uccelli leggendari — mica solo Zapdos — sembrano legati a pioggia, sole e temporali.',
     'Chissà chi, prima o poi, ci proverà davvero a sfruttarlo. Sarebbe una follia. Ma anche un\'occasione enorme.',
   ] },
-  'osservatorio_ricercatore_2f_b': { sprite: 'NPC 19', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', dialogo: ['Quelle statue? Un regalo del direttore. Un po\' stravagante, lo ammetto.'] },
-  'osservatorio_ricercatore_3f_a': { sprite: 'NPC 22', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', dialogo: ['Quassù teniamo gli strumenti più sensibili. Non tocchi nulla, per favore.'] },
+  'osservatorio_ricercatore_2f_b': { sprite: 'trainer_SCIENTIST', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', dialogo: ['Quelle statue? Un regalo del direttore. Un po\' stravagante, lo ammetto.'] },
+  'osservatorio_ricercatore_3f_a': { sprite: 'Scenziato_donna', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', dialogo: ['Quassù teniamo gli strumenti più sensibili. Non tocchi nulla, per favore.'] },
   'osservatorio_ricercatore_luogotenente': { sprite: 'NPC 28', nome: 'Direttrice', direzione: 'sud', movimento: 'random', dialogo: ['Sono la responsabile di questo piano. Se ha domande sul clima, chieda pure pubblicazioni ufficiali.'] },
 
   // Grunt CoTrAL "veri" (visibili SOLO dopo la rivelazione, finché non
@@ -2274,9 +2247,9 @@ const DATI_NPC = {
   // Ricercatori "ignari" (sess. 15 set 2026): NON diventano mai grunt,
   // sempre presenti (nessun gate), solo la battuta cambia dopo la
   // rivelazione — vedi interagisciRicercatoreIgnaro1f/2f/3f in app.js.
-  'osservatorio_ricercatore_ignaro_1f': { sprite: 'NPC 17', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', azione: 'interagisciRicercatoreIgnaro1f' },
-  'osservatorio_ricercatore_ignaro_2f': { sprite: 'NPC 26', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', azione: 'interagisciRicercatoreIgnaro2f' },
-  'osservatorio_ricercatore_ignaro_3f': { sprite: 'NPC 24', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', azione: 'interagisciRicercatoreIgnaro3f' },
+  'osservatorio_ricercatore_ignaro_1f': { sprite: 'trainer_SCIENTIST', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', azione: 'interagisciRicercatoreIgnaro1f' },
+  'osservatorio_ricercatore_ignaro_2f': { sprite: 'Scenziato_donna', nome: 'Ricercatrice', direzione: 'sud', movimento: 'random', azione: 'interagisciRicercatoreIgnaro2f' },
+  'osservatorio_ricercatore_ignaro_3f': { sprite: 'trainer_SUPERNERD', nome: 'Ricercatore', direzione: 'sud', movimento: 'random', azione: 'interagisciRicercatoreIgnaro3f' },
 
   // Boss CoTrAL (2F): la battuta minacciosa a distanza (_checkOsservatorioBossTrigger)
   // resta come primo assaggio; la lotta finale vera è una cutscene a parte
@@ -2296,9 +2269,9 @@ const DATI_NPC = {
   // fissi, nessuna azione/dialogo proprio — sono scenografia della cutscene,
   // non NPC interagibili. Compaiono/spariscono insieme al boss stesso (stesso
   // flag sintetico 'osservatorio_boss_area_attiva', vedi map.js).
-  'osservatorio_boss_ricercatore_1': { sprite: 'NPC 19', nome: 'Ricercatore', direzione: 'sud' },
-  'osservatorio_boss_ricercatore_2': { sprite: 'NPC 11', nome: 'Ricercatrice', direzione: 'sud' },
-  'osservatorio_boss_ricercatore_3': { sprite: 'NPC 21', nome: 'Ricercatore', direzione: 'sud' },
+  'osservatorio_boss_ricercatore_1': { sprite: 'trainer_SCIENTIST', nome: 'Ricercatore', direzione: 'sud' },
+  'osservatorio_boss_ricercatore_2': { sprite: 'Scenziato_donna', nome: 'Ricercatrice', direzione: 'sud' },
+  'osservatorio_boss_ricercatore_3': { sprite: 'trainer_SUPERNERD', nome: 'Ricercatore', direzione: 'sud' },
   'osservatorio_boss_grunt_1': { sprite: 'Grunt_Cotral_uomo', nome: 'Addetto CoTrAL', direzione: 'sud' },
   'osservatorio_boss_grunt_2': { sprite: 'Grunt_Cotral_donna', nome: 'Addetta CoTrAL', direzione: 'sud' },
 
@@ -2307,11 +2280,11 @@ const DATI_NPC = {
      1 receptionist al piano terra + 7 ospiti al piano di sopra (locande sopra
      il ristorante), solo chiacchiere, nessuna azione speciale. -- */
   'npc_ristorante_laghi_1f_1': {
-    sprite: 'NPC 06', nome: 'Receptionist', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 06', nome: 'Oste', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Benvenuto al Ristorante dei Laghi! Le camere sono di sopra, fai pure con comodo.'],
   },
   'npc_ristorante_laghi_2f_1': {
-    sprite: 'NPC 09', nome: 'Ospite', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 17', nome: 'Ospite', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Che pace qui vicino al lago... torno sempre volentieri in questo motel.'],
   },
   'npc_ristorante_laghi_2f_2': {
@@ -2323,7 +2296,7 @@ const DATI_NPC = {
     dialogo: ['Le lenzuola qui sono morbidissime, dormirei una settimana.'],
   },
   'npc_ristorante_laghi_2f_4': {
-    sprite: 'NPC 17', nome: 'Ospite', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 21', nome: 'Ospite', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Sto scrivendo delle cartoline... non so ancora a chi mandarle.'],
   },
   'npc_ristorante_laghi_2f_5': {
@@ -2348,11 +2321,11 @@ const DATI_NPC = {
     azione: 'apriMarketErboristeria',
   },
   'npc_lavaridgetown_herbshop_2': {
-    sprite: 'NPC 11', nome: 'Avventore', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 11', nome: 'Avventrice', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Le erbe di qui costano un occhio della testa, ma funzionano meglio di qualunque pozione da discount.'],
   },
   'npc_lavaridgetown_herbshop_3': {
-    sprite: 'NPC 06', nome: 'Avventore', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 19', nome: 'Avventore', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ho sentito che certi oggetti qui dentro potenziano le mosse di un tipo preciso. Costano una fortuna, però.'],
   },
 
@@ -2371,69 +2344,69 @@ const DATI_NPC = {
   /* ── NPC case generiche Marino/Percorso 5 (sess. 5 ott 2026): tutti nominano Matilde, figura nota del paese ── */
   'npc_marino_casa1_1_1': {
     sprite: 'NPC 03', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Lo sai che Matilde ha predetto la pioggia di tre giorni fa guardando le anatre del lago? Ha sempre ragione lei."],
+    dialogo: ['Matilde ha previsto la pioggia guardando le anatre. Adesso le guardo pure io, ma a me dicono solo «qua».'],
   },
   'npc_marino_casa2_4_1': {
-    sprite: 'NPC 02', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Matilde dice che i pesci del lago di Marino sono più furbi da quando ci passano gli allenatori con la canna da pesca."],
+    sprite: 'NPC 05', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Ho pescato un Magikarp. L\'ho ributtato. L\'ho ripescato. Ormai ci salutiamo.'],
   },
   'npc_marino_casa3_4_1': {
     sprite: 'NPC 03', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Se hai un problema vai da Matilde, giù al porticciolo. Lei ha una soluzione per tutto, o almeno un consiglio."],
+    dialogo: ['Cerco casa a mio cugino, ma con vista lago. Lui soffre il mare. Gliel\'ho detto che è un lago.'],
   },
   'npc_marino_casa4_3_1': {
     sprite: 'NPC 04', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Marino di sera è un'altra cosa: le luci sul lago, il silenzio... Matilde dice che è lì che pensa meglio."],
+    dialogo: ['La sera chiudo le persiane presto. Da quando girano quelli in divisa non mi sento tranquilla.'],
   },
   'npc_marino_casa5_1_1': {
     sprite: 'NPC 05', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Matilde mi ha raccontato che da ragazza ha visto un Pokémon acqua enorme emergere dal lago. Chissà se è vero."],
+    dialogo: ['Matilde, da ragazza, giura di aver visto qualcosa di enorme uscire dal lago. E lei non è una che giura.'],
   },
   'npc_marino_casa6_1_1': {
     sprite: 'NPC 06', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Qui a Marino si vive bene, tra il lago e le vigne. Chiedi pure a Matilde, lei il paese lo conosce a memoria."],
+    dialogo: ['Stasera spaghetti alla marinara. Marinara, Marino... no? Vabbè, a casa mia ridono.'],
   },
   'npc_marino_casa7_1_1': {
     sprite: 'NPC 07', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Matilde fa il miglior vino di Marino, si dice. Peccato che non lo venda a nessuno, lo tiene tutto per sé."],
+    dialogo: ['Ho scavato in cantina per allargarla e ho trovato un tempio antico. Adesso non ho più la cantina.'],
   },
   'npc_marino_casa8_1_1': {
     sprite: 'NPC 08', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Il lago di Marino non si vede mai uguale due giorni di fila. Matilde dice che ha un'anima tutta sua."],
+    dialogo: ['Studio per diventare Capopalestra. Per ora so benissimo la parte in cui si consegna la medaglia.'],
   },
   'npc_marino_casapiccola_3_1': {
-    sprite: 'NPC 09', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Sai cosa dice sempre Matilde? Che a Marino il tempo passa più lento, e meno male."],
+    sprite: 'NPC 22', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['La casa è piccola, ma ci stiamo in due: io e uno Snubbull che russa per quattro.'],
   },
   'npc_marino_casa2_5_1': {
     sprite: 'NPC 10', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Matilde abita qui vicino. Se la saluti per strada ti risponde sempre con un proverbio sul lago."],
+    dialogo: ['Vedi quel grappolo sullo stemma del paese? Il modello era di mio nonno. Il grappolo, dico.'],
   },
   'npc_marino_casa5_2_1': {
     sprite: 'NPC 11', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Ho sentito Matilde dire che i Pokémon acqua del lago riconoscono chi li tratta bene. Vero o no, io ci credo."],
+    dialogo: ['Un Pokémon capisce subito chi gli vuole bene. I mariti, invece, ci mettono di più.'],
   },
   'npc_percorso_5_casa2_1_1': {
     sprite: 'NPC 12', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["A Marino la vita gira intorno al lago, e Matilde ne sa qualcosa: dicono abbia nuotato in ogni angolo."],
+    dialogo: ['Faccio il bagnino al lago. D\'inverno sorveglio la vasca di casa: tutto tranquillo.'],
   },
   'npc_percorso_5_casa7_1_1': {
     sprite: 'NPC 13', nome: 'Abitante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ["Matilde organizza ogni anno una festa sul lago. Se sei fortunato capiti proprio in quel periodo."],
+    dialogo: ['Sono uscito a correre e ho sbattuto contro uno Snorlax. Lui non se n\'è nemmeno accorto.'],
   },
 
   /* ── 3 case di Rocca di Papa (sess. 14 ott 2026, richiesta esplicita di
      Luca): 7 NPC su leggendario di ghiaccio/Baso e Gianluca/scavatori
      sospetti — vedi MAPPE in js/map.js per le 3 mappe clonate. ── */
   'npc_rocca_di_papa_casa2_1_1': {
-    sprite: 'NPC 08', nome: 'Pierina', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 08', nome: 'Mariuccia', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Di notte, in cima alla Rocca, a volte si vede un\'ombra bianco-azzurra sfiorare le nuvole.',
       'I vecchi dicono che è un guardiano di ghiaccio che veglia su questo posto da sempre.',
     ],
   },
   'npc_rocca_di_papa_casa2_1_2': {
-    sprite: 'NPC 10', nome: 'Osvaldo', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 10', nome: 'Nonno Beppe', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Il Capopalestra Baso allena i ragazzi del paese gratis, la domenica. Un pezzo d\'uomo, altro che Medaglia.'],
   },
   'npc_rocca_di_papa_casa2_2_1': {
@@ -2441,25 +2414,25 @@ const DATI_NPC = {
     dialogo: ['Gianluca è tornato a far funzionare la funivia, finalmente. Dopo quello che gli è successo, ci voleva coraggio.'],
   },
   'npc_rocca_di_papa_casa2_2_2': {
-    sprite: 'NPC 09', nome: 'Amerigo', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 19', nome: 'Amerigo', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Da qualche settimana si sentono rumori strani di notte, dalla montagna. Scavi, pare.',
       'Ho visto tipi con tute mimetiche salire verso la Grotta del Vulcano. Non mi è piaciuto per niente.',
     ],
   },
   'npc_rocca_di_papa_casadoppia_luxury_1_1': {
-    sprite: 'NPC 14', nome: 'Palmira', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 14', nome: 'Ottavia', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Mio nonno giurava di aver visto un uccello di ghiaccio sopra il lago gelato della funivia. Nessuno gli ha mai creduto.'],
   },
   'npc_rocca_di_papa_casadoppia_luxury_1_2': {
-    sprite: 'NPC 12', nome: 'Ruggero', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 12', nome: 'Ingegner Volpi', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Chiunque stia scavando nella montagna, non lo fa per hobby. Troppi camion, troppo silenzio su cosa trasportano.',
       'Se fossi in te, starei alla larga da certe zone finché non si capisce di cosa si tratta.',
     ],
   },
   'npc_rocca_di_papa_casadoppia_luxury_1_3': {
-    sprite: 'NPC 11', nome: 'Settimia', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 11', nome: 'Nonna Settimia', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Baso e Gianluca si conoscono da quando erano bambini. Quando uno dei due è nei guai, l\'altro non lo lascia mai solo.'],
   },
 
@@ -2661,13 +2634,13 @@ const DATI_NPC = {
       'Se vòi vedè i fragoleti vai a nord-ovest: la casa mia è quella co\' le piante davanti.'],
   },
   'nemi_vecchio_navi': {
-    sprite: 'NPC 17', nome: 'Vecchio di Nemi', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 18', nome: 'Vecchio di Nemi', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Le navi de Caligola stavano qua sotto, nel lago. Du\' navi grosse come palazzi.',
       'Le tirarono fuori ner \'28. Poi il museo… vabbè, ora a guardalle ce se ritrova gente strana.',
       'Io dico solo: der lago nun te fidà mai, specie de notte.'],
   },
   'nemi_bimba_scalinata': {
-    sprite: 'NPC 02', nome: 'Bimba', direzione: 'ovest', movimento: 'random',
+    sprite: 'trainer_TWINS', nome: 'Bimba', direzione: 'ovest', movimento: 'random',
     dialogo: ['Io a Nemi faccio le scale tutti i giorni. So\' tantissime!',
       'In fondo c\'è un bar nel bosco. Mi hanno detto che fanno la crema de fragole. Io je l\'ho solo odorata.'],
   },
@@ -2677,7 +2650,7 @@ const DATI_NPC = {
       'Er bar è de mi\' cognato, ma il caffè lo faccio io. Entra, che te scaldi.'],
   },
   'nemi_boscaiolo': {
-    sprite: 'NPC 12', nome: 'Boscaiolo', direzione: 'nord', movimento: 'fisso',
+    sprite: 'trainer_HIKER', nome: 'Boscaiolo', direzione: 'nord', movimento: 'fisso',
     dialogo: ['Quell\'albero là in fondo me tocca tajallo da du\' settimane, ma nun c\'ho l\'attrezzo giusto.',
       'Chi sa usà Taglio, passa. Dietro quell\'albero c\'è la strada per il tempio.',
       'Er tempio de Diana nun è più quello de na vorta, ma l\'erba lì intorno è piena de Pokémon.'],
@@ -2712,12 +2685,12 @@ const DATI_NPC = {
       'Da quassù si vede tutto il lago. Ma attento: i miei Pokémon sono più antichi del tuo Pokédex.'],
   },
   'nemi_ruspoli_contessa': {
-    sprite: 'NPC 26', nome: 'Contessa', direzione: 'sud', movimento: 'fisso',
+    sprite: 'trainer_LADY', nome: 'Contessa', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Ah, un visitatore! Gradisce un tè? No? Peccato.',
       'Mio marito racconta sempre della dea Diana e del suo bosco. Io preferisco le fragole.'],
   },
   'nemi_ruspoli_paggio': {
-    sprite: 'NPC 18', nome: 'Paggio', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 05', nome: 'Paggio', direzione: 'sud', movimento: 'random',
     dialogo: ['Pulisco i tappeti da stamattina. Se ce cammini sopra cò le scarpe fangose te sguinzaglio i Houndour.'],
   },
   'nemi_ruspoli_guardia': {
@@ -2726,12 +2699,12 @@ const DATI_NPC = {
   },
   // ── Casa della fragolaia ──
   'nemi_fragolaia_casa': {
-    sprite: 'NPC 28', nome: 'Nonna Teresa', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 11', nome: 'Nonna Teresa', direzione: 'sud', movimento: 'random',
     dialogo: ['Qua se coltivano fragoline da cent\'anni. Le fanno crescere piccole piccole, ma de un sapore…',
-      'Er segreto? Acqua der lago e ciucciate de Pokémon Erba. Quelli der giardino lavorano gratis.'],
+      'Er segreto? Acqua der lago e er lavoro de li Pokémon Erba. Quelli der giardino lavorano gratis.'],
   },
   'nemi_fragolaia_nonno': {
-    sprite: 'NPC 05', nome: 'Nonno Adelmo', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 10', nome: 'Nonno Adelmo', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Mia moje dice che le fragole fanno bene. Io dico che fa bene tutto, basta che sia de Nemi.'],
   },
   'nemi_fragolaia_bimbo': {
@@ -2753,7 +2726,7 @@ const DATI_NPC = {
     dialogo: ['Mamma dice che nun devo avvicinarme ar lago. Io je dico che c\'ho un Pokémon Acqua. Lei dice che nun cambia.'],
   },
   'nemi_casa2_a': {
-    sprite: 'NPC 08', nome: 'Signora Palma', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 22', nome: 'Signora Palma', direzione: 'sud', movimento: 'random',
     dialogo: ['Il mio Pokémon dorme tutto er giorno su quer divano. Io lo capisco.'],
   },
   'nemi_casa2_b': {
@@ -2761,7 +2734,7 @@ const DATI_NPC = {
     dialogo: ['Sai che c\'è un posto ndo\' er Pokémon più forte è quello più piccolo? Io dico che è la mia fragola.'],
   },
   'nemi_casa2_c': {
-    sprite: 'NPC 10', nome: 'Studente', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 03', nome: 'Studente', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Sto a studià la storia de Nemi pe\' l\'esame.',
       'Dice che Diana veniva chiamata \'Diana Nemorense\' e che er suo bosco era sacro: nessuno poteva tajà un albero.',
       'Eppure er boscaiolo giù in piazza ce prova ogni giorno. Mah.'],
@@ -2775,11 +2748,11 @@ const DATI_NPC = {
     dialogo: ['Pensa che er lago è un cratere de vulcano. Er Pokémon più forte de Nemi è pure vulcanologo? Boh.'],
   },
   'nemi_casa4_a': {
-    sprite: 'NPC 16', nome: 'Signora Pia', direzione: 'sud', movimento: 'random',
+    sprite: 'NPC 14', nome: 'Signora Pia', direzione: 'sud', movimento: 'random',
     dialogo: ['Ar piano de sopra ce sta mi\' marito. Ar piano de sotto ce sto io. Ar centro der lago ce sta er silenzio.'],
   },
   'nemi_casa4_b': {
-    sprite: 'NPC 13', nome: 'Pensionato', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 18', nome: 'Pensionato', direzione: 'sud', movimento: 'fisso',
     dialogo: ['La via più veloce pe\' scendè ar lago? Er sentiero a sud. Ma te consiglio le scale, che er sentiero è pieno de allenatori.'],
   },
   // ── Trattoria e bar ──
@@ -2795,7 +2768,7 @@ const DATI_NPC = {
   },
   // ── Tempio di Diana ──
   'nemi_tempio_custode': {
-    sprite: 'NPC 25', nome: 'Custode del Tempio', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 21', nome: 'Custode del Tempio', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Benvenuto al Tempio de Diana Nemorense. Qui se venerava la dea der bosco e della luna.',
       'Dicono che quando la luna è piena er lago riflette il volto de Diana. Io, de notte, nun ce passo.',
       'Il re del bosco, er \'Rex Nemorensis\', doveva custodì un albero sacro. Chi voleva er posto doveva staccà un ramo e batte er re.',

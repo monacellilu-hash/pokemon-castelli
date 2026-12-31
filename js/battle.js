@@ -1842,10 +1842,9 @@ const Battle = (function () {
     const bersaglio = Array.isArray(dif) ? dif[0] : dif;
     if (conAnimazioni && bersaglio) {
       try {
-        if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa, 'carica')) {
+        const fatta = await animaOriginale(att, bersaglio, mossa, 0, !!att.seminvulnerabile);
+        if (!fatta && typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa, 'carica')) {
           await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglio), { fase: 'carica', velocita: statoGioco && statoGioco.velocita });
-        } else {
-          await animaOriginale(att, bersaglio, mossa, 0, !!att.seminvulnerabile);
         }
       } catch (e) {
         console.error('[Battle] Errore nella carica di', mossa.nome, '— turno NON bloccato:', e);
@@ -1874,7 +1873,14 @@ const Battle = (function () {
       return;
     }
 
-    // Mosse già rifatte sullo script originale di Smeraldo (js/animazioni-smeraldo.js).
+    // Mosse di prima/seconda/terza generazione: animazione e suoni originali.
+    try {
+      if (await animaOriginale(att, bersaglioReale, mossa, MOSSE_DUE_TURNI[mossa.nome] ? 1 : colpo - 1, false)) return;
+    } catch (e) {
+      console.error('[Battle] Errore nell\'animazione originale di', mossa.nome, '— uso quella di riserva:', e);
+    }
+
+    // Riserva se il motore non parte: le mosse rifatte sullo script di Smeraldo (js/animazioni-smeraldo.js).
     if (typeof AnimazioniSmeraldo !== 'undefined' && AnimazioniSmeraldo.ha(mossa)) {
       try {
         await AnimazioniSmeraldo.gioca(mossa, elementoSprite(att), elementoSprite(bersaglioReale), { velocita: statoGioco && statoGioco.velocita });
@@ -1882,13 +1888,6 @@ const Battle = (function () {
         console.error('[Battle] Errore nell\'animazione di', mossa.nome, '— turno NON bloccato:', e);
       }
       return;
-    }
-
-    // Tutte le altre mosse di prima/seconda/terza generazione: animazione originale.
-    try {
-      if (await animaOriginale(att, bersaglioReale, mossa, MOSSE_DUE_TURNI[mossa.nome] ? 1 : colpo - 1, false)) return;
-    } catch (e) {
-      console.error('[Battle] Errore nell\'animazione originale di', mossa.nome, '— uso quella di riserva:', e);
     }
 
     if (typeof AnimazioniEssentials !== 'undefined' && AnimazioniEssentials.haAnimazione(mossa)) {

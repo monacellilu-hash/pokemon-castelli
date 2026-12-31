@@ -11559,7 +11559,7 @@
      "id":57,
      "name":"warp",
      "opacity":1,
-     "properties":[
+     "properties":[{"name":"condizione","type":"string","value":"medaglia:frascati"},
       {
        "name":"destinazione",
        "type":"string",
@@ -11820,7 +11820,7 @@
      "visible":true,
      "width":32,
      "x":571,
-     "y":1076,
+     "y": 1140,
      "properties":[
       {
        "name":"id",

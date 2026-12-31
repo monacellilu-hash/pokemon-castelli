@@ -31,7 +31,7 @@ const FILLER_NPC_PER_CITTA = {
   FRASCATI: [
     { nome: 'Settimio il cantiniere', testo: 'Sai qual è il segreto del Frascati DOC? L\'uva. E un Oddish che tiene lontane le lumache. Genio, vero?' },
     { nome: 'Turista perso', testo: 'Scusa, la Villa Aldobrandini? Cammino da un\'ora e trovo solo Pidgey che ridono.' },
-    { nome: 'Oste', testo: 'Qui si beve bene e si lotta meglio. Vinicio? Quello ti frega con le piante, attento.' },
+    { nome: 'Oste', testo: 'Qui si beve bene e si lotta meglio. Donnie? Quello ti frega con le piante, attento.' },
     { nome: 'Ragazza con l\'ombrellino', testo: 'Dicono che di notte, alle fontane di Villa Aldobrandini, si vede \'na cosa rosa che svolazza. Sarà er vino, mah.' },
     { nome: 'Vecchietto', testo: 'Ai miei tempi se lottava co\' le bocce, mica coi Pokémon. E se vinceva pure.' },
   ],
@@ -63,14 +63,10 @@ const FILLER_NPC_PER_CITTA = {
     { nome: 'Signora col cane', testo: 'Il mio Growlithe non vole più camminà in salita. Pure lui s\'è romanizzato.' },
     { nome: 'Ragazzino', testo: 'Ho sentito un BOOM sotto terra ieri notte. Papà dice è il vulcano. Mamma dice è papà dopo i fagioli.' },
   ],
-  // Nota: queste battute citano ancora "Massimo" come Capopalestra di
-  // Albano — oggi è Giorgia (js/data.js/dati/trainer.js). Nome non
-  // toccato qui (la conversione riguarda solo il dialetto, non i nomi
-  // dei personaggi): dimmi tu se vuoi che lo corregga anche qui.
   ALBANO: [
-    { nome: 'Settimio il legionario', testo: 'Salve! Qui stanziava la Seconda Legione Partica. Massimo tiene viva la disciplina, e colpisce anche molto forte.' },
+    { nome: 'Settimio il legionario', testo: 'Salve! Qui stanziava la Seconda Legione Partica. Giorgia tiene viva la disciplina, e colpisce anche molto forte.' },
     { nome: 'Storico', testo: 'I Castra Albana, l\'accampamento, le terme di Cellomaio… Albano è Roma in piccolo. Con i Pokémon in più.' },
-    { nome: 'Bambino con la spada di legno', testo: 'Da grande voglio diventare un Capopalestra di tipo Lotta come Massimo! Per ora mi alleno litigando con mia sorella.' },
+    { nome: 'Bambino con la spada di legno', testo: 'Da grande voglio diventare un Capopalestra di tipo Roccia come Giorgia! Per ora mi alleno litigando con mia sorella.' },
     { nome: 'Nonna Assunta', testo: 'Fijo, quella canna vale più de te. Aiutami a ripescalla e t\'imparo a nuotà coi Pokémon.' },
     { nome: 'Tizio sospettoso', testo: 'Hai visto pure tu quelli vestiti di grigioverde gironzolà vicino al lago? Non me piaceno per niente.' },
   ],
@@ -84,7 +80,7 @@ const FILLER_NPC_PER_CITTA = {
   GENZANO: [
     { nome: 'Romolo il panettiere', testo: 'Pane di Genzano IGP, ragazzo! Crosta che scricchiola al taglio: ci appoggi sopra anche uno Snorlax e non si rompe.' },
     { nome: 'Iolanda dell\'Infiorata', testo: 'Ogni giugno copriamo la via di petali. Un anno feci un Gyarados tutto di fiori. Venne una meraviglia.' },
-    { nome: 'Bambina', testo: 'Camilla è bravissima con i fiori. Ma se la fai arrabbiare, i suoi Folletto te le fanno vedere: delicati fuori, cattivelli dentro.' },
+    { nome: 'Bambina', testo: 'Camilla è bravissima con i fiori. Ma se la fai arrabbiare, i suoi Pokémon Fuoco te le fanno vedere: altro che petali.' },
     { nome: 'Fioraio', testo: 'Petali a tonnellate per l\'Infiorata. E un Bellsprout che me li sceglie pe\' colore. Dipendente modello.' },
     { nome: 'Vecchietto', testo: 'Dopo Genzano c\'è la Via Vittoria. Robba seria. Curate bene, e non te fa\' fregà dal panorama.' },
   ],

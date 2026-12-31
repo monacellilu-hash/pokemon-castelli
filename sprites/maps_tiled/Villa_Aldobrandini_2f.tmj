@@ -4652,7 +4652,8 @@
                  "x":755,
                  "y":529
                 }, 
-                {
+                {"height": 32, "id": 215, "name": "MEW", "opacity": 1, "properties": [{"name": "condizione", "type": "string", "value": "villa2f_boss_sconfitto+bunkerino_mewtwo_sconfitto"}, {"name": "direzione", "type": "string", "value": "sud"}, {"name": "id", "type": "string", "value": "pokemon leggendario"}, {"name": "livello", "type": "string", "value": "80"}, {"name": "sprite", "type": "string", "value": "mew"}, {"name": "type", "type": "string", "value": "pokemon leggendario"}], "rotation": 0, "type": "pokemon leggendario", "visible": true, "width": 32, "x": 352, "y": 160},
+    {
                  "height":0,
                  "id":209,
                  "name":"Premere sul tasto per attivare il teletrasporto al piano successivo",
@@ -4722,7 +4723,7 @@
          "y":0
         }],
  "nextlayerid":7,
- "nextobjectid":215,
+ "nextobjectid":216,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.2",

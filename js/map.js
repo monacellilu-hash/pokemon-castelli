@@ -3252,9 +3252,9 @@ const GameMap = (function () {
     'RIVALE_UOMO': 'RIVALE_1',
     'RIVALE_DONNA': 'Rivale_2',
     'ARQUEOLOGA': 'trainer_RUINMANIAC',   // archeologo delle rovine
-    'NPC_31': 'NPC 23', 'NPC_32': 'NPC 24', 'NPC_33': 'NPC 25',
+    'NPC_31': 'NPC 22', 'NPC_32': 'NPC 24', 'NPC_33': 'NPC 25',
     'NPC_34': 'NPC 26', 'NPC_35': 'NPC 27', 'NPC_36': 'NPC 28', 'NPC_37': 'NPC 29',
-    'CAMPIONE_SOLITARIO': 'trainer_CHAMPION',  // Il Solitario (boschetto segreto)
+    'CAMPIONE_SOLITARIO': 'Simone',            // Il Solitario (boschetto segreto)
     'NPC_GUARDIA': 'NPC 16',                    // guardiano del boschetto
     // ⭐ TUTTO il Team GdF (grunt, admin, capi) usa questo sprite (riservato: il
     // pool casuale di fallback NON lo usa mai). Era "NPC 20", cambiato in "NPC 01"
@@ -4749,12 +4749,12 @@ const GameMap = (function () {
           tx: ev.tx, ty: ev.ty,
           homeTx: ev.tx, homeTy: ev.ty,
           dir,
-          movimento: String(ev.props.movimento || 'fisso').toLowerCase(),
+          movimento: this._movimentoNpc(ev),
           patuglia: !!(patuglia && dirCiclo),
           dirCiclo: dirCiclo || ['nord', 'sud'],
           direzioneCasuale,
           cicloIdx: 0,
-          raggio: parseInt(ev.props.raggio || '3', 10),
+          raggio: parseInt(ev.props.raggio || (ev.props.movimento ? '3' : '2'), 10),
           timer: Math.floor(Math.random() * 75),   // sfasa i timer per non muoverli all'unisono
           sprite: null,
           inMovimento: false,
@@ -5642,6 +5642,30 @@ const GameMap = (function () {
       }
     }
 
+    // Come si muove un NPC: comanda Tiled, altrimenti la sua scheda in
+    // dati/npc.js (prima quel campo non lo leggeva nessuno: 77 abitanti segnati
+    // "random" stavano fermi). Chi fa da guardia o ha una scena resta al suo posto.
+    _movimentoNpc(ev) {
+      if (ev.props.movimento) return String(ev.props.movimento).toLowerCase();
+      const dati = (ev.tipo === 'npc' && typeof DATI_NPC !== 'undefined') ? DATI_NPC[ev.id] : null;
+      const legato = !dati || dati.gate || dati.cutscene || dati.azione ||
+        ev.props.gate === true || ev.props.gate === 'true';
+      return legato ? 'fisso' : String(dati.movimento || 'fisso').toLowerCase();
+    }
+
+    // Una passeggiata non deve portare un NPC su una porta, su un warp (o nella
+    // casella accanto) né in un passaggio stretto, dove sbarrerebbe la strada.
+    _vaBenePasseggiare(tx, ty) {
+      for (const e of eventiMappa) {
+        if (!/warp|porta|spawn|uscita/.test(e.tipo || '')) continue;
+        const x0 = e.tx0 ?? e.tx, x1 = e.tx1 ?? e.tx, y0 = e.ty0 ?? e.ty, y1 = e.ty1 ?? e.ty;
+        if (tx >= x0 - 1 && tx <= x1 + 1 && ty >= y0 - 1 && ty <= y1 + 1) return false;
+      }
+      if (acquaSurf && acquaSurf.has(tx + ',' + ty)) return false;   // non si cammina sull'acqua
+      const muro = (x, y) => x < 0 || y < 0 || x >= mapW || y >= mapH || !!(collGrid && collGrid[y] && collGrid[y][x] === 1);
+      return !(muro(tx - 1, ty) && muro(tx + 1, ty)) && !(muro(tx, ty - 1) && muro(tx, ty + 1));
+    }
+
     // Una casella è libera per un NPC? (bordi, collisioni, player, altri NPC)
     _liberoPerNPC(tx, ty, self) {
       if (tx < 0 || ty < 0 || tx >= mapW || ty >= mapH) return false;
@@ -5688,7 +5712,7 @@ const GameMap = (function () {
             const fuoriRaggio = Math.abs(ntx - st.homeTx) > st.raggio ||
                                 Math.abs(nty - st.homeTy) > st.raggio;
 
-            if (!fuoriRaggio && this._liberoPerNPC(ntx, nty, st)) {
+            if (!fuoriRaggio && this._liberoPerNPC(ntx, nty, st) && this._vaBenePasseggiare(ntx, nty)) {
               st.tx = ntx; st.ty = nty;
               if (st.sprite) {
                 const px = ntx * tileSize + tileSize / 2;
