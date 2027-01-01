@@ -3883,21 +3883,23 @@ const DATI_TRAINER = {
     dialogo_dopo: 'Il trucco non ha funzionato, sei stato più bravo tu.',
     premio: 1750,
   },
+  // Anselmo (3F) e Curzio (4F), 1 gen 2027: prima lì c'erano due copie di Furio
+  // (via_vittoria_6) e battendone uno sparivano tutti e tre.
   'via_vittoria_8': {
     sprite: 'trainer_SUPERNERD', ritratto: 'SUPERNERD', vista: 5,
     classe: 'Secchione', nome: 'Anselmo',
-    squadra: [ { id: 359, livello: 60 } ],
-    dialogo_prima: 'Ho calcolato le tue mosse. Statisticamente perdi tu.',
-    dialogo_dopo: 'I calcoli erano sbagliati. Interessante.',
+    squadra: [ { id: 82, livello: 64 }, { id: 359, livello: 66 } ],
+    dialogo_prima: 'Ho calcolato tutto: passi, mosse, probabilità. Hai il 12 per cento di uscire da qui. Arrotondato per eccesso.',
+    dialogo_dopo: 'Ho dimenticato di portare l\'uno. Succede anche ai migliori.',
     premio: 1800,
   },
   'via_vittoria_9': {
-    sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 6,
+    sprite: 'trainer_HIKER', ritratto: 'HIKER', vista: 5,
     classe: 'Alpinista', nome: 'Curzio',
-    squadra: [ { id: 304, livello: 59 }, { id: 305, livello: 60 } ],
-    dialogo_prima: 'Sto sentiero l\'ho scalato mille volte. Nun me fai paura.',
-    dialogo_dopo: 'Rispetto, forestiero.',
-    premio: 1730,
+    squadra: [ { id: 305, livello: 65 }, { id: 306, livello: 66 } ],
+    dialogo_prima: 'Monte Cavo, il Tuscolo, il Vulcano: li ho scalati tutti. Mi manca solo un avversario che non si fermi a metà salita!',
+    dialogo_dopo: 'Stavolta la cima è tua. Goditi la vista... cioè, la grotta.',
+    premio: 1760,
   },
   'via_vittoria_10': {
     sprite: 'trainer_BEAUTY', ritratto: 'BEAUTY', vista: 5,
