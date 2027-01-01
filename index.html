@@ -7,6 +7,7 @@
 
   <!-- F14: font pixel-art GBA (usato per titoli e nomi dialogo) -->
   <link rel="stylesheet" href="lib/font.css">
+  <link rel="stylesheet" href="lib/istruzioni.css?v=20270101a">
   <!-- App: icona, schermo intero, gioco offline (js/app-offline.js, sw.js) -->
   <link rel="manifest" href="app/manifest.webmanifest">
   <meta name="theme-color" content="#10131a">
@@ -133,10 +134,11 @@
       <h2 id="offline-titolo">Gioca offline</h2>
       <p id="offline-stato" aria-live="polite"></p>
       <div id="offline-binario"><div id="offline-barra"></div></div>
-      <p id="offline-aiuto"></p>
+      <div id="offline-istruzioni" class="nascosto"></div>
       <div id="offline-tasti">
         <button id="btn-offline-scarica" class="card-starter">Scarica il gioco</button>
         <button id="btn-offline-installa" class="card-starter">Installa l'app</button>
+        <button id="btn-offline-istruzioni" class="card-starter">Istruzioni</button>
         <button id="btn-offline-chiudi" class="card-starter">Chiudi</button>
       </div>
     </div>
@@ -329,6 +331,7 @@
   <script src="js/data.js?v=20261231c"></script>
   <script src="js/world.js?v=20261202a"></script>
   <script src="js/pokeapi.js?v=20270101a"></script>
+  <script src="js/istruzioni-app.js?v=20270101a"></script>
   <script src="js/app-offline.js?v=20270101a"></script>
   <script src="js/clusters.js?v=20261209a"></script>
   <script src="js/musica.js?v=20261208b"></script>

@@ -5,7 +5,7 @@
 const fs = require('fs'), crypto = require('crypto'), { execSync } = require('child_process');
 const tutti = execSync('git ls-files -z --cached --others --exclude-standard', { maxBuffer: 1e9 }).toString().split('\0').filter(f => f && fs.existsSync(f));
 // Solo cartelle del gioco, senza copie di lavoro, sorgenti di Tiled (.tmx) e grafica mai usata.
-const gioco = tutti.filter(f => (/^(js|dati|lib|sprites|app|campioni)\//.test(f) || /^(index\.html|style\.css|stile-lotta\.css|palestra_roccia\.webp)$/.test(f))
+const gioco = tutti.filter(f => (/^(js|dati|lib|sprites|app|campioni)\//.test(f) || /^(index\.html|installa\.html|style\.css|stile-lotta\.css|palestra_roccia\.webp)$/.test(f))
   && !/^sprites\/(maps_tiled\/backup|pokemon_icons_gen3)\//.test(f) && !/\.tmx$|^app\/elenco\.json$/.test(f));
 const testi = gioco.filter(f => /\.(js|html|css|tmj|tsj|tsx|json|world)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const nomeUsato = f => { const n = f.split('/').pop(); return testi.includes(n) || testi.includes(encodeURIComponent(n)); };

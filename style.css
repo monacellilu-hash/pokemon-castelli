@@ -2007,9 +2007,7 @@ html, body {
   display: flex; align-items: center; justify-content: center; }
 #overlay-offline.nascosto, #overlay-offline .nascosto { display: none; }
 #offline-card { max-height: 96%; overflow-y: auto; box-sizing: border-box; }
-#offline-stato, #offline-aiuto { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
-#offline-aiuto { color: #b9c3d6; }
-#offline-aiuto:empty { display: none; }
+#offline-stato { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
 #offline-binario { height: 12px; border-radius: 6px; background: #10131a; overflow: hidden; margin: 0 0 14px; }
 #offline-barra { height: 100%; width: 0; background: #ffcb05; }
 #offline-tasti { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -2018,7 +2016,7 @@ html, body {
 @media (max-height: 400px) {
   #offline-card { padding: 10px 20px; }
   #offline-card h2 { margin: 0 0 6px; font-size: 18px; }
-  #offline-stato, #offline-aiuto, #offline-binario { margin-bottom: 8px; }
+  #offline-stato, #offline-binario { margin-bottom: 8px; }
   #offline-tasti button { padding: 8px 14px; font-size: 15px; }
 }
 
