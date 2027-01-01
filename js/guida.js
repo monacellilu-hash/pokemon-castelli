@@ -3,7 +3,42 @@
    L'etichetta è il quadratino giallo a sinistra; 'FRECCE' disegna le quattro frecce.
    "righe" può essere una funzione: così si mostra la situazione di chi gioca adesso.
    "tipi: true" = la pagina interattiva dei tipi, calcolata da TABELLA_TIPI (js/data.js).
+   Le pagine su pietre, scambi e amicizia si scrivono da sole leggendo EVOLUZIONI_DB
+   (dati/evoluzioni.js) e POKE_MARKET (js/data.js): restano giuste se cambiano i negozi.
    Se cambia una regola del gioco, si corregge qui. Il disegno è in GuidaScene (js/map.js). */
+
+// Nomi dei Pokémon che evolvono con pietre, scambi o amicizia (e di cosa diventano).
+const GUIDA_NOMI = {
+  25: 'Pikachu', 26: 'Raichu', 30: 'Nidorina', 31: 'Nidoqueen', 33: 'Nidorino', 34: 'Nidoking', 35: 'Clefairy', 36: 'Clefable',
+  37: 'Vulpix', 38: 'Ninetales', 39: 'Jigglypuff', 40: 'Wigglytuff', 42: 'Golbat', 44: 'Gloom', 45: 'Vileplume', 58: 'Growlithe',
+  59: 'Arcanine', 61: 'Poliwhirl', 62: 'Poliwrath', 64: 'Kadabra', 65: 'Alakazam', 67: 'Machoke', 68: 'Machamp', 70: 'Weepinbell',
+  71: 'Victreebel', 75: 'Graveler', 76: 'Golem', 79: 'Slowpoke', 90: 'Shellder', 91: 'Cloyster', 93: 'Haunter', 94: 'Gengar',
+  95: 'Onix', 102: 'Exeggcute', 103: 'Exeggutor', 113: 'Chansey', 117: 'Seadra', 120: 'Staryu', 121: 'Starmie', 123: 'Scyther',
+  133: 'Eevee', 134: 'Vaporeon', 135: 'Jolteon', 136: 'Flareon', 137: 'Porygon', 169: 'Crobat', 172: 'Pichu', 173: 'Cleffa',
+  174: 'Igglybuff', 175: 'Togepi', 176: 'Togetic', 182: 'Bellossom', 183: 'Marill', 186: 'Politoed', 191: 'Sunkern', 192: 'Sunflora',
+  196: 'Espeon', 197: 'Umbreon', 199: 'Slowking', 208: 'Steelix', 212: 'Scizor', 230: 'Kingdra', 233: 'Porygon2', 242: 'Blissey',
+  271: 'Lombre', 272: 'Ludicolo', 274: 'Nuzleaf', 275: 'Shiftry', 298: 'Azurill', 300: 'Skitty', 301: 'Delcatty', 349: 'Feebas',
+  350: 'Milotic', 366: 'Clamperl', 367: 'Huntail', 368: 'Gorebyss',
+};
+// Tutte le evoluzioni di un certo metodo: [{ da, a, valore, condizione }]
+function guidaEvoluzioni(metodo) {
+  const r = [];
+  for (const id of Object.keys(EVOLUZIONI_DB)) {
+    for (const e of [].concat(EVOLUZIONI_DB[id])) {
+      if (e.metodo === metodo) r.push({ da: GUIDA_NOMI[id] || `N. ${id}`, a: GUIDA_NOMI[e.idEvo] || `N. ${e.idEvo}`, valore: e.valore, condizione: e.condizione });
+    }
+  }
+  return r;
+}
+const guidaCoppie = (lista) => lista.map(e => `${e.da} > ${e.a}`).join(', ') + '.';
+// Le città in cui si compra un oggetto, nell'ordine del viaggio.
+function guidaDove(chiave) {
+  const posti = POKE_MARKET.filter((m, i) => m.merce.includes(chiave) && POKE_MARKET.findIndex(x => x.id === m.id) === i)
+    .map(m => (m.comune === 'Grande Magazzino' ? 'Colonna' : m.comune.replace(' Catone', '').replace(' Laziale', '').replace(' di Roma', '')));
+  return [...new Set(posti)].join(', ') + '.';
+}
+const GUIDA_PIETRE = [['FUOCO', 'pietra_fuoco'], ['ACQUA', 'pietra_acqua'], ['TUONO', 'pietra_tuono'], ['FOGLIA', 'pietra_foglia'], ['LUNA', 'pietra_luna'], ['SOLE', 'pietra_sole']];
+
 const GUIDA = [
   { titolo: 'Comandi', icona: 'PIKACHU', righe: [
     ['FRECCE', 'Ti muovi sulla mappa e nei menu.'],
@@ -48,6 +83,57 @@ const GUIDA = [
     ['BOX', 'Con 6 Pokémon in squadra, il nuovo va nel Box.'],
     ['!', 'Non puoi catturare i Pokémon degli allenatori.'],
   ] },
+  { titolo: 'Potenza Pokémon (BST)', icona: 'DRAGONITE', righe: [
+    ['BST', 'È la somma delle 6 statistiche di base: PS, Attacco, Difesa, Attacco e Difesa Speciale, Velocità.'],
+    ['PIÙ', 'Più BST = più forza. A parità di livello vince quasi sempre chi ce l\'ha più alto.'],
+    ['DOVE', 'START, Pokédex, poi A su un Pokémon già visto: trovi la Potenza e le 6 statistiche.'],
+    ['200-350', 'Debole, di solito deve ancora evolversi. Caterpie 195, Pikachu 320.'],
+    ['400-500', 'Buono. Chansey 450, Shuckle 505.'],
+    ['530+', 'Forte. Charizard 534, Arcanine 555, Dragonite 600. I leggendari come Mewtwo arrivano a 680.'],
+    ['!', 'Evolvere alza la Potenza: Magikarp 200, Gyarados 540! Contano anche i tipi e le mosse.'],
+  ] },
+  { titolo: 'Pietre: dove trovarle', icona: 'CLEFAIRY', righe: () => [
+    ['2', 'Da Marino in poi molti market hanno DUE venditori: uno ha Ball e pozioni, l\'altro pietre e oggetti rari.'],
+    ...GUIDA_PIETRE.map(([nome, chiave]) => [nome, `${guidaDove(chiave)} ${OGGETTI[chiave].prezzo}₽`]),
+  ] },
+  { titolo: 'Pietre: come si usano', icona: 'EEVEE', righe: [
+    ['1', 'Compra la pietra giusta (chi evolve con cosa è nella pagina dopo). A Colonna stanno al 4° piano del Grande Magazzino.'],
+    ['2', 'Premi START e apri la Borsa. Scegli la pietra e premi A.'],
+    ['3', 'Scegli il Pokémon: si evolve subito, a qualsiasi livello.'],
+    ['!', 'Se la pietra non va bene per quel Pokémon, il gioco te lo dice e non la perdi.'],
+    ['!', 'La pietra si usa una volta sola, e non si torna indietro.'],
+  ] },
+  { titolo: 'Pietre: chi evolve', icona: 'NINETALES', righe: () =>
+    GUIDA_PIETRE.map(([nome, chiave]) => [nome, guidaCoppie(guidaEvoluzioni('pietra').filter(e => e.valore === chiave))]) },
+  { titolo: 'Evolversi per amicizia', icona: 'TOGEPI', righe: () => {
+    const tutti = guidaEvoluzioni('felicita'), ora = (e) => ({ giorno: ' di giorno', notte: ' di notte' }[e.condizione] || '');
+    return [
+      ['COS\'È', 'Alcuni Pokémon evolvono quando ti vogliono molto bene.'],
+      ['COME', 'L\'amicizia cresce a ogni livello preso: dopo circa 30 livelli con te, evolve da solo mentre sale.'],
+      ['PRIMA', `Con la ${OGGETTI.caramella_felicita.nome} fai in fretta: ne bastano 3, poi sali di un livello. La vende il secondo venditore di ${guidaDove('caramella_felicita')}`],
+      ['CHI', tutti.filter(e => !e.condizione).map(e => `${e.da} > ${e.a}`).join(', ') + '.'],
+      ['EEVEE', tutti.filter(e => e.condizione).map(e => `${e.a}${ora(e)}`).join(', ') + '. Conta l\'ora in cui sale di livello: il giorno va dalle 6 alle 21.'],
+    ];
+  } },
+  { titolo: 'Evolversi per scambio', icona: 'GENGAR', righe: () => {
+    const tutti = guidaEvoluzioni('scambio');
+    return [
+      ['CHI', 'Nel Centro Pokémon, sulla destra, c\'è il Mercante degli Scambi: fa evolvere chi di solito va scambiato con un amico. È gratis!'],
+      ['DOVE', 'In tutti i Centri Pokémon da Marino a Genzano.'],
+      ['COME', 'Metti il Pokémon in squadra, parla col Mercante e rispondi Sì.'],
+      ['SUBITO', guidaCoppie(tutti.filter(e => !e.valore))],
+      ['ALTRI', 'Alcuni devono anche TENERE un oggetto: vedi la pagina dopo.'],
+      ['INFO', 'A Colonna vendono la Pietra Scambio: fa lo stesso lavoro dove vuoi tu.'],
+    ];
+  } },
+  { titolo: 'Scambio con oggetto', icona: 'STEELIX', righe: () => {
+    const tutti = guidaEvoluzioni('scambio').filter(e => e.valore);
+    return [
+      ['COME', 'Dai l\'oggetto al Pokémon dalla Borsa, poi parla col Mercante degli Scambi.'],
+      ...[...new Set(tutti.map(e => e.valore))].map(v => [{ patroclo: 'PATROC.', rivestimetallo: 'METALLO', squamadragone: 'SQUAMA', upgrade: 'UPGRADE', dente_oscuro: 'DENTE', conchigliamutante: 'CONCH.' }[v] || 'OGGETTO',
+        `${OGGETTI[v].nome}: ${guidaCoppie(tutti.filter(e => e.valore === v))} ${guidaDove(v)}`]),
+    ];
+  } },
   { titolo: 'Level cap', icona: 'DRAGONAIR', righe: () => {
     const cap = stato.levelCap || 100;
     if (stato.difficolta === 'facile') return [

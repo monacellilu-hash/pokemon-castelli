@@ -3433,9 +3433,6 @@ const POKE_MARKET = [
   { id: 'mk-grottaferrata', comune: 'Grottaferrata', lat: 41.7858, lon: 12.6668,
     merce: ['pokeball', 'superball', 'pozione', 'superpozione', 'antidoto', 'antiparalisi', 'antiscottatura', 'antigelo', 'repellente', 'fune_di_fuga'] },
 
-  { id: 'mk-grottaferrata', comune: 'Grottaferrata', lat: 41.7873, lon: 12.6700,
-    merce: ['pokeball', 'pozione', 'superpozione', 'antidoto', 'antiparalisi', 'pietra_luna'] },
-
   { id: 'mk-marino', comune: 'Marino', lat: 41.7700, lon: 12.6653,
     merce: ['pokeball', 'superball', 'pozione', 'superpozione', 'antidoto', 'antiparalisi', 'antiscottatura'] },
 
@@ -3483,7 +3480,9 @@ const POKE_MARKET = [
 
   // Venditore speciale del Market di Genzano (NPC dedicato, oggetti evo rari)
   { id: 'mk-genzano-speciale', comune: 'Genzano di Roma', lat: 41.7057, lon: 12.6864,
-    merce: ['pietra_luna', 'patroclo'] },
+    // 1 gen 2027: Pietra Foglia e Conchigliamutante stavano in un doppione di
+    // 'mk-genzano' che il gioco non apriva mai (vale sempre il primo con quell'id).
+    merce: ['pietra_luna', 'pietra_foglia', 'patroclo', 'conchigliamutante', 'squamadragone'] },
 
   { id: 'mk-ariccia', comune: 'Ariccia', lat: 41.7200, lon: 12.6746,
     merce: ['ultraball', 'iperpozione', 'revitalizzante', 'repellente', 'fune_di_fuga', 'antidototot'] },
@@ -3495,9 +3494,6 @@ const POKE_MARKET = [
     // Caramella Felicità aggiunta il 20 ott 2026 (richiesta esplicita di
     // Luca). Pietra Amicizia rimossa il 21 ott 2026 (richiesta esplicita).
     merce: ['pietra_sole', 'dente_oscuro', 'caramella_felicita'] },
-
-  { id: 'mk-genzano', comune: 'Genzano di Roma', lat: 41.7080, lon: 12.6920,
-    merce: ['ultraball', 'iperpozione', 'revitalizzante', 'repellente', 'fune_di_fuga', 'antidototot', 'pietra_foglia', 'conchigliamutante'] },
 
   // Bazar oggetti da tenere (NPC dedicato, ultima città del path): tutti gli
   // oggetti 'held' del catalogo (potenziatori di tipo + effetti speciali).
@@ -3581,7 +3577,7 @@ const POKE_MARKET = [
   // aggiunta una selezione di 12 MT di supporto/stato, utili ma senza
   // ripetere gli attacchi più forti già in vendita da Cenciarels/Colonna.
   { id: 'mk-dept-4f', comune: 'Grande Magazzino', lat: 41.79, lon: 12.69,
-    merce: ['pietra_foglia', 'pietra_fuoco', 'pietra_acqua', 'pietra_tuono', 'pietra_luna',
+    merce: ['pietra_foglia', 'pietra_fuoco', 'pietra_acqua', 'pietra_tuono', 'pietra_luna', 'pietra_sole',
             'rivestimetallo', 'patroclo', 'squamadragone', 'dente_oscuro', 'conchigliamutante', 'upgrade',
             'mt_toxic', 'mt_protect', 'mt_rest', 'mt_double_team', 'mt_sunny_day', 'mt_rain_dance',
             'mt_hidden_power', 'mt_facade', 'mt_secret_power', 'mt_light_screen', 'mt_reflect', 'mt_safeguard'] },

@@ -23,5 +23,25 @@ const Caricamento = (() => {
     el().classList.add('via');
   }
   appare();
+
+  // Gioco aggiornato? Il telefono può tenere da parte la pagina vecchia per qualche
+  // minuto: così girava il programma di prima con le mappe nuove, e mancavano dei
+  // disegni (1 gen 2027, fontana di Marino). Si confrontano i "?v=" con quelli del
+  // sito: se sono diversi si ricarica da soli, solo mentre c'è ancora questa schermata.
+  async function controllaVersione() {
+    if (/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) && !/[?&]versione/.test(location.search)) return;
+    const firma = html => [...html.matchAll(/(?:src|href)="([^"]+\?v=[^"]+)"/g)].map(m => m[1]).join();
+    try {
+      const nuova = await fetch(location.href.split('#')[0], { cache: 'reload' }).then(r => (r.ok ? r.text() : ''));
+      if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok));
+      const sito = firma(nuova), qui = firma(document.documentElement.outerHTML);
+      if (!sito || sito === qui || el().classList.contains('via')) return;
+      if (sessionStorage.getItem('versione-ricaricata') === sito) return;   // mai due volte di fila
+      sessionStorage.setItem('versione-ricaricata', sito);
+      scritta('Aggiorno il gioco');
+      location.reload();
+    } catch (e) { /* senza internet si gioca con quello che c'è */ }
+  }
+  controllaVersione();
   return { mostra, nascondi };
 })();

@@ -296,7 +296,7 @@ const DATI_NPC = {
     dialogo: [
       'Il professor Castagno sta preparando qualcosa di grosso nel retro del laboratorio.',
       'Non toccare le provette, per favore!',
-    ],
+      "Se hai un dubbio premi START e apri la Guida: il Professore ci ha scritto tutto, pure come capire i Pokémon più forti."],
   },
   'rocca_npc2': {
     sprite: 'NPC 03', nome: 'Romolo', direzione: 'ovest', movimento: 'fisso',
@@ -493,7 +493,8 @@ const DATI_NPC = {
     sprite: 'NPC 04', nome: 'Italia',
     direzione: 'sud',
     movimento: 'fisso',
-    dialogo: ['L\'hai preso il Pokémon, sì? Tienitelo stretto, che in Borgata sparisce pure l\'ombra.'],
+    dialogo: ['L\'hai preso il Pokémon, sì? Tienitelo stretto, che in Borgata sparisce pure l\'ombra.',
+      "E controlla la Guida, nel menu START: lì te dice come se cattura e chi è forte contro chi."],
   },
 
   'pallet_man': {
@@ -577,7 +578,8 @@ const DATI_NPC = {
   },
   'pokecenter cliente 1': {
     sprite: 'NPC 26', nome: 'Visitatrice', direzione: 'sud', movimento: 'random',
-    dialogo: ['Sto aspettando che curino il mio Pokémon.'],
+    dialogo: ['Sto aspettando che curino il mio Pokémon.',
+      "Intanto leggo la Guida, nel menu START: spiega come capire quali Pokémon sono più forti. Si chiama Potenza, o BST."],
   },
   'pokecenter cliente 2': {
     sprite: 'NPC 03', nome: 'Visitatore', direzione: 'sud', movimento: 'random',
@@ -586,7 +588,8 @@ const DATI_NPC = {
   },
   'pokecenter cliente 3': {
     sprite: 'NPC 04', nome: 'Visitatrice', direzione: 'sud', movimento: 'random',
-    dialogo: ['Di passaggio anche tu? Buon viaggio per i Castelli!'],
+    dialogo: ['Di passaggio anche tu? Buon viaggio per i Castelli!',
+      "Il mio Pokémon non evolveva mai... poi ho letto la Guida nel menu START: gli serviva una pietra!"],
   },
 
   /* ── Frascati Sud ── */
@@ -1176,7 +1179,8 @@ const DATI_NPC = {
      una sola voce basta per tutte le istanze. ── */
   'dentro il market cliente 1': {
     sprite: 'NPC 18', nome: 'Cliente', direzione: 'sud', movimento: 'random',
-    dialogo: ['Le nuove Poké Ball sono formidabili, dovresti provarle!'],
+    dialogo: ['Le nuove Poké Ball sono formidabili, dovresti provarle!',
+      "Non sai quale Ball comprare? Nella Guida, sotto START, c'è scritto qual è la più forte."],
   },
   'dentro il market cliente 2': {
     sprite: 'NPC 22', nome: 'Cliente', direzione: 'sud', movimento: 'random',
@@ -1184,7 +1188,8 @@ const DATI_NPC = {
   },
   'dentro il market cliente 3': {
     sprite: 'NPC 13', nome: 'Cliente', direzione: 'sud', movimento: 'random',
-    dialogo: ['Gli status vanno sempre curati, procurati l\'oggetto giusto!'],
+    dialogo: ['Gli status vanno sempre curati, procurati l\'oggetto giusto!',
+      "E prima di comprare una pietra evolutiva controlla la Guida: START, Guida, \"Pietre: chi evolve\". Costano un occhio!"],
   },
 
   /* ── Market di Grottaferrata (mappa dedicata, sessione 8 agosto — prima
@@ -1203,11 +1208,13 @@ const DATI_NPC = {
   },
   'npc_pokecenter_marino_1': {
     sprite: 'NPC 12', nome: 'Clodoveo', direzione: 'sud', movimento: 'random',
-    dialogo: ['Ho fatto surf tutto il giorno sul lago. I miei Pokémon acqua sono distrutti quanto me.'],
+    dialogo: ['Ho fatto surf tutto il giorno sul lago. I miei Pokémon acqua sono distrutti quanto me.',
+      "Ah, qui a fianco c'è il Mercante degli Scambi. Se non sai a che serve, leggi la Guida nel menu START."],
   },
   'npc_pokecenter_rocca_di_papa_1': {
     sprite: 'NPC 11', nome: 'Isolina', direzione: 'sud', movimento: 'random',
-    dialogo: ["Qui l'aria di montagna fa bene, ma i miei Pokémon Roccia non hanno mai freddo comunque."],
+    dialogo: ["Qui l'aria di montagna fa bene, ma i miei Pokémon Roccia non hanno mai freddo comunque.",
+      "Vuoi una squadra più forte? Controlla la Potenza nel Pokédex. La Guida, in START, ti spiega come si legge."],
   },
   'npc_pokecenter_genzano_1': {
     sprite: 'NPC 10', nome: 'Baldassarre', direzione: 'sud', movimento: 'random',

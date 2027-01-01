@@ -59,6 +59,11 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
 - **FIORI** (1 gen 2027): mai il fiore rosso fermo (id 956 di `outside.tsx`): si usano i tileset animati `fiori_*_animati` (come a Genzano), e sui fiori SI CAMMINA: niente collisioni sotto.
 - **DISEGNI GRANDI ANIMATI** (1 gen 2027): un disegno animato di più caselle (es. la fontana del vino di Marino, `fontana_vino.png`) ha i fotogrammi uno sotto l'altro;
   basta registrare il tileset e aggiungerlo a `GRANDI_ANIMATI` in `js/map.js`.
+- **AGGIORNAMENTI** (1 gen 2027): cambia SEMPRE il `?v=` in `index.html` dei file toccati: è da lì che `js/caricamento.js` capisce che il gioco è nuovo e si ricarica da solo.
+  Un tileset nuovo va registrato in `TILESET_META` + `TILESET_IMMAGINI`; se manca, `registraTilesetIgnoti` lo carica al volo ma senza animazione.
+- **NOTTE E LUCI** (1 gen 2027): la notte è una tinta in MULTIPLY; i rettangoli fermi sullo schermo si misurano con `_areaSchermo()` (lo zoom sui telefoni è < 1), mai con `cameras.main.width`.
+  Luci accese di notte: layer Tiled `luci`, oggetti `luce` con `colore` e `raggio` (es. Ariccia).
+- **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
   `outside.tsx`/`outside_pallet.tsx` basta un rettangolo `erba_alta` (anche piccolo, ovunque) con

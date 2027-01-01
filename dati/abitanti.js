@@ -38,11 +38,11 @@ const ABITANTI_CASTELLI = {
   // ── FRASCATI, case del centro ──
   'npc_frascati_centro_casa2_1_1': ['NPC 11', 'Nonna Ada', 'La pupazza frascatana ha tre seni: due per il latte e uno per il vino. Non guardare me, è la tradizione!'],
   'npc_frascati_centro_casa2_1_2': ['NPC 06', 'Zio Quinto', 'Il vino nuovo si assaggia a novembre. Io mi porto avanti da settembre.'],
-  'npc_frascati_centro_casa2_1_3': ['NPC 19', 'Edoardo', 'Lavoro in vigna con Donnie. In palestra non fa sconti nemmeno a noi, figurati a te.'],
+  'npc_frascati_centro_casa2_1_3': ['NPC 19', 'Edoardo', 'Lavoro in vigna con Donnie. In palestra non fa sconti nemmeno a noi, figurati a te.', 'Prima di sfidarlo dai un\'occhiata alla Guida, in START: ti dice come capire i Pokémon più forti.'],
   'npc_frascati_centro_casa2_1_4': ['NPC 04', 'Raffaella', 'Siamo in cinque in due stanze, più un Bellsprout. Lui almeno sta fermo.'],
   'npc_frascati_centro_casa2_1_5': ['NPC 02', 'Pietruccio', 'Il Bellsprout l\'ho chiamato Spaghetto. Papà voleva chiamarlo Tralcio, ma Spaghetto è meglio.'],
   'npc_frascati_centro_casa2_2_1': ['NPC 25', 'Alessio', 'Ho provato a battere Donnie con il mio Poliwag. Non chiedermi com\'è finita.'],
-  'npc_frascati_centro_casa2_2_2': ['NPC 26', 'Martina', 'Mio fratello non studia mai i tipi. Acqua contro Erba, ti rendi conto?'],
+  'npc_frascati_centro_casa2_2_2': ['NPC 26', 'Martina', 'Mio fratello non studia mai i tipi. Acqua contro Erba, ti rendi conto?', 'Basta aprire la Guida, nel menu START: c\'è la pagina con tutti i tipi forti e deboli.'],
   'npc_frascati_centro_casa2_2_3': ['NPC 27', 'Augusto', 'Dalla finestra vedo Roma fino al mare, quando il cielo è pulito. Non la cambierei con un castello.'],
   'npc_frascati_centro_casa2_2_4': ['NPC 28', 'Noemi', 'Quando i ragazzi litigano per il telecomando, il nostro Growlithe si siede sopra e chiude la questione.'],
   'npc_frascati_centro_casa2_2_5': ['NPC 10', 'Nonno Righetto', 'Ho visto la Villa Aldobrandini aperta una volta sola, da ragazzo. L\'acqua delle fontane suonava.'],
