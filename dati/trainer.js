@@ -538,7 +538,7 @@ const DATI_TRAINER = {
     sprite: 'trainer_SCIENTIST', ritratto: 'SCIENTIST', vista: 7,
     classe: 'Ricercatore', nome: 'Nadir',
     squadra: [{ id: 309, livello: 35 }, { id: 82, livello: 36 }],
-    dialogo_prima: 'Sono la ricercatrice senior di questo osservatorio. Superare me non è dato a tutti!',
+    dialogo_prima: 'Sono il ricercatore capo di questo osservatorio. Superare me non è dato a tutti!',
     dialogo_dopo: 'Devo riscrivere i dati.',
     premio: 580,
   },

@@ -5,6 +5,20 @@
 
 const DATI_CARTELLI = {
 
+  // ── Enigmi delle palestre (1 gen 2027, vedi js/enigmi.js) ──
+  'cartello vigna frascati': { testo: 'LA VIGNA DI DONNIE. Solo tre viti danno uva buona: una prende il sole, una sta all\'ombra, una ha i piedi nell\'acqua.' },
+  'domanda 1 grottaferrata': { testo: 'PRIMA DOMANDA. Contro quale di questi tipi la mente è più forte?' },
+  'domanda 2 grottaferrata': { testo: 'SECONDA DOMANDA. Su quale di questi tipi la mente non può nulla?' },
+  'domanda 3 grottaferrata': { testo: 'TERZA DOMANDA. Quale di questi tipi fa paura alla mente?' },
+  'targa lotta':      { testo: 'Piastra LOTTA' },
+  'targa buio':       { testo: 'Piastra BUIO' },
+  'targa acciaio':    { testo: 'Piastra ACCIAIO' },
+  'targa fuoco':      { testo: 'Piastra FUOCO' },
+  'targa acqua':      { testo: 'Piastra ACQUA' },
+  'targa coleottero': { testo: 'Piastra COLEOTTERO' },
+  'targa normale':    { testo: 'Piastra NORMALE' },
+
+
   'cartello percorso 1': {
     testo: 'Percorso 1',
   },
