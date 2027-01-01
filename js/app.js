@@ -3097,7 +3097,7 @@ async function interagisciNegozioBici() {
   if (!stato.inventario.chiave) stato.inventario.chiave = {};
 
   if (stato.inventario.chiave.bicicletta) {
-    await mostraDialogo(nome, ['La tua bici va che è una meraviglia, eh? Tasto B per pedalare fuori dagli interni.']);
+    await mostraDialogo(nome, ['La tua bici va che è una meraviglia, eh? Premi SELECT per salire e scendere, ma solo all\'aperto.']);
     return;
   }
   if (!stato.inventario.chiave['buono-bici']) {

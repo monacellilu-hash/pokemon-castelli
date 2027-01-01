@@ -12822,6 +12822,7 @@ const GameMap = (function () {
       const o = stato.opzioni;
       const siNo = [[true, 'Sì'], [false, 'No']];
       this._voci = [
+        { nome: 'Guida', guida: true },
         { nome: 'Velocità testo', chiave: 'velocitaTesto', valori: OPZIONI_VELOCITA_TESTO.map(v => [v, OPZIONI_VELOCITA_LABEL[v]]) },
         // La musica cambia SUBITO, non alla prossima traccia.
         { nome: 'Musica', chiave: 'musicaAttiva', valori: siNo, dopo: () => { if (typeof Musica !== 'undefined') Musica.impostaMuto(!o.musicaAttiva); } },
@@ -12853,6 +12854,7 @@ const GameMap = (function () {
 
     _cambia(d) {
       const v = this._voci[this._cursore];
+      if (v.guida) { this.scene.stop(); this.scene.launch('GuidaScene'); return; }
       if (v.offline) { AppOffline.apri().then(() => this._tela.ridisegna()); return; }
       if (v.github) { // apre l'accesso, non è un valore da scegliere
         if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._tela.ridisegna());
@@ -12875,8 +12877,8 @@ const GameMap = (function () {
         const wNome = su ? z.w - 28 : z.w * 0.44;
         t.testo(v.nome, z.x + 14, su ? y + h * 0.27 : y + h / 2, { dim: 10, max: wNome - 8 });
         const utente = v.github && typeof githubUtente === 'function' && githubUtente();
-        const valori = v.offline ? [AppOffline.etichetta()] : v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
-        const attivo = v.github || v.offline ? 0 : this._attivo(v);
+        const valori = v.guida ? ['Come si gioca'] : v.offline ? [AppOffline.etichetta()] : v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
+        const attivo = v.guida || v.github || v.offline ? 0 : this._attivo(v);
         const x0 = su ? z.x + 14 : z.x + wNome + 10, wTot = z.x + z.w - 14 - x0;
         const w = (wTot - (valori.length - 1) * 6) / valori.length, hB = su ? h * 0.38 : h - 12, yB = su ? y + h * 0.5 : y + 6;
         valori.forEach((nome, k) => {
@@ -12885,6 +12887,91 @@ const GameMap = (function () {
           t.testo(nome, x + w / 2, yB + hB / 2 + 0.5, { dim: 9, allinea: 'center', max: w - 8, colore: k === attivo ? C.chiaro : '#8b8672' });
         });
       });
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     GUIDA — Opzioni → Guida: elenco degli argomenti e, con [A], la pagina
+     (1 gen 2027, richiesta di Luca). I testi stanno in js/guida.js.
+     ══════════════════════════════════════════════════════════ */
+  class GuidaScene extends Phaser.Scene {
+    constructor() { super({ key: 'GuidaScene' }); }
+
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._cursore = 0;
+      this._aperta = false;
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      _caricaMancanti(this, GUIDA.map(g => [`pkm-icon-${g.icona}`, `sprites/pokemon_icons/${g.icona}.png`]), () => this._tela.ridisegna());
+      const vai = (d) => { this._cursore = (this._cursore + d + GUIDA.length) % GUIDA.length; this._tela.ridisegna(); };
+      const apri = (si) => { this._aperta = si; this._tela.ridisegna(); };
+      _tastiMenu(this, {
+        su: () => vai(-1), giu: () => vai(1),
+        // In orizzontale l'elenco è su due colonne: ◀▶ saltano di fianco.
+        sinistra: () => vai(this._aperta ? -1 : -this._salto), destra: () => vai(this._aperta ? 1 : this._salto),
+        conferma: () => (this._aperta ? vai(1) : apri(true)),
+        indietro: () => { if (this._aperta) apri(false); else { this.scene.stop(); this.scene.launch('OpzioniScene'); } },
+      });
+    }
+
+    _icona(t, g, x, y, d) { t.sprite(`pkm-icon-${g.icona}`, x, y, d, d); }
+
+    _disegna(t) { if (this._aperta) this._pagina(t); else this._elenco(t); }
+
+    _elenco(t) {
+      const C = TelaMenu.COLORI, col = t.verticale ? 1 : 2, righe = Math.ceil(GUIDA.length / col), gap = 4;
+      this._salto = col === 1 ? 1 : righe;
+      const z = t.cornice('GUIDA', '', [[t.verticale ? '▲▼' : '▲▼◀▶', 'Scegli'], ['A', 'Leggi'], ['B', 'Indietro']]);
+      const w = (z.w - gap * (col - 1)) / col, h = Math.min(40, (z.h - gap * (righe - 1)) / righe);
+      GUIDA.forEach((g, i) => {
+        const x = z.x + Math.floor(i / righe) * (w + gap), y = z.y + (i % righe) * (h + gap), scelta = i === this._cursore;
+        t.rett(x, y, w, h, scelta ? C.cartaScelta : C.carta, 7, scelta ? C.giallo : null, 3);
+        this._icona(t, g, x + 8, y + 2, h - 4);
+        t.testo(g.titolo, x + h + 14, y + h / 2 + 0.5, { dim: 10, max: w - h - 22 });
+      });
+    }
+
+    _pagina(t) {
+      const C = TelaMenu.COLORI, g = GUIDA[this._cursore], righe = typeof g.righe === 'function' ? g.righe() : g.righe;
+      const z = t.cornice('GUIDA', `${this._cursore + 1}/${GUIDA.length}`, [['◀▶', 'Altro argomento'], ['B', 'Elenco']]);
+      const hT = t.verticale ? 52 : 36, wE = 62, xT = z.x + wE + 20, wT = z.w - wE - 32;
+      t.rett(z.x, z.y, z.w, z.h, C.carta, 10);
+      this._icona(t, g, z.x + 10, z.y + 4, hT - 8);
+      t.testo(g.titolo, z.x + hT + 12, z.y + hT / 2 + 1, { dim: 13, max: z.w - hT - 24 });
+      t.rett(z.x + 10, z.y + hT, z.w - 20, 2, C.linea);
+      // Il carattere più grande con cui tutta la pagina entra nel riquadro
+      const spazio = z.h - hT - 20;
+      let dim = 11, alte, tot;
+      do {
+        dim -= 0.5;
+        alte = righe.map(([, testo]) => Math.max(20, this._quante(t, testo, wT, dim) * dim * 1.6));
+        tot = alte.reduce((a, b) => a + b, 0) + 8 * (righe.length - 1);
+      } while (tot > spazio && dim > 6);
+      const aria = Math.min(18, 8 + Math.max(0, spazio - tot) / righe.length);
+      let y = z.y + hT + 12;
+      righe.forEach(([etichetta, testo], i) => {
+        if (etichetta === 'FRECCE') {
+          t.rett(z.x + 10, y, wE, 20, C.giallo, 5);
+          ['sx', 'su', 'giu', 'dx'].forEach((v, k) => t.freccia(v, z.x + 19 + k * 14.5, y + 10, 3.5, C.testo));
+        } else {
+          t.rett(z.x + 10, y, wE, 20, etichetta === '!' ? '#d6342c' : C.giallo, 5);
+          t.testo(etichetta, z.x + 10 + wE / 2, y + 10.5, { dim: 9, allinea: 'center', max: wE - 8, colore: etichetta === '!' ? C.chiaro : C.testo });
+        }
+        t.paragrafo(testo, xT, y + 10, wT, { dim, passo: dim * 1.6 });
+        y += alte[i] + aria;
+      });
+    }
+
+    // Quante righe occupa un testo andando a capo (stessa regola di TelaMenu.paragrafo)
+    _quante(t, testo, larg, dim) {
+      t.ctx.font = `${dim}px 'Press Start 2P', monospace`;
+      let n = 1, riga = '';
+      testo.split(/\s+/).forEach(p => {
+        const prova = riga ? `${riga} ${p}` : p;
+        if (riga && t.ctx.measureText(prova).width > larg) { n++; riga = p; } else riga = prova;
+      });
+      return n;
     }
   }
 
@@ -14830,7 +14917,7 @@ const GameMap = (function () {
       type:            Phaser.AUTO,
       parent:          'mappa',
       backgroundColor: '#000000',
-      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
+      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, GuidaScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
       scale: {
         mode:       Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
