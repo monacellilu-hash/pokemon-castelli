@@ -1585,7 +1585,7 @@ html, body {
   display: none;
 }
 
-#starter-card, #nome-card, #github-card {
+#starter-card, #nome-card, #github-card, #offline-card {
   background: #1a2940;
   border: 3px solid #ffcb05;
   border-radius: 16px;
@@ -1597,7 +1597,7 @@ html, body {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
-#starter-card h2, #nome-card h2, #github-card h2 {
+#starter-card h2, #nome-card h2, #github-card h2, #offline-card h2 {
   color: #ffcb05;
   margin: 0 0 18px;
   font-size: 22px;
@@ -2001,6 +2001,29 @@ html, body {
   border-radius: 10px; border: 2px solid #ffcb05; background: #10131a; color: #fff; box-sizing: border-box; }
 #input-github:focus { outline: none; border-color: #fff; }
 #github-errore { color: #ff7a7a; font-size: 13px; min-height: 16px; margin: 0; }
+
+/* Gioca offline (js/app-offline.js) */
+#overlay-offline { position: absolute; inset: 0; z-index: 1960; background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center; }
+#overlay-offline.nascosto, #overlay-offline .nascosto { display: none; }
+#offline-card { max-height: 96%; overflow-y: auto; box-sizing: border-box; }
+#offline-testata { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; text-align: left; }
+#offline-testata img { width: 60px; height: 60px; border-radius: 13px; image-rendering: pixelated; }
+#offline-card #offline-testata h2 { margin: 0; font: 14px/1.6 'Press Start 2P', monospace; }
+#offline-stato { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+#offline-binario { height: 12px; border-radius: 6px; background: #10131a; overflow: hidden; margin: 0 0 14px; }
+#offline-barra { height: 100%; width: 0; background: #ffcb05; }
+#offline-tasti { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#offline-tasti button { min-width: 150px; justify-content: center; }
+#offline-tasti button:disabled { opacity: 0.6; }
+#btn-offline-scarica { background: #ffcb05; border-color: #ffcb05; color: #10131a; font-weight: bold; }
+@media (max-height: 400px) {
+  #offline-card { padding: 10px 20px; }
+  #offline-testata { margin-bottom: 8px; }
+  #offline-testata img { width: 36px; height: 36px; border-radius: 8px; }
+  #offline-stato, #offline-binario { margin-bottom: 8px; }
+  #offline-tasti button { padding: 8px 14px; font-size: 15px; }
+}
 
 /* Finestra di scelta aperta: i tasti a schermo restano sopra il velo scuro,
    così A, B e le freccette la comandano (vedi _collegaScelta, js/app.js). */

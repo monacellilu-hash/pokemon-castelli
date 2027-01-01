@@ -63,8 +63,11 @@ RPG stile Pokémon classico (ispirazione: **Pokémon Smeraldo** e **Rosso Fuoco*
 
 ### Stack tecnico
 - **Motore grafico**: Phaser 3 + mappe Tiled (`.tmj`, `sprites/maps_tiled/`). Nessuna dipendenza da Leaflet/OpenStreetMap nel gioco vero.
-- **Dati Pokémon**: PokéAPI. LIMITE RIGOROSO: solo ID 1-386 (**Gen 1-2-3** — scelta utente, sessione 6). Stats, mosse, sprite front/back, catene evolutive.
-- **Cache obbligatoria**: ogni risposta PokéAPI in localStorage al primo fetch.
+- **Dati Pokémon**: dentro al gioco dal 1 gen 2027 (`dati/pokeapi/*.json` + `sprites/pokemon_lotta/`, generati da PokéAPI con `strumenti/app/genera_dati_pokemon.js`; una mossa nuova citata nel codice richiede di rilanciarlo). LIMITE RIGOROSO: solo ID 1-386 (**Gen 1-2-3** — scelta utente, sessione 6). Stats, mosse, sprite front/back, catene evolutive.
+- **Cache**: PokéAPI in rete è solo un ripiego per i dati mancanti (cache in localStorage).
+- **APP / GIOCO OFFLINE** (1 gen 2027): Opzioni → "Gioca offline" (`js/app-offline.js`, `sw.js`, `app/`). **PRIMA DI OGNI PUSH, come ultimo passo:
+  `node strumenti/app/genera_elenco_offline.js`** (riscrive `app/elenco.json`): se l'elenco è vecchio, chi gioca offline non riceve i file nuovi.
+  Mai aggiungere script, font o immagini presi da altri siti: il gioco deve restare tutto dentro al repository. In locale l'offline è spento (`?app` per provarlo).
 - **Salvataggi**: localStorage + Esporta/Importa come file JSON.
 - **Hosting finale**: GitHub Pages (sito statico) — **da fare**: oggi il gioco è solo nel repository Git (commit/push), non ha un link pubblico; vedi nota su F13 più sotto.
 

@@ -1,0 +1,11 @@
+/* Istruzioni per installare il gioco: usate nel gioco e in installa.html */
+.istr-linguette { display: flex; gap: 8px; margin: 0 0 14px; }
+.istr-linguette button { flex: 1; min-height: 44px; border-radius: 10px; border: 2px solid #5a6377; background: #10131a;
+  color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+.istr-linguette button[aria-pressed="true"] { background: #ffcb05; border-color: #ffcb05; color: #10131a; font-weight: bold; }
+.istr-passi { list-style: none; counter-reset: passo; margin: 0; padding: 0; text-align: left; }
+.istr-passi li { counter-increment: passo; position: relative; padding: 3px 0 13px 40px; font-size: 15px; line-height: 1.45; }
+.istr-passi li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 28px; height: 28px; line-height: 28px;
+  border-radius: 50%; background: #ffcb05; color: #10131a; font-weight: bold; text-align: center; }
+.istr-passi b, .istr-nota b { color: #ffe27a; }
+.istr-nota { text-align: left; font-size: 14px; line-height: 1.45; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #10131a; }

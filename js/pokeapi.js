@@ -1,5 +1,9 @@
 /* ============================================================
-   pokeapi.js — Accesso a PokéAPI (https://pokeapi.co) con cache
+   pokeapi.js — Dati di Pokémon, mosse e abilità
+   DAL 1 GEN 2027 i dati sono DENTRO al gioco (dati/pokeapi/*.json, sprite in
+   sprites/pokemon_lotta/): si gioca senza internet e senza dipendere da PokéAPI.
+   Li genera strumenti/app/genera_dati_pokemon.js usando le funzioni qui sotto.
+   Se un dato non c'è, si ripiega sul vecchio scaricamento con cache:
    REGOLE:
    - Solo Pokémon con ID da 1 a 386 (Generazioni 1–3).
    - Ogni risposta viene salvata in localStorage al primo fetch:
@@ -36,6 +40,23 @@ const PokeAPI = (function () {
       }
     }
     throw ultimoErrore;
+  }
+
+  // ---- Dati dentro al gioco ----
+  // Un file per tipo, letto una volta sola e tenuto in memoria. Ogni richiesta ne
+  // riceve una COPIA: chi la modifica (PP, mosse) non deve toccare l'originale.
+  const pacchi = {};
+  function caricaPacco(nome) {
+    if (!pacchi[nome]) {
+      pacchi[nome] = fetchConRetry(`dati/pokeapi/${nome}.json?v=1`).then(r => r.json())
+        .catch(e => { console.warn(`[PokeAPI] pacco "${nome}" non letto:`, e.message); delete pacchi[nome]; return {}; });
+    }
+    return pacchi[nome];
+  }
+  async function dalPacco(nome, chiave) {
+    if (typeof window === 'undefined') return null;   // generatore dei dati: sempre dalla rete
+    const pacco = await caricaPacco(nome);
+    return Object.prototype.hasOwnProperty.call(pacco, chiave) ? JSON.parse(JSON.stringify(pacco[chiave])) : null;
   }
 
   // ---- Funzioni di cache (localStorage) ----
@@ -174,6 +195,9 @@ const PokeAPI = (function () {
       throw new Error(`[PokeAPI] ID ${id} non valido: ammessi solo ID da ${ID_MIN} a ${ID_MAX} (Gen 1-3).`);
     }
 
+    const nelGioco = await dalPacco('pokemon', id);
+    if (nelGioco) return nelGioco.dati;
+
     // 1) Proviamo prima la cache.
     // Se la voce in cache è "vecchia" (senza baseExp/catchRate o senza
     // abilita, aggiunto per le Abilità F9.4), la ignoriamo e riscarichiamo:
@@ -282,6 +306,9 @@ const PokeAPI = (function () {
   // (es. "tackle") oppure direttamente l'URL fornito da getPokemon.
   // Esempio d'uso:  const m = await PokeAPI.getMossa("tackle");
   async function getMossa(nome, url) {
+    const nelGioco = await dalPacco('mosse', nome);
+    if (nelGioco) return nelGioco;
+
     // 1) Cache (se "vecchia", cioè senza i campi priorita/nomeEn/drain/healing/
     //    minColpi aggiunti nel tempo, la ignoriamo e riscarichiamo: la cache
     //    si aggiorna da sola — altrimenti una mossa già scaricata PRIMA di
@@ -332,6 +359,9 @@ const PokeAPI = (function () {
   // Restituisce { nome, nomeIt, descrizione } per una singola abilità.
   // Esempio d'uso:  const a = await PokeAPI.getAbilita("static");
   async function getAbilita(nome) {
+    const nelGioco = await dalPacco('abilita', nome);
+    if (nelGioco) return nelGioco;
+
     const inCache = leggiCache("abilita_" + nome);
     if (inCache) return inCache;
 
@@ -360,6 +390,9 @@ const PokeAPI = (function () {
   // Nota: per ora gestiamo SOLO le evoluzioni per livello (le evoluzioni
   // con pietre, scambi o amicizia arriveranno più avanti).
   async function getEvoluzione(id) {
+    const nelGioco = await dalPacco('pokemon', id);
+    if (nelGioco) return nelGioco.evo;
+
     // 1) Cache
     const inCache = leggiCache("evo_" + id);
     if (inCache) return inCache;
@@ -440,6 +473,9 @@ const PokeAPI = (function () {
   // getPokemon tiene solo i dati "di battaglia" (niente altezza/peso/testo,
   // inutili lì e ingombranti su 386 specie in localStorage).
   async function getPokedexEntry(id) {
+    const nelGioco = await dalPacco('pokemon', id);
+    if (nelGioco) return nelGioco.dex;
+
     const inCache = leggiCache("pokedex_" + id);
     if (inCache) return inCache;
     const [rPokemon, rSpecie] = await Promise.all([

@@ -12273,6 +12273,7 @@ const GameMap = (function () {
         { nome: 'Esperienza condivisa', chiave: 'expCondivisa', valori: siNo },
         // 'shift' = dopo un KO si sceglie chi mandare in campo; 'set' = decide il gioco (js/battle.js).
         { nome: 'Dopo un KO', chiave: 'stileLotta', valori: [['shift', 'Scelgo io'], ['set', 'Automatico']] },
+        { nome: 'Gioca offline', offline: true },
         { nome: 'Account GitHub', github: true },
       ];
       this._cursore = 0;
@@ -12295,6 +12296,7 @@ const GameMap = (function () {
 
     _cambia(d) {
       const v = this._voci[this._cursore];
+      if (v.offline) { AppOffline.apri().then(() => this._tela.ridisegna()); return; }
       if (v.github) { // apre l'accesso, non è un valore da scegliere
         if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._tela.ridisegna());
         return;
@@ -12316,8 +12318,8 @@ const GameMap = (function () {
         const wNome = su ? z.w - 28 : z.w * 0.44;
         t.testo(v.nome, z.x + 14, su ? y + h * 0.27 : y + h / 2, { dim: 10, max: wNome - 8 });
         const utente = v.github && typeof githubUtente === 'function' && githubUtente();
-        const valori = v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
-        const attivo = v.github ? 0 : this._attivo(v);
+        const valori = v.offline ? [AppOffline.etichetta()] : v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
+        const attivo = v.github || v.offline ? 0 : this._attivo(v);
         const x0 = su ? z.x + 14 : z.x + wNome + 10, wTot = z.x + z.w - 14 - x0;
         const w = (wTot - (valori.length - 1) * 6) / valori.length, hB = su ? h * 0.38 : h - 12, yB = su ? y + h * 0.5 : y + 6;
         valori.forEach((nome, k) => {

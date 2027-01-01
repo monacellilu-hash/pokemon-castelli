@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Come installare Pokémon Castelli Romani</title>
+  <meta name="theme-color" content="#10131a">
+  <!-- Stessa app del gioco: chi la aggiunge alla Home da qui installa comunque il gioco -->
+  <link rel="manifest" href="app/manifest.webmanifest">
+  <link rel="icon" href="app/icona-192.png">
+  <link rel="apple-touch-icon" href="app/icona-192.png">
+  <link rel="stylesheet" href="lib/font.css">
+  <link rel="stylesheet" href="lib/istruzioni.css?v=20270101a">
+  <style>
+    body { margin: 0; background: #1a2940; color: #fff; font-family: system-ui, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 24px 18px 40px; }
+    header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    header img { width: 72px; height: 72px; border-radius: 16px; image-rendering: pixelated; }
+    h1 { font: 15px/1.6 'Press Start 2P', monospace; color: #ffcb05; margin: 0; }
+    .gioca { display: block; margin: 20px 0; padding: 15px; border-radius: 12px; background: #ffcb05; color: #10131a;
+      text-align: center; text-decoration: none; font-size: 17px; font-weight: bold; }
+    .gratis { color: #b9c3d6; font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><img src="app/icona-192.png" alt=""><h1>Castelli Romani sul telefono</h1></header>
+    <a class="gioca" href="./">Apri il gioco</a>
+    <div id="istruzioni"></div>
+    <p class="gratis">Gioco amatoriale e gratuito, fatto per passione. Non è collegato a Nintendo, Game Freak o The Pokémon Company.</p>
+  </main>
+  <script src="js/istruzioni-app.js?v=20270101a"></script>
+  <script>ISTRUZIONI_APP.disegna(document.getElementById('istruzioni'));</script>
+</body>
+</html>
