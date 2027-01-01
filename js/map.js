@@ -3499,6 +3499,7 @@ const GameMap = (function () {
       }
       // Masso spingibile (puzzle MN Forza): un solo frame statico, si sposta
       // di casella in casella quando il giocatore ci cammina contro con la MN.
+      this.load.image('bordo-bosco', 'sprites/ui/bordo_bosco.png');   // alberi fuori dai confini delle mappe
       this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
         { frameWidth: 32, frameHeight: 32 });
@@ -4222,6 +4223,17 @@ const GameMap = (function () {
 
       const LAYER_NAMES  = ['ground', 'deco_sotto', 'deco_sott', 'edifici', 'sopra_testa'];
       const LAYER_DEPTHS = { ground: 0, deco_sotto: 1, deco_sott: 1, edifici: 2, sopra_testa: 50 };
+
+      // Fuori dai confini si vede bosco, mai nero (come i "bordi" dei giochi
+      // originali). Solo disegno: in quelle caselle non si cammina. Sotto a ogni
+      // mappa resta un fondo nero, per i disegni che hanno buchi voluti (grotte).
+      const bosco = this.add.tileSprite(0, 0, mapW * tileSize, mapH * tileSize, 'bordo-bosco').setOrigin(0).setDepth(-20);
+      layerObjects.push({ layer: bosco, lo: 0, depth: -20, offPxX: 0, offPxY: 0 });
+      for (const k of chiavi) {
+        const b = clusterBoxes[k];
+        const fondo = this.add.rectangle(b.offsetX * tileSize, b.offsetY * tileSize, b.w * tileSize, b.h * tileSize, 0x000000).setOrigin(0).setDepth(-19);
+        layerObjects.push({ layer: fondo, lo: 0, depth: -19, offPxX: 0, offPxY: 0 });
+      }
 
       // Depth PER TIPO di layer (non per mappa): così gli alberi/edifici di una
       // mappa non finiscono mai sopra il player quando è nella mappa accanto.
