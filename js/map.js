@@ -12380,6 +12380,7 @@ const GameMap = (function () {
     { chiave: 'carta',   etichetta: null,      nativa: true },   // nome vero, calcolato in create()
     { chiave: 'salva',   etichetta: 'Salva',   nativa: true },
     { chiave: 'opzioni', etichetta: 'Opzioni', nativa: true },
+    { chiave: 'guida',   etichetta: 'Guida',   nativa: true },
   ];
 
   // Icone delle voci del menu Start: x, y = centro.
@@ -12411,6 +12412,11 @@ const GameMap = (function () {
       c.restore();
       c.beginPath(); c.arc(x, y, 3, 0, 7); c.fillStyle = TelaMenu.COLORI.carta; c.fill();
     },
+    guida(t, x, y) {   // un libretto col punto di domanda
+      t.rett(x - 9, y - 11, 19, 22, '#2f9e63', 3, '#2b2f3a', 1.5);
+      t.rett(x - 6, y - 10, 2, 20, '#1f6f45');
+      t.testo('?', x + 3, y + 1, { dim: 11, colore: '#fff', allinea: 'center' });
+    },
   };
   let ultimaVoceStart = 0; // il menu si riapre sull'ultima voce usata
 
@@ -12418,7 +12424,7 @@ const GameMap = (function () {
     constructor() { super({ key: 'PauseMenuScene' }); }
 
     // Chiave voce → Scene nativa che la mostra.
-    static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', salva: 'SalvaScene', opzioni: 'OpzioniScene' };
+    static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', salva: 'SalvaScene', opzioni: 'OpzioniScene', guida: 'GuidaScene' };
 
     preload() {
       if (!this.textures.exists('ui-bag-pic-1')) this.load.image('ui-bag-pic-1', 'sprites/ui/bag/bag_1.png');
@@ -12822,7 +12828,6 @@ const GameMap = (function () {
       const o = stato.opzioni;
       const siNo = [[true, 'Sì'], [false, 'No']];
       this._voci = [
-        { nome: 'Guida', guida: true },
         { nome: 'Velocità testo', chiave: 'velocitaTesto', valori: OPZIONI_VELOCITA_TESTO.map(v => [v, OPZIONI_VELOCITA_LABEL[v]]) },
         // La musica cambia SUBITO, non alla prossima traccia.
         { nome: 'Musica', chiave: 'musicaAttiva', valori: siNo, dopo: () => { if (typeof Musica !== 'undefined') Musica.impostaMuto(!o.musicaAttiva); } },
@@ -12854,7 +12859,6 @@ const GameMap = (function () {
 
     _cambia(d) {
       const v = this._voci[this._cursore];
-      if (v.guida) { this.scene.stop(); this.scene.launch('GuidaScene'); return; }
       if (v.offline) { AppOffline.apri().then(() => this._tela.ridisegna()); return; }
       if (v.github) { // apre l'accesso, non è un valore da scegliere
         if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._tela.ridisegna());
@@ -12877,8 +12881,8 @@ const GameMap = (function () {
         const wNome = su ? z.w - 28 : z.w * 0.44;
         t.testo(v.nome, z.x + 14, su ? y + h * 0.27 : y + h / 2, { dim: 10, max: wNome - 8 });
         const utente = v.github && typeof githubUtente === 'function' && githubUtente();
-        const valori = v.guida ? ['Come si gioca'] : v.offline ? [AppOffline.etichetta()] : v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
-        const attivo = v.guida || v.github || v.offline ? 0 : this._attivo(v);
+        const valori = v.offline ? [AppOffline.etichetta()] : v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
+        const attivo = v.github || v.offline ? 0 : this._attivo(v);
         const x0 = su ? z.x + 14 : z.x + wNome + 10, wTot = z.x + z.w - 14 - x0;
         const w = (wTot - (valori.length - 1) * 6) / valori.length, hB = su ? h * 0.38 : h - 12, yB = su ? y + h * 0.5 : y + 6;
         valori.forEach((nome, k) => {
@@ -12891,7 +12895,7 @@ const GameMap = (function () {
   }
 
   /* ══════════════════════════════════════════════════════════
-     GUIDA — Opzioni → Guida: elenco degli argomenti e, con [A], la pagina
+     GUIDA — START → Guida: elenco degli argomenti e, con [A], la pagina
      (1 gen 2027, richiesta di Luca). I testi stanno in js/guida.js.
      ══════════════════════════════════════════════════════════ */
   class GuidaScene extends Phaser.Scene {
@@ -12901,17 +12905,21 @@ const GameMap = (function () {
       this.input.enabled = false; // solo tasti, vedi PartyScene
       this._cursore = 0;
       this._aperta = false;
+      this._tipo = 1;                   // nella pagina dei tipi: quello scelto (si parte dal Fuoco)
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
       this._tela.ridisegna();
       _caricaMancanti(this, GUIDA.map(g => [`pkm-icon-${g.icona}`, `sprites/pokemon_icons/${g.icona}.png`]), () => this._tela.ridisegna());
       const vai = (d) => { this._cursore = (this._cursore + d + GUIDA.length) % GUIDA.length; this._tela.ridisegna(); };
       const apri = (si) => { this._aperta = si; this._tela.ridisegna(); };
+      const suTipi = () => this._aperta && GUIDA[this._cursore].tipi;
+      const nTipi = Object.keys(TABELLA_TIPI).length;
+      const cambiaTipo = (d) => { this._tipo = (this._tipo + d + nTipi) % nTipi; this._tela.ridisegna(); };
       _tastiMenu(this, {
-        su: () => vai(-1), giu: () => vai(1),
+        su: () => (suTipi() ? cambiaTipo(-1) : vai(-1)), giu: () => (suTipi() ? cambiaTipo(1) : vai(1)),
         // In orizzontale l'elenco è su due colonne: ◀▶ saltano di fianco.
         sinistra: () => vai(this._aperta ? -1 : -this._salto), destra: () => vai(this._aperta ? 1 : this._salto),
-        conferma: () => (this._aperta ? vai(1) : apri(true)),
-        indietro: () => { if (this._aperta) apri(false); else { this.scene.stop(); this.scene.launch('OpzioniScene'); } },
+        conferma: () => (suTipi() ? cambiaTipo(1) : this._aperta ? vai(1) : apri(true)),
+        indietro: () => { if (this._aperta) apri(false); else { this.scene.stop(); this.scene.launch('PauseMenuScene'); } },
       });
     }
 
@@ -12933,7 +12941,9 @@ const GameMap = (function () {
     }
 
     _pagina(t) {
-      const C = TelaMenu.COLORI, g = GUIDA[this._cursore], righe = typeof g.righe === 'function' ? g.righe() : g.righe;
+      const C = TelaMenu.COLORI, g = GUIDA[this._cursore];
+      if (g.tipi) { this._paginaTipi(t, g); return; }
+      const righe = typeof g.righe === 'function' ? g.righe() : g.righe;
       const z = t.cornice('GUIDA', `${this._cursore + 1}/${GUIDA.length}`, [['◀▶', 'Altro argomento'], ['B', 'Elenco']]);
       const hT = t.verticale ? 52 : 36, wE = 62, xT = z.x + wE + 20, wT = z.w - wE - 32;
       t.rett(z.x, z.y, z.w, z.h, C.carta, 10);
@@ -12960,6 +12970,53 @@ const GameMap = (function () {
         }
         t.paragrafo(testo, xT, y + 10, wT, { dim, passo: dim * 1.6 });
         y += alte[i] + aria;
+      });
+    }
+
+    // La pagina dei tipi: i 18 tipi in alto (o a sinistra), sotto quello scelto
+    // quando attacca e quando si difende. Tutto calcolato da TABELLA_TIPI.
+    _paginaTipi(t, g) {
+      const C = TelaMenu.COLORI, tipi = Object.keys(TABELLA_TIPI), mio = tipi[this._tipo];
+      const z = t.cornice('GUIDA', `${this._cursore + 1}/${GUIDA.length}`, [['▲▼', 'Cambia tipo'], ['◀▶', 'Altro'], ['B', 'Elenco']]);
+      t.rett(z.x, z.y, z.w, z.h, C.carta, 10);
+      const su = t.verticale, wG = su ? z.w - 20 : z.w * 0.42, st = su ? 1 : 0.84,   // st: in orizzontale tutto più stretto
+        col = 3, gap = 5;
+      this._icona(t, g, z.x + 8, z.y + 2, 26);
+      t.testo(g.titolo, z.x + 40, z.y + 16, { dim: 11, max: wG - 34 });
+      const wC = (wG - gap * (col - 1)) / col, hC = su ? 19 : Math.min(28, (z.h - 46) / 6 - gap), y0 = z.y + 34;
+      tipi.forEach((tipo, i) => {
+        const x = z.x + 10 + (i % col) * (wC + gap), y = y0 + Math.floor(i / col) * (hC + gap);
+        if (i === this._tipo) t.rett(x - 3, y - 3, wC + 6, hC + 6, C.giallo, 6, C.testo, 1.5);
+        t.tipo(tipo, x, y, wC, hC);
+      });
+      const val = (att, dif) => (TABELLA_TIPI[att][dif] === undefined ? 1 : TABELLA_TIPI[att][dif]);
+      const gruppi = [
+        ['QUANDO ATTACCA'],
+        ['Super efficace su (x2)', tipi.filter(a => val(mio, a) === 2)],
+        ['Poco efficace su (x0,5)', tipi.filter(a => val(mio, a) === 0.5)],
+        ['Nessun effetto su', tipi.filter(a => val(mio, a) === 0)],
+        ['QUANDO SI DIFENDE'],
+        ['Debole contro (x2)', tipi.filter(a => val(a, mio) === 2)],
+        ['Resiste a (x0,5)', tipi.filter(a => val(a, mio) === 0.5)],
+        ['Immune a', tipi.filter(a => val(a, mio) === 0)],
+      ].filter(r => r.length === 1 || r[1].length || /^(Super|Debole)/.test(r[0]));
+      const xD = su ? z.x + 10 : z.x + wG + 24, wD = z.x + z.w - 10 - xD, yD = su ? y0 + 6 * (hC + gap) + 6 : z.y + 8;
+      const nCol = Math.max(3, Math.floor(wD / 78)), wE = (wD - 4 * (nCol - 1)) / nCol;
+      const file = gruppi.reduce((n, r) => n + (r[1] ? Math.ceil(r[1].length / nCol) : 0), 0);
+      // ogni titolo 13 di altezza, le fasce 20: il resto si divide fra le file di etichette
+      const fisso = gruppi.reduce((n, r) => n + (r[1] ? 15 : 22) * st, 0);
+      const hE = Math.max(9, Math.min(19, (z.y + z.h - 8 - yD - fisso) / Math.max(1, file) - 3));
+      let y = yD;
+      gruppi.forEach(([nome, lista]) => {
+        if (!lista) {
+          t.rett(xD, y, wD, 17 * st, C.testata, 4);
+          t.testo(`${TIPO_NOMI[mio].toUpperCase()}: ${nome}`, xD + wD / 2, y + 9 * st, { dim: 8 * st, allinea: 'center', colore: C.giallo, max: wD - 10 });
+          y += 22 * st; return;
+        }
+        t.testo(nome + (lista.length ? '' : ': nessuno'), xD, y + 6 * st, { dim: 7.5 * st, colore: /^(Super|Resiste|Immune)/.test(nome) ? '#1f7a3d' : '#b3261e', max: wD });
+        y += 13 * st;
+        lista.forEach((tipo, i) => t.tipo(tipo, xD + (i % nCol) * (wE + 4), y + Math.floor(i / nCol) * (hE + 3), wE, hE));
+        y += Math.ceil(lista.length / nCol) * (hE + 3) + 2 * st;
       });
     }
 

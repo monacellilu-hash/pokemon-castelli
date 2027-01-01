@@ -1,14 +1,15 @@
-/* guida.js — I testi della GUIDA (menu Opzioni → Guida, 1 gen 2027).
+/* guida.js — I testi della GUIDA (menu START → Guida, sotto Opzioni).
    Ogni argomento: titolo, icona (Pokémon del box) e righe [etichetta, testo].
    L'etichetta è il quadratino giallo a sinistra; 'FRECCE' disegna le quattro frecce.
    "righe" può essere una funzione: così si mostra la situazione di chi gioca adesso.
+   "tipi: true" = la pagina interattiva dei tipi, calcolata da TABELLA_TIPI (js/data.js).
    Se cambia una regola del gioco, si corregge qui. Il disegno è in GuidaScene (js/map.js). */
 const GUIDA = [
   { titolo: 'Comandi', icona: 'PIKACHU', righe: [
     ['FRECCE', 'Ti muovi sulla mappa e nei menu.'],
     ['A', 'Parli, leggi i cartelli, raccogli gli oggetti e confermi.'],
     ['B', 'Tienilo premuto mentre cammini: corri! Nei menu torna indietro.'],
-    ['START', 'Apre il menu: Pokédex, squadra, borsa, salvataggio e opzioni.'],
+    ['START', 'Apre il menu: Pokédex, squadra, borsa, salvataggio, opzioni e questa guida.'],
     ['SELECT', 'Sali e scendi dalla bici, quando ce l\'hai. Solo all\'aperto.'],
   ] },
   { titolo: 'Salvare', icona: 'SNORLAX', righe: [
@@ -25,16 +26,27 @@ const GUIDA = [
   ] },
   { titolo: 'Le lotte', icona: 'MACHAMP', righe: [
     ['TOCCA', 'In lotta tocchi direttamente i pulsanti. Per mandare avanti i messaggi tocca un punto qualsiasi della zona blu.'],
-    ['TIPI', 'Ogni mossa ha un tipo: l\'acqua è forte sul fuoco, il fuoco sull\'erba, l\'erba sull\'acqua.'],
+    ['MOSSE', 'Le Fisiche usano l\'Attacco, le Speciali l\'Attacco Speciale. Quelle di Stato non fanno danni, ma aiutano.'],
     ['PP', 'È quante volte puoi ancora usare una mossa. Si ricaricano al Centro Pokémon.'],
     ['KO', 'Se perdi tutta la squadra, riparti dall\'ultimo Centro Pokémon in cui ti sei curato.'],
   ] },
+  { titolo: 'Super efficace e STAB', icona: 'CHARIZARD', righe: [
+    ['x2', 'SUPER EFFICACE: danno doppio! Esempio: Acqua su Fuoco.'],
+    ['x4', 'Se il nemico ha due tipi, deboli tutti e due. Esempio: Ghiaccio su Drago e Volante.'],
+    ['x0,5', 'NON MOLTO EFFICACE: danno dimezzato, cambia mossa.'],
+    ['x0', 'NESSUN EFFETTO: zero danni. Esempio: Elettro su Terra.'],
+    ['STAB', 'Mossa dello stesso tipo di chi la usa: +50% di danno. Charmander ce l\'ha con le mosse Fuoco, non con le Normale.'],
+    ['TOP', 'STAB più super efficace fa danno triplo!'],
+  ] },
+  { titolo: 'Tipi forti e deboli', icona: 'EEVEE', tipi: true },
   { titolo: 'Catturare', icona: 'CATERPIE', righe: [
-    ['1', 'Togli più PS che puoi al Pokémon selvatico, senza mandarlo KO.'],
-    ['2', 'Addormentalo o paralizzalo: diventa molto più facile.'],
-    ['3', 'Apri lo Zaino e lancia una Ball. Quelle più costose funzionano meglio.'],
-    ['!', 'Non puoi catturare i Pokémon degli altri allenatori.'],
-    ['BOX', 'Con 6 Pokémon in squadra, i nuovi vanno nel Box del PC.'],
+    ['1', 'Trova un Pokémon selvatico: nell\'erba alta, nelle grotte o sull\'acqua.'],
+    ['2', 'Togligli più PS che puoi, senza mandarlo KO.'],
+    ['3', 'Addormentalo: è molto più facile! Aiutano anche paralisi, veleno e scottatura.'],
+    ['4', 'Tocca Zaino e lancia una Ball. Se si libera, riprova: capita!'],
+    ['BALL', 'Dalla meno alla più forte: Poké, Super, Ultra. La Master Ball non sbaglia mai.'],
+    ['BOX', 'Con 6 Pokémon in squadra, il nuovo va nel Box.'],
+    ['!', 'Non puoi catturare i Pokémon degli allenatori.'],
   ] },
   { titolo: 'Level cap', icona: 'DRAGONAIR', righe: () => {
     const cap = stato.levelCap || 100;
@@ -75,7 +87,15 @@ const GUIDA = [
     ['8', 'Le palestre: ognuna dà una medaglia. Con tutte e 8 si apre la strada per la Lega.'],
     ...(stato.difficolta === 'facile' ? [] : [['SQUADRA', 'In Difficile entri in palestra con pochi Pokémon: 3 nelle prime quattro, 4 a Rocca di Papa e Albano, 6 nelle ultime due.']]),
     ['ENIGMA', 'Ogni palestra ha un rompicapo da risolvere per arrivare al Capopalestra.'],
-    ['7', 'Giorni di gioco: dopo, molti allenatori battuti accettano la rivincita. Parlaci con A.'],
+  ] },
+  { titolo: 'Risfidare gli allenatori', icona: 'HITMONCHAN', righe: [
+    ['7', 'Giorni di gioco: tanti ne devono passare da quando lo hai battuto.'],
+    ['A', 'Torna da lui e parlaci. Se è pronto ti chiede la rivincita: scegli Sì.'],
+    ['LV', 'La sua squadra è la stessa, ma molto più forte: i livelli salgono della metà. Un Lv.20 diventa Lv.30!'],
+    ['PREMIO', 'Metà dei soldi, ma più esperienza. Poi aspetti altri 7 giorni.'],
+    ['CHI', 'Allenatori di strada e Capipalestra. Non il rivale, i boss della storia e gli altri allenatori delle palestre.'],
+    ['LEGA', 'Nessuna attesa: la rifai da capo ogni volta che entri.'],
+    ['DORMI', 'Vuoi far passare i giorni in fretta? Dormi al PC del Centro Pokémon.'],
   ] },
   { titolo: 'MN e ostacoli', icona: 'LAPRAS', righe: [
     ['MN', 'Sono mosse speciali che aprono nuove strade. Le ricevi andando avanti nella storia.'],
@@ -92,7 +112,7 @@ const GUIDA = [
   ] },
   { titolo: 'Oggetti utili', icona: 'MEOWTH', righe: [
     ['REPEL', 'Con il Repellente attivo non incontri selvatici per un po\' di passi. Quando ne hai uno, trovi il pulsante sullo schermo.'],
-    ['MT', 'Insegna una mossa a un Pokémon. Si usa una volta sola: scegli bene!'],
+    ['MT', 'Insegna una mossa a un Pokémon. Si usa una volta sola! Quando scegli quale dimenticare, leggi cosa fa ogni mossa.'],
     ['TIENI', 'Alcuni oggetti funzionano se li fai tenere a un Pokémon. Si danno dalla Borsa.'],
     ['BALL', 'Le Poké Ball per terra contengono oggetti: raccoglile con A.'],
   ] },
