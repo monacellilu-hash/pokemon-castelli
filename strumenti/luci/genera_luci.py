@@ -54,8 +54,9 @@ VETRI = {
     'church': ('sprites/PNG/church.png', 8, [('p', 'scuro', [(0, 3, 2.55, 9.84), (5.45, 3, 8, 9.84)])]),
     'treni': ('sprites/PNG/treni.png', 7, [('p', 'scuro', [(3, 1, 6, 1.6)])]),
 }
-# Lampioni (braccio a destra e a sinistra): casella della lampada e punto luce in pixel
-LAMPIONI = {n: {128 * 8 + 1: (7, 16), 128 * 8 + 2: (24, 16)} for n in ('outside', 'Outside_pallet')}
+# Lampioni (braccio a destra e a sinistra): casella della lampada e punto da cui esce la
+# luce, in pixel: SOTTO la testa. La testa di plastica resta spenta, si accende solo il vetro.
+LAMPIONI = {n: {128 * 8 + 1: (8, 24), 128 * 8 + 2: (24, 24)} for n in ('outside', 'Outside_pallet')}
 
 def e_vetro(p, modo):
     r, g, b, a = p
@@ -90,13 +91,13 @@ def main():
                         if e_vetro(px[x, y], modo):
                             t = tile.setdefault((y // 32) * col + x // 32, [tipo, Image.new('RGBA', (32, 32))])
                             t[1].putpixel((x % 32, y % 32), acceso(px[x, y], modo))
-        for i, (lx, ly) in LAMPIONI.get(nome, {}).items():     # il globo del lampione
+        for i, (lx, ly) in LAMPIONI.get(nome, {}).items():     # solo il vetro sotto la testa
             o = Image.new('RGBA', (32, 32))
             for y in range(32):
                 for x in range(32):
-                    d = ((x + .5 - lx) ** 2 + (y + .5 - ly) ** 2) ** .5
                     p = px[i % col * 32 + x, i // col * 32 + y]
-                    if d < 8 and p[3] > 200 and max(p[:3]) > 110: o.putpixel((x, y), (255, 246, 205, 255) if d < 5.5 else (255, 214, 130, 255))
+                    if abs(x + .5 - lx) < 9 and y >= ly - 4 and p[3] > 200 and min(p[:3]) > 100:
+                        o.putpixel((x, y), (255, 240, 190, 255) if min(p[:3]) > 150 else (250, 205, 125, 255))
             tile[i] = ['l', o]
         d = {}
         for i, (tipo, im) in sorted(tile.items()):

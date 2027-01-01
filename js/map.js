@@ -3597,7 +3597,7 @@ const GameMap = (function () {
       }
       // Masso spingibile (puzzle MN Forza): un solo frame statico, si sposta
       // di casella in casella quando il giocatore ci cammina contro con la MN.
-      this.load.spritesheet('finestre-accese', 'sprites/ui/finestre_accese.png', { frameWidth: 32, frameHeight: 32 });
+      this.load.spritesheet('finestre-accese', 'sprites/ui/finestre_accese.png?v=2', { frameWidth: 32, frameHeight: 32 });
       this.load.image('bordo-bosco', 'sprites/ui/bordo_bosco.png');   // alberi fuori dai confini delle mappe
       this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
@@ -5057,6 +5057,20 @@ const GameMap = (function () {
         g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
         c.fillStyle = g; c.fillRect(0, 0, 128, 128); tela.refresh();
       }
+      // Lampione: cono che si allarga dal vetro fino a terra, con la pozza di luce in fondo.
+      if (!this.textures.exists('cono-lampione')) {
+        const L = 144, H = 112, tela = this.textures.createCanvas('cono-lampione', L, H), c = tela.getContext();
+        const d = c.createImageData(L, H);
+        for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) {
+          const dx = x + 0.5 - L / 2, largo = 8 + y * 0.56;
+          const cono = Math.max(0, 1 - (dx / largo) ** 2) ** 1.4 * (0.95 - 0.6 * Math.min(1, y / 70)) * Math.min(1, Math.max(0, (92 - y) / 30));
+          const pozza = Math.max(0, 1 - (dx / 68) ** 2 - ((y - 76) / 34) ** 2) ** 1.3 * 0.6;
+          const i = (y * L + x) * 4;
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+          d.data[i + 3] = 255 * (1 - (1 - cono) * (1 - pozza));
+        }
+        c.putImageData(d, 0, 0); tela.refresh();
+      }
       for (const luce of luciMappa) {
         let colore = 0xffd27f;
         try { colore = Phaser.Display.Color.HexStringToColor(luce.colore).color; } catch (e) {}
@@ -5074,7 +5088,7 @@ const GameMap = (function () {
 
     // Finestre e lampioni (vedi raccogliLuciTile). I vetri accesi stanno SOPRA la
     // tinta della notte, tutti in un solo Blitter (veloce anche con centinaia);
-    // ogni finestra ha poi un alone leggero, i lampioni uno grande più la pozza a terra.
+    // ogni finestra ha poi un alone leggero, i lampioni un cono di luce verso terra.
     _creaLuciTile() {
       if (this._vetriAccesi) this._vetriAccesi.destroy();
       for (const s of this._sagome || []) s.destroy();
@@ -5095,8 +5109,10 @@ const GameMap = (function () {
         const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
         const mezza = (Math.max(...xs) - Math.min(...xs)) / 2, alta = (Math.max(...ys) - Math.min(...ys)) / 2;
         if (g.tipo === 'l') {
-          alone(g, x, y, 36, 36, 0.6, 0xffe0b0);
-          alone(g, x, y + 30, 108, 96, 0.46, 0xffa050);
+          // La luce parte dal vetro e va SOLO verso il basso: niente sopra la testa.
+          const a = this.add.image(x, y - 2, 'cono-lampione').setOrigin(0.5, 0).setDepth(10000.5)
+            .setTint(0xffbe62).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.72).setVisible(false);
+          g.aloni.push(a); this._luciTileSprites.push(a);
         } else {
           alone(g, x, y + 4, mezza + 34, alta + 32, g.tipo === 'p' ? 0.34 : 0.26, 0xffc890);
         }
