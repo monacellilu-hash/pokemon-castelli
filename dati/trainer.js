@@ -2394,6 +2394,32 @@ const DATI_TRAINER = {
     dialogo_dopo: 'Hanno volato basso oggi, eh.',
     premio: 260,
   },
+  // Percorso 3 (1 gen 2027): prima qui c'erano gli stessi id di Castel Gandolfo
+  // (all-gm-3/4/5), e quando quelli sono saliti a Lv 35-41 sono saliti anche qui.
+  'all-p3-3': {
+    sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 5,
+    classe: 'Coleotterista', nome: 'Ennio',
+    squadra: [ { id: 11, livello: 13 }, { id: 14, livello: 13 } ],
+    dialogo_prima: 'Tra questi filari i bozzoli li conto io, uno per uno. Pure quella Ball laggiù è sotto sorveglianza!',
+    dialogo_dopo: 'E va bene, prendi la Ball. Ma i bozzoli non me li svegliare.',
+    premio: 240,
+  },
+  'all-p3-4': {
+    sprite: 'trainer_YOUNGSTER', ritratto: 'YOUNGSTER', vista: 4,
+    classe: 'Pivello', nome: 'Manlio',
+    squadra: [ { id: 23, livello: 13 }, { id: 27, livello: 14 } ],
+    dialogo_prima: 'Dal parcheggione escono tutti da qui, convinti d\'aver trovato la scorciatoia. La scorciatoia ha un pedaggio: me!',
+    dialogo_dopo: 'Passa pure. Comunque non era una scorciatoia.',
+    premio: 250,
+  },
+  'all-p3-5': {
+    sprite: 'trainer_BIRDKEEPER', ritratto: 'BIRDKEEPER', vista: 5,
+    classe: 'Ornitologo', nome: 'Fausto',
+    squadra: [ { id: 16, livello: 14 }, { id: 21, livello: 15 } ],
+    dialogo_prima: 'Dove si incontrano due strade passano tutti: uccelli, ciclisti e sfidanti. Tu a occhio sei del terzo tipo!',
+    dialogo_dopo: 'Hanno volato basso oggi, eh.',
+    premio: 260,
+  },
   'all-gm-6': {
     sprite: 'trainer_LASS', ritratto: 'LASS', vista: 4,
     classe: 'Bambina', nome: 'Gilda',

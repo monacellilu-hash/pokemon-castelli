@@ -2954,6 +2954,31 @@ async function interagisciGianluca() {
    Luca): ogni funzione regala l'oggetto una volta sola (flag in
    stato.flags), poi l'NPC ripete solo la battuta di dialogo già scritta
    in dati/npc.js (il dialogo "prima" si rivede sempre, l'azione no). ── */
+// Maestro di scherma nella casa vicino al parcheggione di Grottaferrata: regala la MT Fendifoglia.
+async function interagisciMaestroScherma() {
+  if (stato.incontroAttivo || dialogoInCorso) return;
+  if (!stato.flags) stato.flags = {};
+  const nome = 'Maestro Ottavio';
+  if (stato.flags.dono_fendifoglia) {
+    await mostraDialogo(nome, [
+      'La Fendifoglia riesce a chi ha una lama: Farfetch\'d con il porro, Grovyle e Sceptile con le foglie sulle braccia.',
+      'Anche Nuzleaf la impara bene. E da piccolo è un Seedot: sul Percorso 2 ne trovi quanti ne vuoi.',
+    ]);
+    return;
+  }
+  await mostraDialogo(nome, [
+    'In guardia! ...Ah, no. Hai bussato tu. Di solito qui entra solo chi cerca il parcheggio.',
+    'Insegno scherma da quarant\'anni. Spada, sciabola e porro. Il porro è opera di Durlindana, il mio Farfetch\'d: un taglio solo, pulito, e la foglia cade in due.',
+    'Hai fatto tutta quella strada per arrivare a una porta chiusa da anni. La costanza va premiata: tieni, ti insegno il suo colpo.',
+  ]);
+  stato.flags.dono_fendifoglia = true;
+  if (!stato.zaino) stato.zaino = {};
+  stato.zaino.mt_leaf_blade = (stato.zaino.mt_leaf_blade || 0) + 1;
+  if (typeof mostraToast === 'function') mostraToast('🎁 Hai ricevuto la MT — Fendifoglia!', 3000);
+  aggiornaHUD();
+  salvaPartita();
+}
+
 async function interagisciDonoColonnaCasa2_1() {
   if (stato.incontroAttivo || dialogoInCorso) return;
   if (!stato.flags) stato.flags = {};

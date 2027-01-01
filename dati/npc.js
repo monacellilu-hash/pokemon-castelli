@@ -1417,10 +1417,10 @@ const DATI_NPC = {
   },
   'p3_npc2': {
     sprite: 'NPC_66', nome: 'Teofilo',
-    direzione: 'nord',
-    movimento: 'random',
+    direzione: 'sud',
+    movimento: 'fisso',
     dialogo: [
-      'Da quassù, nelle giornate limpide, si vede luccicare il lago Albano.',
+      'Questo è solo lo stagno. Ma da qui, nelle giornate limpide, si vede luccicare il lago Albano.',
       'Ma per arrivarci sull\'acqua serve la MN Surf... e quella la trovi più avanti.',
     ],
   },
@@ -1431,6 +1431,36 @@ const DATI_NPC = {
     dialogo: [
       'Quel masso laggiù non lo sposta nessuno a mani nude.',
       'Dicono che serva un Pokémon con la MN Forza per toglierlo di mezzo.',
+    ],
+  },
+
+  'p3_ambulante': {
+    sprite: 'NPC 18', nome: 'Sor Gino',
+    direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Porchetta, pane e un bicchiere di quello buono! Vabbè, a te una gazzosa.',
+      'Vado alla Sagra dell\'Uva di Marino. Lì dalla fontana esce il vino, qui dal rubinetto manco l\'acqua.',
+    ],
+  },
+
+  /* ── Casa vicino al parcheggione di Grottaferrata (1 gen 2027, richiesta di
+     Luca): un maestro di scherma e il suo Farfetch'd regalano la MT Fendifoglia.
+     Dialoghi prima/dopo in interagisciMaestroScherma (js/app.js). ── */
+  'grotta_maestro_scherma': {
+    sprite: 'trainer_BLACKBELT', nome: 'Maestro Ottavio',
+    direzione: 'sud', movimento: 'fisso',
+    azione: 'interagisciMaestroScherma',
+  },
+  'grotta_farfetchd': {
+    pokemon: 'farfetchd', nome: 'Durlindana', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Durlindana rotea il porro, saluta con un inchino e si rimette in guardia. Il porro non si tocca.'],
+  },
+  'grotta_allieva_scherma': {
+    sprite: 'trainer_CRUSHGIRL', nome: 'Ludovica',
+    direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Studio scherma da sei mesi. Per ora ho imparato a cadere.',
+      'Il maestro dice che il porro va impugnato con leggerezza. Il mio però è finito nel minestrone.',
     ],
   },
 
