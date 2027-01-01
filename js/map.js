@@ -2564,6 +2564,40 @@ const GameMap = (function () {
     return risultato;
   }
 
+  // Finestre e lampioni riconosciuti dai disegni (dati/luci.js, generato da
+  // strumenti/luci/genera_luci.py): valgono per ogni mappa, anche futura, senza
+  // mettere oggetti a mano. Aggiunge a luciTile le luci di una mappa.
+  // Le caselle della stessa finestra formano un gruppo: si accendono insieme.
+  function raccogliLuciTile(tmj, offX, offY) {
+    if (typeof LUCI_TILE === 'undefined') return;
+    const T = tmj.tilewidth, W = tmj.width;
+    const dati = parseTilesets(tmj).filter(ts => LUCI_TILE[ts.name]).map(ts => ({ ...ts, luci: LUCI_TILE[ts.name] }));
+    if (!dati.length || T !== 32) return;
+    const visti = new Set();
+    for (const l of tmj.layers) {
+      if (l.type !== 'tilelayer' || !Array.isArray(l.data) || /enigma/i.test(l.name)) continue;
+      const gruppi = new Map();
+      for (let i = 0; i < l.data.length; i++) {
+        const gid = l.data[i] & 0x1fffffff;
+        if (!gid) continue;
+        const ts = dati.find(t => gid >= t.firstgid && gid < t.nextGid), luce = ts && ts.luci[gid - ts.firstgid];
+        if (!luce) continue;
+        const c = i % W, r = Math.floor(i / W), [pezzo, tipo, lx, ly, legame] = luce;
+        if (visti.has(i + tipo)) continue;          // stesso disegno messo su due livelli
+        visti.add(i + tipo);
+        let g = ((legame & 1) && gruppi.get(i - 1)) || ((legame & 2) && gruppi.get(i - W));
+        if (!g) {
+          // numero fisso per finestra (0-1): decide a che ora si spegne
+          const n = Math.sin((c + offX) * 12.9898 + (r + offY) * 78.233) * 43758.5453;
+          g = { tipo, caso: n - Math.floor(n), celle: [] };
+          luciTile.push(g);
+        }
+        gruppi.set(i, g);
+        g.celle.push({ tx: c + offX, ty: r + offY, pezzo, x: (c + offX) * T + lx, y: (r + offY) * T + ly });
+      }
+    }
+  }
+
   function parseEventi(tmj) {
     const tw = tmj.tilewidth, th = tmj.tileheight;
     const eventi = [];
@@ -3169,6 +3203,8 @@ const GameMap = (function () {
 
   let collGrid         = null;   // collisione VERA, immutabile dopo il caricamento (mai scritta da Surf)
   let eventiMappa      = [];
+  const TINTA_NOTTE    = 0x4458a0;   // blu con cui la notte moltiplica i colori
+  let luciTile         = [];    // finestre e lampioni riconosciuti dai tileset (raccogliLuciTile)
   let luciMappa        = [];    // oggetti type:luce del layer "luci" (finestre/lampioni), coord. pixel
   let acquaSurf        = null;   // Set "tx,ty": celle dei rettangoli trigger_surf, + (18 ott 2026) i tile "acqua" rilevati per grafica nell'Antro di Kyogre (vedi _buildSeaAutoSurfTiles)
   let surfAttivo       = false;  // stato del player: sta surfando sì/no (non è una proprietà delle celle)
@@ -3561,6 +3597,7 @@ const GameMap = (function () {
       }
       // Masso spingibile (puzzle MN Forza): un solo frame statico, si sposta
       // di casella in casella quando il giocatore ci cammina contro con la MN.
+      this.load.spritesheet('finestre-accese', 'sprites/ui/finestre_accese.png', { frameWidth: 32, frameHeight: 32 });
       this.load.image('bordo-bosco', 'sprites/ui/bordo_bosco.png');   // alberi fuori dai confini delle mappe
       this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
@@ -4043,6 +4080,7 @@ const GameMap = (function () {
       collGrid      = buildCollGrid(tmj);
       eventiMappa   = parseEventi(tmj);
       luciMappa     = parseLuci(tmj);
+      luciTile = []; raccogliLuciTile(tmj, 0, 0);
       acquaSurf     = _buildSurfTiles(tmj, eventiMappa);
       erbaAltaAuto  = _buildErbaAltaTiles(tmj);
       mappeConErbaRilevabile = erbaAltaAuto.size > 0 ? new Set([chiave]) : new Set();
@@ -4200,6 +4238,7 @@ const GameMap = (function () {
       collGrid = Array.from({ length: mapH }, () => new Uint8Array(mapW).fill(1));
       eventiMappa = [];
       luciMappa = [];
+      luciTile = [];
       const surfSetGlobale = new Set();
       const erbaSetGlobale = new Set();
       const ghiaccioSetGlobale = new Set();
@@ -4221,6 +4260,7 @@ const GameMap = (function () {
         const collLocale   = buildCollGrid(tmj);
         const eventiLocali = parseEventi(tmj);
         const luciLocali   = parseLuci(tmj);
+        raccogliLuciTile(tmj, offX, offY);
         for (const luce of luciLocali) {
           luciMappa.push({
             x: luce.x + offX * tmj.tilewidth,
@@ -5028,13 +5068,94 @@ const GameMap = (function () {
           .setTint(colore).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.6).setScale((luce.raggio || 44) / 220);
         this._luciSprites.push(bagliore, nucleo);
       }
+      this._creaLuciTile();
       this._aggiornaVisibilitaLuci();
+    }
+
+    // Finestre e lampioni (vedi raccogliLuciTile). I vetri accesi stanno SOPRA la
+    // tinta della notte, tutti in un solo Blitter (veloce anche con centinaia);
+    // ogni finestra ha poi un alone leggero, i lampioni uno grande più la pozza a terra.
+    _creaLuciTile() {
+      if (this._vetriAccesi) this._vetriAccesi.destroy();
+      for (const s of this._sagome || []) s.destroy();
+      this._sagome = [];
+      this._celleAccese = new Set();
+      this._vetriAccesi = this.add.blitter(0, 0, 'finestre-accese').setDepth(10000.3).setVisible(false);
+      const alone = (g, x, y, raggioX, raggioY, alpha, colore) => {
+        const a = this.add.image(x, y, 'alone-luce').setDepth(10000.5).setTint(colore).setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(alpha).setScale(raggioX / 64, raggioY / 64).setVisible(false);
+        g.aloni.push(a); this._luciTileSprites.push(a);
+      };
+      for (const s of this._luciTileSprites || []) s.destroy();
+      this._luciTileSprites = [];
+      for (const g of luciTile) {
+        g.aloni = [];
+        g.vetri = g.celle.filter(c => c.pezzo >= 0).map(c => this._vetriAccesi.create(c.tx * 32, c.ty * 32, c.pezzo));
+        const xs = g.celle.map(c => c.x), ys = g.celle.map(c => c.y);
+        const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const mezza = (Math.max(...xs) - Math.min(...xs)) / 2, alta = (Math.max(...ys) - Math.min(...ys)) / 2;
+        if (g.tipo === 'l') {
+          alone(g, x, y, 36, 36, 0.6, 0xffd080);
+          alone(g, x, y + 30, 108, 96, 0.5, 0xff9a3c);
+        } else if (g.tipo === 'e') {
+          alone(g, x, y, 46, 46, 0.5, 0xffc070);
+        } else {
+          alone(g, x, y + 4, mezza + 34, alta + 32, g.tipo === 'p' ? 0.34 : 0.26, 0xffb458);
+        }
+      }
+    }
+
+    // Chi è acceso adesso: lampioni ed edifici pubblici tutta la notte, le case si
+    // spengono una alla volta man mano che la gente va a dormire.
+    _aggiornaLuciTile(notte, minuti) {
+      if (!this._vetriAccesi) return;
+      const sveglie = minuti >= 1200 ? (minuti < 1380 ? 0.9 : 0.55) : minuti < 60 ? 0.35 : 0.15;
+      const chiave = notte ? sveglie : 0;
+      if (this._vetriAccesi._chiave === chiave) return;
+      this._vetriAccesi._chiave = chiave;
+      this._vetriAccesi.setVisible(notte);
+      this._celleAccese = new Set();
+      for (const g of luciTile) {
+        const si = notte && (g.tipo !== 'c' || g.caso < sveglie);
+        for (const v of g.vetri) v.visible = si;
+        for (const a of g.aloni) a.setVisible(si);
+        if (si) for (const c of g.celle) if (c.pezzo >= 0) this._celleAccese.add(c.tx + ',' + c.ty);
+      }
+    }
+
+    // I vetri accesi sono disegnati sopra a tutto: chi ci passa DAVANTI va
+    // ridisegnato sopra di loro, con la stessa tinta della notte.
+    _aggiornaSagome() {
+      if (!this._sagome) return;
+      let n = 0;
+      if (this._celleAccese && this._celleAccese.size && this._vetriAccesi.visible) {
+        const v = this.cameras.main.worldView;
+        for (const s of [playerSprite, followerSprite, ...npcSprites]) {
+          if (!s || !s.active || !s.visible || !s.frame || !s.getBounds) continue;
+          if (s.x < v.x - 64 || s.x > v.right + 64 || s.y < v.y - 64 || s.y > v.bottom + 96) continue;
+          const b = s.getBounds();
+          let tocca = false;
+          for (let ty = Math.floor(b.y / 32); ty <= Math.floor((b.bottom - 1) / 32) && !tocca; ty++)
+            for (let tx = Math.floor(b.x / 32); tx <= Math.floor((b.right - 1) / 32); tx++)
+              if (this._celleAccese.has(tx + ',' + ty)) { tocca = true; break; }
+          if (!tocca) continue;
+          const o = this._sagome[n] || (this._sagome[n] = this.add.image(0, 0, s.texture.key).setTint(TINTA_NOTTE));
+          o.setTexture(s.texture.key, s.frame.name).setOrigin(s.originX, s.originY).setPosition(s.x, s.y)
+            .setScale(s.scaleX, s.scaleY).setFlip(s.flipX, s.flipY).setAngle(s.angle).setAlpha(s.alpha)
+            .setDepth(10000.4 + s.depth / 1000).setVisible(true);
+          n++;
+        }
+      }
+      for (; n < this._sagome.length; n++) this._sagome[n].setVisible(false);
     }
 
     // Le luci sono visibili SOLO di notte (fascia 'notte'), e mai negli interni
     // (dentro le case/palestre/Centri la luce è già "accesa" di suo, non serve
     // il layer luci — che oggi comunque esiste solo su mappe esterne).
     _aggiornaVisibilitaLuci() {
+      const d = MAPPE[mappaCorrente], ora = (typeof stato !== 'undefined' && stato.tempo) ? stato.tempo.minuti : 480;
+      const fuori = d && !d.interno && d.tema !== 'cave' && d.tema !== 'icecave';
+      this._aggiornaLuciTile(!!fuori && this._fasciaVisiva(ora) === 'notte', ora);
       if (!this._luciSprites || this._luciSprites.length === 0) return;
       const def = MAPPE[mappaCorrente];
       if (!def || def.interno) {
@@ -6063,6 +6184,7 @@ const GameMap = (function () {
     /* ────────── GAME LOOP ────────── */
 
     update(_time, delta) {
+      this._aggiornaSagome();
       this._villaSegueBuio();
       this._campiSegueBuio();
       // Difesa in più oltre a "bloccato": se per qualunque motivo una
@@ -6513,7 +6635,7 @@ const GameMap = (function () {
         // Notte (1 gen 2027, segnalata da Luca: "si capisce che è un velo nero
         // messo sopra"): non si copre più la mappa di scuro, si MOLTIPLICANO i
         // suoi colori per un blu notte. I colori restano vivi, come al chiaro di luna.
-        notte:    { colore: 0x4458a0, opacita: 1, moltiplica: true },
+        notte:    { colore: TINTA_NOTTE, opacita: 1, moltiplica: true },
       };
 
       if (!this._veloRect) {
