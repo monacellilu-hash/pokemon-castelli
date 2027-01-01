@@ -135,24 +135,41 @@ const CUTSCENE = {
     { tipo: 'dialogo', nome: 'Voce misteriosa', testo: ['Ora prova con un NPC vero.'] },
   ],
 
-  // Demo "allo spawn": parte da sola all'avvio di Borgata Tuscolana (vedi
-  // CUTSCENE_SPAWN in js/map.js — niente oggetto Tiled, per non rischiare che
-  // un export da Tiled la cancelli mentre la mappa è ancora in lavorazione).
-  // Sor Otello (pallet_oldman) NON è stato spostato su Tiled: cammina dalla
-  // sua vera posizione (tile 19,12) fino ad affiancare lo spawn (14,9) — ovest
-  // 5, poi nord 3 (si ferma da solo un passo prima: la casella del giocatore
-  // non è mai libera, vedi _liberoPerNPC).
-  'demo_vicino_curioso': [
+  /* ── Borgata Tuscolana — il Marchese (1 gen 2027, richiesta di Luca): la prima
+     volta che esci di casa ti viene incontro e ti dà il benvenuto nel gioco.
+     Parte da sola (CUTSCENE_SPAWN in js/map.js); è l'NPC 'pallet_oldman'. ── */
+  'benvenuto_marchese': [
     { tipo: 'aspetta', ms: 300 },
-    { tipo: 'muovi_npc', npc: 'pallet_oldman', direzione: 'ovest', passi: 5 },
-    { tipo: 'muovi_npc', npc: 'pallet_oldman', direzione: 'nord', passi: 3 },
-    { tipo: 'dialogo', nome: 'Sor Otello', testo: [
-      'Ehi, aspetta! Sei tu quello nuovo del laboratorio, vero?',
-      'Mo\' te lo dico io come se magna bene ai Castelli...',
+    { tipo: 'esclamativo', npc: 'pallet_oldman', durata: 600 },
+    { tipo: 'muovi_npc_verso_giocatore', npc: 'pallet_oldman', maxPassi: 40 },
+    { tipo: 'guarda_reciproco', npc: 'pallet_oldman' },
+    { tipo: 'dialogo', nome: 'Marchese', testo: [
+      'Oh, eccoti! Piacere, {nome}: io sono il Marchese.',
+      '{Benvenuto|Benvenuta} in questo mio gioco! Qui è tutto per divertirsi, quindi niente ansia e goditi i Castelli.',
+      'Ti aspettano otto palestre, due bande che combinano guai e parecchi segreti. Qualcuno esce solo di notte.',
+      'Per ogni cosa consulta la Guida: premi START e scegli Guida. Catture, tipi, evoluzioni, meteo: sta tutto lì.',
+      'E se ti perdi, sempre con START vedi qual è il prossimo obiettivo.',
+      'Ora passa dal Professor Castagno, al laboratorio. Buon divertimento, e salva spesso!',
     ] },
-    { tipo: 'flag', nome: 'demo_vicino_curioso_vista', valore: true },
+    { tipo: 'flag', nome: 'benvenuto_marchese_visto', valore: true },
+    { tipo: 'muovi_npc', npc: 'pallet_oldman', direzione: 'est', passi: 3 },   // libera la strada davanti alla porta
   ],
-
+  'benvenuto_marchese_ritorno': [
+    { tipo: 'aspetta', ms: 300 },
+    { tipo: 'esclamativo', npc: 'pallet_oldman', durata: 600 },
+    { tipo: 'muovi_npc_verso_giocatore', npc: 'pallet_oldman', maxPassi: 40 },
+    { tipo: 'guarda_reciproco', npc: 'pallet_oldman' },
+    { tipo: 'dialogo', nome: 'Marchese', testo: [
+      'Oh, eccoti! Piacere, {nome}: io sono il Marchese.',
+      '{Benvenuto|Benvenuta} in questo mio gioco! Qui è tutto per divertirsi, quindi niente ansia e goditi i Castelli.',
+      'Ti aspettano otto palestre, due bande che combinano guai e parecchi segreti. Qualcuno esce solo di notte.',
+      'Per ogni cosa consulta la Guida: premi START e scegli Guida. Catture, tipi, evoluzioni, meteo: sta tutto lì.',
+      'E se ti perdi, sempre con START vedi qual è il prossimo obiettivo.',
+      'Vedo che hai già la tua squadra: {bravo|brava}! Buon divertimento, e salva spesso!',
+    ] },
+    { tipo: 'flag', nome: 'benvenuto_marchese_visto', valore: true },
+    { tipo: 'muovi_npc', npc: 'pallet_oldman', direzione: 'est', passi: 3 },   // libera la strada davanti alla porta
+  ],
   /* ── Rocca di Papa — "Baso è via" (sessione 8 agosto) ──
      Innescata da _checkRoccaBasoTrigger (js/map.js) quando il giocatore si
      avvicina davvero alla piazza, non appena entra in città. Il cerchio di
@@ -221,7 +238,7 @@ const CUTSCENE = {
     ] },
     { tipo: 'dialogo', nome: 'Lorenzo', testo: [
       'Impossibile... IMPOSSIBILE! Due volte. Mi hai battuto DUE volte.',
-      'Maledetto ragazzino... ma non finisce qui. Non ti illudere.',
+      '{Maledetto ragazzino|Maledetta ragazzina}... ma non finisce qui. Non ti illudere.',
       'Torneremo più forti di prima. Abbiamo appoggi che nemmeno immagini — fondi veri, subito, senza fare una piega. Grazie alla destra italiana, vedrai.',
       'Ritirata! Filiamo, ragazzi, prima che sia troppo tardi!',
     ] },
@@ -237,7 +254,7 @@ const CUTSCENE = {
       'Finalmente libero... grazie per l\'aiuto! Ora Groudon potrà riposare in tranquillità.',
       'Ero rinchiuso qui da settimane: il GdF voleva usare Groudon come arma, io volevo solo studiarlo, capirlo. Non me lo hanno mai perdonato.',
       'Questa pietra è l\'unica cosa che riesce a calmarlo abbastanza da avvicinarsi senza rischiare la pelle: l\'ho portata con me nella fuga, sperando di poterla usare un giorno.',
-      'Ma quel giorno, a quanto pare, sei arrivato tu. E questa pietra non serve più a me, ora — serve a te.',
+      'Ma quel giorno, a quanto pare, sei {arrivato|arrivata} tu. E questa pietra non serve più a me, ora — serve a te.',
       'Prendila: è tua.',
     ] },
     { tipo: 'oggetto', contenuto: 'pietra_rubino', chiave: true },
@@ -296,8 +313,20 @@ const CUTSCENE = {
     { tipo: 'muovi_player', direzione: 'nord', passi: 1 },
     { tipo: 'dialogo', nome: 'Lorenzo', testo: [
       'Bene. Hai dato filo da torcere al nostro gruppo fin troppo a lungo: adesso basta.',
-      'Questa storia finisce qui, ragazzino. Nessuno rovina i piani del Team GdF e se ne va a piede libero.',
+      'Questa storia finisce qui, {ragazzino|ragazzina}. Nessuno rovina i piani del Team GdF e se ne va a piede libero.',
     ] },
+    { tipo: 'flag', nome: 'gdf_marino_intro_vista', valore: true },
+    { tipo: 'battaglia', trainer: 'gdf_capo_marino' },
+  ],
+
+  // Se hai perso: niente discorso da capo, si riparte dalla sfida
+  // (flag_ripresa/cutscene_id_ripresa sull'oggetto Tiled).
+  'rifugio_marino_boss_ripresa': [
+    { tipo: 'guarda_reciproco', npc: 'gdf_capo_marino' },
+    { tipo: 'muovi_player', direzione: 'nord', passi: 1 },
+    { tipo: 'muovi_player', direzione: 'ovest', passi: 1 },
+    { tipo: 'muovi_player', direzione: 'nord', passi: 1 },
+    { tipo: 'dialogo', nome: 'Lorenzo', testo: ['Ancora qui? La lezione di prima non è bastata, vedo. Fatti sotto.'] },
     { tipo: 'battaglia', trainer: 'gdf_capo_marino' },
   ],
 
@@ -350,7 +379,7 @@ CUTSCENE['museo_navi_sfida'] = [
   { tipo: 'guarda_reciproco', npc: 'museo_luogotenente' },
   { tipo: 'dialogo', nome: 'Michela', testo: [
     'Il Capo se n\'è andato, ma il museo resta nostro. Sono Michela, e da qui non si passa.',
-    'Fernando mi aveva avvisata che qualcuno stava ficcando il naso. Vediamo se sei bravo quanto fai credere!',
+    'Fernando mi aveva avvisata che qualcuno stava ficcando il naso. Vediamo se sei {bravo|brava} quanto fai credere!',
   ] },
   { tipo: 'battaglia', trainer: 'gdf_capo_museo' },
 
@@ -393,7 +422,7 @@ CUTSCENE['museo_navi_sfida'] = [
     salva_scelta: 'fossileScelto',
     salva_restanti: 'fossiliDaCenciarels' },
   { tipo: 'dialogo', nome: 'Cenciarels', testo: [
-    'Una buona scelta. Quando sarai riuscito a rianimarlo, torna da me.',
+    'Una buona scelta. Quando sarai {riuscito|riuscita} a rianimarlo, torna da me.',
     'Ho delle missioni per il museo: in cambio ti darò gli altri fossili.',
   ] },
   { tipo: 'flag', nome: 'cenciarelsFossileDato', valore: true },
@@ -513,14 +542,14 @@ CUTSCENE['via_vittoria_due_rivali_facile'] = [
   ] },
   { tipo: 'guarda_reciproco', npc: 'rivale2_via_vittoria' },
   { tipo: 'dialogo', nome: 'Blue', testo: [
-    'Finalmente sei arrivato fin qui, all\'ultimo piano prima della Lega.',
+    'Finalmente sei {arrivato|arrivata} fin qui, all\'ultimo piano prima della Lega.',
     'Ci siamo affrontati un bel po\' di volte, lungo la strada. E non hai mai smesso di sorprenderci.',
     'Io sono pronta ad affrontare il Superquattro. Ma prima, voglio un\'ultima lotta con te.',
   ] },
   { tipo: 'battaglia', trainer: 'rivale2_via_vittoria', rivaleDinamico: true, tappa: 6, assoLivello: 69, rivaleRif: 'altroRivale' },
   { tipo: 'guarda_reciproco', npc: 'rivale_via_vittoria' },
   { tipo: 'dialogo', nome: 'Green', testo: [
-    'Bene, sei pronto.',
+    'Bene, sei {pronto|pronta}.',
     'Da come ti sei comportato con mia sorella, vedo che sei davvero all\'altezza.',
     'Ci vediamo presto, {nome}.',
   ] },
@@ -541,14 +570,14 @@ CUTSCENE['via_vittoria_due_rivali_difficile'] = [
   ] },
   { tipo: 'guarda_reciproco', npc: 'rivale_via_vittoria' },
   { tipo: 'dialogo', nome: 'Green', testo: [
-    'Finalmente sei arrivato fin qui, all\'ultimo piano prima della Lega.',
+    'Finalmente sei {arrivato|arrivata} fin qui, all\'ultimo piano prima della Lega.',
     'Ci siamo affrontati un bel po\' di volte, lungo la strada. E non hai mai smesso di sorprenderci.',
     'Io sono pronto ad affrontare il Superquattro. Ma prima, voglio un\'ultima lotta con te.',
   ] },
   { tipo: 'battaglia', trainer: 'rivale_via_vittoria', rivaleDinamico: true, tappa: 6, assoLivello: 69, rivaleRif: 'altroRivale' },
   { tipo: 'guarda_reciproco', npc: 'rivale2_via_vittoria' },
   { tipo: 'dialogo', nome: 'Blue', testo: [
-    'Bene, sei pronto.',
+    'Bene, sei {pronto|pronta}.',
     'Da come ti sei comportato con mio fratello, vedo che sei davvero all\'altezza.',
     'Ci vediamo presto, {nome}.',
   ] },
@@ -659,7 +688,7 @@ CUTSCENE['bunkerino_finale_mewtwo'] = [
   { tipo: 'aspetta', ms: 1000 },
   { tipo: 'dialogo', nome: 'Mewtwo', testo: [
     'Ti osservo da quando hai messo piede in questo posto.',
-    'Un ragazzino che attraversa palestre, Lega, Superquattro... e crede che la storia finisca con una medaglia e un trono.',
+    '{Un ragazzino|Una ragazzina} che attraversa palestre, Lega, Superquattro... e crede che la storia finisca con una medaglia e un trono.',
     'Io sono stato creato per essere più di questo. Più di loro. Più di chiunque.',
   ] },
   { tipo: 'dialogo', nome: 'Mewtwo', testo: [
@@ -690,8 +719,8 @@ CUTSCENE['bunkerino_finale_mewtwo'] = [
     '...Tu.',
     'Pensavo che Villa Aldobrandini ti avesse nascosto meglio. O forse è solo perché hai voluto farti trovare, proprio ora.',
     'Ci incontriamo di nuovo, dopo tutto questo tempo. L\'originale e la copia, ancora una volta nella stessa stanza.',
-    'Sei venuto a fermarmi? O sei venuto solo a guardare, come hai sempre fatto?',
-    'Non importa. Qualunque cosa tu sia venuto a fare, non cambierà quello che sta per succedere qui.',
+    'Sei {venuto|venuta} a fermarmi? O sei {venuto|venuta} solo a guardare, come hai sempre fatto?',
+    'Non importa. Qualunque cosa tu sia {venuto|venuta} a fare, non cambierà quello che sta per succedere qui.',
     'Resta pure a guardare, se vuoi. Oppure...',
   ] },
   { tipo: 'guarda_reciproco', npc: 'mew_bunkerino_finale' },
@@ -707,7 +736,7 @@ CUTSCENE['bunkerino_finale_mewtwo'] = [
 // vedi flag_ripresa/cutscene_id_ripresa sull'oggetto Tiled "INIZIO CUTSCENE".
 CUTSCENE['bunkerino_finale_mewtwo_ripresa'] = [
   { tipo: 'dialogo', nome: 'Mewtwo', testo: [
-    'Sei tornato. Non mi aspettavo niente di diverso, in realtà.',
+    'Sei {tornato|tornata}. Non mi aspettavo niente di diverso, in realtà.',
     'Riprendiamo da dove avevamo lasciato.',
   ] },
   { tipo: 'scelta_si_no', messaggio: 'Vuoi Mew in squadra per questa lotta?', testoSi: 'Sì', testoNo: 'No', salva_flag: 'bunkerino_finale_usa_mew' },
@@ -725,11 +754,11 @@ CUTSCENE['bunkerino_finale_mewtwo_ripresa'] = [
    vista al Rifugio di Marino/Grotta del Vulcano (fade_out dopo l'ultima
    battuta, non prima). La scelta sì/no con Matilde è VOLUTAMENTE fittizia
    (Luca: "qualsiasi cosa premi, lo prendo per un sì"): il flag salvato non
-   viene mai letto da nessuna parte, si procede sempre uguale. Alla fine si
-   imposta 'pietra_zaffiro_ottenuta' — lo STESSO flag che già apre i piani
-   interni della Grotta del Vulcano (vedi 'gdf_gate_grotta_vulcano' in
-   dati/npc.js): così il "poliziotto" di Rocca di Papa fa passare anche
-   arrivando da questa strada, senza bisogno di toccare quel gate. */
+   viene mai letto da nessuna parte, si procede sempre uguale. La scena
+   parte solo con la Pietra Zaffiro in tasca (1 gen 2027): prima viene il
+   Rifugio di Marino, poi l'Antro, poi la Grotta del Vulcano. Senza la pietra
+   Matilde e Isa ci sono già e, se ci parli, ti mandano a Marino. Tutti e tre
+   spariscono col flag 'antro9_kyogre_rapito' (condizione sugli oggetti Tiled). */
 CUTSCENE['antro_kyogre_9_matilde_isa'] = [
   { tipo: 'guarda', npc: 'npc_antro_kyogre_9_5', direzione: 'est' },
   { tipo: 'guarda', npc: 'npc_antro_kyogre_9_6', direzione: 'est' },
@@ -768,7 +797,6 @@ CUTSCENE['antro_kyogre_9_matilde_isa'] = [
   ] },
   { tipo: 'fade_out', ms: 1000 },
   { tipo: 'nascondi_npc', npc: 'boss gdf' },
-  { tipo: 'rigenera_npc' },
   { tipo: 'aspetta', ms: 300 },
   { tipo: 'fade_in', ms: 600 },
   { tipo: 'guarda_reciproco', npc: 'npc_antro_kyogre_9_5' },
@@ -784,7 +812,6 @@ CUTSCENE['antro_kyogre_9_matilde_isa'] = [
   { tipo: 'dialogo', nome: 'Matilde', testo: [
     'Come hai detto? Con questo casino e l\'acqua scrosciante non riesco a sentirti... lo prendo per un sì.',
   ] },
-  { tipo: 'flag', nome: 'pietra_zaffiro_ottenuta', valore: true },
   { tipo: 'fade_out', ms: 800 },
   { tipo: 'nascondi_npc', npc: 'npc_antro_kyogre_9_5' },
   { tipo: 'nascondi_npc', npc: 'npc_antro_kyogre_9_6' },
@@ -834,7 +861,7 @@ CUTSCENE['abbazia_sannilo_ginevra_igino'] = [
   { tipo: 'esclamativo', npc: 'gdf_sannilo_igino', durata: 700 },
   { tipo: 'guarda', npc: 'gdf_sannilo_igino', direzione: 'sud' },
   { tipo: 'dialogo', nome: 'Igino', testo: [
-    'Ah, {nome}, sei tu! Sentivo dei frastuoni fin dal chiostro — hai sconfitto tu tutti questi scagnozzi, da solo?',
+    'Ah, {nome}, sei tu! Sentivo dei frastuoni fin dal chiostro — hai sconfitto tu tutti questi scagnozzi, {da solo|da sola}?',
   ] },
   { tipo: 'dialogo', nome: 'Igino', testo: [
     'Ginevra io la conosco bene, forse troppo bene: mi ha ingannato. Non pensavo fosse un\'infiltrata del GdF, mai.',
@@ -906,7 +933,7 @@ CUTSCENE['abbazia_sannilo_ginevra_igino'] = [
 CUTSCENE['lega_finale_remo'] = [
   { tipo: 'dialogo', nome: '{{RIVALE}}', testo: [
     'Cosa...? Non è possibile. Io sono il Campione della Lega di Colonna. Nessuno mi batte, nessuno MAI.',
-    'Eppure tu l\'hai fatto. {maschile|femminile}, da dove vieni? Come hai fatto ad arrivare fin qui così forte?',
+    'Eppure tu l\'hai fatto. Ma tu, da dove vieni? Come hai fatto ad arrivare fin qui così forte?',
     'Non lo capisco. Non lo capisco e forse non lo capirò mai. Ma un Campione sa riconoscere chi lo supera.',
     'Il titolo è tuo, {nome}. Porta il nome dei Castelli Romani con onore, ovunque tu vada da qui in avanti.',
   ] },
@@ -957,6 +984,13 @@ CUTSCENE['lega_risfida_remo'] = [
      sì — se risponde no, la scena finisce lì e si può riparlare più tardi.
    ══════════════════════════════════════════════════════════ */
 CUTSCENE['deoxys_capitano_ufficio'] = [
+  // Stadio 1 — in attesa del minerale: promemoria (sta PRIMA del discorso
+  // iniziale, così non parte subito dopo averlo appena sentito).
+  { tipo: 'dialogo', nome: 'Capitano Aldani', richiede_condizione: 'missione_meteorite_presa+!deoxys_meteorite_raccolto+!deoxys_tuta_data', testo: [
+    'Ancora niente minerale? Cerca nella grotta vicino al Tunnel Roccioso, su Via dei Laghi.',
+    'Senza quello il razzo resta a terra.',
+  ] },
+
   // Stadio 0 — discorso iniziale
   { tipo: 'dialogo', nome: 'Capitano Aldani', richiede_condizione: '!missione_meteorite_presa', testo: [
     'Ah. Tu devi essere la recluta di cui mi hanno parlato.',
@@ -969,12 +1003,6 @@ CUTSCENE['deoxys_capitano_ufficio'] = [
   ] },
   { tipo: 'flag', nome: 'missione_meteorite_presa', valore: true, richiede_condizione: '!missione_meteorite_presa' },
 
-  // Stadio 1 — in attesa del minerale (nessun passo: il giocatore deve solo
-  // andare a prenderlo, la scena qui non ha nulla da fare e termina subito;
-  // il "promemoria" lo copre il dialogo_dopo generico se non ci fosse
-  // cutsceneUnaTantum:false — qui non serve perché lo stadio 2 sotto
-  // semplicemente non si apre finché non ha il minerale).
-
   // Stadio 2 — consegna del minerale, riceve la tuta
   { tipo: 'dialogo', nome: 'Capitano Aldani', richiede_condizione: 'deoxys_meteorite_raccolto+!deoxys_tuta_data', testo: [
     'Questo è... esattamente quello che ci serviva. Incredibile.',
@@ -985,7 +1013,7 @@ CUTSCENE['deoxys_capitano_ufficio'] = [
 
   // Stadio 3 — "sei pronto?", ripetuto ogni visita finché non risponde sì
   { tipo: 'dialogo', nome: 'Capitano Aldani', richiede_condizione: 'deoxys_tuta_data', testo: [
-    'Sei pronto a partire? Una volta su, quell\'attività cosmica non aspetterà i tempi comodi.',
+    'Sei {pronto|pronta} a partire? Una volta su, quell\'attività cosmica non aspetterà i tempi comodi.',
   ] },
   { tipo: 'scelta_si_no', richiede_condizione: 'deoxys_tuta_data', messaggio: 'Sei pronto a partire?', testoSi: 'Sì, andiamo', testoNo: 'Non ancora', salva_flag: 'deoxys_risposta_pronto' },
   { tipo: 'fade_out', ms: 600, richiede_flag: 'deoxys_risposta_pronto' },
@@ -999,8 +1027,8 @@ CUTSCENE['deoxys_capitano_ufficio'] = [
    chiede se tornare indietro all'ufficio. ── */
 CUTSCENE['deoxys_birthisland_ritorno'] = [
   { tipo: 'dialogo', nome: 'Capitano Aldani', testo: [
-    'Siamo arrivati. Resta il tempo che vuoi, ma appena sei pronto a tornare dimmelo.',
-    'Sei pronto a tornare? Abbiamo ottenuto tutto quello che serviva?',
+    'Siamo arrivati. Resta il tempo che vuoi, ma appena sei {pronto|pronta} a tornare dimmelo.',
+    'Sei {pronto|pronta} a tornare? Abbiamo ottenuto tutto quello che serviva?',
   ] },
   { tipo: 'scelta_si_no', messaggio: 'Tornare indietro alla base?', testoSi: 'Sì, torniamo', testoNo: 'Non ancora', salva_flag: 'deoxys_risposta_ritorno' },
   { tipo: 'fade_out', ms: 600, richiede_flag: 'deoxys_risposta_ritorno' },
@@ -1018,19 +1046,20 @@ CUTSCENE['lugia_madre_scampagnata'] = [
   { tipo: 'dialogo', nome: 'Mamma', richiede_condizione: '!legaCompletata', testo: [
     'Allora, ti piace il quartiere nuovo?',
   ] },
-  // Stadio 1 — Lega battuta, biglietto non ancora dato.
-  { tipo: 'dialogo', nome: 'Mamma', richiede_condizione: 'legaCompletata+!biglietto_scampagnata_dato', testo: [
-    'Hai battuto la Lega! Non ci posso credere, sei proprio cresciuto.',
-    'Ormai sai badare a te stesso. Perché non ti prendi una pausa, per una volta?',
-    'C\'è una scampagnata organizzata alla stazione di Ariccia, su Percorso 9: tutti vanno a Ruin Valley quest\'anno.',
-    'Ecco il biglietto per il treno, te l\'ho preso apposta. Divertiti, ma stai attento!',
-  ] },
-  { tipo: 'oggetto', chiave: true, contenuto: 'biglietto_scampagnata', richiede_condizione: 'legaCompletata+!biglietto_scampagnata_dato' },
-  { tipo: 'flag', nome: 'biglietto_scampagnata_dato', valore: true, richiede_condizione: 'legaCompletata+!biglietto_scampagnata_dato' },
-  // Stadio 2 — dopo, chiacchiera normale.
+  // Stadio 2 — biglietto già dato (sta PRIMA dello stadio 1: messo dopo, la
+  // Mamma salutava due volte di fila appena consegnato il biglietto).
   { tipo: 'dialogo', nome: 'Mamma', richiede_condizione: 'biglietto_scampagnata_dato', testo: [
     'Buona scampagnata! Portami un souvenir, se trovi qualcosa di carino.',
   ] },
+  // Stadio 1 — Lega battuta, biglietto non ancora dato.
+  { tipo: 'dialogo', nome: 'Mamma', richiede_condizione: 'legaCompletata+!biglietto_scampagnata_dato', testo: [
+    'Hai battuto la Lega! Non ci posso credere, sei proprio {cresciuto|cresciuta}.',
+    'Ormai sai badare a {te stesso|te stessa}. Perché non ti prendi una pausa, per una volta?',
+    'C\'è una scampagnata organizzata alla stazione di Ariccia, su Percorso 9: tutti vanno a Ruin Valley quest\'anno.',
+    'Ecco il biglietto per il treno, te l\'ho preso apposta. Divertiti, ma stai {attento|attenta}!',
+  ] },
+  { tipo: 'oggetto', chiave: true, contenuto: 'biglietto_scampagnata', richiede_condizione: 'legaCompletata+!biglietto_scampagnata_dato' },
+  { tipo: 'flag', nome: 'biglietto_scampagnata_dato', valore: true, richiede_condizione: 'legaCompletata+!biglietto_scampagnata_dato' },
 ];
 
 /* ── Rayquaza (24 ott 2026, post-Lega, richiesta esplicita di Luca): la
@@ -1088,7 +1117,7 @@ CUTSCENE['villa_aldobrandini_1f_sfida'] = [
     'Se premi quel tasto, dovrai affrontarmi: squadra al completo, livello altissimo. Non si torna indietro a metà.',
   ] },
   { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto? Sei pronto ad affrontare le conseguenze?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa1f_risposta_sfida' },
-  { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa1f_risposta_sfida', testo: ['Va bene. Torna quando ti senti davvero pronto.'] },
+  { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa1f_risposta_sfida', testo: ['Va bene. Torna quando ti senti davvero {pronto|pronta}.'] },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_flag: 'villa1f_risposta_sfida', testo: [
     'Hai premuto il tasto: ora non puoi più tirarti indietro.',
     'Mostrami quanto vali!',
@@ -1103,7 +1132,7 @@ CUTSCENE['villa_aldobrandini_2f_sfida'] = [
     'Sei salito fin qui. Qui la mia squadra è al completo, e non è la stessa di sotto.',
   ] },
   { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto? Sei pronto ad affrontare le conseguenze?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa2f_risposta_sfida' },
-  { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa2f_risposta_sfida', testo: ['Va bene. Torna quando ti senti davvero pronto.'] },
+  { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa2f_risposta_sfida', testo: ['Va bene. Torna quando ti senti davvero {pronto|pronta}.'] },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_flag: 'villa2f_risposta_sfida', testo: [
     'Qui la mia squadra è al completo. Non sarà come al piano di sotto.',
     'Vediamo se riesci a superare anche questa!',
@@ -1118,7 +1147,7 @@ CUTSCENE['villa_aldobrandini_2f_sfida'] = [
    5° piano (4 Teodolinde) è in js/villa.js perché cambia a ogni tentativo. ── */
 CUTSCENE['villa_regole'] = [
   { tipo: 'dialogo', nome: 'Teodolinda', testo: [
-    'Benvenuto nella torre di Villa Aldobrandini. Sono sei piani, e io ti aspetto quasi a ogni scala.',
+    '{Benvenuto|Benvenuta} nella torre di Villa Aldobrandini. Sono sei piani, e io ti aspetto quasi a ogni scala.',
     'Le regole sono poche. Qui non c\'è nessun Centro Pokémon: ti curi solo con quello che hai nello zaino.',
     'Se esci dalla Villa, o se perdi, ricominci dal primo piano.',
     'In cima c\'è un giardino. Chi ci vive si fa vedere solo da chi arriva fin lassù.',
@@ -1135,7 +1164,7 @@ CUTSCENE['villa_aldobrandini_3f_sfida'] = [
 ];
 
 CUTSCENE['villa_aldobrandini_4f_sfida'] = [
-  { tipo: 'dialogo', nome: 'Teodolinda', testo: ['Tredici scivolate, forse di più. E sei arrivato lo stesso.'] },
+  { tipo: 'dialogo', nome: 'Teodolinda', testo: ['Tredici scivolate, forse di più. E sei {arrivato|arrivata} lo stesso.'] },
   { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa4f_risposta_sfida' },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa4f_risposta_sfida', testo: ['Va bene. Io non vado da nessuna parte.'] },
   { tipo: 'battaglia', trainer: 'villa_aldobrandini_4f_boss', richiede_flag: 'villa4f_risposta_sfida' },

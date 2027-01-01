@@ -19,6 +19,7 @@ const Battle = (function () {
 
   // Scorciatoia per prendere un elemento della pagina
   function $(id) { return document.getElementById(id); }
+  const MS = MosseSpeciali;   // js/mosse-speciali.js: Parassiseme, Sostituto, Staffetta...
 
   /* ----------------------------------------------------------
      CACHE LOCALE + RETRY per gli sprite di battaglia (sess. 29 set 2026,
@@ -238,27 +239,19 @@ const Battle = (function () {
   // nei giochi originali), oppure impostato da una mossa (5 turni).
   let meteoBattaglia = null;
   let meteoBattagliaTurni = 0;
-  // Schermi di squadra (20 ott 2026, richiesta Luca — Riflesso/Schermoluce/
-  // Salvaguardia erano scelte come mosse ma non facevano letteralmente
-  // nulla: mossaUtile() le scarta dalla scelta automatica, ma un moveset
-  // fisso (mosse: [...]) le forza lo stesso). Solo lotta SINGOLA (mio/
-  // nemico): in doppia questi contatori restano sempre a 0, innocui.
-  // Durano 5 turni come nei giochi veri (decremento in fineTurnoStati).
-  let schermiMio = { reflect: 0, lightscreen: 0, safeguard: 0 };
-  let schermiNemico = { reflect: 0, lightscreen: 0, safeguard: 0 };
-  // Restituisce lo schermo del LATO di "ist" (chi viene protetto), o null se
-  // non è né mio né nemico (es. doppia, dove questa feature resta disattivata).
-  function _schermiDiLato(ist) {
-    if (ist === mio) return schermiMio;
-    if (ist === nemico) return schermiNemico;
-    return null;
-  }
+  // Cosa c'è su una metà del campo: schermi, Nebbia, Ventoincoda, Punte e Desideri in arrivo.
+  const campoVuoto = () => ({ reflect: 0, lightscreen: 0, safeguard: 0, mist: 0, tailwind: 0, punte: 0, desideri: [] });
+  let schermiMio = campoVuoto();
+  let schermiNemico = campoVuoto();
+  const _schermiDiLato = ist => (latoBattler(ist) === 'giocatore' ? schermiMio : schermiNemico);   // singola e doppia
   // Coda delle mosse "ritardate" (Divinazione/Doom Desire, vedi MOSSE_RITARDATE):
   // { turni, danno, nomeMossa, nomeAttaccante, latoColpito: 'giocatore'|'nemico' }.
   // Lavora per LATO (via latoBattler), non per istanza fissa: funziona
   // identica in singola e in doppia, e colpisce chiunque sia in campo sul
   // lato bersaglio al momento dello scatto, non necessariamente chi era lì
   // al momento dell'uso. Azzerata a ogni nuova lotta (vedi avvia/avviaDoppia).
+  let fugaForzata = false;     // Boato, Turbine o Teletrasporto hanno chiuso la lotta
+  let temaLotta = 'grass';     // luogo della lotta (Naturforza, Camuffamento)
   let attacchiRitardati = [];
 
   // Mosse che impostano il meteo (nome = slug inglese PokeAPI, uguale a mossa.nome).
@@ -427,31 +420,37 @@ const Battle = (function () {
     // applicaStato): ora hanno un effetto vero, non più solo decorativo.
     if (m.nome === 'protect' || m.nome === 'detect' || m.nome === 'rest' || m.nome === 'curse') return true;
     if (m.nome === 'reflect' || m.nome === 'light-screen' || m.nome === 'safeguard') return true;
-    return false;
+    return m.healing > 0 || m.nome === 'endure' || MS.ha(m.nome);
   }
 
   // Sceglie fino a 4 mosse tra quelle che il Pokémon conosce al suo livello
   // (le più recenti prima, come nei giochi): offensive e di stato gestibili.
+  // Di mosse di Stato "particolari" (js/mosse-speciali.js) al massimo una; quelle che da
+  // sole servono a poco (Boato, Splash...) entrano solo se avanza posto.
   async function scegliMosse(datiPokemon, livello) {
     const candidate = datiPokemon.mosse.filter(m => m.livello <= livello);
-    const scelte = [];
+    const scelte = [], riserve = [];
+    let particolari = 0;
 
     // Partiamo dalle mosse imparate più di recente e andiamo a ritroso
     for (let i = candidate.length - 1; i >= 0 && scelte.length < 4; i--) {
       const voce = candidate[i];
-      if (scelte.some(s => s.nome === voce.nome)) continue; // niente doppioni
+      if ([...scelte, ...riserve].some(s => s.m.nome === voce.nome)) continue; // niente doppioni
       try {
-        const dettagli = await PokeAPI.getMossa(voce.nome, voce.url);
-        if (mossaUtile(dettagli)) {
-          scelte.push({ ...dettagli, pp: dettagli.ppMax });
-        }
+        const m = await PokeAPI.getMossa(voce.nome, voce.url);
+        if (!mossaUtile(m)) continue;
+        const particolare = m.classe === 'status' && (MS.ha(m.nome) || m.healing > 0);
+        if (MS.POCO_UTILI.has(m.nome) || (particolare && particolari >= 1)) { riserve.push({ i, m }); continue; }
+        if (particolare) particolari += 1;
+        scelte.push({ i, m });
       } catch (e) {
         console.warn('[Battle] Mossa saltata:', voce.nome, e.message);
       }
     }
-
-    if (scelte.length === 0) scelte.push(mossaFallback());
-    return scelte.reverse(); // in ordine di apprendimento
+    while (scelte.length < 4 && riserve.length) scelte.push(riserve.shift());
+    if (scelte.length === 0) return [mossaFallback()];
+    // in ordine di apprendimento
+    return scelte.sort((a, b) => a.i - b.i).map(s => ({ ...s.m, pp: s.m.ppMax }));
   }
 
   // Ricalcola le statistiche dal livello (usata anche al level-up)
@@ -517,6 +516,8 @@ const Battle = (function () {
     const lista = dati.abilita || [];
     if (lista.length === 0) return null;
     const nome = lista[Math.min(slot || 0, lista.length - 1)].nome;
+    // Voracità serve solo con le Bacche, che qui non ci sono: resta l'Abilità di Smeraldo.
+    if (nome === 'gluttony') return dati.id === 213 ? 'sturdy' : 'pickup';
     return ABILITA_GEN3[nome] || nome;
   }
 
@@ -778,6 +779,7 @@ const Battle = (function () {
 
   function azzeraModificatori(ist) {
     if (!ist) return;
+    MS.azzera(ist);
     ist.mod = modificatoriAzzerati();
     ist.maledetto = false; ist.tentenna = false; ist.scudofuoco = false; ist.turniInCampo = 0;
     _infatua(ist, null);
@@ -839,7 +841,7 @@ const Battle = (function () {
   // restano come da tabella). Qui si ricalcola l'efficacia TOGLIENDO
   // "ghost" dai tipi del difensore prima di guardare la tabella.
   function efficaciaConScrappy(mossa, attaccante, difensore) {
-    if (attaccante.abilitaChiave === 'scrappy' &&
+    if ((attaccante.abilitaChiave === 'scrappy' || MS.vol(difensore).smascherato) &&
         (mossa.tipo === 'normal' || mossa.tipo === 'fighting') &&
         difensore.tipi.includes('ghost')) {
       return efficacia(mossa.tipo, difensore.tipi.filter(t => t !== 'ghost'));
@@ -875,8 +877,24 @@ const Battle = (function () {
   const METEO_DA_ABILITA = {
     drizzle: 'rain', drought: 'sun', 'sand-stream': 'sandstorm', 'snow-warning': 'hail',
   };
+  // Prepotenza: in doppio vale su tutti e due gli avversari.
+  async function _intimidisci(pkm, etichetta, avversario, etichettaAvversario) {
+    segnalaAbilita(pkm);
+    await di(`${etichetta} intimida ${etichettaAvversario}!`);
+    const prima = avversario.mod.attack || 0;
+    if (['clear-body', 'white-smoke', 'hyper-cutter'].includes(avversario.abilitaChiave)) {
+      segnalaAbilita(avversario);
+      await di(`${etichettaAvversario} non si lascia intimorire!`);
+    } else if (prima > -6) {
+      avversario.mod.attack = prima - 1;
+      await frecceStat(avversario, -1);
+      await di(`L'Attacco di ${etichettaAvversario} scende!`);
+    }
+  }
   async function attivaAbilitaIngresso(pkm, etichetta, avversario, etichettaAvversario) {
-    if (!pkm || !pkm.abilitaChiave) return;
+    if (!pkm) return;
+    await MS.calpestaPunte(pkm, etichetta);
+    if (!pkm.abilitaChiave) return;
     _aggiornaForecast(pkm);
     const nuovoMeteo = METEO_DA_ABILITA[pkm.abilitaChiave];
     if (nuovoMeteo && meteoBattaglia !== nuovoMeteo) {
@@ -887,19 +905,7 @@ const Battle = (function () {
       segnalaAbilita(pkm);
       if (msg) await di(msg.messaggio);
     }
-    if (pkm.abilitaChiave === 'intimidate' && avversario && avversario.hpAttuale > 0) {
-      segnalaAbilita(pkm);
-      await di(`${etichetta} intimida ${etichettaAvversario}!`);
-      const prima = avversario.mod.attack || 0;
-      if (['clear-body', 'white-smoke', 'hyper-cutter'].includes(avversario.abilitaChiave)) {
-        segnalaAbilita(avversario);
-        await di(`${etichettaAvversario} non si lascia intimorire!`);
-      } else if (prima > -6) {
-        avversario.mod.attack = prima - 1;
-        await frecceStat(avversario, -1);
-        await di(`L'Attacco di ${etichettaAvversario} scende!`);
-      }
-    }
+    if (pkm.abilitaChiave === 'intimidate' && avversario && avversario.hpAttuale > 0) await _intimidisci(pkm, etichetta, avversario, etichettaAvversario);
     // Eco (trace, 20 ott 2026): copia l'Abilità dell'avversario all'ingresso
     // (una volta sola — se l'avversario non ha Abilità o ce l'ha già uguale
     // non succede nulla di visibile).
@@ -962,8 +968,11 @@ const Battle = (function () {
   // in poi). Mancava del tutto prima: c'era il campo dati "colpo_critico_
   // alto" su alcune mosse in dati/mosse.js ma nessun codice lo leggeva.
   const RAPPORTI_CRITICO = [16, 8, 4, 3, 2];
+  const MOSSE_CRITICO = new Set(['slash', 'karate-chop', 'razor-leaf', 'crabhammer', 'aeroblast', 'air-cutter', 'blaze-kick', 'cross-chop',
+    'leaf-blade', 'poison-tail', 'razor-wind', 'sky-attack', 'stone-edge', 'night-slash', 'psycho-cut', 'cross-poison', 'shadow-claw']);
   function tiraCritico(mossa, attaccante) {
-    let stadio = (mossa.effetto === 'colpo_critico_alto') ? 1 : 0;
+    let stadio = (mossa.effetto === 'colpo_critico_alto' || MOSSE_CRITICO.has(mossa.nome)) ? 1 : 0;
+    if (MS.vol(attaccante).focalenergia) stadio += 2;
     // Superbotta (super-luck, 20 ott 2026): +1 stadio di rapporto critico,
     // si somma con l'alta probabilità della mossa (stesso principio dei
     // giochi veri, dove gli stadi si cumulano).
@@ -1155,6 +1164,9 @@ const Battle = (function () {
         attaccante.genere !== 'N' && difensore.genere !== 'N') {
       molt *= (attaccante.genere === difensore.genere) ? 1.25 : 0.75;
     }
+    if (MS.vol(attaccante).altruismo) molt *= 1.5;   // Altruismo del compagno
+    if (mossa.tipo === 'electric' && _inCampo().some(p => MS.vol(p).fangata)) molt *= 0.5;
+    if (mossa.tipo === 'fire' && _inCampo().some(p => MS.vol(p).docciascudo)) molt *= 0.5;
     molt *= moltCritico;
     // Pellespessa (thick-fat, 19 ott 2026): dimezza il danno subito dalle
     // mosse Fuoco e Ghiaccio, come Scudofuoco/Idroassorbenza ma senza
@@ -1173,11 +1185,12 @@ const Battle = (function () {
       molt *= 0.75;
     }
     // Riflesso/Schermoluce (20 ott 2026): dimezza il danno fisico/speciale
-    // sul lato protetto, come nei giochi veri (solo lotta singola).
+    // sul lato protetto, come nei giochi veri (in doppio lo riduce di un terzo).
     const schermiDif = _schermiDiLato(difensore);
     if (schermiDif) {
-      if (fisica && schermiDif.reflect > 0) molt *= 0.5;
-      else if (!fisica && schermiDif.lightscreen > 0) molt *= 0.5;
+      const quota = modoDoppia ? 2 / 3 : 0.5;
+      if (fisica && schermiDif.reflect > 0) molt *= quota;
+      else if (!fisica && schermiDif.lightscreen > 0) molt *= quota;
     }
     molt *= 0.85 + Math.random() * 0.15; // variazione casuale
 
@@ -1358,10 +1371,11 @@ const Battle = (function () {
   // Non nascondere invece nei casi senza animazione d'ingresso (es. evoluzione).
   function aggiornaSprite(nascondiSubito) {
     if (modoDoppia) { aggiornaSpriteDoppia(); return; }
-    impostaSpriteConCache('nemico-sprite', nemico.sprite.fronte || '');
-    impostaSpriteConCache('giocatore-sprite', mio.sprite.retro || mio.sprite.fronte || '');
-    applicaOffsetSpecie($('nemico-sprite'), nemico.id, 'front');
-    applicaOffsetSpecie($('giocatore-sprite'), mio.id, mio.sprite.retro ? 'back' : 'front');
+    const vN = MS.aspetto(nemico), vM = MS.aspetto(mio);   // chi si è trasformato o ha un sostituto
+    impostaSpriteConCache('nemico-sprite', vN.sprite.fronte || '');
+    impostaSpriteConCache('giocatore-sprite', vM.sprite.retro || vM.sprite.fronte || '');
+    applicaOffsetSpecie($('nemico-sprite'), vN.id, 'front');
+    applicaOffsetSpecie($('giocatore-sprite'), vM.id, vM.sprite.retro ? 'back' : 'front');
     aggiornaVisibilita(mio); aggiornaVisibilita(nemico);
     // 'nemico'/'giocatore' = solo chi sta entrando adesso; true = entrambi
     // (inizio lotta). Nascondere sempre entrambi faceva sparire l'altro
@@ -1889,17 +1903,18 @@ const Battle = (function () {
   }
 
   // Elemento <img> reale corrispondente a un'istanza Pokémon (giocatore o nemico).
-  // In doppia usa il registro esplicito (4 battler); in singola, se l'istanza
-  // non è registrata, ricade sul confronto originale con mio/nemico.
+  // In doppia usa il registro esplicito (4 battler); in singola SOLO il confronto
+  // con mio/nemico: il registro dell'ultima doppia non vale più, altrimenti il
+  // mio secondo Pokémon resterebbe legato alla postazione nascosta (1 gen 2027).
   function elementoSprite(chi) {
-    return $(elementoPerBattler.get(chi) || (chi === nemico ? 'nemico-sprite' : 'giocatore-sprite'));
+    return $((modoDoppia && elementoPerBattler.get(chi)) || (chi === nemico ? 'nemico-sprite' : 'giocatore-sprite'));
   }
 
   // 'nemico' o 'giocatore': stesso principio di elementoSprite, usato per
   // sapere in che direzione far balzare l'attaccante (lungeAttaccante) e per
   // le etichette generiche in doppia (etichettaDi).
   function latoBattler(chi) {
-    return latoPerBattler.get(chi) || (chi === nemico ? 'nemico' : 'giocatore');
+    return (modoDoppia && latoPerBattler.get(chi)) || (chi === nemico ? 'nemico' : 'giocatore');
   }
 
   // Volo e Fossa: finché è in cielo o sottoterra il Pokémon non si vede.
@@ -2044,10 +2059,10 @@ const Battle = (function () {
     // Divinazione/Doom Desire in attesa di colpire: non si può rilanciare
     // (richiesta Luca, 25 ott 2026) finché l'effetto non è risolto.
     // Se tutti i PP sono finiti, resta solo "Scontro" (come nei giochi).
-    menu.replaceChildren(...(pkm.mosse.every(m => m.pp <= 0)
+    const spenta = m => m.pp <= 0 || pkm.divinazionePendente === m.nome || !!MS.bloccata(pkm, m);
+    menu.replaceChildren(...(pkm.mosse.every(spenta)
       ? [InterfacciaLotta.bottone('scontro', 'SCONTRO', () => scegli(mossaFallback(), 0))]
-      : pkm.mosse.map((mossa, idx) => InterfacciaLotta.mossa(mossa, () => scegli(mossa, idx),
-        mossa.pp <= 0 || pkm.divinazionePendente === mossa.nome))),
+      : pkm.mosse.map((mossa, idx) => InterfacciaLotta.mossa(mossa, () => scegli(mossa, idx), spenta(mossa)))),
       InterfacciaLotta.indietro(tornaIndietro));
     menu.classList.remove('nascosto');
     impostaCursore(cursore);
@@ -2325,6 +2340,7 @@ const Battle = (function () {
       // bloccano le riduzioni di statistica causate dall'AVVERSARIO (non le
       // proprie, es. Danza Spada che abbassa la Difesa di chi la usa resta valida).
       if (!versoSe && c.modifica < 0) {
+        if (_schermiDiLato(obiettivo).mist > 0) { await di(`La Nebbia protegge ${etich}!`); continue; }
         const abil = obiettivo.abilitaChiave;
         if (abil === 'clear-body' || abil === 'white-smoke') {
           segnalaAbilita(obiettivo);
@@ -2379,11 +2395,13 @@ const Battle = (function () {
   // Tiro di precisione, tenendo conto degli sbalzi di Precisione/Elusione
   // La mossa riguarda solo chi la usa? (Maledizione: solo se non è di tipo Spettro)
   function suDiSe(att, mossa) {
-    return mossa.bersaglio === 'user' || mossa.bersaglio === 'users-field' ||
+    return (MS.SENZA_BERSAGLIO.has(mossa.bersaglio) && mossa.bersaglio !== 'specific-move') ||
       (mossa.nome === 'curse' && !att.tipi.includes('ghost'));
   }
   function colpisce(att, dif, mossa) {
     if (suDiSe(att, mossa)) return true;   // anche se l'avversario è in volo o sottoterra
+    if (MS.vol(att).mirino) { MS.vol(att).mirino = false; return true; }   // Localizza, Leggimente
+    if (MS.KO_IN_UN_COLPO.has(mossa.nome) && !dif.seminvulnerabile) return Math.random() * 100 < 30 + Math.max(0, att.livello - dif.livello);
     // Seminvulnerabilità (Volo/Fossa/Sub/Rimbalzo, sess. 13 ott 2026): il
     // bersaglio non è raggiungibile da NESSUNA mossa mentre è in aria/
     // sottoterra/immerso — unica eccezione reale, Terremoto/Magnitudo
@@ -2405,7 +2423,7 @@ const Battle = (function () {
     if (att.abilitaChiave === 'no-guard' || dif.abilitaChiave === 'no-guard') return true;
     if (mossa.precisione === null || mossa.precisione === undefined) return true; // colpisce sempre
     const acc = moltiplicatoreStage(att.mod.accuracy || 0);
-    const eva = moltiplicatoreStage(dif.mod.evasion || 0);
+    const eva = moltiplicatoreStage(MS.vol(dif).smascherato ? Math.min(0, dif.mod.evasion || 0) : dif.mod.evasion || 0);
     let soglia = mossa.precisione * (acc / eva);
     // Polvere Abbaglio: rende il portatore più difficile da colpire
     if (dif.oggetto === 'polvere_abbaglio') soglia *= 0.9;
@@ -2476,6 +2494,12 @@ const Battle = (function () {
       }
       await di(`${etichettaAtt} usa ${mossa.nomeIt}!`);
     }
+    // Contrattacco e Specchiovelo tornano a chi ha colpito per ultimo.
+    if (mossa.bersaglio === 'specific-move') {
+      const subito = MS.vol(att).subito;
+      if (subito && subito.da && subito.da.hpAttuale > 0 && _inCampo().includes(subito.da)) { dif = subito.da; etichettaDif = _etichetta(dif); }
+      else { await di('...ma non ha funzionato!'); return; }
+    }
 
     // Il colpo a vuoto si controlla PRIMA dell'animazione: se manca, niente
     // effetto visivo, solo il messaggio (richiesta esplicita utente). Per le
@@ -2486,6 +2510,7 @@ const Battle = (function () {
     // cambia solo quanti sono.
     if (!colpisce(att, dif, mossa)) {
       await di('...ma il colpo è andato a vuoto!');
+      await MS.mancato(att, mossa, etichettaAtt);
       return;
     }
 
@@ -2495,6 +2520,13 @@ const Battle = (function () {
       await di(`Ma ${etichettaDif} non sta dormendo!`);
       return;
     }
+
+    // Potenza, tipo o danno fisso delle mosse particolari (Magnitudo, Ira di Drago...)
+    const protetta = dif.protetto && !suDiSe(att, mossa);
+    if (!protetta) mossa = await MS.prepara(att, dif, mossa, !!opzioni.silenzioso, etichettaAtt, etichettaDif);
+    if (!mossa) return;
+    const bersaglioSostituto = () => MS.vol(dif).sostituto > 0 && dif !== att;
+    let parato = false;   // il colpo l'ha preso il sostituto
 
     const numColpi = _numeroColpi(mossa, att);
     if (!opzioni.silenzioso) att._animazioneVista = false;
@@ -2521,6 +2553,7 @@ const Battle = (function () {
       // --- MOSSA OFFENSIVA (ha potenza) ---
       if (!(mossa.potenza && mossa.potenza > 0)) break; // mossa di stato: niente ciclo, esce subito
 
+      if (mossa.nome === 'triple-kick') mossa._moltiplicatorePotenza = colpo;   // 10, 20, 30
       let { danno, eff, critico, assorbito } = calcolaDanno(att, dif, mossa);
       // Idroassorbenza (water-absorb): niente danno, il difensore recupera
       // il 25% HP massimi — gli effetti secondari della mossa non scattano
@@ -2555,13 +2588,33 @@ const Battle = (function () {
       if (opzioni.fattoreDanno && opzioni.fattoreDanno !== 1) {
         danno = Math.max(1, Math.round(danno * opzioni.fattoreDanno));
       }
+      if (mossa.fisso) { danno = Math.min(mossa.fisso, dif.hpAttuale); eff = 1; critico = false; }
       if (critico) await di('Un colpo critico!');
+      // Sostituto: il pupazzo prende il colpo, il Pokémon non sente niente.
+      if (bersaglioSostituto()) {
+        const v = MS.vol(dif);
+        v.sostituto = Math.max(0, v.sostituto - danno);
+        parato = true; colpiAndati += 1; ultimoEff = eff;
+        suono(eff > 1 ? 'se_super_effective' : eff < 1 ? 'se_not_effective' : 'se_effective', { lato: latoDi(dif) });
+        lampeggia(dif);
+        if (v.sostituto > 0) { await di(`Il sostituto incassa il colpo al posto di ${etichettaDif}!`); continue; }
+        aggiornaSprite();
+        aggiornaPannelli();
+        await di(`Il sostituto di ${etichettaDif} è distrutto!`);
+        break;
+      }
       // Cinghia/Benda Focus: sopravvive con 1 HP a un colpo altrimenti letale
       const eraPieno = dif.hpAttuale >= dif.hpMax;
       let sopravvive = false;
       if (danno >= dif.hpAttuale) {
-        if (dif.oggetto === 'cinghia_focus' && eraPieno) {
+        if (mossa.nome === 'false-swipe') {
           sopravvive = true;
+        } else if (MS.vol(dif).resiste) {
+          sopravvive = true;
+          await di(`${etichettaDif} resiste al colpo!`);
+        } else if (dif.oggetto === 'cinghia_focus' && eraPieno) {
+          sopravvive = true;
+          MS.vol(dif).consumato = dif.oggetto;
           dif.oggetto = null; // si consuma con l'uso
           await di(`${etichettaDif} si aggrappa con la Cinghia Focus!`);
         } else if (dif.oggetto === 'benda_focus' && Math.random() < 0.1) {
@@ -2577,6 +2630,7 @@ const Battle = (function () {
           await di(`${etichettaDif} resiste all'attacco grazie a Vigore!`);
         }
       }
+      const psPrima = dif.hpAttuale;
       dif.hpAttuale = sopravvive ? 1 : Math.max(0, dif.hpAttuale - danno);
       colpiAndati += 1;
       ultimoEff = eff;
@@ -2584,6 +2638,8 @@ const Battle = (function () {
       suono(eff > 1 ? 'se_super_effective' : eff < 1 ? 'se_not_effective' : 'se_effective', { lato: latoDi(dif) });
       lampeggia(dif);
       aggiornaPannelli();
+      if (MS.KO_IN_UN_COLPO.has(mossa.nome) && dif.hpAttuale <= 0) await di('KO in un colpo solo!');
+      await MS.colpito(att, dif, mossa, psPrima - dif.hpAttuale, etichettaAtt, etichettaDif);
       // Abilità di contatto del difensore (Statica/Velenopunto/Corpofiamma):
       // 30% di stato a chi attacca con una mossa fisica, se può ancora
       // combattere e non ha già un problema di stato.
@@ -2716,6 +2772,12 @@ const Battle = (function () {
     // offensiva protetta al primo colpo ha colpiAndati=0 e sarebbe potuta
     // scivolare lì sotto, applicando stato/statistiche anche da protetta).
     if (mossa.potenza && mossa.potenza > 0) {
+      if (parato) {   // restano solo gli effetti su chi attacca (Troppoforte, Nitrocarica...)
+        if (mossa.cambiStat && mossa.cambiStat.length && att.hpAttuale > 0 && !(mossa.cambiStatProbabilita > 0 && mossa.cambiStatProbabilita < 100) &&
+            (mossa.categoria === 'damage-raise' || MOSSE_AUTOABBASSANO.has(mossa.nome))) await applicaCambiStat(att, dif, mossa, etichettaAtt, etichettaDif);
+        return;
+      }
+      if (colpiAndati > 0) await MS.dopoColpo(att, dif, mossa, etichettaAtt, etichettaDif);
       if (dif.hpAttuale <= 0 || colpiAndati === 0) return; // KO, protetta o senza effetto: niente effetti secondari
 
       // Effetto di stato secondario (es. 30% di paralisi): controllato una
@@ -2751,6 +2813,26 @@ const Battle = (function () {
 
     // --- MOSSA DI STATO (niente potenza): applica solo l'effetto ---
     if (bloccata) return;   // fermata da Protezione
+    const perSe = suDiSe(att, mossa);
+    if (!perSe && MS.vol(dif).magivelo && !opzioni.riflessa) {   // Magivelo
+      await di(`${etichettaDif} rispedisce indietro ${mossa.nomeIt}!`);
+      await eseguiMossa(dif, att, mossa, etichettaDif, etichettaAtt, true, { silenzioso: true, riflessa: true });
+      return;
+    }
+    if (perSe && !opzioni.riflessa && (mossa.healing > 0 || (mossa.cambiStat && mossa.cambiStat.length) || ['substitute', 'focus-energy', 'ingrain', 'aromatherapy', 'heal-bell', 'refresh'].includes(mossa.nome))) {
+      const ladro = _avversariDi(att).find(p => MS.vol(p).scippo);   // Scippo
+      if (ladro) {
+        MS.vol(ladro).scippo = false;
+        await di(`${_etichetta(ladro)} ruba ${mossa.nomeIt}!`);
+        await eseguiMossa(ladro, att, mossa, _etichetta(ladro), etichettaAtt, true, { silenzioso: true, riflessa: true });
+        return;
+      }
+    }
+    if (!perSe && bersaglioSostituto() && !MS.PASSA_SOSTITUTO.has(mossa.nome)) {
+      await di(`Il sostituto protegge ${etichettaDif}!`);
+      return;
+    }
+    if (await MS.esegui(att, dif, mossa, etichettaAtt, etichettaDif)) return;
     if (mossa.nome === 'rest') { await _riposo(att, etichettaAtt); return; }
     if (mossa.nome === 'curse') { await _maledizione(att, dif, mossa, etichettaAtt, etichettaDif); return; }
     let qualcosa = false;
@@ -2861,7 +2943,7 @@ const Battle = (function () {
     dif.tentenna = true;
   }
   // All'inizio di ogni turno nessuno ha ancora agito.
-  function _nuovoTurno() { for (const p of _inCampo()) { p.haAgito = false; p.tentenna = false; } }
+  function _nuovoTurno() { for (const p of _inCampo()) { p.haAgito = false; p.tentenna = false; MS.nuovoTurno(p); } }
 
   // Variante di eseguiMossa per le mosse ad area (doppia): risolve la STESSA
   // mossa contro più bersagli in sequenza. Messaggio "usa X!" e consumo PP
@@ -2943,6 +3025,7 @@ const Battle = (function () {
     // successiva, quindi scade all'inizio del proprio turno.
     att.protetto = false;
     att.haAgito = true;
+    MS.primaDiAgire(att, mossa);
     att.turniInCampo = (att.turniInCampo || 0) + 1;
 
     // 1) Ricarica obbligatoria (es. Iper Raggio): salta il turno
@@ -2965,7 +3048,9 @@ const Battle = (function () {
       att._truantOzia = true;
     }
 
-    if (!(await puoAgire(att, etichettaAtt))) return;
+    const nelSonno = mossa.nome === 'snore' || mossa.nome === 'sleep-talk';
+    const dormiva = att.condizione && att.condizione.tipo === 'sleep';
+    if (!(await puoAgire(att, etichettaAtt)) && !(nelSonno && dormiva)) return;
 
     if (att.tentenna) {
       att.tentenna = false; att.inCarica = null; att.seminvulnerabile = null;
@@ -3009,29 +3094,40 @@ const Battle = (function () {
       }
     }
 
-    // Bruciapelo funziona solo appena entrati in campo.
-    if (mossa.nome === 'fake-out' && att.turniInCampo > 1) {
+    // Provocazione, Inibitore, Ripeti... possono arrivare dopo aver scelto la mossa.
+    const perche = !att.inCarica && !att.furia && MS.bloccata(att, mossa);
+    if (perche) {
+      await di(`${etichettaAtt} non può usare ${mossa.nomeIt}: ${perche}!`);
+      return;
+    }
+
+    // Bruciapelo funziona solo appena entrati in campo; Russare e Sonnolalia solo nel
+    // sonno; Centripugno solo se nessuno ti ha colpito prima.
+    const distratto = mossa.nome === 'focus-punch' && MS.vol(att).subito;
+    if (distratto || (nelSonno && !(att.condizione && att.condizione.tipo === 'sleep')) || (mossa.nome === 'fake-out' && att.turniInCampo > 1)) {
       if (mossa.pp < 900) mossa.pp = Math.max(0, mossa.pp - 1);
       await di(`${etichettaAtt} usa ${mossa.nomeIt}!`);
-      await di('...ma non ha funzionato!');
+      await di(distratto ? `${etichettaAtt} ha perso la concentrazione!` : '...ma non ha funzionato!');
       return;
     }
 
     // MOD 6B: PROTEZIONE (mossa di stato speciale) — successo decrescente se ripetuta
-    if (MOSSE_PROTEZIONE.has(mossa.nome)) {
+    if (MOSSE_PROTEZIONE.has(mossa.nome) || mossa.nome === 'endure') {
+      if (att.mosse.includes(mossa)) MS.vol(att).ultima = mossa;
       if (mossa.pp !== undefined && mossa.pp < 900) mossa.pp = Math.max(0, mossa.pp - 1);
       const cons = att.protConsecutivi || 0;
       if (Math.random() < Math.pow(0.5, cons)) {
-        att.protetto = true;
+        if (mossa.nome === 'endure') MS.vol(att).resiste = true; else att.protetto = true;
         att.protConsecutivi = cons + 1;
-        await di(`${etichettaAtt} si protegge!`);
+        await di(mossa.nome === 'endure' ? `${etichettaAtt} si prepara a resistere!` : `${etichettaAtt} si protegge!`);
       } else {
         att.protConsecutivi = 0;
-        await di('Ma il colpo è andato a vuoto!');
+        await di('...ma non ha funzionato!');
       }
       return;
     }
     att.protConsecutivi = 0;   // ogni altra mossa azzera la catena di protezioni
+    if (mossa.nome === 'bide') { await MS.pazienza(att, mossa, etichettaAtt); return; }
 
     // 2) Mosse a due turni: turno 1 carica (niente danno), turno 2 colpisce
     const inCaricaQuesta = att.inCarica && att.inCarica.nome === mossa.nome;
@@ -3106,6 +3202,7 @@ const Battle = (function () {
       await eseguiMossa(att, dif, mossa, etichettaAtt, etichettaDif, inCaricaQuesta);
     }
     if (inCaricaQuesta) aggiornaVisibilita(att);   // anche se il colpo è andato a vuoto
+    if (att.mosse.some(m => m.nome === mossa.nome)) MS.vol(att).ultima = mossa;
 
     // MOD 6B: fine della FURIA → confusione per la stanchezza
     if (att.furia && att.furia.nome === mossa.nome) {
@@ -3193,6 +3290,7 @@ const Battle = (function () {
   // e gestisciKO, che prima chiudevano il turno senza farlo scattare).
   async function _dannoVelenoScottatura(ist, etich) {
     await _dannoStato(ist, etich);
+    if (ist && ist.hpAttuale > 0) await MS.dannoFineTurno(ist, etich);   // Parassiseme, Turbofuoco, Incubo...
     // Maledizione di uno Spettro: 1/4 dei PS massimi a ogni turno.
     if (!ist || !ist.maledetto || ist.hpAttuale <= 0 || ist.abilitaChiave === 'magic-guard') return;
     ist.hpAttuale = Math.max(0, ist.hpAttuale - Math.max(1, Math.floor(ist.hpMax / 4)));
@@ -3200,6 +3298,11 @@ const Battle = (function () {
     aggiornaPannelli();
     await di(`${etich} è tormentato dalla maledizione!`);
   }
+  // Dove possono stare i due motori (singola e doppia) visti da js/mosse-speciali.js
+  const _slotDi = ist => (modoDoppia ? Math.max(0, (latoBattler(ist) === 'giocatore' ? doppiaMieiAttivi : doppiaNemiciAttivi).indexOf(ist)) : 0);
+  const _occupante = (lato, slot) => (modoDoppia ? (lato === 'giocatore' ? doppiaMieiAttivi : doppiaNemiciAttivi)[slot] : lato === 'giocatore' ? mio : nemico);
+  const _avversariDi = ist => _inCampo().filter(p => latoBattler(p) !== latoBattler(ist));
+  const _etichetta = ist => (modoDoppia ? etichettaDi(ist) : ist === nemico ? etichettaNemico() : ist.nome);
   async function _dannoStato(ist, etich) {
     if (!ist || ist.hpAttuale <= 0 || !ist.condizione || ist.abilitaChiave === 'magic-guard') return;
     const tipo = ist.condizione.tipo;
@@ -3222,16 +3325,17 @@ const Battle = (function () {
 
   // Danni di fine turno da veleno e scottatura (1/8 degli HP massimi),
   // più la cura passiva dei Rimasugli (1/16 degli HP massimi)
+  function _scadenzaSchermi() {
+    for (const sch of [schermiMio, schermiNemico]) {
+      for (const chiave of ['reflect', 'lightscreen', 'safeguard']) if (sch[chiave] > 0) sch[chiave] -= 1;
+    }
+  }
   async function fineTurnoStati() {
     await fineTurnoMeteo();
     // Scadenza di Riflesso/Schermoluce/Salvaguardia (20 ott 2026), 5 turni
     // come il meteo: nessun messaggio di scadenza nei giochi veri, quindi
     // niente messaggio qui — solo il contatore che torna a 0.
-    for (const sch of [schermiMio, schermiNemico]) {
-      for (const chiave of ['reflect', 'lightscreen', 'safeguard']) {
-        if (sch[chiave] > 0) sch[chiave] -= 1;
-      }
-    }
+    _scadenzaSchermi();
     const lista = [[mio, mio.nome], [nemico, etichettaNemico()]];
     for (const [ist, etich] of lista) {
       await _dannoVelenoScottatura(ist, etich);
@@ -3245,6 +3349,7 @@ const Battle = (function () {
       await di(`${etich} recupera un po' di HP grazie ai Rimasugli! 🍂`);
     }
     await _abilitaFineTurno(lista);
+    await MS.fineTurno(lista);
     await _elaboraAttacchiRitardati(
       () => (mio.hpAttuale > 0 ? { ist: mio, etichetta: mio.nome } : null),
       () => (nemico.hpAttuale > 0 ? { ist: nemico, etichetta: etichettaNemico() } : null),
@@ -3362,7 +3467,7 @@ const Battle = (function () {
   function sceglieMossaCasuale(ist) {
     if (ist.inCarica) return ist.inCarica;   // deve completare la mossa a 2 turni
     if (ist.furia) return ist.mosse.find(m => m.nome === ist.furia.nome) || mossaFallback(); // MOD 6B
-    const utilizzabili = ist.mosse.filter(m => m.pp > 0 && ist.divinazionePendente !== m.nome);
+    const utilizzabili = ist.mosse.filter(m => m.pp > 0 && ist.divinazionePendente !== m.nome && !MS.bloccata(ist, m));
     return utilizzabili.length
       ? utilizzabili[Math.floor(Math.random() * utilizzabili.length)]
       : mossaFallback();
@@ -3438,6 +3543,7 @@ const Battle = (function () {
   function _mossaInutileNelContesto(attaccante, bersagli, m) {
     const bersaglio = bersagli[0]; // lotta singola: un solo bersaglio possibile
     if (!bersaglio) return false;
+    if (MS.inutile(attaccante, bersaglio, m)) return true;
     // Riposo solo quando serve; Maledizione non due volte sullo stesso e non da mezzi morti.
     if (m.nome === 'rest' && (attaccante.hpAttuale > attaccante.hpMax / 2 || ABILITA_IMMUNE_STATO[attaccante.abilitaChiave] === 'sleep')) return true;
     if (m.nome === 'curse') {
@@ -3496,7 +3602,7 @@ const Battle = (function () {
       const m = attaccante.mosse.find(mm => mm.nome === attaccante.primaMossa && mm.pp > 0);
       if (m) return m;
     }
-    const utilizzabili = attaccante.mosse.filter(m => m.pp > 0 && attaccante.divinazionePendente !== m.nome);
+    const utilizzabili = attaccante.mosse.filter(m => m.pp > 0 && attaccante.divinazionePendente !== m.nome && !MS.bloccata(attaccante, m));
     if (!utilizzabili.length) return mossaFallback();
     // Predilige una mossa di cura sotto il 40% HP (20 ott 2026, richiesta
     // esplicita di Luca, es. Umbreon): se ne ha una disponibile, la usa
@@ -3524,17 +3630,20 @@ const Battle = (function () {
     //    "sempre la stessa", solo meno a caso quando c'è una scelta ovvia).
     const senzaEffetto = [];
     const pesi = utilizzabili.map(m => {
-      if (!m.potenza || m.potenza <= 0) {
+      const potenza = MS.faDanno(m.nome) && !(m.potenza > 0) ? Math.max(...bersagli.map(b => MS.stima(attaccante, b, m))) : m.potenza;
+      if (m.nome === 'snore' && !(attaccante.condizione && attaccante.condizione.tipo === 'sleep')) { senzaEffetto.push(m); return 0; }
+      if (MS.faDanno(m.nome) && !(potenza > 0)) { senzaEffetto.push(m); return 0; }
+      if (!potenza || potenza <= 0) {
         // Mossa di stato: peso base, A MENO che non sia inutile nel
         // contesto attuale (stat già al tetto, bersaglio già nello stesso
         // stato, meteo/schermo già attivo, ecc. — vedi _mossaInutileNelContesto).
         if (_mossaInutileNelContesto(attaccante, bersagli, m)) { senzaEffetto.push(m); return 0; }
-        return 1;
+        return MS.peso(attaccante, m);
       }
       const effMax = Math.max(...bersagli.map(b => efficacia(m.tipo, b.tipi || [])));
       if (effMax === 0) { senzaEffetto.push(m); return 0; }
       const stab = (attaccante.tipi || []).includes(m.tipo) ? 1.5 : 1;
-      return m.potenza * effMax * effMax * stab;
+      return potenza * effMax * effMax * stab;
     });
     // Se TUTTE le mosse offensive sono senza effetto, almeno una di stato (se
     // c'è) resta comunque scelgibile col suo peso base — mai scegliere
@@ -3592,6 +3701,7 @@ const Battle = (function () {
     if (!datiAllenatore || datiAllenatore.switchIntelligente === false) return false;
     if (!nemico || nemico.hpAttuale <= 0 || !mio) return false;
     if (squadraNemica.length <= 1) return false;
+    if (nemico.inCarica || MS.trattenuto(nemico)) return false;   // intrappolato: non può uscire
     // Flag di TEST temporaneo (richiesto da Luca, 22 ott 2026, per verificare
     // il fix del punto 6 — console: stato.flags.debug_switch_sempre = true):
     // salta il cooldown di 3 turni e la probabilità del 70%, per forzare lo
@@ -3620,11 +3730,10 @@ const Battle = (function () {
     // volontario non azzerava inCarica/seminvulnerabile di chi esce — richiamato
     // più avanti, "vecchio" restava "in volo" per sempre e al rientro Volo
     // colpiva in UN turno, come se la carica fosse già stata consumata.
-    vecchio.inCarica = null; vecchio.deveRicaricare = false; vecchio.seminvulnerabile = null;
+    _esce(vecchio);
     indiceNemico = migliore;
     nemico = squadraNemica[indiceNemico];
-    nemico.inCarica = null; nemico.deveRicaricare = false; nemico.seminvulnerabile = null;
-    azzeraModificatori(nemico); nemico.confusione = 0;   // come per i miei: chi rientra riparte da zero
+    _entraPulito(nemico);   // come per i miei: chi rientra riparte da zero
     // Bug corretto 22 ott 2026 (segnalato da Luca, caso Ginevra→Gardevoir):
     // mancavano aggiornaSprite(true)/animaEntrataPokemon, le stesse due
     // chiamate che il percorso del KO (nemicoSconfitto) già fa dopo aver
@@ -3665,6 +3774,83 @@ const Battle = (function () {
     return true;
   }
 
+  // Chi entra in campo riparte pulito: statistiche, cariche, confusione ed effetti addosso.
+  function _entraPulito(ist) {
+    azzeraModificatori(ist);
+    ist.inCarica = null; ist.deveRicaricare = false; ist.seminvulnerabile = null;
+    ist.furia = null; ist.confusione = 0; ist.protetto = false; ist.protConsecutivi = 0;
+  }
+  // Chi lascia il campo vivo: Alternacura toglie gli stati, Rigenergia ridà 1/3 dei PS.
+  function _esce(ist) {
+    if (!ist || ist.hpAttuale <= 0) return;
+    if (ist.abilitaChiave === 'natural-cure') ist.condizione = null;
+    if (ist.abilitaChiave === 'regenerator') ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + Math.floor(ist.hpMax / 3));
+    MS.azzera(ist);
+    ist.inCarica = null; ist.deveRicaricare = false; ist.seminvulnerabile = null; ist.furia = null;
+  }
+
+  // Chi può prendere il posto di "ist": [{ ist, idx }]. Per Boato, Staffetta, Assistente.
+  function _candidati(ist) {
+    const vivi = lista => lista.map((p, idx) => ({ ist: p, idx })).filter(c => c.ist && !c.ist.uovo && c.ist.hpAttuale > 0 && !_inCampo().includes(c.ist));
+    if (!modoDoppia) return latoBattler(ist) === 'giocatore' ? vivi(statoGioco.squadra) : modalita === 'allenatore' ? vivi(squadraNemica) : [];
+    if (latoBattler(ist) === 'giocatore') return modoAlleato && _slotDi(ist) === 1 ? vivi(alleatoBanco) : vivi(statoGioco.squadra);
+    return vivi(doppiaBancoCondiviso ? doppiaBanchi[0] : doppiaBanchi[_slotDi(ist)]);
+  }
+  const _eMioDavvero = ist => latoBattler(ist) === 'giocatore' && !(modoDoppia && modoAlleato && _slotDi(ist) === 1);
+  function _squadraDi(ist) {
+    if (_eMioDavvero(ist)) return statoGioco.squadra;
+    return modoDoppia ? [ist, ..._candidati(ist).map(c => c.ist)] : modalita === 'allenatore' ? squadraNemica : [nemico];
+  }
+
+  // Cambio deciso da una mossa (Boato, Turbine, Staffetta): non consuma il turno.
+  // consegna(nuovo) = cosa passa Staffetta a chi entra.
+  async function _faiEntrare(vecchio, candidato, consegna) {
+    const nuovo = candidato.ist, slot = _slotDi(vecchio), lato = latoBattler(vecchio);
+    if (_eMioDavvero(vecchio)) {
+      if (modoDoppia) { doppiaSostituzioneInCorso = null; await _doppiaCambiaPokemon(slot, candidato.idx, true, true); }
+      else await cambiaPokemon(candidato.idx, true, true);
+    } else {
+      _esce(vecchio);
+      _entraPulito(nuovo);
+      if (modoDoppia) {
+        const banco = lato === 'giocatore' ? alleatoBanco : doppiaBancoCondiviso ? doppiaBanchi[0] : doppiaBanchi[slot];
+        banco[candidato.idx] = vecchio;
+        (lato === 'giocatore' ? doppiaMieiAttivi : doppiaNemiciAttivi)[slot] = nuovo;
+        _registraSlotDoppia(nuovo, lato, slot);
+        aggiornaSprite();
+      } else {
+        indiceNemico = candidato.idx;
+        nemico = nuovo;
+        aggiornaSprite('nemico');
+      }
+      aggiornaPannelli();
+      await animaEntrataPokemon(lato, (lato === 'giocatore' ? 'giocatore-sprite' : 'nemico-sprite') + (slot ? '-2' : ''));
+      await di(`Entra in campo ${nuovo.nome}!`);
+    }
+    if (consegna) { consegna(nuovo); if (MS.vol(nuovo).sostituto > 0) aggiornaSprite(); }
+    aggiornaPannelli();
+    if (modoDoppia) await _ingressoDoppia(nuovo);
+    else await attivaAbilitaIngresso(nuovo, _etichetta(nuovo), lato === 'giocatore' ? nemico : mio, _etichetta(lato === 'giocatore' ? nemico : mio));
+  }
+
+  MS.collega({
+    di, lampeggia, testoFluttuante, frecceStat, segnalaAbilita, applicaStato, immuneAStato, efficacia, eseguiMossa, NATURE_DB,
+    pannelli: () => aggiornaPannelli(), sprite: () => aggiornaSprite(), inCampo: _inCampo, avversari: _avversariDi,
+    compagno: ist => (modoDoppia ? _inCampo().find(p => p !== ist && latoBattler(p) === latoBattler(ist)) : null),
+    lato: latoBattler, slot: _slotDi, occupante: _occupante, etichetta: _etichetta, campo: _schermiDiLato,
+    campoNemicoDi: ist => (latoBattler(ist) === 'giocatore' ? schermiNemico : schermiMio),
+    campi: () => [['giocatore', schermiMio], ['nemico', schermiNemico]],
+    meteo: () => meteoBattaglia, tema: () => temaLotta, selvatico: () => !modoDoppia && modalita === 'selvatico',
+    fugaPossibile: () => !fuggireImpossibile, fuga: () => { fugaForzata = true; },
+    candidati: _candidati, squadraDi: _squadraDi, faiEntrare: _faiEntrare,
+    soldi: n => { statoGioco.soldi = (statoGioco.soldi || 0) + n; },
+    // Staffetta: il giocatore sceglie, gli avversari mandano il primo che hanno.
+    scegli: (ist, candidati) => (!_eMioDavvero(ist) ? Promise.resolve(candidati[0]) : new Promise(resolve => {
+      _menuSquadra('A chi passi la staffetta?', (pkm, idx) => ({ nota: _inCampo().includes(pkm) ? 'IN CAMPO' : '', spento: !candidati.some(c => c.idx === idx) }),
+        idx => { nascondiMenu(); resolve(candidati.find(c => c.idx === idx)); }, null);
+    })),
+  });
+
   // Velocità effettiva (sbalzi + riduzione da paralisi), per l'ordine dei turni.
   // Verificato su Bulbapedia (sess. 29 set 2026, richiesta esplicita di Luca):
   // nella 3ª generazione (e fino alla 6ª) la paralisi porta la Velocità al
@@ -3684,6 +3870,7 @@ const Battle = (function () {
     // Velocità nel meteo giusto, a prescindere dagli sbalzi di statistica.
     if (ist.abilitaChiave === 'swift-swim' && meteoBattaglia === 'rain') v *= 2;
     if (ist.abilitaChiave === 'chlorophyll' && meteoBattaglia === 'sun') v *= 2;
+    if (_schermiDiLato(ist).tailwind > 0) v *= 2;
     return v;
   }
 
@@ -3695,6 +3882,7 @@ const Battle = (function () {
     _nuovoTurno();
     if (!(await _provaSwitchNemico()) && !(await _provaCuraNemico())) {
       await eseguiTurno(nemico, mio, scegliMossaNemico(), etichettaNemico(), mio.nome);
+      if (fugaForzata) { fineBattaglia('fuga'); return; }
       // KO doppio (22 ott 2026, richiesta Luca — Autodistruzione/Esplosione):
       // il nemico va controllato PRIMA di "mio", altrimenti un suo auto-KO
       // nello stesso colpo (es. Autodistruzione) non veniva mai gestito —
@@ -3720,6 +3908,7 @@ const Battle = (function () {
 
     if ((await _provaSwitchNemico()) || (await _provaCuraNemico())) {
       await eseguiTurno(mio, nemico, mossaMia, mio.nome, etichettaNemico());
+      if (fugaForzata) { fineBattaglia('fuga'); return; }
       if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
       await fineTurnoStati();
@@ -3755,13 +3944,15 @@ const Battle = (function () {
       mioPrima = true;
     }
 
-    const etNem = etichettaNemico();
+    const etNem = etichettaNemico(), nemicoPrima = nemico, mioPrimaDelTurno = mio;
 
     if (mioPrima) {
       await eseguiTurno(mio, nemico, mossaMia, mio.nome, etNem);
+      if (fugaForzata) { fineBattaglia('fuga'); return; }
       if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }   // MOD 6B: auto-KO (confusione/autodistruzione)
-      await eseguiTurno(nemico, mio, mossaNemico, etNem, mio.nome);
+      if (nemico === nemicoPrima) await eseguiTurno(nemico, mio, mossaNemico, etNem, mio.nome);   // chi è stato cacciato non agisce più
+      if (fugaForzata) { fineBattaglia('fuga'); return; }
       // KO doppio (22 ott 2026, richiesta Luca): il nemico può auto-KO con
       // Autodistruzione/Esplosione anche in questo secondo attacco — va
       // controllato PRIMA di "mio", stesso motivo del blocco sopra.
@@ -3769,9 +3960,11 @@ const Battle = (function () {
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
     } else {
       await eseguiTurno(nemico, mio, mossaNemico, etNem, mio.nome);
+      if (fugaForzata) { fineBattaglia('fuga'); return; }
       if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
-      await eseguiTurno(mio, nemico, mossaMia, mio.nome, etNem);
+      if (mio === mioPrimaDelTurno) await eseguiTurno(mio, nemico, mossaMia, mio.nome, etichettaNemico());
+      if (fugaForzata) { fineBattaglia('fuga'); return; }
       if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }   // MOD 6B: auto-KO
     }
@@ -3831,6 +4024,7 @@ const Battle = (function () {
         hp: ist.hpMax, atk: ist.attacco, def: ist.difesa,
         spa: ist.attSp, spd: ist.difSp, vel: ist.velocita,
       };
+      if (MS.tornaNormale(ist)) aggiornaSprite();   // prima di crescere torna sé stesso (Trasformazione, Mimica)
       ist.livello += 1;
       const vecchioHpMax = ist.hpMax;
       ricalcolaStatistiche(ist);
@@ -4021,6 +4215,7 @@ const Battle = (function () {
 
     if (scosseRiuscite >= 4) {
       await animaCatturaRiuscita(ball);
+      MS.azzera(nemico);
       // Richiesta di Luca (10 ott 2026): dire esplicitamente quando è la
       // PRIMA cattura di questa specie (voce.catturato era false/assente
       // prima di segnaPokedex) — prima non si vedeva mai questa conferma.
@@ -4160,23 +4355,17 @@ const Battle = (function () {
   // d'ingresso (le fa il chiamante dopo) e non si apre nessun menu/turno.
   async function cambiaPokemon(idx, eraObbligatorio, senzaFine) {
     nascondiMenu();
-    // Guarigione Naturale (natural-cure, 19 ott 2026): chi ESCE dal campo
-    // (non chi KO, quello non ha stati residui da curare) perde ogni stato
-    // alterato — va letto PRIMA di sovrascrivere "mio" col nuovo Pokémon.
-    if (mio && mio.hpAttuale > 0 && mio.abilitaChiave === 'natural-cure') {
-      mio.condizione = null;
+    const perche = !eraObbligatorio && mio.hpAttuale > 0 && MS.trattenuto(mio);
+    if (perche) {
+      await di(`${mio.nome} non può uscire: ${perche}!`);
+      mostraMenuPrincipale();
+      return;
     }
-    // Recupero (regenerator, 19 ott 2026): chi esce dal campo vivo recupera
-    // 1/3 degli HP massimi, stesso principio di Guarigione Naturale sopra.
-    if (mio && mio.hpAttuale > 0 && mio.abilitaChiave === 'regenerator') {
-      mio.hpAttuale = Math.min(mio.hpMax, mio.hpAttuale + Math.floor(mio.hpMax / 3));
-    }
+    _esce(mio);
     indiceAttivo = idx;
     mio = statoGioco.squadra[idx];
     partecipantiBattaglia.add(idx);
-    azzeraModificatori(mio); // gli sbalzi di statistica si resettano al cambio
-    mio.inCarica = null; mio.deveRicaricare = false; mio.seminvulnerabile = null; // il cambio annulla carica/ricarica
-    mio.furia = null; mio.confusione = 0; mio.protetto = false; mio.protConsecutivi = 0; // MOD 6B
+    _entraPulito(mio);   // il cambio azzera statistiche, cariche ed effetti addosso
     aggiornaSprite('giocatore');
     aggiornaPannelli();
     await animaEntrataPokemon('giocatore');
@@ -4219,14 +4408,9 @@ const Battle = (function () {
     // contro chi non vola/non ha Levitazione (qui semplificato: chiunque non
     // sia di tipo Volante e non abbia Levitate, visto che non ci sono mosse
     // di Fossa da gestire come eccezione in questo motore).
-    const abilN = nemico.abilitaChiave;
-    const trappolaAttiva = !fugaGarantita && (
-      abilN === 'shadow-tag' ||
-      (abilN === 'magnet-pull' && mio.tipi.includes('steel')) ||
-      (abilN === 'arena-trap' && !mio.tipi.includes('flying') && mio.abilitaChiave !== 'levitate')
-    );
-    if (trappolaAttiva) {
-      await di(`Non riesci a fuggire: ${etichettaNemico()} ti blocca!`);
+    const perche = !fugaGarantita && MS.trattenuto(mio);
+    if (perche) {
+      await di(`Non riesci a fuggire: ${mio.nome} ${perche}!`);
       await turnoNemicoEFine();
       return;
     }
@@ -4521,6 +4705,7 @@ const Battle = (function () {
 
   function fineBattaglia(esito) {
     inCorso = false;
+    MS.fineLotta(statoGioco && statoGioco.squadra);   // via trasformazioni, sostituti, strumenti scambiati
     _ripristinaSquadra();
     _dissolviBattaglia();
     // Musica (4 dic 2026): il tema di vittoria, se c'era, è già partito al
@@ -4859,10 +5044,13 @@ const Battle = (function () {
     meteoBattaglia = METEO_DA_MAPPA[meteoMappa] || null;
     meteoBattagliaTurni = meteoBattaglia ? 998 : 0;
     aggiornaMeteoUI();
-    schermiMio = { reflect: 0, lightscreen: 0, safeguard: 0 };
-    schermiNemico = { reflect: 0, lightscreen: 0, safeguard: 0 };
+    schermiMio = campoVuoto();
+    schermiNemico = campoVuoto();
+    fugaForzata = false;
+    MS.inizioLotta();
     const temaSfondo = opzioni.sfondo ||
       (typeof GameMap !== 'undefined' && GameMap.temaBattaglia ? GameMap.temaBattaglia() : 'grass');
+    temaLotta = temaSfondo;
 
     // Il primo Pokémon non-KO della squadra scende in campo
     indiceAttivo = statoGioco.squadra.findIndex(p => p.hpAttuale > 0);
@@ -5022,15 +5210,17 @@ const Battle = (function () {
       const suf = i === 0 ? '' : '-2';
       const n = doppiaNemiciAttivi[i];
       if (n) {
-        impostaSpriteConCache('nemico-sprite' + suf, n.sprite.fronte || '');
-        applicaOffsetSpecie($('nemico-sprite' + suf), n.id, 'front');
+        const v = MS.aspetto(n);
+        impostaSpriteConCache('nemico-sprite' + suf, v.sprite.fronte || '');
+        applicaOffsetSpecie($('nemico-sprite' + suf), v.id, 'front');
       } else {
         $('nemico-sprite' + suf).src = '';
       }
       const m = doppiaMieiAttivi[i];
       if (m) {
-        impostaSpriteConCache('giocatore-sprite' + suf, m.sprite.retro || m.sprite.fronte || '');
-        applicaOffsetSpecie($('giocatore-sprite' + suf), m.id, m.sprite.retro ? 'back' : 'front');
+        const v = MS.aspetto(m);
+        impostaSpriteConCache('giocatore-sprite' + suf, v.sprite.retro || v.sprite.fronte || '');
+        applicaOffsetSpecie($('giocatore-sprite' + suf), v.id, v.sprite.retro ? 'back' : 'front');
       } else {
         $('giocatore-sprite' + suf).src = '';
       }
@@ -5134,7 +5324,7 @@ const Battle = (function () {
   // tutti i nemici vivi automaticamente, quelle a bersaglio singolo con 2
   // nemici vivi aprono il selettore bersaglio.
   function _doppiaSceltaMossa(slot, mossa) {
-    const seStesso = mossa.bersaglio === 'user' || mossa.bersaglio === 'users-field';
+    const seStesso = MS.SENZA_BERSAGLIO.has(mossa.bersaglio);
     const tuttiTranneMe = mossa.bersaglio === 'all-other-pokemon';
     const soloNemici = mossa.bersaglio === 'all-opponents' || mossa.bersaglio === 'both-opponents';
     const nemiciVivi = doppiaNemiciAttivi.filter(n => n && n.hpAttuale > 0);
@@ -5247,19 +5437,26 @@ const Battle = (function () {
       obbligatorio ? null : () => mostraMenuPrincipaleDoppia(slot));
   }
 
-  async function _doppiaCambiaPokemon(slot, idx, eraObbligatorio) {
+  async function _doppiaCambiaPokemon(slot, idx, eraObbligatorio, senzaIngresso) {
     nascondiMenu();
+    const esce = doppiaMieiAttivi[slot];
+    const perche = !eraObbligatorio && esce && esce.hpAttuale > 0 && MS.trattenuto(esce);
+    if (perche) {
+      await di(`${esce.nome} non può uscire: ${perche}!`);
+      mostraMenuPrincipaleDoppia(slot);
+      return;
+    }
+    _esce(esce);
     doppiaMieiIndici[slot] = idx;
     const nuovo = statoGioco.squadra[idx];
     doppiaMieiAttivi[slot] = nuovo;
     _registraSlotDoppia(nuovo, 'giocatore', slot);
-    azzeraModificatori(nuovo);
-    nuovo.inCarica = null; nuovo.deveRicaricare = false; nuovo.seminvulnerabile = null;
-    nuovo.furia = null; nuovo.confusione = 0; nuovo.protetto = false; nuovo.protConsecutivi = 0;
+    _entraPulito(nuovo);
     aggiornaSprite();
     aggiornaPannelli();
     await animaEntrataPokemon('giocatore', 'giocatore-sprite' + (slot === 0 ? '' : '-2'));
     await di(`Vai! ${nuovo.nome}!`);
+    if (!senzaIngresso) await _ingressoDoppia(nuovo);
     if (eraObbligatorio) {
       const resolve = doppiaSostituzioneInCorso;
       doppiaSostituzioneInCorso = null;
@@ -5267,6 +5464,13 @@ const Battle = (function () {
     } else {
       _doppiaSceltaAzione(slot, { tipo: 'nessuna' });
     }
+  }
+
+  // Abilità d'ingresso e Punte anche in doppio (1 gen 2027: prima non scattavano mai).
+  async function _ingressoDoppia(ist) {
+    const altri = _avversariDi(ist);
+    await attivaAbilitaIngresso(ist, etichettaDi(ist), altri[0], etichettaDi(altri[0]));
+    if (ist.abilitaChiave === 'intimidate' && altri[1]) await _intimidisci(ist, etichettaDi(ist), altri[1], etichettaDi(altri[1]));
   }
 
   async function _doppiaSuFuga() {
@@ -5291,13 +5495,26 @@ const Battle = (function () {
   /* ---------- Orchestrazione del round (ordine per priorità/velocità) ---------- */
 
   function _doppiaBersagliIA(ist, mossa, mieiVivi) {
-    if (mossa.bersaglio === 'user' || mossa.bersaglio === 'users-field') return [ist];
+    if (MS.SENZA_BERSAGLIO.has(mossa.bersaglio)) return [ist];
     if (mossa.bersaglio === 'all-other-pokemon') return _bersagliTuttiTranneMe(ist);
     if (mossa.bersaglio === 'all-opponents' || mossa.bersaglio === 'both-opponents') {
       return mieiVivi.slice();
     }
     if (mieiVivi.length === 0) return [];
     return [mieiVivi[Math.floor(Math.random() * mieiVivi.length)]];
+  }
+
+  // I bersagli scelti a inizio turno possono essere usciti, andati KO, o qualcuno può
+  // aver attirato i colpi su di sé (Sonoqui): qui si decide chi viene colpito davvero.
+  function _doppiaBersagliOra(azione) {
+    const contro = _avversariDi(azione.ist);
+    const scelti = azione.bersagli.map((b, i) => (_inCampo().includes(b) ? b : b.hpAttuale > 0 ? _occupante(azione.posti[i].lato, azione.posti[i].slot) : null))
+      .filter(b => b && b.hpAttuale > 0);
+    const singolo = azione.bersagli.length === 1 && azione.bersagli[0] !== azione.ist && azione.posti[0].lato !== latoBattler(azione.ist);
+    if (!singolo) return scelti;
+    const calamita = contro.find(p => MS.vol(p).calamita);
+    if (calamita) return [calamita];
+    return scelti.length ? scelti : contro.slice(0, 1);   // bersaglio già KO: si colpisce l'altro
   }
 
   async function _doppiaEseguiRound() {
@@ -5320,6 +5537,8 @@ const Battle = (function () {
       coda.push({ ist: n, mossa, bersagli });
     }
 
+    coda.forEach(a => { a.posti = a.bersagli.map(b => ({ lato: latoBattler(b), slot: _slotDi(b) })); });
+
     // Priorità mossa, poi velocità effettiva, pareggi casuali — stessa
     // regola di turnoCompleto() nel motore 1v1, generalizzata a N battler.
     coda.sort((a, b) => {
@@ -5331,8 +5550,8 @@ const Battle = (function () {
     });
 
     for (const azione of coda) {
-      if (azione.ist.hpAttuale <= 0) continue; // può essere già svenuto in questo stesso round
-      const bersagliVivi = azione.bersagli.filter(b => b.hpAttuale > 0);
+      if (azione.ist.hpAttuale <= 0 || !_inCampo().includes(azione.ist)) continue; // già svenuto o cacciato dal campo in questo stesso round
+      const bersagliVivi = _doppiaBersagliOra(azione);
       if (bersagliVivi.length === 0) continue; // il/i bersaglio/i sono già sconfitti
       const etichette = bersagliVivi.map(etichettaDi);
       if (bersagliVivi.length === 1) {
@@ -5354,6 +5573,7 @@ const Battle = (function () {
 
     doppiaAzioni = [null, null];
     await fineTurnoStatiDoppia();
+    await _doppiaGestisciEventualiKO();   // veleno, Parassiseme, grandine: prima chi cadeva a fine turno restava lì
     if (await _doppiaControllaFine()) return;
     _doppiaProssimoRound();
   }
@@ -5396,6 +5616,7 @@ const Battle = (function () {
   async function fineTurnoStatiDoppia() {
     _nuovoTurno();
     await fineTurnoMeteoDoppia();
+    _scadenzaSchermi();
     const tutti = [...doppiaMieiAttivi, ...doppiaNemiciAttivi].filter(x => x && x.hpAttuale > 0);
     for (const ist of tutti) await _dannoVelenoScottatura(ist, etichettaDi(ist));
     for (const ist of tutti) {
@@ -5407,6 +5628,7 @@ const Battle = (function () {
       await di(`${etichettaDi(ist)} recupera un po' di HP grazie ai Rimasugli! 🍂`);
     }
     await _abilitaFineTurno(tutti.map(ist => [ist, etichettaDi(ist)]));
+    await MS.fineTurno(tutti.map(ist => [ist, etichettaDi(ist)]));
     await _elaboraAttacchiRitardati(
       () => { const b = doppiaMieiAttivi.find(m => m && m.hpAttuale > 0); return b ? { ist: b, etichetta: etichettaDi(b) } : null; },
       () => { const b = doppiaNemiciAttivi.find(m => m && m.hpAttuale > 0); return b ? { ist: b, etichetta: etichettaDi(b) } : null; },
@@ -5455,6 +5677,7 @@ const Battle = (function () {
           await animaEntrataPokemon('giocatore', 'giocatore-sprite-2');
           const rimasti = alleatoBanco.length + 1;
           await di(`${alleatoNome} manda in campo ${prossimo.nome}! (gliene restano ${rimasti})`);
+          await _ingressoDoppia(prossimo);
         }
         continue;
       }
@@ -5494,6 +5717,7 @@ const Battle = (function () {
         await animaEntrataPokemon('nemico', 'nemico-sprite' + (s === 0 ? '' : '-2'));
         const rimasti = banco.length + 1;
         await di(`${all.nome} manda in campo ${prossimo.nome}! (gliene restano ${rimasti})`);
+        await _ingressoDoppia(prossimo);
       } else {
         doppiaNemiciAttivi[s] = null;
         aggiornaPannelli();
@@ -5585,6 +5809,7 @@ const Battle = (function () {
 
   function fineBattagliaDoppia(esito) {
     inCorso = false;
+    MS.fineLotta(statoGioco && statoGioco.squadra);   // via trasformazioni, sostituti, strumenti scambiati
     _ripristinaSquadra();
     modoDoppia = false;
     // Torna al tema della mappa con dissolvenza (js/musica.js)
@@ -5651,10 +5876,13 @@ const Battle = (function () {
     meteoBattaglia = METEO_DA_MAPPA[meteoMappa] || null;
     meteoBattagliaTurni = meteoBattaglia ? 998 : 0;
     aggiornaMeteoUI();
-    schermiMio = { reflect: 0, lightscreen: 0, safeguard: 0 };
-    schermiNemico = { reflect: 0, lightscreen: 0, safeguard: 0 };
+    schermiMio = campoVuoto();
+    schermiNemico = campoVuoto();
+    fugaForzata = false;
+    MS.inizioLotta();
     const temaSfondo = opzioni.sfondo ||
       (typeof GameMap !== 'undefined' && GameMap.temaBattaglia ? GameMap.temaBattaglia() : 'grass');
+    temaLotta = temaSfondo;
 
     // ALLEATO (sess. 12 set 2026, cutscene Baso/Rifugio CoTrAL Rocca): se
     // opzioni.alleato è presente, lo slot 1 NON è un secondo Pokémon MIO ma
@@ -5809,6 +6037,8 @@ const Battle = (function () {
       }[meteoBattaglia];
       if (inizio) await di(inizio);
     }
+
+    for (const p of _inCampo().sort((a, b) => velocitaEffettiva(b) - velocitaEffettiva(a))) await _ingressoDoppia(p);
 
     doppiaAzioni = [null, null];
     _doppiaProssimoRound();
