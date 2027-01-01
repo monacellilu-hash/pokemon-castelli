@@ -15,10 +15,21 @@
   <meta name="apple-mobile-web-app-title" content="Castelli Romani">
   <link rel="icon" href="app/icona-192.png">
   <link rel="apple-touch-icon" href="app/icona-192.png">
-  <link rel="stylesheet" href="style.css?v=20270101h">
-  <link rel="stylesheet" href="stile-lotta.css?v=20261231m">
+  <link rel="stylesheet" href="style.css?v=20270101m">
+  <link rel="stylesheet" href="stile-lotta.css?v=20270101m">
 </head>
 <body>
+
+  <!-- Schermata di caricamento: visibile da subito, la toglie js/caricamento.js -->
+  <div id="caricamento" role="status">
+    <div id="caricamento-pokemon" aria-hidden="true">
+      <img src="sprites/pokemon_icons/CHARMANDER.png" alt="">
+      <img src="sprites/pokemon_icons/CHARMELEON.png" alt="">
+      <img src="sprites/pokemon_icons/CHARIZARD.png" alt="">
+    </div>
+    <div id="caricamento-riga"><span id="caricamento-testo">Caricamento</span><i>.</i><i>.</i><i>.</i></div>
+  </div>
+  <script src="js/caricamento.js?v=20270101m"></script>
 
   <!-- Mappa: occupa tutto lo schermo -->
   <div id="mappa"></div>
@@ -341,10 +352,10 @@
   <script src="js/enigmi.js?v=20270101f"></script>
   <script src="dati/cartina.js?v=20270101h"></script>
   <script src="js/obiettivi.js?v=20270101g"></script>
-  <script src="js/map.js?v=20270101k"></script>
+  <script src="js/map.js?v=20270101m"></script>
   <script src="js/ingresso-lotta.js?v=20261231m"></script>
   <script src="js/interfaccia-lotta.js?v=20261231m"></script>
-  <script src="js/battle.js?v=20270101a"></script>
-  <script src="js/app.js?v=20270101k"></script>
+  <script src="js/battle.js?v=20270101m"></script>
+  <script src="js/app.js?v=20270101m"></script>
 </body>
 </html>

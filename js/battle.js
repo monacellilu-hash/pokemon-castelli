@@ -1163,14 +1163,22 @@ const Battle = (function () {
     return el;
   }
 
+  // Per andare avanti si tocca un punto qualsiasi della zona blu, non solo il
+  // riquadro bianco (1 gen 2027, richiesta di Luca). In basso a destra
+  // lampeggia ▼; se il gioco aspetta proprio il tocco lo dice anche a parole.
   function di(testo, senzaTimeout) {
     return new Promise(resolve => {
-      const el = scriviMessaggio(testo);
+      const el = scriviMessaggio(testo), zona = $('battaglia-console'), inizio = performance.now();
+      zona.classList.add('attende');
+      zona.classList.toggle('attende-tocco', !!senzaTimeout);
       let fatto = false;
-      const avanti = () => {
+      const avanti = (e) => {
         if (fatto) return;
+        // Non vale il tocco sul pulsante che ha fatto nascere questo messaggio
+        if (e && (e.timeStamp < inizio || e.target.closest('button, .menu-battaglia'))) return;
         fatto = true;
-        el.removeEventListener('click', avanti);
+        zona.removeEventListener('click', avanti);
+        zona.classList.remove('attende', 'attende-tocco');
         if (timer) clearTimeout(timer);
         resolve();
       };
@@ -1179,9 +1187,9 @@ const Battle = (function () {
         const velocita = (statoGioco && statoGioco.velocita) || 1;
         const moltTesto = (statoGioco && statoGioco.opzioni &&
           MOLT_VELOCITA_TESTO[statoGioco.opzioni.velocitaTesto]) || 1;
-        timer = setTimeout(avanti, 1150 / velocita / moltTesto);
+        timer = setTimeout(() => avanti(), 1150 / velocita / moltTesto);
       }
-      el.addEventListener('click', avanti);
+      zona.addEventListener('click', avanti);
     });
   }
 
