@@ -1840,6 +1840,31 @@ const DATI_NPC = {
       'Devi passare dal Tunnel Roccioso, oltre Via dei Laghi. Più lungo, ma almeno ci si passa.',
     ],
   },
+  // Maneggio dei Pratoni (Via dei Laghi, 1 gen 2027). `pokemon` = l'abitante è un
+  // Pokémon: si disegna con il suo sprite di sprites/follower.
+  'npc_maneggio_stalliere': {
+    sprite: 'NPC 24', nome: 'Stalliere', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Questo è il Maneggio dei Pratoni. I Ponyta galoppano qui da quando mio nonno era ragazzo.',
+      'La criniera scotta solo chi non gli piace. Avvicinati piano e fatti annusare.',
+      'Gelsomino, là in mezzo, sfida chiunque entri in campo. E Iole, su al fienile, non fa toccare niente a nessuno.',
+    ],
+  },
+  'npc_maneggio_bambina': {
+    sprite: 'NPC 02', nome: 'Nina', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Guarda come corrono! Quello a sinistra si chiama Fulmine, quello a destra Pagnotta.',
+      'Pagnotta una volta ha mangiato il mio panino. Ma l\'ho perdonato.',
+    ],
+  },
+  'npc_maneggio_ponyta_1': {
+    pokemon: 'ponyta', nome: 'Fulmine', direzione: 'est', movimento: 'random',
+    dialogo: ['Fulmine scuote la criniera di fuoco e scalpita: vorrebbe correre fino al lago!'],
+  },
+  'npc_maneggio_ponyta_2': {
+    pokemon: 'ponyta', nome: 'Pagnotta', direzione: 'ovest', movimento: 'random',
+    dialogo: ['Pagnotta ti annusa lo zaino. Forse cerca un panino.'],
+  },
   'npc_gigante_dormiente_laghi': {
     sprite: 'trainer_HIKER', nome: 'Escursionista', direzione: 'nord', movimento: 'fisso',
     dialogo: [

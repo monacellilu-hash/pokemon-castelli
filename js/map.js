@@ -5640,6 +5640,9 @@ const GameMap = (function () {
     // Texture di un NPC: la sua o, se non ne ha una (o il file manca e non è un
     // personaggio della storia), una casuale ma sempre uguale per lo stesso id.
     async _texDiNpc(tipo, id, ev) {
+      // Un abitante può essere un Pokémon (campo `pokemon` in dati/npc.js, es. i Ponyta del maneggio)
+      const scheda = (tipo === 'npc' && typeof DATI_NPC !== 'undefined') ? DATI_NPC[id] : null;
+      if (scheda && scheda.pokemon) return this._caricaTexFollower(scheda.pokemon);
       const assegnato = this._nomeSpriteNpc(tipo, id, ev);
       if (assegnato === undefined) return null;
       const texKey = assegnato && await this._caricaTexNpc(assegnato);
@@ -5669,6 +5672,11 @@ const GameMap = (function () {
         const spr = this.add.sprite(px, py, texKey, frame)
           .setOrigin(0.5, 1).setDepth(20);
         if (tileSize < 32) spr.setScale(tileSize / 32);
+        if (texKey.startsWith('follower-')) {   // Pokémon: riquadri con molto vuoto, la misura si prende dal disegno vero
+          const f = this.textures.get(texKey).get(1);
+          const r = this._riquadroVeroDisegno(this.textures.get(texKey).getSourceImage(), f.cutX, f.cutY, f.cutWidth, f.cutHeight);
+          spr.setScale((tileSize * BOOST_TAGLIA_OVERWORLD) / Math.max(r.w, r.h));
+        }
 
         st.sprite = spr;
         npcSprites.push(spr);
