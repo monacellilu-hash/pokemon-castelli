@@ -74,6 +74,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   in `DESCRIZIONI`). Quello che dura solo in campo va in `MosseSpeciali.vol(ist)`, mai in un campo nuovo del Pokémon: così non finisce nel salvataggio. Chi entra passa da `_entraPulito`, chi esce da `_esce`.
 - **LOTTA IN DOPPIO** (1 gen 2027): ogni cosa nuova deve andare in tutti e due i motori; a fine round si controllano sempre i KO (`_doppiaGestisciEventualiKO`), altrimenti la lotta si blocca.
 - **SCENE SCRITTE NEL CODICE** (1 gen 2027): vanno dentro `dentroUnaScena(...)` (js/map.js), che blocca i movimenti; quelle di `dati/cutscene.js` lo fanno da sole.
+- **RAGAZZO O RAGAZZA** (1 gen 2027): `stato.genere` vale `'boy'` o `'girl'` (mai confrontarlo con `'F'`): usa `giocaLaRagazza()`. Nei testi rivolti al giocatore scrivi `{bravo|brava}`:
+  dialoghi, scelte, avvisi e messaggi di lotta lo risolvono da soli (`perGenere`, js/app.js).
 - **LINEE ROSSE NEI TILESET** (1 gen 2027): sono i segnaposto dei fogli originali: `strumenti/disegni/togli_segnaposto.py` li toglie.
 - **SEGRETI NOTTURNI E TIMBRI** (1 gen 2027): tutto in `js/segreti.js`. Un segreto = una voce in `SEGRETI_NOTTURNI` + un oggetto Tiled `npc` con id `notte_<paese>` e condizione
   `segreto:<paese>`; un traguardo = una riga in `TRAGUARDI`. Il premio finale non deve mai dipendere da qualcosa che si può perdere per sempre (es. i leggendari).

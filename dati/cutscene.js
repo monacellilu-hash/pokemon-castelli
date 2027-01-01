@@ -1015,7 +1015,7 @@ CUTSCENE['deoxys_capitano_ufficio'] = [
   { tipo: 'dialogo', nome: 'Capitano Aldani', richiede_condizione: 'deoxys_tuta_data', testo: [
     'Sei {pronto|pronta} a partire? Una volta su, quell\'attività cosmica non aspetterà i tempi comodi.',
   ] },
-  { tipo: 'scelta_si_no', richiede_condizione: 'deoxys_tuta_data', messaggio: 'Sei pronto a partire?', testoSi: 'Sì, andiamo', testoNo: 'Non ancora', salva_flag: 'deoxys_risposta_pronto' },
+  { tipo: 'scelta_si_no', richiede_condizione: 'deoxys_tuta_data', messaggio: 'Sei {pronto|pronta} a partire?', testoSi: 'Sì, andiamo', testoNo: 'Non ancora', salva_flag: 'deoxys_risposta_pronto' },
   { tipo: 'fade_out', ms: 600, richiede_flag: 'deoxys_risposta_pronto' },
   { tipo: 'cambia_mappa', mappa: 'deoxys_birthisland_exterior', spawn: 'da_capitano', richiede_flag: 'deoxys_risposta_pronto' },
   { tipo: 'fade_in', ms: 600, richiede_flag: 'deoxys_risposta_pronto' },
@@ -1116,7 +1116,7 @@ CUTSCENE['villa_aldobrandini_1f_sfida'] = [
     'Questo piano custodisce ancora la forza di chi ha dormito qui.',
     'Se premi quel tasto, dovrai affrontarmi: squadra al completo, livello altissimo. Non si torna indietro a metà.',
   ] },
-  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto? Sei pronto ad affrontare le conseguenze?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa1f_risposta_sfida' },
+  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto? Sei {pronto|pronta} ad affrontare le conseguenze?', testoSi: 'Sì, sono {pronto|pronta}', testoNo: 'No, non ancora', salva_flag: 'villa1f_risposta_sfida' },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa1f_risposta_sfida', testo: ['Va bene. Torna quando ti senti davvero {pronto|pronta}.'] },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_flag: 'villa1f_risposta_sfida', testo: [
     'Hai premuto il tasto: ora non puoi più tirarti indietro.',
@@ -1129,9 +1129,9 @@ CUTSCENE['villa_aldobrandini_1f_sfida'] = [
 
 CUTSCENE['villa_aldobrandini_2f_sfida'] = [
   { tipo: 'dialogo', nome: 'Teodolinda', testo: [
-    'Sei salito fin qui. Qui la mia squadra è al completo, e non è la stessa di sotto.',
+    'Sei {salito|salita} fin qui. Qui la mia squadra è al completo, e non è la stessa di sotto.',
   ] },
-  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto? Sei pronto ad affrontare le conseguenze?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa2f_risposta_sfida' },
+  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto? Sei {pronto|pronta} ad affrontare le conseguenze?', testoSi: 'Sì, sono {pronto|pronta}', testoNo: 'No, non ancora', salva_flag: 'villa2f_risposta_sfida' },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa2f_risposta_sfida', testo: ['Va bene. Torna quando ti senti davvero {pronto|pronta}.'] },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_flag: 'villa2f_risposta_sfida', testo: [
     'Qui la mia squadra è al completo. Non sarà come al piano di sotto.',
@@ -1156,7 +1156,7 @@ CUTSCENE['villa_regole'] = [
 
 CUTSCENE['villa_aldobrandini_3f_sfida'] = [
   { tipo: 'dialogo', nome: 'Teodolinda', testo: ['Tre leve, un solo giro sui ponti. Hai fatto bene i conti.'] },
-  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa3f_risposta_sfida' },
+  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono {pronto|pronta}', testoNo: 'No, non ancora', salva_flag: 'villa3f_risposta_sfida' },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa3f_risposta_sfida', testo: ['Va bene. Io non vado da nessuna parte.'] },
   { tipo: 'battaglia', trainer: 'villa_aldobrandini_3f_boss', richiede_flag: 'villa3f_risposta_sfida' },
   { tipo: 'flag', nome: 'villa3f_boss_sconfitto', valore: true, richiede_flag: 'villa3f_risposta_sfida' },
@@ -1165,7 +1165,7 @@ CUTSCENE['villa_aldobrandini_3f_sfida'] = [
 
 CUTSCENE['villa_aldobrandini_4f_sfida'] = [
   { tipo: 'dialogo', nome: 'Teodolinda', testo: ['Tredici scivolate, forse di più. E sei {arrivato|arrivata} lo stesso.'] },
-  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono pronto', testoNo: 'No, non ancora', salva_flag: 'villa4f_risposta_sfida' },
+  { tipo: 'scelta_si_no', messaggio: 'Vuoi premere il tasto e sfidare Teodolinda?', testoSi: 'Sì, sono {pronto|pronta}', testoNo: 'No, non ancora', salva_flag: 'villa4f_risposta_sfida' },
   { tipo: 'dialogo', nome: 'Teodolinda', richiede_condizione: '!villa4f_risposta_sfida', testo: ['Va bene. Io non vado da nessuna parte.'] },
   { tipo: 'battaglia', trainer: 'villa_aldobrandini_4f_boss', richiede_flag: 'villa4f_risposta_sfida' },
   { tipo: 'flag', nome: 'villa4f_boss_sconfitto', valore: true, richiede_flag: 'villa4f_risposta_sfida' },

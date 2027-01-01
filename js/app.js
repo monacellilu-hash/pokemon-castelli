@@ -840,7 +840,7 @@ let timerToast = null;
 
 function mostraToast(messaggio, durata = 3500) {
   const el = document.getElementById('toast');
-  el.textContent = messaggio;
+  el.textContent = perGenere(messaggio);
   el.classList.remove('nascosto');
   if (timerToast) clearTimeout(timerToast);
   timerToast = setTimeout(() => el.classList.add('nascosto'), durata);
@@ -870,7 +870,17 @@ function mostraNomeMappa(nome, durata = 2500) {
 
 let dialogoInCorso = false;
 
+// Chi gioca con la ragazza: il salvataggio dice 'girl' (i primissimi 'F').
+function giocaLaRagazza() { return stato.genere === 'girl' || stato.genere === 'F'; }
+
+// Testi rivolti al giocatore: {bravo|brava} sceglie in base a chi ha scelto.
+// Lo fanno da sole dialoghi, scelte, avvisi e messaggi di lotta.
+function perGenere(t) {
+  return typeof t === 'string' ? t.replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_m, lui, lei) => giocaLaRagazza() ? lei : lui) : t;
+}
+
 function mostraDialogo(nome, righe) {
+  righe = (Array.isArray(righe) ? righe : [righe]).map(perGenere);
   return new Promise(resolve => {
     if (dialogoInCorso) { resolve(); return; }
     dialogoInCorso = true;
@@ -936,6 +946,7 @@ function _collegaScelta(overlay, comandi) {
 
 // seAnnulla = valore restituito premendo B (di norma 2, cioè "No").
 function mostraScelta(messaggio, testo1, testo2, seAnnulla = 2) {
+  [messaggio, testo1, testo2] = [messaggio, testo1, testo2].map(perGenere);
   return new Promise(resolve => {
     let overlay = document.getElementById('overlay-scelta');
     if (!overlay) {
@@ -1243,7 +1254,7 @@ async function interagisciLaboratorio() {
       return;
     }
     await mostraDialogo(PROFESSORE_NOME, [
-      'Oh, bentornato! Come procede l\'avventura?',
+      'Oh, {bentornato|bentornata}! Come procede l\'avventura?',
       'Ricorda: la prima palestra è a FRASCATI, in fondo alla Via Tuscolana. Il Capopalestra Donnie usa Pokémon di tipo Erba.',
       'E passa dai Centri Pokémon 🏥 per curare la squadra: sono gratuiti!'
     ]);
@@ -1264,7 +1275,7 @@ async function interagisciLaboratorio() {
   GameMap.bloccaMovimento();
   try {
     await mostraDialogo(PROFESSORE_NOME, [
-      'Benvenuto nel mio laboratorio! Io sono il Prof. Castagno, studio i Pokémon dei Castelli Romani.',
+      '{Benvenuto|Benvenuta} nel mio laboratorio! Io sono il Prof. Castagno, studio i Pokémon dei Castelli Romani.',
       'Questo mondo è pieno di Pokémon selvatici: vivono nei prati, nei boschi, nei laghi vulcanici… ovunque!',
       'Per il tuo viaggio verso le 8 palestre dei Castelli ti serve un compagno fidato.',
       'Ho con me gli starter di TRE generazioni: Kanto, Johto e Hoenn. Scegli prima la generazione, poi il Pokémon. Scegli con il cuore!'
@@ -1620,7 +1631,7 @@ async function interagisciGuardiaBorgata() {
   try {
     if (!stato.flags || !stato.flags.legaCompletata) {
       await mostraDialogo('Claudio', [
-        'Stacce attento là fuori, ragazzo. Sti Castelli so\' pieni de insidie.',
+        'Stacce {attento|attenta} là fuori, {ragazzo|ragazza}. Sti Castelli so\' pieni de insidie.',
       ]);
       return;
     }
@@ -1657,7 +1668,7 @@ async function interagisciSignorTuscolo() {
     }
 
     await mostraDialogo('Signor Tuscolo', [
-      'Bravo! Hai battuto proprio tutti quanti, complimenti davvero.',
+      '{Bravo|Brava}! Hai battuto proprio tutti quanti, complimenti davvero.',
     ]);
 
     const opzioni = starterNonPosseduti();
@@ -1714,7 +1725,7 @@ async function interagisciBaso() {
         stato.flags.baso_consiglio_montecavo_dato = true;
         salvaPartita();
         await mostraDialogo('Baso', [
-          'Hai dato una mano ai Castagnoli e hai già uno starter in più: mi sa che sei pronto.',
+          'Hai dato una mano ai Castagnoli e hai già uno starter in più: mi sa che sei {pronto|pronta}.',
           'Fatti un giro a Monte Cavo, se ne hai il coraggio. Lassù ci sono Pokémon che non vedrai da nessun\'altra parte.',
         ]);
       } else {
@@ -1736,7 +1747,7 @@ async function interagisciBaso() {
     if (!info || !stato.torloniaTipoDato) {
       // Salvataggi vecchi senza queste informazioni: niente regalo, solo complimenti.
       await mostraDialogo('Baso', [
-        'Sei tornato da Monte Cavo tutto intero: vuol dire che sei forte sul serio. Complimenti!',
+        'Sei {tornato|tornata} da Monte Cavo {tutto intero|tutta intera}: vuol dire che sei forte sul serio. Complimenti!',
       ]);
       return;
     }
@@ -1744,13 +1755,13 @@ async function interagisciBaso() {
     const tipoMancante = TIPI.find(t => t !== info.tipo && t !== stato.torloniaTipoDato);
     if (!tipoMancante) {
       await mostraDialogo('Baso', [
-        'Sei tornato da Monte Cavo tutto intero: vuol dire che sei forte sul serio. Complimenti!',
+        'Sei {tornato|tornata} da Monte Cavo {tutto intero|tutta intera}: vuol dire che sei forte sul serio. Complimenti!',
       ]);
       return;
     }
 
     await mostraDialogo('Baso', [
-      'Sei tornato vivo da Monte Cavo: hai dimostrato quello che dovevi dimostrare.',
+      'Sei {tornato vivo|tornata viva} da Monte Cavo: hai dimostrato quello che dovevi dimostrare.',
       'Anche a me piace premiare chi se lo merita, come fa il Signor Torlonia. Dai un\'occhiata a questi tre, scegline uno: sono tutti forti a modo loro.',
     ]);
     const opzioni = TIPI_PER_STARTER_TUTTE_GEN(tipoMancante);
@@ -3113,7 +3124,7 @@ async function interagisciNegozioBici() {
   }
   if (!stato.inventario.chiave['buono-bici']) {
     await mostraDialogo(nome, [
-      'Benvenuto! Qui vendiamo accessori per le due ruote, ma la bici in sé non è in vendita.',
+      '{Benvenuto|Benvenuta}! Qui vendiamo accessori per le due ruote, ma la bici in sé non è in vendita.',
       'Se hai un buono bici, però, te la posso consegnare io stesso!',
     ]);
     return;
@@ -3221,7 +3232,7 @@ async function interagisciCenciarels() {
   if (!stato.flags.cenciarelsMissioniSbloccate) {
     if (!fossileRianimato()) {
       await mostraDialogo(nome, [
-        'Torna da me quando sarai riuscito a rianimare il fossile.',
+        'Torna da me quando sarai {riuscito|riuscita} a rianimare il fossile.',
         'Solo allora potrò affidarti le missioni del museo.',
       ]);
       return;
@@ -3286,7 +3297,7 @@ async function interagisciCenciarels() {
   while (sceltoIdx < 0) {
     const i = await mostraSceltaLista('Quale fossile vuoi?', nomiFossili);
     if (i < 0) continue;
-    const conf = await mostraScelta(`Sei sicuro? ${OGGETTI[restanti[i]].nome}`, 'Sì', 'No');
+    const conf = await mostraScelta(`Sei {sicuro|sicura}? ${OGGETTI[restanti[i]].nome}`, 'Sì', 'No');
     if (conf === 1) sceltoIdx = i;
   }
   const scelto = restanti[sceltoIdx];
@@ -3460,7 +3471,7 @@ async function pagaIngressoSafari() {
     return;
   }
   const scelta = await mostraScelta(
-    `Benvenuto alla Zona Safari! L'ingresso costa ₽${PREZZO_INGRESSO_SAFARI}. Vuoi pagare?`,
+    `{Benvenuto|Benvenuta} alla Zona Safari! L'ingresso costa ₽${PREZZO_INGRESSO_SAFARI}. Vuoi pagare?`,
     'Sì, pago', 'No, magari dopo'
   );
   if (scelta !== 1) {
@@ -3500,7 +3511,7 @@ function donaTaglioFrascati() {
   salvaPartita();
   aggiornaHUD();
   mostraDialogo(nome, [
-    'Bravo! Hai battuto Donnie, eh? Te lo dicevo che ce la facevi.',
+    '{Bravo|Brava}! Hai battuto Donnie, eh? Te lo dicevo che ce la facevi.',
     'Tieni, questa è la MN Taglio.',
     'Fatti strada tra le vigne de li Castelli, figliuolo!'
   ]);
@@ -3527,7 +3538,7 @@ function sfidaPorchettari() {
     return;
   }
   mostraDialogo(nome, [
-    'Benvenuto alla sagra! Vino, porchetta e buona musica per tutti!',
+    '{Benvenuto|Benvenuta} alla sagra! Vino, porchetta e buona musica per tutti!',
     'Ma stanotte non è una sagra come le altre...',
     'Sei uno sfidante valido per i Porchettari?',
   ]).then(() => {
@@ -3861,7 +3872,7 @@ async function interagisciPensione() {
   const occupanti = [stato.pensione.slot1, stato.pensione.slot2].filter(Boolean);
 
   await mostraDialogo(nomeNpc, [
-    'Bentornato alla Pensione Pokémon de Nemi!',
+    '{Bentornato|Bentornata} alla Pensione Pokémon de Nemi!',
     occupanti.length === 0
       ? 'Se vuoi, pòzzo tené\' compagnia a uno o due dei tu\' Pokémon.'
       : `Ho co\' me ${occupanti.length} tuo${occupanti.length > 1 ? 'i' : ''} Pokémon: ${occupanti.map(p => p.nome).join(' e ')}.`,
@@ -4253,7 +4264,7 @@ async function interagisciMuseoNavi() {
   if (!stato.flags.museoVisitato) {
     // Prima un po' di atmosfera
     await mostraDialogo('Custode del Museo', [
-      'Benvenuto! Queste sono le navi dell\'imperatore Caligola, affondate nel Lago di Nemi per duemila anni.',
+      '{Benvenuto|Benvenuta}! Queste sono le navi dell\'imperatore Caligola, affondate nel Lago di Nemi per duemila anni.',
       'Nell\'ultima sala esponiamo due reperti rarissimi: le Sfere d\'Acqua e di Terra, trovate nella stiva.',
       'Si dice che abbiano un\'energia… particolare. I ricercatori le studiano ancora.',
     ]);
@@ -4271,7 +4282,7 @@ async function interagisciMuseoNavi() {
 
     await mostraDialogo('🔷 Agente GdF', [
       '(rivolgendosi a te) Tu… un allenatore. Curioso.',
-      'Stai alla larga, ragazzo. Il Team GdF non fa prigionieri.',
+      'Stai alla larga, {ragazzo|ragazza}. Il Team GdF non fa prigionieri.',
       '(i grunti fuggono col bottino)',
     ]);
 
@@ -4444,7 +4455,7 @@ async function interagisciFunivia() {
 
   if (stato.mn.funivia) {
     await mostraDialogo('Faustino il funicolarista', [
-      'Bentornato! La funivia è pronta.',
+      '{Bentornato|Bentornata}! La funivia è pronta.',
       'Il Sentiero Innevato è lassù in cima. Fai attenzione al freddo… e non solo al freddo.',
     ]);
     return;
@@ -4459,7 +4470,7 @@ async function interagisciFunivia() {
   }
 
   await mostraDialogo('Faustino il funicolarista', [
-    `${stato.medaglie.length} Medaglie, eh? Allora sei pronto.`,
+    `${stato.medaglie.length} Medaglie, eh? Allora sei {pronto|pronta}.`,
     'Questa funivia risale dar \'32. Vi porto io in cima, ma lassù… arrangiatevi.',
     'Il Sentiero Innevato è sempre coperto di neve, anche d\'estate. Dicono che ci vive qualcosa.',
     '(La funivia ronza e parte verso la cima del Monte Cavo…)',
@@ -4887,7 +4898,7 @@ async function interagisciPorchettaro() {
 
   if (!stato.flags.legaCompletata) {
     await mostraDialogo('🐷 Adriano il Porchettaro', [
-      'Aho! Sei venuto per la porchetta? La migliore dei Castelli!',
+      'Aho! Sei {venuto|venuta} per la porchetta? La migliore dei Castelli!',
       'Solo che ultimamente ci sono dei tipi grigi in giro che disturbano la preparazione.',
       'Quando sei qualcuno di importante, torna. Forse puoi aiutarci.',
     ]);
@@ -4912,7 +4923,7 @@ async function interagisciPorchettaro() {
   salvaPartita();
 
   await mostraDialogo('🐷 Adriano il Porchettaro', [
-    'Bravo Campione! Hai cacciato tutti quegli agenti grigi!',
+    '{Bravo|Brava} Campione! Hai cacciato tutti quegli agenti grigi!',
     'La Sagra è salva. Possiamo preparare la porchetta in pace!',
     'Prendi questo: l\'ho trovato sul Ponte una mattina all\'alba.',
     'Una piuma iridescente. Non so di che uccello sia. Ma brilla come il cielo al tramonto.',
@@ -5086,7 +5097,7 @@ async function triggeraMewtwo() {
         'In fondo al laboratorio, davanti a un antico camino di pietra...',
         'Una sagoma alta e silenziosa ti osserva.',
         'Occhi viola che bruciano nell\'ombra.',
-        '"Sei venuto a catturarmi? Come tutti gli altri."',
+        '"Sei {venuto|venuta} a catturarmi? Come tutti gli altri."',
         '"Nessuno mi comanda più. Sono ciò che non dovevo essere."',
         'MEWTWO usa la mente per far tremare il laboratorio!',
       ]
@@ -5165,7 +5176,7 @@ async function interagisciParcheggione() {
     '"Sono il Responsabile del programma Castelli nello Spazio."',
     '"Cerchiamo un volontario-astronauta per una sonda di ricognizione lunare."',
     '"Requisiti: essere Campione della Lega Pokémon di Colonna."',
-    '"Sei il Campione! La divisa è tua. Torna quando sei pronto per il lancio."',
+    '"Sei il Campione! La divisa è tua. Torna quando sei {pronto|pronta} per il lancio."',
   ]);
 
   if (!stato.inventario) stato.inventario = { chiave: {} };
@@ -5207,7 +5218,7 @@ async function interagisciLega() {
     ]);
   } else {
     await mostraDialogo('🏆 Lega di Colonna — Ingresso', [
-      'Sei entrato nella Lega Pokémon di Colonna.',
+      'Sei {entrato|entrata} nella Lega Pokémon di Colonna.',
       'Quattro Superquattro ti aspettano. Poi il Campione.',
       'Non ci sono cure esterne: hai solo la tua squadra.',
       '(Se perdi, riparti dal primo Superquattro con la squadra curata.)',
@@ -5247,7 +5258,7 @@ async function avviaPassoLega() {
           salvaPartita();
           await mostraDialogo('💀 Sconfitta alla Lega', [
             'La tua squadra è caduta. Sei fuori dalla Lega.',
-            'La squadra è stata curata. Quando sei pronto, ricomincia dall\'inizio.',
+            'La squadra è stata curata. Quando sei {pronto|pronta}, ricomincia dall\'inizio.',
           ]);
           return;
         }
@@ -5262,7 +5273,7 @@ async function avviaPassoLega() {
         } else {
           // Dopo il 4° SQ, pausa prima del Campione
           const scelta = await mostraScelta(
-            'Hai battuto tutti e quattro i Superquattro! Sei pronto per il Campione?',
+            'Hai battuto tutti e quattro i Superquattro! Sei {pronto|pronta} per il Campione?',
             '❤️ Curami prima', '🏆 Vai dal Campione'
           );
           if (scelta === 1) curaCompletaSquadra();
@@ -5298,7 +5309,7 @@ async function avviaPassoLega() {
           salvaPartita();
           await mostraDialogo('💀 Sconfitto dal Campione', [
             `${nomeCampione} ha difeso il titolo. La tua squadra è stata curata.`,
-            'Riparti dal primo Superquattro quando sei pronto.',
+            'Riparti dal primo Superquattro quando sei {pronto|pronta}.',
           ]);
           return;
         }
@@ -6383,7 +6394,7 @@ function usaFuneDiFuga(chiave) {
   stato.ultimaZonaLocked = null;
   salvaPartita();
   aggiornaHUD();
-  mostraToast('🪢 Sei tornato all\'ultimo Centro Pokémon!', 3000);
+  mostraToast('🪢 Sei {tornato|tornata} all\'ultimo Centro Pokémon!', 3000);
 }
 
 // Attiva il repellente: niente incontri per N passi
