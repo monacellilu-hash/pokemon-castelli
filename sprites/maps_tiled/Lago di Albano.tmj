@@ -11440,7 +11440,7 @@
      "y": 1396
     },
     {
-     "height": 58.0060188204841,
+     "height": 32,
      "id": 101,
      "name": "warp_Percorso 7b",
      "opacity": 1,
@@ -11461,12 +11461,12 @@
        "value": "warp"
       }
      ],
-     "rotation": 270.29,
+     "rotation": 0,
      "type": "warp",
      "visible": true,
-     "width": 16.5063,
-     "x": 1092.54,
-     "y": 1439.327
+     "width": 64,
+     "x": 1088,
+     "y": 1408
     },
     {
      "height": 32,
