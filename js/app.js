@@ -5408,6 +5408,7 @@ const VOLO_TILED = {
   // trovava una voce qui, quindi mostrava solo "non ancora raggiungibile in
   // volo" invece di teletrasportare. Atterrano 1 casella a sud della porta
   // del rispettivo Centro Pokémon, verificato libero da collisioni.
+  'Nemi':             { mappa: 'nemi_paese', tx: 27, ty: 18 },   // davanti al Centro Pokémon
   'Albano Laziale':   { mappa: 'albano',  tx: 31, ty: 33 },
   'Ariccia':          { mappa: 'ariccia', tx: 21, ty: 36 },
   'Genzano di Roma':  { mappa: 'genzano', tx: 9,  ty: 46 },
@@ -5438,48 +5439,25 @@ function aggiornaBottoneVolo() {
   btn.style.display = (haVolo && consentito) ? 'block' : 'none';
 }
 
-// Apre l'overlay con le città dove puoi volare (quelle visitate)
+// MN Volo: si sceglie la città sulla Mappa dei Castelli (MappaRegioneScene, js/map.js).
 function apriVolo() {
   if (!stato.mn || !stato.mn.volo) return;
   if (stato.incontroAttivo || dialogoInCorso) return;
-  if (typeof GameMap !== 'undefined' && GameMap.mappaConsenteVolo && !GameMap.mappaConsenteVolo()) {
-    if (typeof mostraToast === 'function') mostraToast('🚫 Non puoi usare Volo qui dentro.', 2200);
+  if (GameMap.menuNativoAttivo && GameMap.menuNativoAttivo()) return;
+  if (!GameMap.mappaConsenteVolo()) {
+    mostraToast('🚫 Non puoi usare Volo qui dentro.', 2200);
     return;
   }
-
-  // Solo le destinazioni che hai già visitato
-  const mete = destinazioniVolo().filter(d => stato.cittaVisitate.includes(d.comune));
-
-  let overlay = document.getElementById('overlay-volo');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'overlay-volo';
-    overlay.className = 'nascosto';
-    document.body.appendChild(overlay);
+  if (!meteVolo().length) {
+    mostraToast('✈️ Visita prima qualche città: poi potrai tornarci in volo.', 3000);
+    return;
   }
+  GameMap.apriMenuNativo('MappaRegioneScene', { volo: true });
+}
 
-  let html = '<div id="volo-card"><div id="volo-titolo">✈️ Vola verso…</div><div id="volo-opzioni">';
-  if (mete.length === 0) {
-    html += '<p class="menu-vuoto">Non hai ancora visitato nessun comune. Cammina nei paesi per sbloccarli!</p>';
-  } else {
-    for (const m of mete) {
-      html += `<button class="btn-volo-meta" data-lat="${m.lat}" data-lon="${m.lon}" data-comune="${m.comune}">🏙️ ${m.comune}</button>`;
-    }
-  }
-  html += '</div><button id="btn-volo-chiudi">✖ Annulla</button></div>';
-  overlay.innerHTML = html;
-
-  overlay.querySelectorAll('.btn-volo-meta').forEach(btn => {
-    btn.addEventListener('click', () => {
-      voloVerso(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lon), btn.dataset.comune);
-      overlay.classList.add('nascosto');
-    });
-  });
-  document.getElementById('btn-volo-chiudi').addEventListener('click', () => {
-    overlay.classList.add('nascosto');
-  });
-
-  overlay.classList.remove('nascosto');
+// Le città dove puoi volare adesso: già visitate e con un punto d'atterraggio.
+function meteVolo() {
+  return destinazioniVolo().filter(d => stato.cittaVisitate.includes(d.comune) && VOLO_TILED[d.comune]);
 }
 
 // Teletrasporta il giocatore al comune scelto: sul motore Tiled lo porta sulla
