@@ -200,7 +200,11 @@ async function caricaPartita() {
   try {
     const grezzo = localStorage.getItem(CHIAVE_SALVATAGGIO);
     if (grezzo) {
-      const testo = grezzo.startsWith('ENC1:') ? await _decriptaSalvataggio(grezzo) : grezzo;
+      const chiaro = grezzo.startsWith('ENC1:') ? await _decriptaSalvataggio(grezzo) : grezzo;
+      // Gli sprite di lotta ora sono dentro al gioco (1 gen 2027): i salvataggi di prima
+      // ricordano ancora l'indirizzo internet, qui diventa quello locale.
+      const testo = chiaro.replace(/https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/[^"]*?\/pokemon\/(back\/)?(\d{1,3})\.png/g,
+        (_, retro, id) => `sprites/pokemon_lotta/${retro ? 'retro' : 'fronte'}/${id}.png`);
       const salvato = JSON.parse(testo);
       stato = { ...stato, ...salvato };
       // Migrazione retro-compatibile: vecchi salvataggi senza "tempo"
