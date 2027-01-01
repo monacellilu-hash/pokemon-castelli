@@ -1029,10 +1029,12 @@ function mostraScelta(messaggio, testo1, testo2, seAnnulla = 2) {
    ============================================================ */
 
 // descrizioni (opzionale, array parallelo a opzioni): se presente, mostra a
-// sinistra un pannello con la descrizione dell'opzione sotto cursore —
+// fianco (sotto, col telefono dritto) la descrizione dell'opzione sotto cursore (HTML);
+// col dito il primo tocco la fa leggere, il secondo sulla stessa riga la sceglie —
 // richiesto per la schermata "dimentica una mossa" (sess. 29 set 2026),
 // riusabile per qualunque altra lista che abbia senso descrivere.
-function mostraSceltaLista(messaggio, opzioni, descrizioni) {
+// inEvidenza (HTML, opzionale): un riquadro fisso col bordo giallo, es. la mossa nuova.
+function mostraSceltaLista(messaggio, opzioni, descrizioni, inEvidenza) {
   return new Promise(resolve => {
     let overlay = document.getElementById('overlay-scelta-lista');
     if (!overlay) {
@@ -1044,19 +1046,27 @@ function mostraSceltaLista(messaggio, opzioni, descrizioni) {
       document.body.appendChild(overlay);
     }
     const conDescrizione = Array.isArray(descrizioni);
+    const dritto = window.innerHeight > window.innerWidth;
+    // Telefono di traverso: la finestra con le spiegazioni sta fra la croce e i tasti A/B.
+    const lato = (id, quale) => { const e = document.getElementById(id), q = e && e.getClientRects().length && e.getBoundingClientRect(); return q ? q[quale] : 0; };
+    const stretta = conDescrizione && !dritto && lato('dpad', 'width') > 0;
+    overlay.style.paddingLeft = stretta ? lato('dpad', 'right') + 8 + 'px' : '0';
+    overlay.style.paddingRight = stretta ? window.innerWidth - lato('btn-b', 'left') + 8 + 'px' : '0';
+    const evidenza = inEvidenza ? `<div style="box-sizing:border-box;padding:7px 10px;margin-bottom:8px;text-align:left;font:12px/1.4 Arial,sans-serif;
+                      background:rgba(0,0,0,.25);border:2px solid #ffcb05;border-radius:4px;">${inEvidenza}</div>` : '';
     overlay.innerHTML = `
       <div style="background:linear-gradient(180deg,#3858a8,#0c1840);
                   border:2px solid #f0f4ff;border-radius:2px;
-                  padding:16px;max-width:${conDescrizione ? 640 : 420}px;width:90%;text-align:center;color:#f0f4ff;">
-        <p style="margin:0 0 14px;font-size:14px;line-height:1.5;
+                  box-sizing:border-box;padding:${stretta ? 10 : 16}px;max-width:${conDescrizione ? 640 : 420}px;width:${stretta ? 100 : 90}%;text-align:center;color:#f0f4ff;">
+        <p style="margin:0 0 ${stretta ? 8 : 14}px;font-size:${stretta ? 12 : 14}px;line-height:1.5;
                   font-family:Arial,sans-serif;">${messaggio}</p>
-        <div style="display:flex;gap:14px;text-align:left;">
-          ${conDescrizione ? `<div id="scelta-lista-descrizione" style="flex:1;min-width:0;
+        ${dritto || !conDescrizione ? evidenza : ''}
+        <div style="display:flex;gap:10px;text-align:left;${conDescrizione && dritto ? 'flex-direction:column-reverse;' : ''}">
+          ${conDescrizione ? `${dritto ? '' : `<div style="flex:1;min-width:0;">${evidenza}`}<div id="scelta-lista-descrizione" style="${dritto ? 'min-height:92px;' : 'min-height:84px;box-sizing:border-box;'}min-width:0;
                       background:rgba(0,0,0,.25);border:1px solid #4a5a8a;border-radius:4px;
-                      padding:10px;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;
-                      white-space:pre-line;"></div>` : ''}
-          <div id="scelta-lista-righe" style="${conDescrizione ? 'flex:1;min-width:0;' : 'width:100%;'}
-                      display:flex;flex-direction:column;max-height:40vh;overflow-y:auto;"></div>
+                      padding:10px;font-family:Arial,sans-serif;font-size:12px;line-height:1.45;"></div>${dritto ? '' : '</div>'}` : ''}
+          <div id="scelta-lista-righe" style="${conDescrizione && !dritto ? 'flex:1;min-width:0;' : 'width:100%;box-sizing:border-box;'}
+                      display:flex;flex-direction:column;max-height:${stretta ? 66 : 40}vh;overflow-y:auto;"></div>
         </div>
       </div>`;
     const cont = overlay.querySelector('#scelta-lista-righe');
@@ -1067,8 +1077,10 @@ function mostraSceltaLista(messaggio, opzioni, descrizioni) {
       riga.style.cssText = "padding:8px 10px;font-size:12px;cursor:pointer;text-align:left;" +
         "font-family:'Press Start 2P',monospace;color:#f0f4ff;";
       riga.innerHTML = `<span class="scelta-lista-cursore">&nbsp;&nbsp;</span>${testo}`;
-      riga.onclick = () => scegli(i);
-      riga.onmouseenter = () => { if (conDescrizione) { cursore = i; aggiornaCursore(); } };
+      let giaScelta = true;
+      riga.onpointerdown = (e) => { giaScelta = !conDescrizione || e.pointerType === 'mouse' || cursore === i || i === opzioni.length; };
+      riga.onclick = () => { if (giaScelta) scegli(i); else { cursore = i; aggiornaCursore(); } };
+      riga.onpointerenter = (e) => { if (conDescrizione && e.pointerType === 'mouse') { cursore = i; aggiornaCursore(); } };
       cont.appendChild(riga);
       return riga;
     });
@@ -1081,7 +1093,7 @@ function mostraSceltaLista(messaggio, opzioni, descrizioni) {
         r.querySelector('.scelta-lista-cursore').textContent = sel ? '▶ ' : '  ';
       });
       righe[cursore].scrollIntoView({ block: 'nearest' });
-      if (descBox) descBox.textContent = (cursore < descrizioni.length) ? (descrizioni[cursore] || '') : '';
+      if (descBox) descBox.innerHTML = (cursore < descrizioni.length) ? (descrizioni[cursore] || '') : 'Torna indietro senza cambiare niente.';
     }
     function scegli(i) {
       overlay.style.display = 'none';
@@ -2532,11 +2544,9 @@ async function interagisciRicordaMosse() {
   // PokeAPI.getMossa serve per i nomi italiani: le mosse di estraiMosseLivello
   // sono "snelle" (solo nome/url/livello), quindi mostriamo per ora il nome
   // tecnico tradotto al momento della scelta effettiva.
-  const nomiVisti = await Promise.all(candidate.map(async m => {
-    try { const d = await PokeAPI.getMossa(m.nome); return d.nomeIt || m.nome; }
-    catch (e) { return m.nome; }
-  }));
-  const idxMossa = await mostraSceltaLista(`Quale mossa deve ricordare ${pkm.nome}?`, nomiVisti);
+  const schede = await Promise.all(candidate.map(m => PokeAPI.getMossa(m.nome).catch(() => null)));
+  const idxMossa = await mostraSceltaLista(`Quale mossa deve ricordare ${pkm.nome}?`,
+    schede.map((d, i) => (d && d.nomeIt) || candidate[i].nome), schede.map(d => (d ? schedaMossaHtml(d) : '')));
   if (idxMossa < 0) return;
 
   let dettagli;
@@ -2553,8 +2563,7 @@ async function interagisciRicordaMosse() {
       mostraToast(`${pkm.nome} conosce solo mosse protette: serve l'Elimina Mosse prima.`);
       return false;
     }
-    const opz = scegliibili.map(x => x.m.nomeIt || x.m.nome);
-    const sc = await mostraSceltaLista(`${pkm.nome} conosce già 4 mosse. Quale dimenticare?`, opz);
+    const sc = await scegliMossaDaDimenticare(pkm, dettagli, scegliibili.map(x => x.m));
     if (sc < 0) return false;
     pkm.mosse[scegliibili[sc].i] = { ...dettagli, pp: dettagli.ppMax };
     return true;
@@ -2589,7 +2598,7 @@ async function interagisciEliminaMosse() {
     return;
   }
   const opzioni = pkm.mosse.map(m => (m.nomeIt || m.nome) + (m.protetta ? ' (MN)' : ''));
-  const idxMossa = await mostraSceltaLista(`Quale mossa deve dimenticare ${pkm.nome}?`, opzioni);
+  const idxMossa = await mostraSceltaLista(`Quale mossa deve dimenticare ${pkm.nome}?`, opzioni, pkm.mosse.map(schedaMossaHtml));
   if (idxMossa < 0) return;
   const mossaRimossa = pkm.mosse[idxMossa];
   pkm.mosse.splice(idxMossa, 1);
@@ -3097,7 +3106,7 @@ async function interagisciNegozioBici() {
   if (!stato.inventario.chiave) stato.inventario.chiave = {};
 
   if (stato.inventario.chiave.bicicletta) {
-    await mostraDialogo(nome, ['La tua bici va che è una meraviglia, eh? Tasto B per pedalare fuori dagli interni.']);
+    await mostraDialogo(nome, ['La tua bici va che è una meraviglia, eh? Premi SELECT per salire e scendere, ma solo all\'aperto.']);
     return;
   }
   if (!stato.inventario.chiave['buono-bici']) {
@@ -3371,7 +3380,7 @@ async function interagisciRiapprendiMosse() {
     return;
   }
   const nomiMosse = dettagli.map((d, i) => `${d.nomeIt} (Lv.${candidate[i].livello})`);
-  const idxMossa = await mostraSceltaLista(`Quale mossa vuoi che ${pkm.nome} riapprenda?`, nomiMosse);
+  const idxMossa = await mostraSceltaLista(`Quale mossa vuoi che ${pkm.nome} riapprenda?`, nomiMosse, dettagli.map(schedaMossaHtml));
   if (idxMossa < 0) return;
   const scelta = dettagli[idxMossa];
 
@@ -3388,11 +3397,7 @@ async function interagisciRiapprendiMosse() {
     return;
   }
 
-  const opzioniDimentica = pkm.mosse.map(m => m.nomeIt || m.nome);
-  const idxDimentica = await mostraSceltaLista(
-    `${pkm.nome} conosce già 4 mosse. Quale dimenticare per riapprendere ${scelta.nomeIt}?`,
-    opzioniDimentica
-  );
+  const idxDimentica = await scegliMossaDaDimenticare(pkm, scelta, pkm.mosse);
   if (idxDimentica < 0) { await mostraDialogo(nome, ['Va bene, torna quando vuoi.']); return; }
   pkm.mosse[idxDimentica] = { ...scelta, pp: scelta.ppMax };
   paga();
@@ -6247,31 +6252,91 @@ function classeMossaIt(classe) {
   return { physical: 'Fisico', special: 'Speciale', status: 'Stato' }[classe] || classe;
 }
 
-// Traduce i campi "grezzi" di PokeAPI.getMossa in una frase italiana breve
-// (usato per il popup dettagli nel contenitore MT/MN dello zaino).
-function descriviEffettoMossa(d) {
-  const frasi = [];
-  if (d.priorita > 0) frasi.push('Va sempre per primo (priorità).');
-  else if (d.priorita < 0) frasi.push('Agisce sempre per ultimo (priorità negativa).');
+// Cosa fa una mossa, in parole semplici. Descrive quello che il motore di lotta
+// (js/battle.js) fa DAVVERO: se lì cambia una mossa speciale, si aggiorna anche qui.
+// Usata in: scheda Mosse, Borsa (MT/MN), scelta della mossa da dimenticare.
+const EFFETTI_MOSSE_SPECIALI = {
+  'sunny-day': 'Fa splendere il sole per 5 turni: più forti le mosse Fuoco, più deboli quelle Acqua.',
+  'rain-dance': 'Fa piovere per 5 turni: più forti le mosse Acqua, più deboli quelle Fuoco.',
+  'sandstorm': 'Scatena una tempesta di sabbia per 5 turni.',
+  'hail': 'Fa grandinare per 5 turni.',
+  'protect': 'Ti protegge da tutti i colpi per un turno. Usata di seguito può fallire.',
+  'detect': 'Ti protegge da tutti i colpi per un turno. Usata di seguito può fallire.',
+  'reflect': 'Per 5 turni la tua squadra subisce meno danni dalle mosse Fisiche.',
+  'light-screen': 'Per 5 turni la tua squadra subisce meno danni dalle mosse Speciali.',
+  'safeguard': 'Per 5 turni protegge la tua squadra da veleno, sonno, paralisi e altri stati.',
+  'future-sight': 'Il colpo arriva due turni dopo.', 'doom-desire': 'Il colpo arriva due turni dopo.',
+  'rollout': 'Ogni turno di fila raddoppia la potenza.', 'ice-ball': 'Ogni turno di fila raddoppia la potenza.',
+  'dream-eater': 'Funziona solo se il bersaglio dorme.',
+  'explosion': 'Colpo fortissimo, ma chi la usa va KO.', 'self-destruct': 'Colpo fortissimo, ma chi la usa va KO.',
+  'memento': 'Chi la usa va KO.',
+};
+['hyper-beam', 'giga-impact', 'hydro-cannon', 'blast-burn', 'frenzy-plant', 'rock-wrecker'].forEach(n => {
+  EFFETTI_MOSSE_SPECIALI[n] = 'Colpo fortissimo, ma il turno dopo devi riposare.';
+});
+['outrage', 'petal-dance', 'thrash'].forEach(n => {
+  EFFETTI_MOSSE_SPECIALI[n] = 'Attacca per 2 o 3 turni senza fermarsi, poi chi la usa resta confuso.';
+});
+['razor-wind', 'solar-beam', 'skull-bash', 'sky-attack'].forEach(n => {
+  EFFETTI_MOSSE_SPECIALI[n] = 'Il primo turno si carica, il secondo colpisce.';
+});
+['fly', 'dig', 'dive', 'bounce'].forEach(n => {
+  EFFETTI_MOSSE_SPECIALI[n] = 'Il primo turno sparisce e quasi nulla può colpirlo, il secondo attacca.';
+});
+// Mosse che fanno danno ma abbassano le statistiche di chi le usa (come MOSSE_AUTOABBASSANO in battle.js).
+const MOSSE_CHE_STANCANO = ['superpower', 'close-combat', 'overheat', 'draco-meteor', 'psycho-boost', 'v-create', 'hammer-arm'];
 
-  if (d.statoEffetto) {
-    const nomiStato = { paralysis: 'paralizzare', poison: 'avvelenare', burn: 'scottare', sleep: 'addormentare', freeze: 'congelare', confusion: 'confondere' };
-    const verbo = nomiStato[d.statoEffetto] || d.statoEffetto;
-    frasi.push(`Può ${verbo} il bersaglio${d.statoProbabilita ? ` (${d.statoProbabilita}%)` : ''}.`);
+function descriviEffettoMossa(d) {
+  const frasi = [], danno = d.potenza > 0;
+  const speciale = EFFETTI_MOSSE_SPECIALI[d.nome];
+  if (speciale) frasi.push(speciale);
+  if (d.priorita > 0 && danno) frasi.push('Colpisce quasi sempre per prima.');
+  else if (d.priorita < 0 && danno) frasi.push('Chi la usa agisce per ultimo.');
+  if (danno && d.maxColpi > 1) frasi.push(d.minColpi === d.maxColpi ? `Colpisce ${d.maxColpi} volte.` : `Colpisce da ${d.minColpi} a ${d.maxColpi} volte.`);
+  if (danno && d.drain > 0) frasi.push('Chi la usa recupera parte dei PS tolti.');
+  if (danno && d.drain < 0) frasi.push('Anche chi la usa si fa un po\' male.');
+  if (!danno && d.healing > 0) frasi.push(d.healing >= 100 ? 'Recupera tutti i PS.' : `Recupera il ${d.healing}% dei PS.`);
+
+  const versoSe = d.bersaglio === 'user' || d.bersaglio === 'users-field';
+  const verbi = { paralysis: 'paralizza', poison: 'avvelena', burn: 'scotta', sleep: 'addormenta', freeze: 'congela', confusion: 'confonde' };
+  if (verbi[d.statoEffetto]) {
+    const p = d.statoProbabilita, chi = versoSe ? 'chi la usa' : 'il bersaglio';
+    frasi.push(p && p < 100 ? `Una volta su ${Math.round(100 / p)} ${verbi[d.statoEffetto]} ${chi} (${p}%).`
+      : `${verbi[d.statoEffetto][0].toUpperCase()}${verbi[d.statoEffetto].slice(1)} ${chi}.`);
   }
 
   if (d.cambiStat && d.cambiStat.length) {
-    const nomiStat = { attack: 'Attacco', defense: 'Difesa', 'special-attack': 'Att. Speciale', 'special-defense': 'Dif. Speciale', speed: 'Velocità', accuracy: 'Precisione', evasion: 'Elusione' };
-    const versoSe = (d.bersaglio === 'user' || d.bersaglio === 'users-field');
-    d.cambiStat.forEach(c => {
-      const verbo = c.modifica > 0 ? 'Aumenta' : 'Riduce';
-      const stadi = Math.abs(c.modifica);
-      frasi.push(`${verbo} ${nomiStat[c.stat] || c.stat} ${versoSe ? "dell'utilizzatore" : 'del bersaglio'} di ${stadi} stad${stadi === 1 ? 'io' : 'i'}${d.cambiStatProbabilita ? ` (${d.cambiStatProbabilita}%)` : ''}.`);
-    });
+    const nomi = { attack: "l'Attacco", defense: 'la Difesa', 'special-attack': "l'Att. Speciale", 'special-defense': 'la Dif. Speciale', speed: 'la Velocità', accuracy: 'la Precisione', evasion: "l'Elusione" };
+    const aSe = versoSe || d.categoria === 'damage-raise' || MOSSE_CHE_STANCANO.includes(d.nome);
+    const p = d.cambiStatProbabilita;
+    [1, -1].forEach(segno => [1, 2].forEach(forza => {
+      const quali = d.cambiStat.filter(c => Math.sign(c.modifica) === segno && Math.min(2, Math.abs(c.modifica)) === forza).map(c => nomi[c.stat] || c.stat);
+      if (!quali.length) return;
+      const elenco = quali.length > 1 ? `${quali.slice(0, -1).join(', ')} e ${quali[quali.length - 1]}` : quali[0];
+      const verbo = `${p && p < 100 ? 'può ' : ''}${segno > 0 ? (p && p < 100 ? 'alzare' : 'alza') : (p && p < 100 ? 'abbassare' : 'abbassa')}${forza > 1 ? ' molto' : ''}`;
+      const frase = `${verbo} ${elenco} ${aSe ? 'di chi la usa' : 'del bersaglio'}${p && p < 100 ? ` (${p}%)` : ''}.`;
+      frasi.push(frase[0].toUpperCase() + frase.slice(1));
+    }));
   }
 
-  if (frasi.length === 0) frasi.push('Nessun effetto secondario.');
+  if (!frasi.length) frasi.push(danno ? 'Fa solo danni, senza altri effetti.' : 'In questo gioco non ha ancora effetto in lotta.');
   return frasi.join(' ');
+}
+
+// La scheda di una mossa dentro una lista (mostraSceltaLista): numeri + descrizione.
+function schedaMossaHtml(m) {
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${badgeTipoSingolo(m.tipo)}<span>${classeMossaIt(m.classe)}</span></div>` +
+    `<div style="margin:4px 0;">Pot. <b>${m.potenza || '-'}</b> · Prec. <b>${m.precisione || '-'}</b> · PP <b>${m.ppMax}</b></div>` +
+    `<div>${descriviEffettoMossa(m)}</div>`;
+}
+
+// Quale mossa dimenticare per imparare "nuova": in alto la mossa nuova spiegata,
+// sotto le mosse che conosce, con la scheda di quella sotto al cursore.
+function scegliMossaDaDimenticare(pkm, nuova, mosse) {
+  return mostraSceltaLista(
+    `${pkm.nome} conosce già 4 mosse. Quale dimentica per imparare <b>${nuova.nomeIt}</b>?`,
+    mosse.map(m => (m.nomeIt || m.nome) + (m.protetta ? ' (MN)' : '')), mosse.map(schedaMossaHtml),
+    `<b style="color:#ffcb05;">NUOVA: ${nuova.nomeIt}</b>${schedaMossaHtml(nuova)}`);
 }
 
 // Fune di Fuga (30 ott 2026, richiesta esplicita di Luca): teletrasporta
@@ -6609,11 +6674,7 @@ async function usaOggettoSu(chiave, idx) {
         mostraToast(`${pkm.nome} conosce solo mosse protette (insegnate con una MN): serve l'Elimina Mosse.`);
         return;
       }
-      const opzioni = scegliibili.map(x => x.m.nomeIt || x.m.nome);
-      const scelta = await mostraSceltaLista(
-        `${pkm.nome} conosce già 4 mosse. Quale dimenticare per imparare ${dettagli.nomeIt}?`,
-        opzioni
-      );
+      const scelta = await scegliMossaDaDimenticare(pkm, dettagli, scegliibili.map(x => x.m));
       if (scelta < 0) { renderScegliBersaglio(chiave); return; }   // annullato, l'MT non si consuma
       const idxReale = scegliibili[scelta].i;
       pkm.mosse[idxReale] = { ...dettagli, pp: dettagli.ppMax };
@@ -6644,11 +6705,7 @@ async function usaOggettoSu(chiave, idx) {
         mostraToast(`${pkm.nome} conosce solo mosse protette: serve l'Elimina Mosse prima.`);
         return;
       }
-      const opzioni = scegliibili.map(x => x.m.nomeIt || x.m.nome);
-      const scelta = await mostraSceltaLista(
-        `${pkm.nome} conosce già 4 mosse. Quale dimenticare per imparare ${dettagli.nomeIt}?`,
-        opzioni
-      );
+      const scelta = await scegliMossaDaDimenticare(pkm, dettagli, scegliibili.map(x => x.m));
       if (scelta < 0) { renderScegliBersaglio(chiave); return; }
       const idxReale = scegliibili[scelta].i;
       pkm.mosse[idxReale] = { ...dettagli, pp: dettagli.ppMax, protetta: true };

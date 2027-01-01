@@ -2069,7 +2069,9 @@ const Battle = (function () {
   function _ridisegnaCursore() {
     const bottoni = _bottoniCursore();
     bottoni.forEach((b, i) => b.classList.toggle('cursore', i === cursoreIdx));
-    if (bottoni[cursoreIdx]) bottoni[cursoreIdx].scrollIntoView({ block: 'nearest' });
+    if (!bottoni[cursoreIdx]) return;
+    bottoni[cursoreIdx].scrollIntoView({ block: 'nearest' });
+    bottoni[cursoreIdx].dispatchEvent(new Event('cursore'));   // chi vuole spiega la voce sotto al cursore
   }
   function resetCursore() {
     cursoreIdx = 0;

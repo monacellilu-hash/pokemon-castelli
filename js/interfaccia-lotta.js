@@ -157,14 +157,19 @@ const InterfacciaLotta = (() => {
     const corpo = m => `<span><span>${m.nomeIt}</span><span class="tipo">${nomeTipo(m.tipo)}</span></span>` +
       `<span class="numeri"><span>POT. ${m.potenza || '—'}</span><span>PREC. ${m.precisione || '—'}</span><span>PP ${m.ppMax}</span></span>`;
     menu.innerHTML = `<div class="testa">${icona(pkm, 46)}<span>Quale mossa deve dimenticare ${pkm.nome}?</span></div><div class="corpo">` +
-      `<div class="sinistra"><div class="titolo nuova">MOSSA NUOVA</div><div class="riga-mossa nuova" style="background:${colore(nuova.tipo)}">${corpo(nuova)}</div><div class="decidi"></div></div>` +
+      `<div class="sinistra"><div class="titolo nuova">MOSSA NUOVA</div><div class="riga-mossa nuova" style="background:${colore(nuova.tipo)}">${corpo(nuova)}</div><div class="spiega"></div><div class="decidi"></div></div>` +
       '<div class="lista"><div class="titolo">TOCCA QUELLA DA DIMENTICARE</div></div></div>';
+    // Cosa fanno la mossa nuova e quella sotto al cursore (o toccata).
+    const riga = (t, m) => `<div><b>${t}${m.nomeIt}:</b> ${descriviEffettoMossa(m)}</div>`;
+    const spiega = m => { menu.querySelector('.spiega').innerHTML = riga('NUOVA ', nuova) + riga('', m); };
+    spiega(pkm.mosse[0]);
     let scelta = -1;
     const conferma = bottone('rosso', 'SCEGLI<br>UNA MOSSA', () => decidi(scelta), true);
     menu.querySelector('.decidi').append(conferma, bottone('blu annulla', 'NON<br>IMPARARLA', () => decidi(-1)));
     pkm.mosse.forEach((m, i) => {
       const b = bottone('riga-mossa', corpo(m), () => {
         scelta = i;
+        spiega(m);
         menu.querySelectorAll('.lista button').forEach((x, k) => x.classList.toggle('scelta', k === i));
         menu.querySelector('.lista').classList.add('ha-scelta');
         conferma.disabled = false;
@@ -172,6 +177,8 @@ const InterfacciaLotta = (() => {
         spostaCursoreSu(conferma);
       });
       b.style.background = colore(m.tipo);
+      b.addEventListener('cursore', () => spiega(m));
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spiega(m); });
       menu.querySelector('.lista').appendChild(b);
     });
   }

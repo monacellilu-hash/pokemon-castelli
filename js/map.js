@@ -12380,6 +12380,7 @@ const GameMap = (function () {
     { chiave: 'carta',   etichetta: null,      nativa: true },   // nome vero, calcolato in create()
     { chiave: 'salva',   etichetta: 'Salva',   nativa: true },
     { chiave: 'opzioni', etichetta: 'Opzioni', nativa: true },
+    { chiave: 'guida',   etichetta: 'Guida',   nativa: true },
   ];
 
   // Icone delle voci del menu Start: x, y = centro.
@@ -12411,6 +12412,11 @@ const GameMap = (function () {
       c.restore();
       c.beginPath(); c.arc(x, y, 3, 0, 7); c.fillStyle = TelaMenu.COLORI.carta; c.fill();
     },
+    guida(t, x, y) {   // un libretto col punto di domanda
+      t.rett(x - 9, y - 11, 19, 22, '#2f9e63', 3, '#2b2f3a', 1.5);
+      t.rett(x - 6, y - 10, 2, 20, '#1f6f45');
+      t.testo('?', x + 3, y + 1, { dim: 11, colore: '#fff', allinea: 'center' });
+    },
   };
   let ultimaVoceStart = 0; // il menu si riapre sull'ultima voce usata
 
@@ -12418,7 +12424,7 @@ const GameMap = (function () {
     constructor() { super({ key: 'PauseMenuScene' }); }
 
     // Chiave voce → Scene nativa che la mostra.
-    static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', salva: 'SalvaScene', opzioni: 'OpzioniScene' };
+    static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', salva: 'SalvaScene', opzioni: 'OpzioniScene', guida: 'GuidaScene' };
 
     preload() {
       if (!this.textures.exists('ui-bag-pic-1')) this.load.image('ui-bag-pic-1', 'sprites/ui/bag/bag_1.png');
@@ -12885,6 +12891,144 @@ const GameMap = (function () {
           t.testo(nome, x + w / 2, yB + hB / 2 + 0.5, { dim: 9, allinea: 'center', max: w - 8, colore: k === attivo ? C.chiaro : '#8b8672' });
         });
       });
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     GUIDA — START → Guida: elenco degli argomenti e, con [A], la pagina
+     (1 gen 2027, richiesta di Luca). I testi stanno in js/guida.js.
+     ══════════════════════════════════════════════════════════ */
+  class GuidaScene extends Phaser.Scene {
+    constructor() { super({ key: 'GuidaScene' }); }
+
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      this._cursore = 0;
+      this._aperta = false;
+      this._tipo = 1;                   // nella pagina dei tipi: quello scelto (si parte dal Fuoco)
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      _caricaMancanti(this, GUIDA.map(g => [`pkm-icon-${g.icona}`, `sprites/pokemon_icons/${g.icona}.png`]), () => this._tela.ridisegna());
+      const vai = (d) => { this._cursore = (this._cursore + d + GUIDA.length) % GUIDA.length; this._tela.ridisegna(); };
+      const apri = (si) => { this._aperta = si; this._tela.ridisegna(); };
+      const suTipi = () => this._aperta && GUIDA[this._cursore].tipi;
+      const nTipi = Object.keys(TABELLA_TIPI).length;
+      const cambiaTipo = (d) => { this._tipo = (this._tipo + d + nTipi) % nTipi; this._tela.ridisegna(); };
+      _tastiMenu(this, {
+        su: () => (suTipi() ? cambiaTipo(-1) : vai(-1)), giu: () => (suTipi() ? cambiaTipo(1) : vai(1)),
+        // In orizzontale l'elenco è su due colonne: ◀▶ saltano di fianco.
+        sinistra: () => vai(this._aperta ? -1 : -this._salto), destra: () => vai(this._aperta ? 1 : this._salto),
+        conferma: () => (suTipi() ? cambiaTipo(1) : this._aperta ? vai(1) : apri(true)),
+        indietro: () => { if (this._aperta) apri(false); else { this.scene.stop(); this.scene.launch('PauseMenuScene'); } },
+      });
+    }
+
+    _icona(t, g, x, y, d) { t.sprite(`pkm-icon-${g.icona}`, x, y, d, d); }
+
+    _disegna(t) { if (this._aperta) this._pagina(t); else this._elenco(t); }
+
+    _elenco(t) {
+      const C = TelaMenu.COLORI, col = t.verticale ? 1 : 2, righe = Math.ceil(GUIDA.length / col), gap = 4;
+      this._salto = col === 1 ? 1 : righe;
+      const z = t.cornice('GUIDA', '', [[t.verticale ? '▲▼' : '▲▼◀▶', 'Scegli'], ['A', 'Leggi'], ['B', 'Indietro']]);
+      const w = (z.w - gap * (col - 1)) / col, h = Math.min(40, (z.h - gap * (righe - 1)) / righe);
+      GUIDA.forEach((g, i) => {
+        const x = z.x + Math.floor(i / righe) * (w + gap), y = z.y + (i % righe) * (h + gap), scelta = i === this._cursore;
+        t.rett(x, y, w, h, scelta ? C.cartaScelta : C.carta, 7, scelta ? C.giallo : null, 3);
+        this._icona(t, g, x + 8, y + 2, h - 4);
+        t.testo(g.titolo, x + h + 14, y + h / 2 + 0.5, { dim: 10, max: w - h - 22 });
+      });
+    }
+
+    _pagina(t) {
+      const C = TelaMenu.COLORI, g = GUIDA[this._cursore];
+      if (g.tipi) { this._paginaTipi(t, g); return; }
+      const righe = typeof g.righe === 'function' ? g.righe() : g.righe;
+      const z = t.cornice('GUIDA', `${this._cursore + 1}/${GUIDA.length}`, [['◀▶', 'Altro argomento'], ['B', 'Elenco']]);
+      const hT = t.verticale ? 52 : 36, wE = 62, xT = z.x + wE + 20, wT = z.w - wE - 32;
+      t.rett(z.x, z.y, z.w, z.h, C.carta, 10);
+      this._icona(t, g, z.x + 10, z.y + 4, hT - 8);
+      t.testo(g.titolo, z.x + hT + 12, z.y + hT / 2 + 1, { dim: 13, max: z.w - hT - 24 });
+      t.rett(z.x + 10, z.y + hT, z.w - 20, 2, C.linea);
+      // Il carattere più grande con cui tutta la pagina entra nel riquadro
+      const spazio = z.h - hT - 20;
+      let dim = 11, alte, tot;
+      do {
+        dim -= 0.5;
+        alte = righe.map(([, testo]) => Math.max(20, this._quante(t, testo, wT, dim) * dim * 1.6));
+        tot = alte.reduce((a, b) => a + b, 0) + 8 * (righe.length - 1);
+      } while (tot > spazio && dim > 6);
+      const aria = Math.min(18, 8 + Math.max(0, spazio - tot) / righe.length);
+      let y = z.y + hT + 12;
+      righe.forEach(([etichetta, testo], i) => {
+        if (etichetta === 'FRECCE') {
+          t.rett(z.x + 10, y, wE, 20, C.giallo, 5);
+          ['sx', 'su', 'giu', 'dx'].forEach((v, k) => t.freccia(v, z.x + 19 + k * 14.5, y + 10, 3.5, C.testo));
+        } else {
+          t.rett(z.x + 10, y, wE, 20, etichetta === '!' ? '#d6342c' : C.giallo, 5);
+          t.testo(etichetta, z.x + 10 + wE / 2, y + 10.5, { dim: 9, allinea: 'center', max: wE - 8, colore: etichetta === '!' ? C.chiaro : C.testo });
+        }
+        t.paragrafo(testo, xT, y + 10, wT, { dim, passo: dim * 1.6 });
+        y += alte[i] + aria;
+      });
+    }
+
+    // La pagina dei tipi: i 18 tipi in alto (o a sinistra), sotto quello scelto
+    // quando attacca e quando si difende. Tutto calcolato da TABELLA_TIPI.
+    _paginaTipi(t, g) {
+      const C = TelaMenu.COLORI, tipi = Object.keys(TABELLA_TIPI), mio = tipi[this._tipo];
+      const z = t.cornice('GUIDA', `${this._cursore + 1}/${GUIDA.length}`, [['▲▼', 'Cambia tipo'], ['◀▶', 'Altro'], ['B', 'Elenco']]);
+      t.rett(z.x, z.y, z.w, z.h, C.carta, 10);
+      const su = t.verticale, wG = su ? z.w - 20 : z.w * 0.42, st = su ? 1 : 0.84,   // st: in orizzontale tutto più stretto
+        col = 3, gap = 5;
+      this._icona(t, g, z.x + 8, z.y + 2, 26);
+      t.testo(g.titolo, z.x + 40, z.y + 16, { dim: 11, max: wG - 34 });
+      const wC = (wG - gap * (col - 1)) / col, hC = su ? 19 : Math.min(28, (z.h - 46) / 6 - gap), y0 = z.y + 34;
+      tipi.forEach((tipo, i) => {
+        const x = z.x + 10 + (i % col) * (wC + gap), y = y0 + Math.floor(i / col) * (hC + gap);
+        if (i === this._tipo) t.rett(x - 3, y - 3, wC + 6, hC + 6, C.giallo, 6, C.testo, 1.5);
+        t.tipo(tipo, x, y, wC, hC);
+      });
+      const val = (att, dif) => (TABELLA_TIPI[att][dif] === undefined ? 1 : TABELLA_TIPI[att][dif]);
+      const gruppi = [
+        ['QUANDO ATTACCA'],
+        ['Super efficace su (x2)', tipi.filter(a => val(mio, a) === 2)],
+        ['Poco efficace su (x0,5)', tipi.filter(a => val(mio, a) === 0.5)],
+        ['Nessun effetto su', tipi.filter(a => val(mio, a) === 0)],
+        ['QUANDO SI DIFENDE'],
+        ['Debole contro (x2)', tipi.filter(a => val(a, mio) === 2)],
+        ['Resiste a (x0,5)', tipi.filter(a => val(a, mio) === 0.5)],
+        ['Immune a', tipi.filter(a => val(a, mio) === 0)],
+      ].filter(r => r.length === 1 || r[1].length || /^(Super|Debole)/.test(r[0]));
+      const xD = su ? z.x + 10 : z.x + wG + 24, wD = z.x + z.w - 10 - xD, yD = su ? y0 + 6 * (hC + gap) + 6 : z.y + 8;
+      const nCol = Math.max(3, Math.floor(wD / 78)), wE = (wD - 4 * (nCol - 1)) / nCol;
+      const file = gruppi.reduce((n, r) => n + (r[1] ? Math.ceil(r[1].length / nCol) : 0), 0);
+      // ogni titolo 13 di altezza, le fasce 20: il resto si divide fra le file di etichette
+      const fisso = gruppi.reduce((n, r) => n + (r[1] ? 15 : 22) * st, 0);
+      const hE = Math.max(9, Math.min(19, (z.y + z.h - 8 - yD - fisso) / Math.max(1, file) - 3));
+      let y = yD;
+      gruppi.forEach(([nome, lista]) => {
+        if (!lista) {
+          t.rett(xD, y, wD, 17 * st, C.testata, 4);
+          t.testo(`${TIPO_NOMI[mio].toUpperCase()}: ${nome}`, xD + wD / 2, y + 9 * st, { dim: 8 * st, allinea: 'center', colore: C.giallo, max: wD - 10 });
+          y += 22 * st; return;
+        }
+        t.testo(nome + (lista.length ? '' : ': nessuno'), xD, y + 6 * st, { dim: 7.5 * st, colore: /^(Super|Resiste|Immune)/.test(nome) ? '#1f7a3d' : '#b3261e', max: wD });
+        y += 13 * st;
+        lista.forEach((tipo, i) => t.tipo(tipo, xD + (i % nCol) * (wE + 4), y + Math.floor(i / nCol) * (hE + 3), wE, hE));
+        y += Math.ceil(lista.length / nCol) * (hE + 3) + 2 * st;
+      });
+    }
+
+    // Quante righe occupa un testo andando a capo (stessa regola di TelaMenu.paragrafo)
+    _quante(t, testo, larg, dim) {
+      t.ctx.font = `${dim}px 'Press Start 2P', monospace`;
+      let n = 1, riga = '';
+      testo.split(/\s+/).forEach(p => {
+        const prova = riga ? `${riga} ${p}` : p;
+        if (riga && t.ctx.measureText(prova).width > larg) { n++; riga = p; } else riga = prova;
+      });
+      return n;
     }
   }
 
@@ -14830,7 +14974,7 @@ const GameMap = (function () {
       type:            Phaser.AUTO,
       parent:          'mappa',
       backgroundColor: '#000000',
-      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
+      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, GuidaScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
       scale: {
         mode:       Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,

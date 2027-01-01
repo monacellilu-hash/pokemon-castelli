@@ -56,6 +56,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
 - **ALLENATORI** (1 gen 2027): mai lo stesso id su due mappe: cambiare i livelli di uno cambia anche l'altro (successo tra Percorso 3 e Castel Gandolfo).
 - **OGGETTI E VARCHI** (1 gen 2027): un oggetto a terra non deve MAI tappare un passaggio chiuso da una MN: raccolto, sparisce e il blocco diventa inutile. Chiudi il varco con un muro vero.
 - **LAYER** (1 gen 2027): in `layerObjects` (js/map.js) solo layer di tile; fondali e disegni vanno in `sfondoObjects`, altrimenti raccogliere un oggetto manda in errore il gioco.
+- **FIORI** (1 gen 2027): mai il fiore rosso fermo (id 956 di `outside.tsx`): si usano i tileset animati `fiori_*_animati` (come a Genzano), e sui fiori SI CAMMINA: niente collisioni sotto.
+- **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
   `outside.tsx`/`outside_pallet.tsx` basta un rettangolo `erba_alta` (anche piccolo, ovunque) con
   l'id della tabella: il suo id vale per TUTTE le caselle derba della mappa. Su una mappa SENZA

@@ -258,6 +258,7 @@ body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
 #menu-dimentica .lista { flex: 4; }
 #menu-dimentica .riga-mossa { box-sizing: border-box; flex: 1 1 0; flex-direction: column; align-items: stretch; min-height: calc(46 * var(--u)); max-height: calc(84 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; padding: calc(9 * var(--u)) calc(12 * var(--u)) calc(11 * var(--u)); color: #fff; border: var(--riga) solid var(--bordo); border-radius: calc(14 * var(--u)); font-size: calc(11 * var(--u)); text-shadow: 0 calc(2 * var(--u)) 0 #0006; box-shadow: inset 0 calc(3 * var(--u)) 0 #ffffff55, inset 0 calc(-5 * var(--u)) 0 #00000030; }
 #menu-dimentica .riga-mossa.nuova { border-color: var(--giallo); flex: none; height: calc(74 * var(--u)); font-size: calc(12 * var(--u)); }
+#menu-dimentica .spiega { flex: none; box-sizing: border-box; min-height: calc(84 * var(--u)); display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)); background: #f4f1e4; color: #2b2f3a; border-radius: calc(8 * var(--u)); font-size: calc(8.5 * var(--u)); line-height: 1.6; } #menu-dimentica .spiega b { color: #b3261e; }
 .riga-mossa.scelta { outline: var(--riga) solid var(--giallo); } #menu-dimentica .ha-scelta button:not(.scelta) { filter: brightness(.7); }
 .riga-mossa > span { display: flex; justify-content: space-between; align-items: center; } .riga-mossa .numeri { font-size: calc(8 * var(--u)); }
 #menu-dimentica .decidi { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); flex: none; height: calc(74 * var(--u)); }
@@ -265,7 +266,7 @@ body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
 .affianco #menu-dimentica .corpo { flex-direction: row; gap: calc(16 * var(--u)); } .affianco #menu-dimentica .corpo > div { flex: 1; min-width: 0; }
 .affianco #menu-dimentica .sinistra { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
 .affianco #menu-dimentica .decidi { margin-top: auto; }
-.colonna #menu-dimentica .sinistra { display: contents; } .colonna #menu-dimentica .decidi { order: 9; }
+.colonna #menu-dimentica .sinistra { display: contents; } .colonna #menu-dimentica .decidi { order: 9; } .colonna #menu-dimentica .spiega { order: 7; }
 .colonna #menu-dimentica .lista { order: 5; }
 
 /* Poca altezza (telefono in orizzontale con la barra del browser) */
