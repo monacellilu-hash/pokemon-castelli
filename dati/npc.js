@@ -1878,6 +1878,84 @@ const DATI_NPC = {
       'In fondo alle scale c\'è la Spiaggia di Albano. Porta un costume e qualche Pozione.',
     ],
   },
+  /* ── Percorsi 8, 10 e 12 rifatti (1 gen 2027) ── */
+  'p8_ostessa': {
+    sprite: 'NPC 14', nome: 'Sora Marisa', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Accomodati! Pane casereccio, porchetta calda e vino per chi ha l\'età. Per i Pokémon le briciole.',
+      'Nelle valli sotto il ponte si scende dalle scale. A sinistra c\'è la grotta, a destra il bosco. I golosi restano qui.',
+    ],
+  },
+  'p8_guardiaparco': {
+    sprite: 'NPC 20_guards', nome: 'Guardiaparco', direzione: 'est', movimento: 'fisso',
+    dialogo: [
+      'Parco Chigi. Gli alberi più vecchi erano già vecchi quando mio nonno era giovane.',
+      'In fondo al bosco c\'è un escursionista che fa la guardia a un angolo. Non è autorizzato, ma picchia duro.',
+    ],
+  },
+  'p8_muratore': {
+    sprite: 'NPC 12', nome: 'Muratore', direzione: 'nord', movimento: 'fisso',
+    dialogo: [
+      'Tre ordini di archi, e in guerra l\'hanno buttato giù. L\'hanno rifatto uguale, sasso su sasso.',
+      'Sotto passa il fiume, sopra passi tu. Con un Pokémon che sa usare Surf puoi fare tutte e due.',
+    ],
+  },
+  'p10_maestro': {
+    sprite: 'NPC 10', nome: 'Maestro infioratore', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'A giugno, a Genzano, la strada diventa un tappeto di petali. Questa piazza è la prova generale.',
+      'Se vuoi vedere il pezzo grosso, prendi la scala accanto al labirinto: di lassù si vede una Poké Ball intera.',
+    ],
+  },
+  'p10_giardiniere': {
+    sprite: 'NPC 17', nome: 'Giardiniere', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Ho potato queste siepi io. Sono entrato a marzo e sono uscito ad aprile.',
+      'Un consiglio: se ti senti vicino alla fontana, probabilmente devi tornare indietro.',
+    ],
+  },
+  'p10_fioraia': {
+    sprite: 'NPC 26', nome: 'Fioraia', direzione: 'nord', movimento: 'fisso',
+    dialogo: [
+      'I rossi vogliono sole, i bianchi vogliono pazienza. I Pokémon Erba vogliono tutti e due.',
+      'Carmela sta al filare qui a sinistra. Non farti ingannare dal cestino: lotta come una tempesta.',
+    ],
+  },
+  'p10_bambina': {
+    sprite: 'NPC 02', nome: 'Nina', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Da quassù si capisce che è una Poké Ball! Dal basso sembrava un pasticcio.',
+      'Il professore conta i petali uno per uno. Io ogni tanto ne sposto uno.',
+    ],
+  },
+  'p12_fragolaio': {
+    sprite: 'NPC 09', nome: 'Fragolaio', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Fragole di Nemi, piccole così e buone il doppio. Il segreto è la terra del vulcano.',
+      'Mia moglie Genoveffa sta di guardia in mezzo ai campi. Se ti chiede delle fragole mancanti, tu non sai niente.',
+    ],
+  },
+  'p12_archeologa': {
+    sprite: 'Scenziato_donna', nome: 'Archeologa', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Questa è la strada che portava al tempio sul monte. Le pietre sono ancora quelle.',
+      'I pellegrini si fermavano qui a metà salita. Anche noi, ma noi lo chiamiamo "scavo".',
+    ],
+  },
+  'p12_pellegrina': {
+    sprite: 'NPC 08', nome: 'Pellegrina', direzione: 'nord', movimento: 'fisso',
+    dialogo: [
+      'Sono partita dal casello stamattina. Il santuario è in cima: da qui sembra vicino, ed è una bugia.',
+      'Lo Specchio di Diana dicono che mostri la verità. A me ha mostrato che mi serve un paio di scarpe.',
+    ],
+  },
+  'p12_cavatore': {
+    sprite: 'NPC 15', nome: 'Cavatore', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Vedi quei sassi? Vanno presi nell\'ordine giusto: prima rompi la roccia, poi spingi il masso con Forza.',
+      'Dietro c\'è un prato dove non va mai nessuno. E quando non va mai nessuno, qualcosa resta per terra.',
+    ],
+  },
   'npc_maneggio_stalliere': {
     sprite: 'NPC 24', nome: 'Stalliere', direzione: 'ovest', movimento: 'fisso',
     dialogo: [
