@@ -1679,6 +1679,11 @@ const GameMap = (function () {
     // Marino, piazza della Sagra dell'Uva (1 gen 2027): fontana del vino animata
     // (8 fotogrammi da 6x5 caselle, uno sotto l'altro) e banchi, botti, filari.
     'fontana_vino':           { key: 'ts-fontana-vino', tw: 32, th: 32, cols: 6 },
+    // Ariccia, Sagra della Porchetta (1 gen 2027): girarrosti, arco e luminarie animati
+    'sagra_ariccia':          { key: 'ts-sagra-ariccia', tw: 32, th: 32, cols: 16 },
+    'girarrosto':             { key: 'ts-girarrosto', tw: 32, th: 32, cols: 5 },
+    'arco_sagra':             { key: 'ts-arco-sagra', tw: 32, th: 32, cols: 9 },
+    'luminarie':              { key: 'ts-luminarie', tw: 32, th: 32, cols: 6 },
     'sagra_marino':           { key: 'ts-sagra-marino', tw: 32, th: 32, cols: 8 },
     // Tileset "veicoli" (Rocca di Papa, sess. 14 ott 2026): embedded
     // direttamente nel .tmj (niente file .tsj a sé), image veicoli.webp,
@@ -1809,6 +1814,10 @@ const GameMap = (function () {
     'ts-fontana':     'sprites/PNG/fontana.webp',
     'ts-fontana-vino': 'sprites/PNG/fontana_vino.png',
     'ts-sagra-marino': 'sprites/PNG/sagra_marino.png',
+    'ts-sagra-ariccia': 'sprites/PNG/sagra_ariccia.png',
+    'ts-girarrosto':  'sprites/PNG/girarrosto.png',
+    'ts-arco-sagra':  'sprites/PNG/arco_sagra.png',
+    'ts-luminarie':   'sprites/PNG/luminarie.png',
     'ts-veicoli':     'sprites/PNG/veicoli.webp',
     'ts-int-gen-32':  'sprites/PNG/Interior general.png',
     'ts-palestra-roccia': 'palestra_roccia.webp',
@@ -2549,6 +2558,7 @@ const GameMap = (function () {
         x: obj.x + (obj.width || 0) / 2,
         y: obj.y + (obj.height || 0) / 2,
         colore: props.colore || '#ffd27f',
+        raggio: Number(props.raggio) || 44,
       });
     }
     return risultato;
@@ -2959,15 +2969,39 @@ const GameMap = (function () {
     const file = MAPPE[chiave].file;
     let p = mappeLette.get(file);
     if (!p) {
-      p = fetch(file, IN_LOCALE ? { cache: 'no-store' } : undefined).then(r => {
+      // 'no-cache': chiede sempre al sito se la mappa è cambiata (se non lo è, non la riscarica).
+      p = fetch(file, { cache: IN_LOCALE ? 'no-store' : 'no-cache' }).then(r => {
         if (!r.ok) throw new Error(file + ': ' + r.status);
         return r.json();
-      });
+      }).then(tmj => registraTilesetIgnoti(tmj, file));
       p.catch(() => mappeLette.delete(file));
     }
     mappeLette.delete(file); mappeLette.set(file, p);
     if (mappeLette.size > MAPPE_IN_MEMORIA) mappeLette.delete(mappeLette.keys().next().value);
     return p;
+  }
+  // RETE DI SICUREZZA (1 gen 2027, la fontana di Marino "spariva"): se una mappa usa
+  // un tileset che questo programma non conosce (gioco rimasto aperto durante un
+  // aggiornamento, o tileset non registrato qui), lo si carica lo stesso dal suo
+  // .tsj. Si vede fermo: per le animazioni serve comunque registrarlo.
+  async function registraTilesetIgnoti(tmj, file) {
+    const gid = new Set();
+    for (const l of tmj.layers) if (Array.isArray(l.data)) for (const v of l.data) gid.add(v & 0x1fffffff);
+    await Promise.all(tmj.tilesets.map(async (ts, i) => {
+      const nome = ts.source ? nomeTs(ts.source) : ts.name;
+      if (TILESET_META[nome] || (ts.source && !/\.tsj$/i.test(ts.source))) return;
+      const fine = i + 1 < tmj.tilesets.length ? tmj.tilesets[i + 1].firstgid : Infinity;
+      if (![...gid].some(g => g >= ts.firstgid && g < fine)) return;   // elencato ma mai usato
+      try {
+        const base = new URL(ts.source || file, ts.source ? new URL(file, document.baseURI) : document.baseURI);
+        const d = ts.source ? await fetch(base).then(r => r.json()) : ts;
+        if (TILESET_META[nome] || !d.image) return;
+        TILESET_META[nome] = { keyBase: 'ts-auto-' + nome, src: new URL(d.image, base).href, split: true,
+                               splitTiles: SPLIT_ROW * d.columns, tw: d.tilewidth, th: d.tileheight, cols: d.columns };
+        console.warn('[TMJ] Tileset non registrato, caricato al volo:', nome);
+      } catch (e) { /* resta l'avviso "Tileset sconosciuto" */ }
+    }));
+    return tmj;
   }
   // Una mappa che fa parte di un cluster porta con sé tutte le sue compagne.
   function mappeDaCaricare(chiave) {
@@ -3185,7 +3219,12 @@ const GameMap = (function () {
   // Disegni grandi animati a più caselle (oggi la fontana del vino): nome del
   // tileset → caselle di un fotogramma e quanti fotogrammi. Girano più svelti
   // dell'acqua (vedi _animaGrandi).
-  const GRANDI_ANIMATI = { 'fontana_vino': { caselle: 30, fotogrammi: 8 } };
+  const GRANDI_ANIMATI = {
+    'fontana_vino': { caselle: 30, fotogrammi: 8 },
+    'girarrosto':   { caselle: 20, fotogrammi: 8 },
+    'arco_sagra':   { caselle: 54, fotogrammi: 8 },
+    'luminarie':    { caselle: 18, fotogrammi: 8 },
+  };
   let grandiAnimTiles  = [];
   let grandiFrame      = 0;
   // Tileset delle cascate (Percorso 5): 4 fotogrammi in fila, nessuna variante
@@ -3737,7 +3776,12 @@ const GameMap = (function () {
       // (Scale.RESIZE ridimensiona il canvas da solo, ma lo zoom fisso in
       // "quante caselle si vedono" va ricalcolato sulla nuova dimensione).
       this.scale.on('resize', () => {
-        if (this.cameras && this.cameras.main) this.cameras.main.setZoom(this._zoomIdeale());
+        if (!this.cameras || !this.cameras.main) return;
+        this.cameras.main.setZoom(this._zoomIdeale());
+        this._copriSchermo(this._veloRect);
+        this._copriSchermo(this._veloMeteoRect);
+        // la pioggia va ricalcolata sulle nuove misure
+        if (this._veloMeteoRect) { this._particelleMeteoTipo = null; this._aggiornaVeloMeteo(); }
       });
 
       this._collegaDpad();
@@ -4182,6 +4226,7 @@ const GameMap = (function () {
             x: luce.x + offX * tmj.tilewidth,
             y: luce.y + offY * tmj.tileheight,
             colore: luce.colore,
+            raggio: luce.raggio,
           });
         }
         const surfLocali   = _buildSurfTiles(tmj, eventiLocali);
@@ -4966,11 +5011,21 @@ const GameMap = (function () {
         for (const s of this._luciSprites) s.destroy();
       }
       this._luciSprites = [];
+      if (!this.textures.exists('alone-luce')) {
+        const tela = this.textures.createCanvas('alone-luce', 128, 128), c = tela.getContext();
+        const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = g; c.fillRect(0, 0, 128, 128); tela.refresh();
+      }
       for (const luce of luciMappa) {
         let colore = 0xffd27f;
         try { colore = Phaser.Display.Color.HexStringToColor(luce.colore).color; } catch (e) {}
-        const bagliore = this.add.circle(luce.x, luce.y, 22, colore, 0.5).setDepth(60);
-        const nucleo   = this.add.circle(luce.x, luce.y, 7, colore, 0.9).setDepth(61);
+        // Alone morbido che "schiarisce" quello che ha sotto: sta SOPRA la
+        // tinta della notte, così illumina davvero.
+        const bagliore = this.add.image(luce.x, luce.y, 'alone-luce').setDepth(10000.5)
+          .setTint(colore).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55).setScale((luce.raggio || 44) / 64);
+        const nucleo = this.add.image(luce.x, luce.y, 'alone-luce').setDepth(10000.5)
+          .setTint(colore).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.6).setScale((luce.raggio || 44) / 220);
         this._luciSprites.push(bagliore, nucleo);
       }
       this._aggiornaVisibilitaLuci();
@@ -6436,27 +6491,39 @@ const GameMap = (function () {
       return 'notte';                                        // 20:00–05:00
     }
 
+    // Rettangolo di mondo che si vede davvero, per gli oggetti fermi sullo schermo
+    // (setScrollFactor 0). Lo zoom li rimpicciolisce insieme alla mappa: sui
+    // telefoni è minore di 1, quindi "grande come lo schermo" NON basta a coprirlo.
+    _areaSchermo() {
+      const c = this.cameras.main, w = c.width / c.zoom, h = c.height / c.zoom;
+      return { cx: c.width / 2, cy: c.height / 2, w, h, x0: c.width / 2 - w / 2, y0: c.height / 2 - h / 2 };
+    }
+
+    _copriSchermo(velo) {
+      if (!velo) return;
+      const a = this._areaSchermo();
+      velo.setSize(a.w + 64, a.h + 64).setOrigin(0.5).setPosition(a.cx, a.cy);
+    }
+
     _aggiornaVeloTempo() {
       const VELO_FASCE = {
         alba:     { colore: 0xffb066, opacita: 0.10 }, // molto più leggera/vacua
         giorno:   { colore: 0x000000, opacita: 0 },
         tramonto: { colore: 0xff7a2e, opacita: 0.12 }, // molto più leggera/vacua
-        // 0.52 era quasi invisibile sulle tinte verde/teal delle mappe esterne
-        // (verificato con claude-in-chrome, sessione 6 agosto: a 0.52 la
-        // differenza giorno/notte era impercettibile in game, non un bug di
-        // rendering — il colore/opacità andavano ricalibrati). Alzato a 0.75.
-        notte:    { colore: 0x08132a, opacita: 0.75 },
+        // Notte (1 gen 2027, segnalata da Luca: "si capisce che è un velo nero
+        // messo sopra"): non si copre più la mappa di scuro, si MOLTIPLICANO i
+        // suoi colori per un blu notte. I colori restano vivi, come al chiaro di luna.
+        notte:    { colore: 0x4458a0, opacita: 1, moltiplica: true },
       };
 
       if (!this._veloRect) {
         this._veloRect = this.add.rectangle(
-          0, 0, this.cameras.main.width, this.cameras.main.height, 0x000000, 0
+          0, 0, 10, 10, 0x000000, 0
         );
-        this._veloRect.setOrigin(0, 0);
         this._veloRect.setScrollFactor(0);
         this._veloRect.setDepth(10000); // sopra tile/sprite (sopra_testa=50), sotto la UI (DOM)
       }
-      this._veloRect.setSize(this.cameras.main.width, this.cameras.main.height);
+      this._copriSchermo(this._veloRect);
 
       const def = MAPPE[mappaCorrente];
       let scelta;
@@ -6478,6 +6545,7 @@ const GameMap = (function () {
         scelta = VELO_FASCE[this._fasciaVisiva(minuti)];
       }
       this._veloRect.setFillStyle(scelta.colore, scelta.opacita);
+      this._veloRect.setBlendMode(scelta.moltiplica ? Phaser.BlendModes.MULTIPLY : Phaser.BlendModes.NORMAL);
       this._aggiornaVisibilitaLuci();
     }
 
@@ -6515,13 +6583,12 @@ const GameMap = (function () {
 
       if (!this._veloMeteoRect) {
         this._veloMeteoRect = this.add.rectangle(
-          0, 0, this.cameras.main.width, this.cameras.main.height, 0x000000, 0
+          0, 0, 10, 10, 0x000000, 0
         );
-        this._veloMeteoRect.setOrigin(0, 0);
         this._veloMeteoRect.setScrollFactor(0);
         this._veloMeteoRect.setDepth(10001); // sopra il velo giorno/notte (10000)
       }
-      this._veloMeteoRect.setSize(this.cameras.main.width, this.cameras.main.height);
+      this._copriSchermo(this._veloMeteoRect);
 
       const TINTE_METEO = {
         sereno:   { colore: 0x000000, opacita: 0 },
@@ -6570,11 +6637,10 @@ const GameMap = (function () {
         g3.destroy();
       }
 
-      const w = this.cameras.main.width;
-      const h = this.cameras.main.height;
+      const { x0, y0, w, h } = this._areaSchermo();
       if (tipo === 'pioggia') {
         this._emitterMeteo = this.add.particles(0, 0, 'meteo-goccia', {
-          x: { min: 0, max: w }, y: -20,
+          x: { min: x0, max: x0 + w + 60 }, y: { min: y0 - 200, max: y0 + h * 0.6 },
           lifespan: 700,
           speedY: { min: 700, max: 900 }, speedX: { min: -60, max: -30 },
           scaleY: { min: 0.8, max: 1.3 },
@@ -6586,7 +6652,7 @@ const GameMap = (function () {
         // Vento orizzontale carico di sabbia: entra da sinistra, attraversa
         // tutto lo schermo (niente caduta verticale come pioggia/grandine).
         this._emitterMeteo = this.add.particles(0, 0, 'meteo-sabbia', {
-          x: -20, y: { min: 0, max: h },
+          x: { min: x0 - 200, max: x0 + w * 0.5 }, y: { min: y0, max: y0 + h },
           lifespan: 1100,
           speedX: { min: 500, max: 760 }, speedY: { min: -30, max: 30 },
           scaleX: { min: 0.6, max: 1.4 },
@@ -6596,7 +6662,7 @@ const GameMap = (function () {
         });
       } else {
         this._emitterMeteo = this.add.particles(0, 0, 'meteo-fiocco', {
-          x: { min: 0, max: w }, y: -10,
+          x: { min: x0, max: x0 + w }, y: { min: y0 - 100, max: y0 + h * 0.6 },
           lifespan: 1400,
           speedY: { min: 220, max: 320 }, speedX: { min: -20, max: 20 },
           alpha: { start: 0.8, end: 0.3 },
@@ -12802,11 +12868,13 @@ const GameMap = (function () {
       this.input.enabled = false; // solo tasti, vedi PartyScene
       this._voce = stato.pokedex[this._id] || {};
       this._dati = null;
+      this._stat = null;
       this._avviso = 'Caricamento...';
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
       this._tela.ridisegna();
       const ridisegna = () => this._tela.ridisegna();
       _caricaMancanti(this, [[`pokedex-sprite-${this._id}`, this._voce.spriteFronte]], ridisegna);
+      PokeAPI.getPokemon(this._id).then(p => { this._stat = p.statistiche; ridisegna(); }, () => {});
       PokeAPI.getPokedexEntry(this._id).then(d => { this._dati = d; }).catch(err => {
         this._avviso = 'Dati non disponibili (connessione assente).';
         console.warn('[Pokédex] Errore scheda:', err.message);
@@ -12820,24 +12888,39 @@ const GameMap = (function () {
       const C = TelaMenu.COLORI, d = this._dati, su = t.verticale;
       const z = t.cornice((this._voce.nome || '??????').toUpperCase(), `N. ${String(this._id).padStart(3, '0')}`, [['B', 'Torna alla lista']]);
       t.rett(z.x, z.y, z.w, z.h, C.carta, 8);
-      const wa = su ? z.w : z.w * 0.46, ha = su ? 184 : z.h - 20;
+      const wa = su ? z.w : z.w * 0.36, ha = su ? Math.min(150, z.h * 0.3) : z.h - 20;
       t.rett(z.x + 10, z.y + 10, wa - 20, ha, '#cfe3d0', 8);
       t.sprite(`pokedex-sprite-${this._id}`, z.x + 20, z.y + 20, wa - 40, ha - 20, 2.5);
       if (this._voce.catturato) t.ball(z.x + 28, z.y + 28, 9);
       const x = su ? z.x + 14 : z.x + wa, w = z.x + z.w - 14 - x;
-      let y = su ? z.y + 214 : z.y + 24;
+      let y = su ? z.y + ha + 28 : z.y + 18;
       if (!d) { t.paragrafo(this._avviso, x, y, w, { dim: 9 }); return; }
       if (d.categoria) { t.testo(d.categoria, x, y, { dim: 10, max: w, colore: C.testoDebole }); y += 18; }
-      const righe = [];
-      if (d.altezza) righe.push(['Altezza', `${d.altezza.toFixed(1)} m`.replace('.', ',')]);
-      if (d.peso) righe.push(['Peso', `${d.peso.toFixed(1)} kg`.replace('.', ',')]);
-      righe.forEach(([n, v]) => {
-        t.testo(n, x, y + 6, { dim: 10, colore: C.testoDebole });
-        t.testo(v, x + w, y + 6, { dim: 10, allinea: 'right' });
-        t.rett(x, y + 17, w, 1, C.linea);
-        y += 25;
-      });
-      if (d.descrizione) t.paragrafo(d.descrizione, x, y + 10, w, { dim: 9, passo: 17, maxAltezza: z.y + z.h - y - 14 });
+      const misure = [];
+      if (d.altezza) misure.push(`Alt. ${d.altezza.toFixed(1).replace('.', ',')} m`);
+      if (d.peso) misure.push(`Peso ${d.peso.toFixed(1).replace('.', ',')} kg`);
+      misure.forEach((v, i) => t.testo(v, x + (w / 2) * i, y + 2, { dim: 9, max: w / 2 - 6 }));
+      if (misure.length) y += 16;
+      // Potenza = BST, la somma delle 6 statistiche di base (spiegata nella Guida)
+      const s = this._stat;
+      if (s) {
+        const tot = Object.values(s).reduce((a, b) => a + b, 0), g = su ? 17 : 14;
+        t.rett(x, y, w, 24, C.testata, 5);
+        t.testo('Potenza (BST)', x + 8, y + 12.5, { dim: 9, colore: C.chiaro, max: w - 60 });
+        t.testo(String(tot), x + w - 8, y + 12.5, { dim: 13, allinea: 'right', colore: C.giallo });
+        y += 31;
+        [['PS', 'hp'], ['Attacco', 'attack'], ['Difesa', 'defense'], ['Att.Sp.', 'special-attack'], ['Dif.Sp.', 'special-defense'], ['Velocità', 'speed']]
+          .forEach(([n, k]) => {
+            const v = s[k] || 0;
+            t.testo(n, x, y + g / 2, { dim: 8, colore: C.testoDebole, max: 70 });
+            t.testo(String(v), x + 102, y + g / 2, { dim: 9, allinea: 'right' });
+            t.rett(x + 110, y + g / 2 - 4, w - 110, 8, C.cartaScura, 4);
+            t.rett(x + 110, y + g / 2 - 4, Math.max(6, (w - 110) * Math.min(1, v / 160)), 8, v >= 100 ? '#28b04a' : v >= 60 ? '#e0a010' : '#d8382a', 4);
+            y += g;
+          });
+        y += 4;
+      }
+      if (d.descrizione) t.paragrafo(d.descrizione, x, y + 10, w, { dim: su ? 9 : 8, passo: su ? 16 : 13, maxAltezza: z.y + z.h - y - 14 });
     }
   }
 
@@ -12946,9 +13029,10 @@ const GameMap = (function () {
       const nTipi = Object.keys(TABELLA_TIPI).length;
       const cambiaTipo = (d) => { this._tipo = (this._tipo + d + nTipi) % nTipi; this._tela.ridisegna(); };
       _tastiMenu(this, {
-        su: () => (suTipi() ? cambiaTipo(-1) : vai(-1)), giu: () => (suTipi() ? cambiaTipo(1) : vai(1)),
-        // In orizzontale l'elenco è su due colonne: ◀▶ saltano di fianco.
-        sinistra: () => vai(this._aperta ? -1 : -this._salto), destra: () => vai(this._aperta ? 1 : this._salto),
+        // In orizzontale l'elenco è su due colonne: ▲▼ cambiano riga, ◀▶ colonna.
+        su: () => (suTipi() ? cambiaTipo(-1) : vai(this._aperta ? -1 : -this._colonne)),
+        giu: () => (suTipi() ? cambiaTipo(1) : vai(this._aperta ? 1 : this._colonne)),
+        sinistra: () => vai(-1), destra: () => vai(1),
         conferma: () => (suTipi() ? cambiaTipo(1) : this._aperta ? vai(1) : apri(true)),
         indietro: () => { if (this._aperta) apri(false); else { this.scene.stop(); this.scene.launch('PauseMenuScene'); } },
       });
@@ -12959,16 +13043,28 @@ const GameMap = (function () {
     _disegna(t) { if (this._aperta) this._pagina(t); else this._elenco(t); }
 
     _elenco(t) {
-      const C = TelaMenu.COLORI, col = t.verticale ? 1 : 2, righe = Math.ceil(GUIDA.length / col), gap = 4;
-      this._salto = col === 1 ? 1 : righe;
-      const z = t.cornice('GUIDA', '', [[t.verticale ? '▲▼' : '▲▼◀▶', 'Scegli'], ['A', 'Leggi'], ['B', 'Indietro']]);
-      const w = (z.w - gap * (col - 1)) / col, h = Math.min(40, (z.h - gap * (righe - 1)) / righe);
+      const C = TelaMenu.COLORI, col = t.verticale ? 1 : 2, tutte = Math.ceil(GUIDA.length / col), gap = 4;
+      this._colonne = col;
+      const z = t.cornice('GUIDA', `${this._cursore + 1}/${GUIDA.length}`, [[t.verticale ? '▲▼' : '▲▼◀▶', 'Scegli'], ['A', 'Leggi'], ['B', 'Indietro']]);
+      // Righe intere che ci stanno; l'elenco scorre tenendo la scelta in vista.
+      const quante = Math.min(tutte, Math.floor((z.h + gap) / ((t.verticale ? 31 : 27) + gap)));
+      const riga = Math.floor(this._cursore / col);
+      this._prima = Phaser.Math.Clamp(this._prima || 0, riga - quante + 1 + (riga < tutte - 1 ? 1 : 0), Math.max(0, riga - (riga ? 1 : 0)));
+      this._prima = Phaser.Math.Clamp(this._prima, 0, tutte - quante);
+      const scorre = tutte > quante, largo = z.w - (scorre ? 12 : 0);
+      const w = (largo - gap * (col - 1)) / col, h = (z.h - gap * (quante - 1)) / quante;
       GUIDA.forEach((g, i) => {
-        const x = z.x + Math.floor(i / righe) * (w + gap), y = z.y + (i % righe) * (h + gap), scelta = i === this._cursore;
+        const r = Math.floor(i / col) - this._prima;
+        if (r < 0 || r >= quante) return;
+        const x = z.x + (i % col) * (w + gap), y = z.y + r * (h + gap), scelta = i === this._cursore;
         t.rett(x, y, w, h, scelta ? C.cartaScelta : C.carta, 7, scelta ? C.giallo : null, 3);
         this._icona(t, g, x + 8, y + 2, h - 4);
         t.testo(g.titolo, x + h + 14, y + h / 2 + 0.5, { dim: 10, max: w - h - 22 });
       });
+      if (scorre) {                                  // barretta: a che punto dell'elenco sei
+        t.rett(z.x + z.w - 7, z.y, 6, z.h, C.testata, 3);
+        t.rett(z.x + z.w - 7, z.y + z.h * this._prima / tutte, 6, z.h * quante / tutte, C.giallo, 3);
+      }
     }
 
     _pagina(t) {

@@ -1327,7 +1327,8 @@ async function interagisciLaboratorio() {
     await mostraDialogo(PROFESSORE_NOME, [
       `Ottima scelta! ${starter.nome} e tu farete grandi cose insieme!`,
       'Prendi anche questo POKÉDEX: registra ogni Pokémon che incontri.',
-      'E queste ti serviranno: 10 POKÉ BALL e 5 POZIONI. Le trovi nello Zaino (menu ☰).',
+      'E queste ti serviranno: 10 POKÉ BALL e 5 POZIONI. Le trovi nella Borsa (tasto START).',
+      'Un consiglio: premi START e apri la GUIDA. Lì ti dice come capire i Pokémon più forti, come catturarli e come farli evolvere.',
       'Aspetta, non andartene subito: ho ancora una cosa importante da dirti!'
     ]);
     // Niente lotta qui: il Professore ti spiega la scelta della difficoltà
@@ -2358,12 +2359,14 @@ function trovaEvoluzionePietra(idPkm, chiavePietra) {
 }
 
 // Cerca l'evoluzione per SCAMBIO del Pokémon (valore = oggetto richiesto o null).
-function trovaEvoluzioneScambio(idPkm) {
+// Se ce n'è più d'una (Clamperl: Huntail o Gorebyss) decide l'oggetto che tiene.
+function trovaEvoluzioneScambio(idPkm, oggettoTenuto) {
   if (typeof EVOLUZIONI_DB === 'undefined') return null;
   const e = EVOLUZIONI_DB[idPkm];
   if (!e) return null;
   const arr = Array.isArray(e) ? e : [e];
-  return arr.find(x => x.metodo === 'scambio') || null;
+  const scambi = arr.filter(x => x.metodo === 'scambio');
+  return scambi.find(x => x.valore && x.valore === oggettoTenuto) || scambi[0] || null;
 }
 
 /* Mercante degli scambi (NPC nei Centri Pokémon da Marino in poi).
@@ -2377,29 +2380,28 @@ async function interagisciMercanteScambi() {
 
   // Candidati: Pokémon in squadra che evolvono per scambio e (lo tengono già o scambio semplice)
   const candidati = stato.squadra
-    .map((pkm, idx) => ({ pkm, idx, evo: trovaEvoluzioneScambio(pkm.id) }))
+    .map((pkm, idx) => ({ pkm, idx, evo: trovaEvoluzioneScambio(pkm.id, pkm.oggetto) }))
     .filter(c => c.evo && (c.evo.valore === null || c.pkm.oggetto === c.evo.valore));
 
   if (candidati.length === 0) {
     await mostraDialogo(nome, [
       'Vuoi scambiare un Pokémon? Ti offro una buona squadra!',
-      'Al momento nessuno dei tuoi Pokémon può evolvere con uno scambio (se serve un oggetto, deve già tenerlo).'
+      'Al momento nessuno dei tuoi Pokémon può evolvere con uno scambio (se serve un oggetto, deve già tenerlo).',
+      'Non sai chi evolve così? Apri START e leggi la Guida: "Evolversi per scambio".'
     ]);
     return;
   }
 
-  // Propone il primo candidato (MVP). Si può estendere a una lista completa.
-  const c = candidati[0];
-  const oggReq = c.evo.valore ? OGGETTI[c.evo.valore] : null;
-  const scelta = await mostraScelta(
-    `Il tuo ${c.pkm.nome} può evolversi con uno scambio${oggReq ? ' (tiene già ' + oggReq.nome + ')' : ''}. Procedo?`,
-    'Sì, scambia', 'No, lascia'
-  );
-  if (scelta !== 1) {
-    await mostraDialogo(nome, ['Va bene, torna quando vuoi!']);
-    return;
+  // Li propone uno alla volta, nell'ordine della squadra, finché non dici di sì.
+  for (const c of candidati) {
+    const oggReq = c.evo.valore ? OGGETTI[c.evo.valore] : null;
+    const scelta = await mostraScelta(
+      `Il tuo ${c.pkm.nome} può evolversi con uno scambio${oggReq ? ' (tiene già ' + oggReq.nome + ')' : ''}. Procedo?`,
+      'Sì, scambia', 'No, lascia'
+    );
+    if (scelta === 1) { await avviaEvoluzione(c.pkm, c.evo.idEvo); return; }
   }
-  await avviaEvoluzione(c.pkm, c.evo.idEvo);
+  await mostraDialogo(nome, ['Va bene, torna quando vuoi!']);
 }
 
 /* ── Laboratorio Rianimazione Fossili di Genzano (5 ott 2026) ──
@@ -6611,7 +6613,7 @@ async function usaOggettoSu(chiave, idx) {
     // quell'oggetto (pkm.oggetto, equipaggiato da Zaino → Oggetti, categoria
     // 'held') prima che la pietra funzioni — niente scorciatoie: va tenuto
     // prima, poi si usa la pietra, esattamente come chiesto.
-    const evo = trovaEvoluzioneScambio(pkm.id);
+    const evo = trovaEvoluzioneScambio(pkm.id, pkm.oggetto);
     if (!evo) {
       mostraToast(`${pkm.nome} non ha un'evoluzione per scambio.`);
       return;
