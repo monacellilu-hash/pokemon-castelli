@@ -7,6 +7,10 @@ const DATI_CARTELLI = {
 
   // ── Enigmi delle palestre (1 gen 2027, vedi js/enigmi.js) ──
   'cartello vigna frascati': { testo: 'LA VIGNA DI DONNIE. Solo tre viti danno uva buona: una prende il sole, una sta all\'ombra, una ha i piedi nell\'acqua.' },
+  'domanda palestra albano': { testo: 'Settimio Severo fondò qui i Castra Albana per una sola legione, la Partica. Qual era il suo numero? Scegli la porta.' },
+  'targa legione IX': { testo: 'Porta della LEGIONE IX' },
+  'targa legione X':  { testo: 'Porta della LEGIONE X' },
+  'targa legione II': { testo: 'Porta della LEGIONE II' },
   'domanda 1 grottaferrata': { testo: 'PRIMA DOMANDA. Contro quale di questi tipi la mente è più forte?' },
   'domanda 2 grottaferrata': { testo: 'SECONDA DOMANDA. Su quale di questi tipi la mente non può nulla?' },
   'domanda 3 grottaferrata': { testo: 'TERZA DOMANDA. Quale di questi tipi fa paura alla mente?' },

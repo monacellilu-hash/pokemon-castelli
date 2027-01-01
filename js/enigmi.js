@@ -1,14 +1,17 @@
 /* js/enigmi.js — ENIGMI DELLE PALESTRE (1 gen 2027).
    Qui stanno lo stato e i testi; disegno, collisioni e teletrasporti sono in
-   js/map.js (metodi _enigma...). Ogni gruppo vale 0 o 1 e si salva in
-   stato.flags come "enigma_<mappa>_<gruppo>". */
+   js/map.js (metodi _enigma... e _campi...). Ogni gruppo vale 0 o 1 e si salva in
+   stato.flags come "enigma_<mappa>_<gruppo>"; un "campo" (stanza dei massi, cortile
+   delle colonne...) salva lì anche la sua partita, come testo. */
 const Enigmi = (() => {
   // Gruppi che tornano a 0 ogni volta che si entra dalla porta (gli altri restano)
   const SI_AZZERA = {
     interno_palestra_moro: ['acqua'],
     palestra_monteporzio_interno: ['rossa', 'blu', 'verde'],
   };
-  const MEDAGLIA = { interno_palestra_moro: 'marino', palestra_monteporzio_interno: 'monte-porzio' };
+  const MEDAGLIA = { interno_palestra_moro: 'marino', palestra_monteporzio_interno: 'monte-porzio',
+    interno_palestra_rocco: 'rocca-di-papa', palestra_albano_interno: 'albano',
+    palestra_ariccia_interno: 'ariccia', palestra_genzano_interno: 'genzano' };
   const VITI_BUONE = ['vite_sole', 'vite_ombra', 'vite_stagno'];
 
   const nome = (mappa, g) => `enigma_${mappa}_${g}`;
@@ -23,6 +26,47 @@ const Enigmi = (() => {
   function entra(mappa) {
     flags()[nome(mappa, 'visto')] = true;
     for (const g of SI_AZZERA[mappa] || []) metti(mappa, g, 0);
+    // Massi e colonne dei campi non ancora risolti tornano al loro posto
+    const inizio = nome(mappa, 'partita_');
+    for (const k of Object.keys(flags())) {
+      if (k.startsWith(inizio) && !valore(mappa, 'campo_' + k.slice(inizio.length))) delete flags()[k];
+    }
+  }
+
+  /* ── I campi: partita in corso e "risolto" ── */
+  const risolto = (mappa, id) => !!valore(mappa, 'campo_' + id);
+  const risolvi = (mappa, id) => metti(mappa, 'campo_' + id, 1);
+  const partita = (mappa, id) => String(flags()[nome(mappa, 'partita_' + id)] || '').split(';').filter(Boolean);
+  function salvaCampo(mappa, id, voci) {
+    if (voci.length) flags()[nome(mappa, 'partita_' + id)] = voci.join(';');
+    else delete flags()[nome(mappa, 'partita_' + id)];
+  }
+
+  /* ── Albano: le colonne. Ogni colonna cade dalla parte opposta a chi la spinge, per due
+     caselle intere: tutte e due sul fosso (ponte) o tutte e due sul pavimento (macerie). ── */
+  const VERSI = [[0, -1], [0, 1], [1, 0], [-1, 0]];   // nord, sud, est, ovest
+  const casella = (righe, x, y) => (righe[y] && righe[y][x]) || '#';
+  // cadute: { "x,y": verso }. Risponde con le caselle dove si cammina.
+  function suoloColonne(righe, cadute) {
+    const libere = new Set();
+    righe.forEach((r, y) => [...r].forEach((c, x) => {
+      if ('.@>'.includes(c) || (c === 'I' && cadute[x + ',' + y] !== undefined)) libere.add(x + ',' + y);
+    }));
+    for (const [k, v] of Object.entries(cadute)) {
+      const [x, y] = k.split(',').map(Number);
+      for (const n of [1, 2]) {
+        const a = x + VERSI[v][0] * n, b = y + VERSI[v][1] * n;
+        if (casella(righe, a, b) === '~') libere.add(a + ',' + b); else libere.delete(a + ',' + b);
+      }
+    }
+    return libere;
+  }
+  function puoCadere(righe, cadute, x, y, v) {
+    const libere = suoloColonne(righe, cadute);
+    const arrivo = [1, 2].map(n => [x + VERSI[v][0] * n, y + VERSI[v][1] * n]);
+    const fossi = arrivo.filter(([a, b]) => casella(righe, a, b) === '~').length;
+    if (fossi === 1) return false;
+    return arrivo.every(([a, b]) => fossi ? !libere.has(a + ',' + b) : libere.has(a + ',' + b));
   }
 
   function testoLeva(g, v) {
@@ -63,5 +107,5 @@ const Enigmi = (() => {
       : ['Una botte enorme chiude il varco. È vuota e incastrata fra le siepi.', `C'è inciso: «Riempimi con tre grappoli buoni e ti lascio passare». Ne hai ${n}.`];
   }
 
-  return { valore, metti, gira, giaEntrato, entra, testoLeva, vite, raccogli, grappoli, testoBotte };
+  return { valore, metti, gira, giaEntrato, entra, risolto, risolvi, partita, salvaCampo, VERSI, suoloColonne, puoCadere, testoLeva, vite, raccogli, grappoli, testoBotte };
 })();
