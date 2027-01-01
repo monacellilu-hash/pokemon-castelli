@@ -97,7 +97,8 @@ const DATI_NPC = {
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Erba.',
       'Donnie coltiva vigne e pescheti da una vita: dicono che parli ai suoi Pokémon come parla alle sue vigne.',
-      'Qui non ci sono trucchi: solo lotte vere, una dopo l\'altra. Fatti valere!',
+      'Vedi la botte in fondo? Chiude la strada per Donnie. Si sposta solo se la riempi con tre grappoli buoni.',
+      'Leggi il cartello e guarda bene dove crescono le viti. Se ne raccogli uno acerbo, ricominci da capo!',
     ],
   },
   'npc_spiega_palestra_grottaferrata': {
@@ -105,7 +106,8 @@ const DATI_NPC = {
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Psico.',
       'Igino medita ogni alba tra questi chiostri: dice che una mente calma vince più lotte dei pugni.',
-      'Attenzione: nella palestra troverai delle barriere psichiche che bloccano il passaggio. Buona fortuna!',
+      'Qui non ci sono porte: si passa solo sulle piastre, che ti spostano con la forza del pensiero.',
+      'In ogni stanza c\'è una domanda. Sali sulla piastra della risposta giusta. Se sbagli finisci nella Stanza del Dubbio!',
     ],
   },
   'npc_spiega_palestra_marino': {
@@ -113,7 +115,8 @@ const DATI_NPC = {
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Acqua.',
       'Matilde adora la fontana dei Quattro Mori: dice che alla Sagra dell\'Uva versa vino, ma i suoi Pokémon bevono solo acqua di sorgente.',
-      'Nessun enigma, qui: solo onde su onde di sfidanti. Preparati a bagnarti!',
+      'I volantini rossi riempiono e svuotano la vasca. Vuota, cammini sulle colonne di pietra. Piena, cammini sulle botti che galleggiano.',
+      'Se ti sembra di non poter andare avanti, prova a girare un volantino. E occhio: c\'è chi attacca in coppia!',
     ],
   },
   'npc_spiega_palestra_monteporzio': {
@@ -121,7 +124,8 @@ const DATI_NPC = {
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Elettro.',
       'Biretta passa le notti all\'Osservatorio: dice che l\'energia dei telescopi e quella dei suoi Pokémon vengono dalla stessa fonte.',
-      'Qui si procede dritti, un allenatore dopo l\'altro, fino a lei.',
+      'I raggi bloccano la strada. Ogni leva inverte TUTTI i raggi del suo colore: quelli accesi si spengono, quelli spenti si accendono.',
+      'Ne apri uno e ne chiudi un altro: pensa prima di tirare. E davanti a Biretta ti aspettano in due!',
     ],
   },
   'npc_spiega_palestra_roccadipapa': {

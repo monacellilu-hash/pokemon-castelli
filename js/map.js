@@ -1660,6 +1660,8 @@ const GameMap = (function () {
     'Poke Centre interior':  { key: 'ts-pc-int',     tw: 32, th: 32, cols: 8  },
     'Interior general':      { key: 'ts-int-gen',    tw: 16, th: 16, cols: 16 },
     'Gyms interior':         { key: 'ts-gyms-int',   tw: 32, th: 32, cols: 8  },
+    // Pezzi disegnati apposta per gli enigmi delle palestre (botti, leve, raggi...)
+    'palestre_enigmi':       { key: 'ts-pal-enigmi', tw: 32, th: 32, cols: 16 },
     'Mart interior':         { key: 'ts-mart-int',   tw: 32, th: 32, cols: 8  },
     'professor Castagno':    { key: 'ts-prof-cast',  tw: 16, th: 16, cols: 8  },
     // Fontana decorativa (Marino, sessione 10 agosto).
@@ -1775,6 +1777,7 @@ const GameMap = (function () {
     'ts-pc-int':      'sprites/PNG/Poke Centre interior.png',
     'ts-int-gen':     'sprites/PNG/Interior general.png',
     'ts-gyms-int':    'sprites/PNG/Gyms interior.png',
+    'ts-pal-enigmi':  'sprites/PNG/palestre_enigmi.png',
     'ts-mart-int':    'sprites/PNG/Mart interior.png',
     'ts-prof-cast':   'sprites/PNG/NPC_ProfOak.png',
     // Tileset nuovi
@@ -3993,9 +3996,13 @@ const GameMap = (function () {
         if (!matchName && lName.includes('livello')) matchName = 'ground';
         const depth = matchName ? (LAYER_DEPTHS[matchName] ?? 1) : 1;
 
+        const primaN = layerObjects.length;
         for (const ts of tilesets) {
           this._renderTileLayer(tileLayer.data, ts, depth, mapW, mapH, 0, 0);
         }
+        // Livelli degli enigmi delle palestre: "enigma_<gruppo>_<0|1>"
+        const enigma = lName.match(/^enigma_(.+)_([01])$/);
+        if (enigma) for (const o of layerObjects.slice(primaN)) { o.enigma = enigma[1]; o.quando = +enigma[2]; }
       }
 
       this._ripristinaOggettiRaccolti();
@@ -4030,6 +4037,7 @@ const GameMap = (function () {
       }
       // I warp sulla casella di spawn non scattano finché non ti sposti
       // (evita il loop "entro e vengo subito rispedito indietro").
+      [sx, sy] = this._enigmaCarica(sx, sy, !!spawnMatch || arrivoX === undefined);
       spawnGuard = { tx: sx, ty: sy };
 
       const zoom = this._zoomIdeale();
@@ -6833,7 +6841,7 @@ const GameMap = (function () {
           ev.tipo === 'cartello' || ev.tipo === 'cartel' || ev.tipo === 'pc' ||
           ev.tipo === 'oggetto'  || ev.tipo === 'object' ||
           ev.tipo === 'porta_scomparsa' || ev.tipo === 'statua_interruttore' ||
-          ev.tipo === 'indovinello' ||
+          ev.tipo === 'indovinello' || ev.tipo === 'enigma' ||
           isMnTrigger(ev.tipo) || ev.tipo === 'trigger_storia' ||
           // trigger_cutscene SENZA "quando" (né 'entra' né 'spawn') = si
           // avvia premendo [A] (30 ott 2026, richiesta di Luca): finora
@@ -7211,6 +7219,8 @@ const GameMap = (function () {
       // Indovinelli Bunkerino 1F (richiesta esplicita di Luca, 12 ott 2026):
       // domanda a 4 risposte, corretta = porta a scomparsa (vedi
       // INDOVINELLI_BUNKERINO sopra); sbagliata = si può riprovare subito.
+      if (tipo === 'enigma') { this._enigmaInteragisci(ev); return; }
+
       if (tipo === 'indovinello') {
         const cfg = INDOVINELLI_BUNKERINO[ev.id];
         if (!cfg) { console.warn('[Indovinello] configurazione non trovata:', ev.id); return; }
@@ -10178,6 +10188,136 @@ const GameMap = (function () {
       this._checkTriggerDoppiaProssimita();
       this._checkTriggerCutsceneEntra();
       this._villaPasso();
+      this._enigmaPasso();
+    }
+
+    /* ────────── ENIGMI DELLE PALESTRE (1 gen 2027) ──────────
+       Ogni "gruppo" (acqua, rossa, botte...) vale 0 o 1. In Tiled:
+       - livelli di tile "enigma_<gruppo>_0" e "enigma_<gruppo>_1": si vede solo quello giusto;
+       - 'enigma_muro'  (gruppo, quando): caselle chiuse quando il gruppo ha quel valore;
+       - 'enigma'       (azione: leva | vite | botte): si usa con [A];
+       - 'piastra'      (a: "x,y", gruppo facoltativo): calpestandola ti teletrasporta.
+       Testi e regole stanno in js/enigmi.js. */
+    _enigmaCarica(sx, sy, daIngresso) {
+      if (typeof Enigmi === 'undefined' || !eventiMappa.some(ev => ev.tipo === 'enigma' || ev.tipo === 'piastra')) return [sx, sy];
+      // Salvataggio fatto dentro la palestra com'era prima: si riparte dall'ingresso
+      if (!daIngresso && !Enigmi.giaEntrato(mappaCorrente)) {
+        const sp = eventiMappa.find(ev => ev.tipo === 'spawn');
+        if (sp) { sx = sp.tx; sy = sp.ty; daIngresso = true; }
+      }
+      if (daIngresso) Enigmi.entra(mappaCorrente);
+      for (const g of new Set(layerObjects.filter(o => o.enigma).map(o => o.enigma))) this._enigmaMostra(g, false);
+      return [sx, sy];
+    }
+
+    // Mette a schermo (e nelle collisioni) il valore attuale di un gruppo.
+    _enigmaMostra(gruppo, sfuma) {
+      const v = Enigmi.valore(mappaCorrente, gruppo);
+      for (const o of layerObjects) {
+        if (o.enigma !== gruppo) continue;
+        const acceso = o.quando === v;
+        this.tweens.killTweensOf(o.layer);
+        if (!sfuma) { o.layer.setVisible(acceso).setAlpha(1); continue; }
+        // Chi compare sfuma sopra; chi sparisce resta pieno sotto fino alla fine
+        o.layer.setVisible(true).setAlpha(acceso ? 0 : 1).setDepth(o.depth + (acceso ? 0.01 : 0));
+        this.tweens.add({ targets: o.layer, alpha: 1, duration: sfuma,
+          onComplete: () => { if (o.layer.scene) o.layer.setVisible(acceso).setDepth(o.depth); } });
+      }
+      for (const ev of eventiMappa) {
+        if (ev.tipo === 'enigma_muro' && ev.props.gruppo === gruppo) collGrid[ev.ty][ev.tx] = +ev.props.quando === v ? 1 : 0;
+      }
+    }
+
+    _enigmaPasso() {
+      if (typeof Enigmi === 'undefined') return;
+      const { tx, ty } = posTile;
+      for (const ev of eventiMappa) {
+        if (ev.tipo !== 'piastra') continue;
+        if (ev.props.gruppo === 'uscita') {
+          // Presa la medaglia compare la piastra per uscire senza rifare il giro
+          const o = layerObjects.find(l => l.enigma === 'uscita' && l.quando === 1);
+          if (!Enigmi.valore(mappaCorrente, 'uscita')) continue;
+          if (o && !o.layer.visible) this._enigmaMostra('uscita', 400);
+        }
+        if (ev.tx === tx && ev.ty === ty) { this._enigmaTeletrasporto(ev); return; }
+      }
+    }
+
+    async _enigmaTeletrasporto(ev) {
+      if (bloccato) return;
+      const giro = this._giroMappa, [tx, ty] = String(ev.props.a).split(',').map(Number);
+      bloccaMovimento();
+      try {
+        await new Promise(ok => setTimeout(ok, DURATA_PASSO_MS));   // finisce il passo
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_warp_in');
+        const cam = this.cameras.main;
+        cam.fadeOut(220, 236, 220, 255);
+        await new Promise(ok => setTimeout(ok, 240));
+        if (giro !== this._giroMappa) return;
+        this._posizionaPlayer(tx, ty);
+        spawnGuard = { tx, ty };
+        this._aggiornaLatLon();
+        this._aggiornaEventoVicino();
+        cam.fadeIn(260, 236, 220, 255);
+        attesaRilascioDirezione = true;
+        if (ev.props.esito && typeof mostraToast === 'function') mostraToast(ev.props.esito === 'giusta' ? '✨ Risposta giusta!' : '💫 Risposta sbagliata...', 1800);
+        if (typeof salvaPartita === 'function') salvaPartita();
+      } catch (e) {
+        console.error('[Enigma] teletrasporto', e);
+        this.cameras.main.fadeIn(1);
+      } finally { sbloccaMovimento(); }
+    }
+
+    async _enigmaInteragisci(ev) {
+      if (bloccato || typeof Enigmi === 'undefined') return;
+      const giro = this._giroMappa, suona = (n, o) => { if (typeof Suoni !== 'undefined') Suoni.fai(n, o); };
+      const aspetta = ms => new Promise(ok => setTimeout(ok, ms));
+      bloccaMovimento();
+      try {
+        if (ev.props.azione === 'leva') {
+          const v = Enigmi.gira(mappaCorrente, ev.props.gruppo), t = Enigmi.testoLeva(ev.props.gruppo, v);
+          suona(t.suono);
+          this._enigmaMostra(ev.props.gruppo, t.durata);
+          if (typeof mostraToast === 'function') mostraToast(t.testo, 2400);
+          await aspetta(t.durata);
+        } else if (ev.props.azione === 'vite') {
+          const t = Enigmi.vite(mappaCorrente, ev.id);
+          await mostraDialogo(t.nome, t.righe);
+          if (!t.raccogli || giro !== this._giroMappa) return;
+          if (await mostraScelta('Raccogli il grappolo?', 'Sì', 'No') !== 1) return;
+          const giusta = ev.props.giusta === true;
+          const esito = Enigmi.raccogli(mappaCorrente, ev.id, giusta);
+          suona(giusta ? 'se_pin' : 'se_failure');
+          for (const g of esito.cambiati) this._enigmaMostra(g, 300);
+          await mostraDialogo(t.nome, esito.righe);
+        } else if (ev.props.azione === 'botte') {
+          if (Enigmi.valore(mappaCorrente, 'botte')) return;
+          const pronta = Enigmi.grappoli(mappaCorrente) >= 3;
+          await mostraDialogo('Botte', Enigmi.testoBotte(mappaCorrente));
+          if (!pronta || giro !== this._giroMappa) return;
+          await this._enigmaRotolaBotte(ev);
+        }
+        if (typeof salvaPartita === 'function') salvaPartita();
+      } finally { sbloccaMovimento(); this._aggiornaEventoVicino(); }
+    }
+
+    // La botte sale di una casella, rotola a destra e si ferma sul prato.
+    async _enigmaRotolaBotte(ev) {
+      const k = +ev.props.tile_botte, tex = this.textures.get('ts-pal-enigmi');
+      if (!tex.has('botte')) tex.add('botte', 0, (k % 16) * 32, Math.floor(k / 16) * 32, 32, 32);
+      const meta = eventiMappa.find(e => e.tipo === 'enigma_muro' && e.props.gruppo === 'botte' && +e.props.quando === 1);
+      const c = t => (t + 0.5) * tileSize;
+      const img = this.add.image(c(ev.tx), c(ev.ty), 'ts-pal-enigmi', 'botte').setDepth(25);
+      Enigmi.metti(mappaCorrente, 'botte', 1);
+      this._enigmaMostra('botte', 0);
+      const arrivo = layerObjects.filter(o => o.enigma === 'botte' && o.quando === 1);
+      arrivo.forEach(o => o.layer.setVisible(false));
+      if (typeof Suoni !== 'undefined') Suoni.fai('se_m_rock_throw');
+      const muovi = cfg => new Promise(ok => this.tweens.add({ targets: img, ...cfg, onComplete: ok, onStop: ok }));
+      await muovi({ y: c(meta.ty), duration: 450, ease: 'Sine.easeIn' });
+      await muovi({ x: c(meta.tx), angle: 720, duration: 1100, ease: 'Sine.easeOut' });
+      img.destroy();
+      arrivo.forEach(o => { if (o.layer.scene) o.layer.setVisible(true); });
     }
 
     /* ────────── VILLA ALDOBRANDINI, piani 3 e 5 (31 dic 2026) ──────────

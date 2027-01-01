@@ -1,0 +1,15 @@
+{
+ "columns": 16,
+ "image": "../../PNG/palestre_enigmi.png",
+ "imageheight": 320,
+ "imagewidth": 512,
+ "margin": 0,
+ "name": "palestre_enigmi",
+ "spacing": 0,
+ "tilecount": 160,
+ "tiledversion": "1.12.2",
+ "tileheight": 32,
+ "tilewidth": 32,
+ "type": "tileset",
+ "version": "1.10"
+}
