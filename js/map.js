@@ -3157,6 +3157,7 @@ const GameMap = (function () {
   let collisioniDirezionali = [];
   let mapW = 0, mapH = 0, tileSize = 32;
   let layerObjects     = [];
+  let sfondoObjects    = [];   // bosco e fondo nero sotto le mappe: NON sono layer di tile, mai metterli in layerObjects
   let tilePokeballNascosti = {};   // 'tx,ty' -> {layer, index}: serve a rimetterli (oggetti a comparsa)
   // Animazione acqua (tileset "Sea", autotile a 8 fotogrammi): ogni cella
   // registrata viene fatta scorrere tra i fotogrammi disegnati nel PNG,
@@ -4228,11 +4229,11 @@ const GameMap = (function () {
       // originali). Solo disegno: in quelle caselle non si cammina. Sotto a ogni
       // mappa resta un fondo nero, per i disegni che hanno buchi voluti (grotte).
       const bosco = this.add.tileSprite(0, 0, mapW * tileSize, mapH * tileSize, 'bordo-bosco').setOrigin(0).setDepth(-20);
-      layerObjects.push({ layer: bosco, lo: 0, depth: -20, offPxX: 0, offPxY: 0 });
+      sfondoObjects.push(bosco);
       for (const k of chiavi) {
         const b = clusterBoxes[k];
         const fondo = this.add.rectangle(b.offsetX * tileSize, b.offsetY * tileSize, b.w * tileSize, b.h * tileSize, 0x000000).setOrigin(0).setDepth(-19);
-        layerObjects.push({ layer: fondo, lo: 0, depth: -19, offPxX: 0, offPxY: 0 });
+        sfondoObjects.push(fondo);
       }
 
       // Depth PER TIPO di layer (non per mappa): così gli alberi/edifici di una
@@ -5854,6 +5855,8 @@ const GameMap = (function () {
     }
 
     _pulisciLayers() {
+      for (const s of sfondoObjects) s.destroy();
+      sfondoObjects = [];
       for (const obj of layerObjects) {
         try { obj.layer.tilemap.destroy(); } catch (_) {}
       }
