@@ -132,16 +132,18 @@ const DATI_NPC = {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Lotta.',
-      'Baso si allena scalando la pietra viva del Vulcano Laziale: i suoi pugni sono duri come il peperino.',
-      'Il bersaglio è segnato: Baso sfida solo chi si dimostra abbastanza forte da spostare i massi.',
+      'Baso si allena spostando i massi della Rocca: i suoi pugni sono duri come il peperino.',
+      'In ogni stanza spingi i massi sulle piastre con Forza: quando sono tutte coperte, le sbarre si aprono.',
+      'Un masso si spinge ma non si tira! Se resta incastrato, suona il gong: tornano tutti al loro posto.',
     ],
   },
   'npc_spiega_palestra_albano': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Roccia.',
-      'Giorgia custodisce i Castra Albana da sempre: per lei la pietra viva di queste mura vale più di qualsiasi scudo.',
-      'Nessun enigma: solo la durezza della roccia contro la tua determinazione. Ave!',
+      'Giorgia custodisce i Castra Albana, l\'accampamento dei legionari: qui si passa solo usando la testa.',
+      'Spingi una colonna e cade dritta davanti a te, lunga due caselle. Sul fosso fa da ponte, sul pavimento lascia un muro di macerie.',
+      'Se sbagli, suona il corno del centurione: le colonne di quel cortile tornano in piedi. E occhio alla domanda delle tre porte. Ave!',
     ],
   },
   'npc_spiega_palestra_ariccia': {
@@ -149,7 +151,9 @@ const DATI_NPC = {
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Buio.',
       'Isa esce solo quando le fraschette si svuotano e il ponte resta deserto: la notte è il suo regno.',
-      'I vuoti tetri a volte nascondono un passaggio: stai attento a ogni passo e trova il sentiero giusto!',
+      'La tua lanterna illumina due passi, non di più. Gli occhi gialli nel buio? Sono allenatori che ti aspettano.',
+      'Sulle lastre segui la luna: nuova, crescente, piena, calante, e poi da capo. Sull\'ultimo pezzo il vento spegne la lanterna: corri da un lume viola all\'altro.',
+      'Se cadi non ti fai male: riparti dall\'inizio di quel pezzo.',
     ],
   },
   'npc_spiega_palestra_genzano': {
@@ -157,7 +161,8 @@ const DATI_NPC = {
     dialogo: [
       'Benvenuto! Questa palestra usa Pokémon di tipo Fuoco.',
       'Camilla cura l\'Infiorata ogni giugno: dice che senza il calore del vulcano laziale i suoi fiori non sboccerebbero così belli.',
-      'Sei arrivato all\'ultima palestra dei Castelli: qui non si scherza più. In bocca al lupo!',
+      'I tappeti di petali stanno sospesi sulla lava. Ogni petalo regge un passo solo, poi brucia: devi calpestarli TUTTI, una volta sola.',
+      'Se resti senza strada i petali ricrescono e riparti dall\'inizio del tappeto. Sei all\'ultima palestra dei Castelli: in bocca al lupo!',
     ],
   },
 

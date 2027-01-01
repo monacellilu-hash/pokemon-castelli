@@ -46,6 +46,9 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   (`hpAttuale > 0`) in tutta la squadra, e ogni cambio di Pokémon in campo (switch O KO) deve
   aggiornare sprite, pannelli e animazione d'ingresso allo stesso modo.
 - **CAMPIONE**: vedi REGOLA CAMPIONE in cima a questo file — nessun "Remo".
+- **PALESTRE CON ENIGMA** (1 gen 2027): tutte e 8. Regole, stato e testi in `js/enigmi.js`; disegno e collisioni nei metodi `_enigma...`/`_campi...` di `js/map.js`. Le caselle
+  mobili (botti, colonne, petali, massi) stanno negli oggetti Tiled `enigma`/`enigma_muro`/`enigma_campo`/`piastra`: non aggiungere collisioni fisse lì sopra. Un allenatore che ti vede
+  cammina fino alla casella accanto e CI RESTA: prima di spostarne uno controlla che il passaggio non si chiuda.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
   `outside.tsx`/`outside_pallet.tsx` basta un rettangolo `erba_alta` (anche piccolo, ovunque) con
   l'id della tabella: il suo id vale per TUTTE le caselle derba della mappa. Su una mappa SENZA

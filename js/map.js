@@ -1662,6 +1662,7 @@ const GameMap = (function () {
     'Gyms interior':         { key: 'ts-gyms-int',   tw: 32, th: 32, cols: 8  },
     // Pezzi disegnati apposta per gli enigmi delle palestre (botti, leve, raggi...)
     'palestre_enigmi':       { key: 'ts-pal-enigmi', tw: 32, th: 32, cols: 16 },
+    'palestre_enigmi2':      { key: 'ts-pal-enigmi2', tw: 32, th: 32, cols: 16 },
     'Mart interior':         { key: 'ts-mart-int',   tw: 32, th: 32, cols: 8  },
     'professor Castagno':    { key: 'ts-prof-cast',  tw: 16, th: 16, cols: 8  },
     // Fontana decorativa (Marino, sessione 10 agosto).
@@ -1778,6 +1779,7 @@ const GameMap = (function () {
     'ts-int-gen':     'sprites/PNG/Interior general.png',
     'ts-gyms-int':    'sprites/PNG/Gyms interior.png',
     'ts-pal-enigmi':  'sprites/PNG/palestre_enigmi.png',
+    'ts-pal-enigmi2': 'sprites/PNG/palestre_enigmi2.png',
     'ts-mart-int':    'sprites/PNG/Mart interior.png',
     'ts-prof-cast':   'sprites/PNG/NPC_ProfOak.png',
     // Tileset nuovi
@@ -3497,6 +3499,7 @@ const GameMap = (function () {
       }
       // Masso spingibile (puzzle MN Forza): un solo frame statico, si sposta
       // di casella in casella quando il giocatore ci cammina contro con la MN.
+      this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
         { frameWidth: 32, frameHeight: 32 });
       // PROBLEMA 4b: "cavalcatura" sotto il personaggio durante il Surf
@@ -4837,7 +4840,7 @@ const GameMap = (function () {
         // Il puzzle si resetta ogni volta che si lascia la stanza (uscendo con
         // un warp e rientrando, o cambiando piano): i massi tornano SEMPRE
         // alla posizione originale di Tiled, non c'è persistenza in stato.
-        massiStato.push({ id, chiave: id, tx: ev.tx, ty: ev.ty, sprite: null });
+        massiStato.push({ id, chiave: id, tx: ev.tx, ty: ev.ty, sprite: null, stanza: ev.props.stanza || null });
 
         // Il level designer ha dipinto a mano il masso anche come tile nel
         // layer "edifici" (GID fisso) alla stessa cella dell'oggetto Tiled,
@@ -4849,6 +4852,7 @@ const GameMap = (function () {
         // davvero il masso adesso.
         this._rimuoviTileOstacoloMN(ev.tx, ev.ty, ev._mappaChiave, 'forza');
       }
+      this._campiPosaMassi();
       if (massiStato.length > 0) {
         console.log('[Masso] ricreati (posizione originale):', massiStato.map(m => `${m.id}@${m.tx},${m.ty}`));
       }
@@ -4966,6 +4970,9 @@ const GameMap = (function () {
       }
       const ntx = masso.tx + dx, nty = masso.ty + dy;
       if (!this._liberoPerMasso(ntx, nty)) return false;
+      // Palestra di Rocca di Papa: il masso non esce dalla sua stanza, e a stanza risolta non si muove più
+      const stanzaMasso = masso.stanza && (this._campi || []).find(c => c.id === masso.stanza);
+      if (stanzaMasso && (Enigmi.risolto(mappaCorrente, stanzaMasso.id) || !this._campoDentro(stanzaMasso, ntx, nty))) return false;
 
       if (typeof mostraToast === 'function') {
         mostraToast(`${this._nomeGiocatore()} usa Forza!`, 1800);
@@ -4981,6 +4988,7 @@ const GameMap = (function () {
       // masso torna alla posizione originale di Tiled (vedi _creaMassi).
       console.log('[Masso]', masso.chiave, '->', ntx, nty);
       this._controllaPulsante(ntx, nty);
+      if (stanzaMasso) this._campiMassoMosso(stanzaMasso);
       return true;
     }
 
@@ -5848,6 +5856,7 @@ const GameMap = (function () {
       }
       massiSprites = [];
       massiStato = [];
+      this._campiPulisci();
     }
 
     // "Modalità" attuale del personaggio, in ordine di priorità: Bicicletta
@@ -5940,6 +5949,7 @@ const GameMap = (function () {
 
     update(_time, delta) {
       this._villaSegueBuio();
+      this._campiSegueBuio();
       // Difesa in più oltre a "bloccato": se per qualunque motivo una
       // cutscene/lotta ha dimenticato di chiamare bloccaMovimento() in un
       // punto preciso (o l'ha richiamato in ritardo dopo un await), il
@@ -6836,6 +6846,7 @@ const GameMap = (function () {
         // Porta a scomparsa già aperta: è ormai solo pavimento, niente più
         // da interagire lì (non deve restare "premibile" per sempre).
         if (ev.tipo === 'porta_scomparsa' && this._portaScomparsaApertaEv(ev)) continue;
+        if (ev.tipo === 'enigma' && ev.spento) continue;   // colonna già caduta
         if ((ev.tipo === 'oggetto' || ev.tipo === 'object') && !this._oggettoVisibile(ev)) continue;
         const interagibile =
           ev.tipo === 'cartello' || ev.tipo === 'cartel' || ev.tipo === 'pc' ||
@@ -10197,9 +10208,10 @@ const GameMap = (function () {
        - 'enigma_muro'  (gruppo, quando): caselle chiuse quando il gruppo ha quel valore;
        - 'enigma'       (azione: leva | vite | botte): si usa con [A];
        - 'piastra'      (a: "x,y", gruppo facoltativo): calpestandola ti teletrasporta.
+       - 'enigma_campo' (specie, righe, inizio): un'area col suo gioco, vedi _campiCarica.
        Testi e regole stanno in js/enigmi.js. */
     _enigmaCarica(sx, sy, daIngresso) {
-      if (typeof Enigmi === 'undefined' || !eventiMappa.some(ev => ev.tipo === 'enigma' || ev.tipo === 'piastra')) return [sx, sy];
+      if (typeof Enigmi === 'undefined' || !eventiMappa.some(ev => ev.tipo === 'enigma' || ev.tipo === 'piastra' || ev.tipo === 'enigma_campo')) return [sx, sy];
       // Salvataggio fatto dentro la palestra com'era prima: si riparte dall'ingresso
       if (!daIngresso && !Enigmi.giaEntrato(mappaCorrente)) {
         const sp = eventiMappa.find(ev => ev.tipo === 'spawn');
@@ -10207,7 +10219,7 @@ const GameMap = (function () {
       }
       if (daIngresso) Enigmi.entra(mappaCorrente);
       for (const g of new Set(layerObjects.filter(o => o.enigma).map(o => o.enigma))) this._enigmaMostra(g, false);
-      return [sx, sy];
+      return this._campiCarica(sx, sy);
     }
 
     // Mette a schermo (e nelle collisioni) il valore attuale di un gruppo.
@@ -10231,6 +10243,7 @@ const GameMap = (function () {
     _enigmaPasso() {
       if (typeof Enigmi === 'undefined') return;
       const { tx, ty } = posTile;
+      if (this._campiPasso(tx, ty)) return;
       for (const ev of eventiMappa) {
         if (ev.tipo !== 'piastra') continue;
         if (ev.props.gruppo === 'uscita') {
@@ -10296,6 +10309,10 @@ const GameMap = (function () {
           await mostraDialogo('Botte', Enigmi.testoBotte(mappaCorrente));
           if (!pronta || giro !== this._giroMappa) return;
           await this._enigmaRotolaBotte(ev);
+        } else if (ev.props.azione === 'colonna') {
+          await this._campiSpingiColonna(ev);
+        } else if (ev.props.azione === 'ripristina') {
+          await this._campiRipristina(ev);
         }
         if (typeof salvaPartita === 'function') salvaPartita();
       } finally { sbloccaMovimento(); this._aggiornaEventoVicino(); }
@@ -10318,6 +10335,360 @@ const GameMap = (function () {
       await muovi({ x: c(meta.tx), angle: 720, duration: 1100, ease: 'Sine.easeOut' });
       img.destroy();
       arrivo.forEach(o => { if (o.layer.scene) o.layer.setVisible(true); });
+    }
+
+    /* ── I CAMPI delle ultime 4 palestre ──
+       Oggetto Tiled 'enigma_campo' (rettangolo): "specie" dice il gioco, "righe" la pianta
+       (una riga ogni "/"), "inizio" la casella da cui si riparte se si sbaglia.
+       - massi    (Rocca):   'x' = piastra; apre il gruppo "sbarra_<id>"
+       - colonne  (Albano):  '~' fosso, 'I' colonna, '#' muro
+       - luna     (Ariccia): 0 nuova, 1 crescente, 2 piena, 3 calante
+       - vuoto    (Ariccia): '#' = si cade, 'L' = lume viola
+       - buio     (Ariccia): "luci" = luci fisse "x,y,raggio;..."
+       - petali   (Genzano): '#' = lava */
+    _campiPulisci() {
+      for (const o of this._campiScena || []) { try { o.destroy(); } catch (_) {} }
+      this._campiScena = []; this._campi = []; this._campiBuio = null;
+    }
+
+    _campoDentro(c, tx, ty) { return tx >= c.x0 && ty >= c.y0 && tx < c.x0 + c.w && ty < c.y0 + c.h; }
+    _campoCella(c, tx, ty) { return this._campoDentro(c, tx, ty) ? c.righe[ty - c.y0][tx - c.x0] : null; }
+    _campoQui(tx, ty, specie) { return (this._campi || []).find(c => c.specie === specie && this._campoDentro(c, tx, ty)); }
+
+    _campiCarica(sx, sy) {
+      this._campiPulisci();
+      for (const ev of eventiMappa) {
+        if (ev.tipo !== 'enigma_campo' || ev.props.specie === 'buio') continue;
+        const righe = String(ev.props.righe).split('/');
+        const c = { id: ev.props.campo, specie: ev.props.specie, ev, righe, x0: ev.tx0, y0: ev.ty0, w: righe[0].length, h: righe.length,
+          inizio: String(ev.props.inizio || '').split(',').map(Number), segni: new Map(), dentro: false };
+        this._campi.push(c);
+        if (c.specie === 'vuoto') {
+          righe.forEach((r, y) => [...r].forEach((t, x) => { collGrid[c.y0 + y][c.x0 + x] = 0; }));
+        } else if (c.specie === 'colonne') {
+          c.cadute = {};
+          for (const v of Enigmi.partita(mappaCorrente, c.id)) { const [x, y, d] = v.split(',').map(Number); c.cadute[x + ',' + y] = d; }
+          this._campiDisegnaColonne(c);
+        } else if (c.specie === 'luna') {
+          c.accese = [];
+          for (const k of Enigmi.partita(mappaCorrente, c.id)) this._campiAccendiLuna(c, k);
+        } else if (c.specie === 'petali') {
+          c.bruciati = new Set();
+          if (Enigmi.risolto(mappaCorrente, c.id)) this._campiCenere(c);
+        }
+      }
+      // Partita ripresa a metà di un enigma "a passi": si riparte dal suo inizio
+      const c = this._campi.find(q => ['luna', 'petali', 'vuoto'].includes(q.specie) && this._campoDentro(q, sx, sy) && !Enigmi.risolto(mappaCorrente, q.id));
+      if (c) [sx, sy] = c.inizio;
+      this._campiCreaBuio();
+      return [sx, sy];
+    }
+
+    // Un passo finito su (tx,ty). Risponde true se l'enigma ha preso il comando.
+    _campiPasso(tx, ty) {
+      for (const c of this._campi || []) {
+        const t = this._campoCella(c, tx, ty), prima = c.dentro;
+        c.dentro = t !== null;
+        if (c.specie === 'vuoto') {
+          if (t === null) { c.lume = null; continue; }
+          if (t === 'L') {
+            if (!c.lume || c.lume.tx !== tx || c.lume.ty !== ty) { if (typeof Suoni !== 'undefined') Suoni.fai('se_m_ember', { volume: 0.5 }); }
+            c.lume = { tx, ty, passi: 0 };
+          } else if (c.lume) c.lume.passi++;
+          if (t === '#') { this._campiCadi(c, '🕳️ Un passo nel vuoto! Riparti da qui.'); return true; }
+        } else if (c.specie === 'luna') {
+          if (this._campiPassoLuna(c, tx, ty, t, prima)) return true;
+        } else if (c.specie === 'petali') {
+          if (this._campiPassoPetali(c, tx, ty, t, prima)) return true;
+        } else if (c.specie === 'colonne' && t !== null && ty - c.y0 < 2 && !Enigmi.risolto(mappaCorrente, c.id)) {
+          Enigmi.risolvi(mappaCorrente, c.id);      // passato: i ponti restano
+          if (typeof Suoni !== 'undefined') Suoni.fai('se_pin');
+          if (typeof mostraToast === 'function') mostraToast('🏛️ Cortile superato: i ponti restano al loro posto.', 2400);
+          if (typeof salvaPartita === 'function') salvaPartita();
+        }
+      }
+      return false;
+    }
+
+    // Si cade (o i petali ricrescono): dissolvenza e ritorno all'inizio di quel pezzo.
+    async _campiCadi(c, testo, cade = true) {
+      const giro = this._giroMappa;
+      bloccaMovimento();
+      try {
+        await new Promise(ok => setTimeout(ok, DURATA_PASSO_MS));
+        if (typeof Suoni !== 'undefined') Suoni.fai(cade ? 'se_flee' : 'se_failure');
+        if (cade && playerSprite) {
+          if (followerSprite) followerSprite.setVisible(false);
+          const s = playerSprite, sx = s.scaleX, sy = s.scaleY;
+          await new Promise(ok => this.tweens.add({ targets: s, scaleX: 0.05, scaleY: 0.05, y: s.y - tileSize / 2, angle: 180, duration: 420, ease: 'Quad.easeIn', onComplete: ok, onStop: ok }));
+          s.setVisible(false).setScale(sx, sy).setAngle(0);
+        } else await new Promise(ok => setTimeout(ok, 350));
+        const cam = this.cameras.main;
+        cam.fadeOut(180, 0, 0, 0);
+        await new Promise(ok => setTimeout(ok, 200));
+        if (giro === this._giroMappa) {
+          this._campiAzzera(c);
+          this._posizionaPlayer(...c.inizio);
+          this._aggiornaVisibilitaFollower();
+          spawnGuard = { tx: c.inizio[0], ty: c.inizio[1] };
+          this._aggiornaLatLon();
+          this._aggiornaEventoVicino();
+          attesaRilascioDirezione = true;
+          if (typeof mostraToast === 'function') mostraToast(testo, 2200);
+          if (typeof salvaPartita === 'function') salvaPartita();
+        }
+        cam.fadeIn(220, 0, 0, 0);
+      } catch (e) {
+        console.error('[Enigma] caduta', e);
+        this.cameras.main.fadeIn(1);
+      } finally {
+        if (playerSprite) playerSprite.setVisible(true).setAngle(0);
+        sbloccaMovimento();
+      }
+    }
+
+    _campiAzzera(c) {
+      c.dentro = false; c.lume = null;
+      if (Enigmi.risolto(mappaCorrente, c.id)) return;
+      for (const o of c.segni.values()) o.destroy();
+      c.segni.clear();
+      if (c.accese) c.accese = [];
+      if (c.bruciati) c.bruciati = new Set();
+    }
+
+    _campiSegno(c, k, o) { if (c.segni.has(k)) c.segni.get(k).destroy(); c.segni.set(k, o); this._campiScena.push(o); return o; }
+
+    /* ── Ariccia: le lastre della luna ── */
+    _campiAccendiLuna(c, k) {
+      const [tx, ty] = k.split(',').map(Number);
+      c.accese.push(k);
+      this._campiSegno(c, k, this.add.rectangle((tx + 0.5) * tileSize, (ty + 0.5) * tileSize, tileSize - 3, tileSize - 3, 0xffdc5a, 0.35).setStrokeStyle(2, 0xffe16e).setDepth(1.5));
+    }
+    _campiPassoLuna(c, tx, ty, t, prima) {
+      const fatto = Enigmi.risolto(mappaCorrente, c.id);
+      if (t === null) {
+        if (!fatto && prima && ty < c.y0) {          // dall'altra parte: la strada resta accesa
+          Enigmi.risolvi(mappaCorrente, c.id);
+          Enigmi.salvaCampo(mappaCorrente, c.id, c.accese);
+          if (typeof Suoni !== 'undefined') Suoni.fai('se_m_moonlight');
+          if (typeof mostraToast === 'function') mostraToast('🌙 La strada della luna resta accesa.', 2400);
+          if (typeof salvaPartita === 'function') salvaPartita();
+        } else if (!fatto && prima) this._campiAzzera(c);
+        return false;
+      }
+      const k = tx + ',' + ty;
+      if (!prima) c.fase = null;
+      if (c.accese.includes(k)) { c.fase = +t; return false; }
+      const attesa = c.fase === null ? 0 : (c.fase + 1) % 4;
+      if (!fatto && +t === attesa) {
+        c.fase = +t;
+        this._campiAccendiLuna(c, k);
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_select');
+        return false;
+      }
+      this._campiSegno(c, 'buco', this.add.rectangle((tx + 0.5) * tileSize, (ty + 0.5) * tileSize, tileSize, tileSize, 0x04030a).setDepth(1.6));
+      const buco = c.segni.get('buco');
+      this._campiCadi(c, '🌑 Lastra sbagliata! Nuova, crescente, piena, calante: poi da capo.').then(() => buco.destroy());
+      return true;
+    }
+
+    /* ── Genzano: l'infiorata ── */
+    _campiFiamma(tx, ty) {
+      for (const [colore, lato] of [[0xff5a1f, 24], [0xffd45a, 13]]) {
+        const f = this.add.rectangle((tx + 0.5) * tileSize, (ty + 0.5) * tileSize, lato, lato, colore, 0.9).setDepth(15);
+        this.tweens.add({ targets: f, y: f.y - 14, scaleX: 0.2, scaleY: 0.5, alpha: 0, duration: 380, onComplete: () => f.destroy() });
+      }
+    }
+    _campiTile(c, tx, ty, indice) {
+      const tex = this.textures.get('ts-pal-enigmi2'), n = 'pezzo' + indice;
+      if (!tex.has(n)) tex.add(n, 0, (indice % 16) * 32, Math.floor(indice / 16) * 32, 32, 32);
+      return this._campiSegno(c, tx + ',' + ty, this.add.image((tx + 0.5) * tileSize, (ty + 0.5) * tileSize, 'ts-pal-enigmi2', n).setDepth(1.5));
+    }
+    _campiCenere(c) {
+      c.righe.forEach((r, y) => [...r].forEach((t, x) => { if (t !== '#') this._campiTile(c, c.x0 + x, c.y0 + y, +c.ev.props.tile_cenere); }));
+    }
+    _campiPassoPetali(c, tx, ty, t, prima) {
+      if (Enigmi.risolto(mappaCorrente, c.id)) return false;
+      const lasciata = c.qui;
+      c.qui = t === null ? null : tx + ',' + ty;
+      if (prima && lasciata) {
+        const [lx, ly] = lasciata.split(',').map(Number);
+        this._campiTile(c, lx, ly, +c.ev.props.tile_brace);
+        this._campiFiamma(lx, ly);
+      }
+      if (t === null) {
+        if (!prima) return false;
+        if (tx === c.inizio[0] && ty === c.inizio[1]) { this._campiAzzera(c); return false; }
+        this._campiCadi(c, '🌸 Hai lasciato dei petali spenti: ricrescono tutti!', false);
+        return true;
+      }
+      if (c.bruciati.has(c.qui)) {
+        this._campiCadi(c, '🔥 Scotta! I petali ricrescono: riparti da qui.', false);
+        return true;
+      }
+      c.bruciati.add(c.qui);
+      if (typeof Suoni !== 'undefined') Suoni.fai('se_m_ember', { volume: 0.35 });
+      const petali = c.righe.join('').replace(/#/g, '').length;
+      if (c.bruciati.size === petali) {
+        Enigmi.risolvi(mappaCorrente, c.id);
+        this._campiCenere(c);
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_m_petal_dance');
+        if (typeof mostraToast === 'function') mostraToast('🌺 Infiorata completa! Il fuoco si spegne e la strada resta aperta.', 2600);
+        if (typeof salvaPartita === 'function') salvaPartita();
+        return false;
+      }
+      const ancora = Enigmi.VERSI.some(([a, b]) => {
+        const v = this._campoCella(c, tx + a, ty + b);
+        return v && v !== '#' && !c.bruciati.has((tx + a) + ',' + (ty + b));
+      });
+      if (!ancora) { this._campiCadi(c, '🔥 Nessun petalo vicino: ricrescono tutti, riparti da qui.', false); return true; }
+      return false;
+    }
+
+    /* ── Rocca di Papa: i massi ── */
+    _campiPiastre(c) {
+      const o = [];
+      c.righe.forEach((r, y) => [...r].forEach((t, x) => { if (t === 'x') o.push([c.x0 + x, c.y0 + y]); }));
+      return o;
+    }
+    _campiPosaMassi() {
+      for (const c of (this._campi || []).filter(q => q.specie === 'massi')) {
+        const suoi = massiStato.filter(m => m.stanza === c.id);
+        const dove = Enigmi.risolto(mappaCorrente, c.id) ? this._campiPiastre(c)
+          : Enigmi.partita(mappaCorrente, c.id).map(v => v.split(',').map(Number));
+        suoi.forEach((m, i) => { m.casa = m.casa || [m.tx, m.ty]; if (dove.length === suoi.length) [m.tx, m.ty] = dove[i]; });
+      }
+    }
+    _campiMassoMosso(c) {
+      const suoi = massiStato.filter(m => m.stanza === c.id);
+      Enigmi.salvaCampo(mappaCorrente, c.id, suoi.map(m => m.tx + ',' + m.ty));
+      const piastre = this._campiPiastre(c), su = ([x, y]) => suoi.some(m => m.tx === x && m.ty === y);
+      if (piastre.every(su)) {
+        Enigmi.risolvi(mappaCorrente, c.id);
+        Enigmi.metti(mappaCorrente, 'sbarra_' + c.id, 1);
+        this._enigmaMostra('sbarra_' + c.id, 350);
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_door');
+        if (typeof mostraToast === 'function') mostraToast('🔔 Ogni masso è al suo posto: le sbarre si aprono!', 2600);
+      } else if (piastre.some(([x, y]) => massiStato.some(m => m.tx === x && m.ty === y)) && typeof Suoni !== 'undefined') Suoni.fai('se_m_strength', { volume: 0.5 });
+      if (typeof salvaPartita === 'function') salvaPartita();
+    }
+
+    // Gong (Rocca) e corno (Albano): rimettono a posto la stanza.
+    async _campiRipristina(ev) {
+      const c = (this._campi || []).find(q => q.id === ev.props.campo);
+      if (!c) return;
+      const gong = c.specie === 'massi', nome = gong ? 'Gong' : 'Corno del centurione';
+      if (Enigmi.risolto(mappaCorrente, c.id)) { await mostraDialogo(nome, [gong ? 'Il gong vibra piano. Questa stanza è già risolta.' : 'Il corno tace. Questo cortile è già superato.']); return; }
+      if (await mostraScelta(gong ? 'Suoni il gong? I massi di questa stanza tornano al loro posto.' : 'Suoni il corno? Le colonne di questo cortile tornano in piedi.', 'Sì', 'No') !== 1) return;
+      if (typeof Suoni !== 'undefined') Suoni.fai(gong ? 'se_m_heal_bell' : 'se_m_uproar');
+      Enigmi.salvaCampo(mappaCorrente, c.id, []);
+      if (gong) {
+        for (const m of massiStato.filter(q => q.stanza === c.id)) {
+          [m.tx, m.ty] = m.casa;
+          if (m.sprite) { this.tweens.killTweensOf(m.sprite); this.tweens.add({ targets: m.sprite, x: (m.tx + 0.5) * tileSize, y: (m.ty + 1) * tileSize, duration: 400, ease: 'Sine.easeInOut' }); }
+        }
+        await new Promise(ok => setTimeout(ok, 420));
+      } else { c.cadute = {}; this._campiDisegnaColonne(c); this.cameras.main.shake(200, 0.004); }
+    }
+
+    /* ── Albano: le colonne ── */
+    _campiDisegnaColonne(c) {
+      for (const o of c.segni.values()) o.destroy();
+      c.segni.clear();
+      const libere = Enigmi.suoloColonne(c.righe, c.cadute), S = tileSize;
+      c.righe.forEach((r, y) => [...r].forEach((t, x) => {
+        const k = x + ',' + y, tx = c.x0 + x, ty = c.y0 + y;
+        collGrid[ty][tx] = libere.has(k) ? 0 : 1;
+        if (t !== 'I') return;
+        const ev = eventiMappa.find(e => e.tipo === 'enigma' && e.props.azione === 'colonna' && e.tx === tx && e.ty === ty);
+        const v = c.cadute[k];
+        if (ev) ev.spento = v !== undefined;
+        if (v === undefined) {
+          // In piedi: il fusto sta sotto i personaggi, la cima li copre
+          this._campiSegno(c, k, this._campiPezzoColonna('base', (tx + 0.5) * S, (ty + 1) * S).setDepth(15));
+          this._campiSegno(c, k + 'c', this._campiPezzoColonna('cima', (tx + 0.5) * S, ty * S).setDepth(50));
+        } else {
+          const [a, b] = Enigmi.VERSI[v];
+          this._campiSegno(c, k, this._campiPezzoColonna('ceppo', (tx + 0.5) * S, (ty + 1) * S).setDepth(2.1));
+          this._campiSegno(c, k + 'c', this._campiPezzoColonna(a ? 'stesa_o' : 'stesa_v', (tx + 0.5 + a * 1.5) * S, (ty + 0.5 + b * 1.5) * S).setOrigin(0.5).setDepth(2.2));
+        }
+      }));
+    }
+    _campiPezzoColonna(pezzo, x, y) {
+      const tex = this.textures.get('enigma-colonna');
+      if (!tex.has('base')) for (const [n, ...r] of [['base', 0, 32, 32, 32], ['cima', 0, 0, 32, 32], ['intera', 0, 0, 32, 64], ['stesa_v', 32, 0, 32, 64], ['stesa_o', 64, 0, 64, 32], ['ceppo', 64, 32, 32, 32]]) tex.add(n, 0, ...r);
+      return this.add.image(x, y, 'enigma-colonna', pezzo).setOrigin(0.5, 1).setScale(tileSize / 32);
+    }
+    async _campiSpingiColonna(ev) {
+      const c = this._campoQui(ev.tx, ev.ty, 'colonne'), a = ev.tx - posTile.tx, b = ev.ty - posTile.ty;
+      const v = Enigmi.VERSI.findIndex(([x, y]) => x === a && y === b);
+      if (!c || v < 0) return;
+      const x = ev.tx - c.x0, y = ev.ty - c.y0, k = x + ',' + y;
+      if (!Enigmi.puoCadere(c.righe, c.cadute, x, y, v)) {
+        if (typeof Suoni !== 'undefined') Suoni.fai('se_wall_hit');
+        if (typeof mostraToast === 'function') mostraToast('🏛️ Da questa parte non c\'è spazio: la colonna non cade.', 2200);
+        return;
+      }
+      const giro = this._giroMappa, S = tileSize;
+      for (const q of [k, k + 'c']) { c.segni.get(q).destroy(); c.segni.delete(q); }
+      const img = this._campiPezzoColonna('intera', (ev.tx + 0.5) * S, (ev.ty + 1) * S - 4).setDepth(40);
+      this._campiScena.push(img);
+      if (typeof Suoni !== 'undefined') Suoni.fai('se_m_strength');
+      // Di lato ruota; verso l'alto o verso il basso si allunga sul pavimento
+      const arrivo = a ? { angle: a * 90, y: img.y - S / 2 } : b < 0 ? { y: ev.ty * S, scaleY: img.scaleY * 1.1 } : { scaleY: -img.scaleY };
+      await new Promise(ok => this.tweens.add({ targets: img, ...arrivo, duration: 520, ease: 'Quad.easeIn', onComplete: ok, onStop: ok }));
+      if (giro !== this._giroMappa) return;
+      img.destroy();
+      c.cadute[k] = v;
+      Enigmi.salvaCampo(mappaCorrente, c.id, Object.entries(c.cadute).map(([q, d]) => q + ',' + d));
+      this._campiDisegnaColonne(c);
+      if (typeof Suoni !== 'undefined') Suoni.fai('se_m_rock_throw');
+      this.cameras.main.shake(180, 0.006);
+    }
+
+    /* ── Ariccia: il buio ── un velo nero con dei buchi di luce (a metà risoluzione: pesa poco) */
+    _campiCreaBuio() {
+      const ev = eventiMappa.find(e => e.tipo === 'enigma_campo' && e.props.specie === 'buio');
+      if (!ev || Enigmi.valore(mappaCorrente, 'uscita')) return;   // con la medaglia Isa lascia le luci accese
+      if (!this.textures.exists('enigma-luce')) {
+        const tela = this.textures.createCanvas('enigma-luce', 128, 128), g = tela.getContext(), s = g.createRadialGradient(64, 64, 34, 64, 64, 64);
+        s.addColorStop(0, 'rgba(255,255,255,1)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = s; g.fillRect(0, 0, 128, 128); tela.refresh();
+      }
+      const B = { fisse: String(ev.props.luci).split(';').map(l => l.split(',').map(Number)), ultimo: '' };
+      B.velo = this.add.renderTexture(0, 0, mapW * tileSize / 2, mapH * tileSize / 2).setOrigin(0).setScale(2).setDepth(9000);
+      B.occhi = this.add.graphics().setDepth(9001);
+      B.pennello = this.make.image({ key: 'enigma-luce', add: false });
+      this._campiScena.push(B.velo, B.occhi, B.pennello);
+      this._campiBuio = B;
+    }
+    _campiSegueBuio() {
+      const B = this._campiBuio;
+      if (!B || !playerSprite || B.spento) return;
+      if (Enigmi.valore(mappaCorrente, 'uscita')) {
+        B.spento = true; B.occhi.clear();
+        this.tweens.add({ targets: B.velo, alpha: 0, duration: 900 });
+        return;
+      }
+      const S = tileSize, px = playerSprite.x / S - 0.5, py = playerSprite.y / S - 1;
+      const c = this._campi.find(q => q.specie === 'vuoto' && q.righe.some(r => r.includes('L')));
+      const vento = c && this._campoDentro(c, posTile.tx, posTile.ty);
+      const luci = B.fisse.concat([[px, py, vento ? 1.05 : 2.6]]);
+      if (vento && c.lume) luci.push([c.lume.tx, c.lume.ty, Math.max(1.2, 6.2 - c.lume.passi * 0.36)]);
+      const firma = luci.slice(B.fisse.length).map(l => l.map(n => n.toFixed(2))).join('|');
+      if (firma !== B.ultimo) {
+        B.ultimo = firma;
+        B.velo.clear(); B.velo.fill(0x04030a, 0.97);
+        for (const [x, y, r] of luci) { B.pennello.setScale(r * S / 128); B.velo.erase(B.pennello, (x + 0.5) * S / 2, (y + 0.5) * S / 2); }
+      }
+      // Gli occhi di chi aspetta nel buio
+      B.occhi.clear(); B.occhi.fillStyle(0xffe246, 1);
+      for (const st of npcStato) {
+        if (st.tipo !== 'trainer' || !st.sprite || /^gym_leader/.test(st.id || '') || trainerBattuti.has(st.id)) continue;
+        const x = st.sprite.x, y = st.sprite.y, ex = x / S - 0.5, ey = y / S - 1;
+        if (luci.some(l => Math.hypot(l[0] - ex, l[1] - ey) < l[2] * 0.7)) continue;
+        B.occhi.fillRect(x - 5, y - S * 0.85, 3, 4); B.occhi.fillRect(x + 2, y - S * 0.85, 3, 4);
+      }
     }
 
     /* ────────── VILLA ALDOBRANDINI, piani 3 e 5 (31 dic 2026) ──────────
