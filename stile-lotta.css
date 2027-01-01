@@ -85,7 +85,7 @@ body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
 .doppia #zona-nemico .piattaforma { translate: 60px 0; } .doppia #zona-giocatore .piattaforma { translate: 58px 0; }
 .doppia :is(#zona-nemico-2, #zona-giocatore-2) .piattaforma { visibility: hidden; }
 .doppia #zona-nemico { top: 24%; left: 62.5%; } .doppia #zona-nemico-2 { top: 27%; left: 85.5%; }
-.doppia #zona-giocatore { top: 78%; left: 14.5%; } .doppia #zona-giocatore-2 { top: 82%; left: 38%; }
+.doppia #zona-giocatore { top: 81.7%; bottom: auto; left: 14.5%; transform: translate(-50%, -50%); } .doppia #zona-giocatore-2 { top: 85.7%; left: 38%; }
 .doppia .pannello-info { width: 226px; border-radius: 12px; }
 .doppia .pannello-info:not(.nascosto) { display: block; }
 .doppia #info-nemico, .doppia #info-nemico-2 { left: 6px; height: 54px; }
@@ -277,3 +277,15 @@ body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
 .basso #menu-scelta { grid-template-rows: 1fr calc(54 * var(--u)) calc(54 * var(--u)); }
 .basso #menu-dimentica .riga-mossa { min-height: 0; padding-top: calc(7 * var(--u)); padding-bottom: calc(9 * var(--u)); }
 .basso #menu-dimentica .testa .icona-pkm { --lato: 30 !important; }
+
+/* Si può andare avanti: ▼ lampeggia nel riquadro; la scritta c'è solo quando il gioco aspetta il tocco */
+#battaglia-console.attende { cursor: pointer; }
+#battaglia-console.attende #battaglia-messaggio::after {
+  content: '▼'; position: absolute; right: calc(9 * var(--u)); bottom: calc(5 * var(--u));
+  font-size: calc(9 * var(--u)); line-height: 1; color: #c8452f; animation: avanti-lampeggia .7s steps(2, jump-none) infinite alternate;
+}
+#battaglia-console.attende-tocco::before {
+  content: 'Tocca per continuare'; position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(26 * var(--u));
+  text-align: center; font-size: calc(10 * var(--u)); color: #f4f1e4cc; pointer-events: none;
+}
+@keyframes avanti-lampeggia { from { opacity: 1; } to { opacity: .15; } }

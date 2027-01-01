@@ -7534,6 +7534,7 @@ async function avvia() {
   // (poi si accede quando si vuole da Opzioni o dall'Albo d'oro).
   let sceltaGithub = null;
   try { sceltaGithub = localStorage.getItem(CHIAVE_GITHUB_SCELTA); } catch (e) {}
+  if (!sceltaGithub || !stato.genere || !stato.nomeGiocatore) Caricamento.nascondi();   // prima ci sono le domande
   if (!sceltaGithub) await chiediGithub(false);
 
   if (!stato.genere) {
@@ -7553,6 +7554,7 @@ async function avvia() {
     delete stato.zaino.caramellarara;
   }
 
+  Caricamento.mostra();
   GameMap.inizializza({
     posizione: stato.posizione,
     onPasso:   alPasso

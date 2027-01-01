@@ -3874,6 +3874,7 @@ const GameMap = (function () {
       if (typeof Suoni !== 'undefined' && mappaCorrente) Suoni.fai(def.interno && !(mappaInfo && mappaInfo.interno) ? 'se_door' : 'se_exit', { volume: 0.7 });
       // La mappa vecchia resta a schermo finché la nuova non è pronta (di solito
       // lo è già, vedi _preparaVicine). Se la rete è lenta si va avanti comunque.
+      Caricamento.mostra(350);
       const giro = ++this._giroMappa || (this._giroMappa = 1);
       await Promise.race([this._anticipa(chiave), new Promise(ok => setTimeout(ok, 1500))]);
       if (giro !== this._giroMappa) return;   // nel frattempo è partito un altro cambio mappa
@@ -3901,6 +3902,7 @@ const GameMap = (function () {
       } catch (err) {
         console.error('[Map] Errore caricamento mappa:', chiave, err);
       }
+      if (giro === this._giroMappa) Caricamento.nascondi();
 
       // Da qui in poi il movimento resta sospeso finché il giocatore non
       // rilascia TUTTI i tasti direzionali almeno una volta (vedi update()):
