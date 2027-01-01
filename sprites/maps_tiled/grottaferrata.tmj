@@ -10961,7 +10961,7 @@
    "draworder": "topdown",
    "id": 6,
    "name": "eventi",
-   "objects": [
+   "objects": [{"height": 32, "id": 165, "name": "notte_grottaferrata", "properties": [{"name": "condizione", "type": "string", "value": "segreto:grottaferrata"}, {"name": "direzione", "type": "string", "value": "sud"}, {"name": "id", "type": "string", "value": "notte_grottaferrata"}, {"name": "movimento", "type": "string", "value": "fisso"}, {"name": "type", "type": "string", "value": "npc"}], "rotation": 0, "type": "npc", "visible": true, "width": 32, "x": 1184, "y": 192},
                 {"height":32,"id":164,"name":"guida_grottaferrata","opacity":1,"properties":[{"name":"direzione","type":"string","value":"sud"},{"name":"id","type":"string","value":"guida_grottaferrata"},{"name":"movimento","type":"string","value":"fisso"},{"name":"type","type":"string","value":"npc"}],"rotation":0,"type":"npc","visible":true,"width":32,"x":992,"y":576},
     {
      "height": 0,
@@ -12359,7 +12359,7 @@
   }
  ],
  "nextlayerid": 21,
- "nextobjectid": 165,
+ "nextobjectid": 166,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.12.2",

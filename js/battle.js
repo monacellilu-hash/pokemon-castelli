@@ -411,18 +411,21 @@ const Battle = (function () {
     };
   }
 
+  // Stati che sappiamo applicare: i 5 maggiori più confusione e infatuazione.
+  function statoGestito(t) { return !!STATI[t] || t === 'confusion' || t === 'infatuation'; }
+
   // Una mossa di stato è "utile" solo se sappiamo applicarne l'effetto
   // (uno stato gestito oppure un cambio di statistica): così non finiscono
   // nel set mosse del tutto inutili.
   function mossaUtile(m) {
     if (m.potenza && m.potenza > 0) return true;            // fa danno
-    if (m.statoEffetto && (STATI[m.statoEffetto] || m.statoEffetto === 'confusion')) return true; // infligge uno stato gestito
+    if (m.statoEffetto && statoGestito(m.statoEffetto)) return true; // infligge uno stato gestito
     if (m.cambiStat && m.cambiStat.length > 0) return true;   // modifica le statistiche
     if (MOSSE_METEO[m.nome]) return true;                     // imposta il meteo
     // Protezione/Individuazione (gestite in eseguiTurno) e Riflesso/
     // Schermoluce/Salvaguardia (20 ott 2026, gestite in eseguiMossa/
     // applicaStato): ora hanno un effetto vero, non più solo decorativo.
-    if (m.nome === 'protect' || m.nome === 'detect') return true;
+    if (m.nome === 'protect' || m.nome === 'detect' || m.nome === 'rest' || m.nome === 'curse') return true;
     if (m.nome === 'reflect' || m.nome === 'light-screen' || m.nome === 'safeguard') return true;
     return false;
   }
@@ -507,10 +510,14 @@ const Battle = (function () {
     if (slotNormali.length === 0) return 0;
     return slotNormali[Math.floor(Math.random() * slotNormali.length)];
   }
+  // PokéAPI dà a queste specie Abilità arrivate dopo la Gen 3: qui tornano quelle di
+  // Smeraldo (Gengar, Koffing e Weezing: Levitazione; Shiftry: Sveglialampo).
+  const ABILITA_GEN3 = { 'cursed-body': 'levitate', 'neutralizing-gas': 'levitate', 'wind-rider': 'early-bird' };
   function abilitaChiaveDaSlot(dati, slot) {
     const lista = dati.abilita || [];
     if (lista.length === 0) return null;
-    return lista[Math.min(slot || 0, lista.length - 1)].nome;
+    const nome = lista[Math.min(slot || 0, lista.length - 1)].nome;
+    return ABILITA_GEN3[nome] || nome;
   }
 
   // Crea un'istanza completa di un Pokémon (scarica i dati se servono)
@@ -735,9 +742,9 @@ const Battle = (function () {
 
   // Nomi italiani delle statistiche modificabili (per i messaggi)
   const STAT_NOMI = {
-    attack: 'Attacco', defense: 'Difesa',
-    'special-attack': 'Att. Speciale', 'special-defense': 'Dif. Speciale',
-    speed: 'Velocità', accuracy: 'Precisione', evasion: 'Elusione',
+    attack: 'L\'Attacco', defense: 'La Difesa',
+    'special-attack': 'L\'Att. Speciale', 'special-defense': 'La Dif. Speciale',
+    speed: 'La Velocità', accuracy: 'La Precisione', evasion: 'L\'Elusione',
   };
 
   function modificatoriAzzerati() {
@@ -745,8 +752,35 @@ const Battle = (function () {
              speed: 0, accuracy: 0, evasion: 0 };
   }
 
+  // Eco, Cambio Colore e Previsione cambiano Abilità o tipo solo per la lotta: a inizio e
+  // fine lotta la squadra riprende quelli della sua specie (1 gen 2027: prima restavano
+  // cambiati per sempre, anche nel salvataggio).
+  async function _ripristinaSquadra() {
+    for (const p of (statoGioco && statoGioco.squadra) || []) {
+      if (!p || p.uovo || !p.id) continue;
+      try {
+        const dati = await PokeAPI.getPokemon(p.id);
+        p.tipi = dati.tipi;
+        if (p.abilitaSlot != null) p.abilitaChiave = abilitaChiaveDaSlot(dati, p.abilitaSlot);
+      } catch (e) { /* senza rete e senza dati locali: resta com'è */ }
+    }
+  }
+
+  let koMiei = 0;   // miei Pokémon andati KO in questa lotta (timbro "senza KO", js/segreti.js)
+
+  // Chi ha infatuato "ist". Proprietà nascosta: due Pokémon che si puntano a vicenda
+  // manderebbero in errore il salvataggio (JSON.stringify).
+  function _infatua(ist, chi) {
+    Object.defineProperty(ist, 'infatuatoDa', { value: chi, writable: true, configurable: true, enumerable: false });
+  }
+  const _inCampo = () => (modoDoppia ? [...doppiaMieiAttivi, ...doppiaNemiciAttivi] : [mio, nemico]).filter(p => p && p.hpAttuale > 0);
+  function _infatuato(ist) { return !!ist.infatuatoDa && _inCampo().includes(ist.infatuatoDa); }
+
   function azzeraModificatori(ist) {
-    if (ist) ist.mod = modificatoriAzzerati();
+    if (!ist) return;
+    ist.mod = modificatoriAzzerati();
+    ist.maledetto = false; ist.tentenna = false; ist.scudofuoco = false; ist.turniInCampo = 0;
+    _infatua(ist, null);
   }
 
   // Moltiplicatore di uno "stage" di statistica (formula classica Gen 3)
@@ -850,17 +884,20 @@ const Battle = (function () {
       meteoBattagliaTurni = 998; // "permanente" come l'abilità nei giochi veri
       aggiornaMeteoUI();
       const msg = MOSSE_METEO[Object.keys(MOSSE_METEO).find(k => MOSSE_METEO[k].tipo === nuovoMeteo)];
-      await di(`${etichetta} ha attivato la sua Abilità!`);
+      segnalaAbilita(pkm);
       if (msg) await di(msg.messaggio);
     }
     if (pkm.abilitaChiave === 'intimidate' && avversario && avversario.hpAttuale > 0) {
+      segnalaAbilita(pkm);
+      await di(`${etichetta} intimida ${etichettaAvversario}!`);
       const prima = avversario.mod.attack || 0;
-      avversario.mod.attack = Math.max(-6, prima - 1);
-      if (avversario.mod.attack !== prima) {
-        await di(`${etichetta} intimida ${etichettaAvversario}!`);
-        aggiornaPannelli();
+      if (['clear-body', 'white-smoke', 'hyper-cutter'].includes(avversario.abilitaChiave)) {
+        segnalaAbilita(avversario);
+        await di(`${etichettaAvversario} non si lascia intimorire!`);
+      } else if (prima > -6) {
+        avversario.mod.attack = prima - 1;
         await frecceStat(avversario, -1);
-        await di(`Attacco di ${etichettaAvversario} è diminuito!`);
+        await di(`L'Attacco di ${etichettaAvversario} scende!`);
       }
     }
     // Eco (trace, 20 ott 2026): copia l'Abilità dell'avversario all'ingresso
@@ -869,7 +906,8 @@ const Battle = (function () {
     if (pkm.abilitaChiave === 'trace' && avversario && avversario.abilitaChiave &&
         avversario.abilitaChiave !== 'trace' && avversario.hpAttuale > 0) {
       pkm.abilitaChiave = avversario.abilitaChiave;
-      await di(`${etichetta} copia l'Abilità di ${etichettaAvversario} con Eco!`);
+      segnalaAbilita(pkm);
+      await di(`${etichetta} copia l'Abilità di ${etichettaAvversario} con Traccia!`);
     }
     // Trasduttore (download, 20 ott 2026): confronta Difesa/Dif.Speciale
     // BASE dell'avversario ed alza l'Attacco (se la Difesa è più bassa) o
@@ -879,10 +917,11 @@ const Battle = (function () {
       const prima = pkm.mod[statBassa] || 0;
       pkm.mod[statBassa] = Math.max(-6, Math.min(6, prima + 1));
       if (pkm.mod[statBassa] !== prima) {
-        await di(`${etichetta} attiva il Trasduttore!`);
+        segnalaAbilita(pkm);
+        await di(`${etichetta} attiva Download!`);
         aggiornaPannelli();
         await frecceStat(pkm, 1);
-        await di(`${STAT_NOMI[statBassa] || statBassa} di ${etichetta} è aumentato!`);
+        await di(`${STAT_NOMI[statBassa] || statBassa} di ${etichetta} sale!`);
       }
     }
     // Premonizione (forewarn, 20 ott 2026): rivela la mossa più potente
@@ -890,6 +929,7 @@ const Battle = (function () {
     if (pkm.abilitaChiave === 'forewarn' && avversario && avversario.mosse && avversario.mosse.length) {
       const piuForte = avversario.mosse.reduce((a, b) => ((b.potenza || 0) > (a.potenza || 0) ? b : a));
       if (piuForte && piuForte.potenza) {
+        segnalaAbilita(pkm);
         await di(`La Premonizione di ${etichetta} rivela: ${etichettaAvversario} conosce ${piuForte.nomeIt}!`);
       }
     }
@@ -897,9 +937,10 @@ const Battle = (function () {
     if (pkm.abilitaChiave === 'frisk' && avversario && avversario.hpAttuale > 0) {
       const nomeOgg = (avversario.oggetto && typeof OGGETTI !== 'undefined' && OGGETTI[avversario.oggetto])
         ? OGGETTI[avversario.oggetto].nome : null;
+      segnalaAbilita(pkm);
       await di(nomeOgg
-        ? `${etichetta} fruga con Investigazione: ${etichettaAvversario} porta ${nomeOgg}!`
-        : `${etichetta} fruga con Investigazione, ma non trova nulla.`);
+        ? `${etichetta} fruga con Indagine: ${etichettaAvversario} porta ${nomeOgg}!`
+        : `${etichetta} fruga con Indagine, ma non trova nulla.`);
     }
     // Anticipazione (anticipation, 20 ott 2026): trema se l'avversario
     // conosce una mossa superefficace contro di lui.
@@ -908,7 +949,7 @@ const Battle = (function () {
         if (!m.potenza || !m.tipo) return false;
         try { return efficaciaConScrappy(m, avversario, pkm) > 1; } catch (e) { return false; }
       });
-      if (pericolosa) await di(`${etichetta} trema per l'Anticipazione!`);
+      if (pericolosa) { segnalaAbilita(pkm); await di(`${etichetta} ha un brutto Presagio!`); }
     }
   }
 
@@ -1033,6 +1074,12 @@ const Battle = (function () {
     // il sole (il costo in HP a fine turno è in _abilitaFineTurno).
     if (!fisica && attaccante.abilitaChiave === 'solar-power' && meteoBattaglia === 'sun') A = A * 1.5;
 
+    // Più e Meno (1 gen 2027): in doppia, se l'alleato ha l'altra delle due, Att. Speciale ×1.5.
+    if (!fisica && modoDoppia && (attaccante.abilitaChiave === 'plus' || attaccante.abilitaChiave === 'minus')) {
+      const lato = doppiaMieiAttivi.includes(attaccante) ? doppiaMieiAttivi : doppiaNemiciAttivi;
+      if (lato.some(x => x && x !== attaccante && x.hpAttuale > 0 && (x.abilitaChiave === 'plus' || x.abilitaChiave === 'minus'))) A = A * 1.5;
+    }
+
     // Pianta/Fuoco/Torrente/Sciame (richiesta Luca): mossa dello stesso
     // tipo dell'abilità ×1.5 quando chi attacca è sotto 1/3 degli HP massimi
     // — le 4 abilità "da starter in difficoltà".
@@ -1089,6 +1136,7 @@ const Battle = (function () {
     if (attaccante.abilitaChiave === 'reckless' && mossa.drain < 0) molt *= 1.2;
     const heldAtt = attaccante.oggetto && typeof OGGETTI !== 'undefined' ? OGGETTI[attaccante.oggetto] : null;
     if (heldAtt && heldAtt.boostTipo === mossa.tipo) molt *= 1.2; // Oggetto potenziante (es. Carbonella)
+    if (attaccante.scudofuoco && mossa.tipo === 'fire') molt *= 1.5;   // Fuocardore, dopo aver assorbito una fiamma
     if (meteoBattaglia === 'sun') {
       if (mossa.tipo === 'fire') molt *= 1.5;
       else if (mossa.tipo === 'water') molt *= 0.5;
@@ -1458,13 +1506,43 @@ const Battle = (function () {
     });
   }
 
-  // Frecce su/giù per un cambio di statistica (una freccia per stage,
-  // massimo 3 per non affollare lo schermo su cambi di ±6).
+  // Cambio di statistica: una colonna di frecce che sale (verde) o scende (rossa)
+  // davanti al Pokémon, come in Smeraldo. Più livelli cambiano, più sono fitte.
   function frecceStat(bersaglio, modifica) {
-    const n = Math.min(3, Math.abs(modifica));
-    const freccia = modifica > 0 ? '▲'.repeat(n) : '▼'.repeat(n);
-    const colore = modifica > 0 ? '#5cd65c' : '#ff5c5c';
-    return testoFluttuante(bersaglio, freccia, colore);
+    aggiornaPannelli();   // le targhette ATT ▲2 ecc. si aggiornano insieme alle frecce
+    return new Promise(resolve => {
+      const campo = $('battaglia-schermo'), c = centroSprite(bersaglio), durata = durataFx(900), su = modifica > 0;
+      const el = document.createElement('div');
+      el.className = 'mossa-fx fx-stat ' + (su ? 'su' : 'giu');
+      el.style.left = c.x + 'px';
+      el.style.top = c.y + 'px';
+      el.style.setProperty('--d', durata + 'ms');
+      const n = Math.min(3, Math.abs(modifica)) * 3 + 2;
+      for (let i = 0; i < n; i++) {
+        const f = document.createElement('i');
+        f.style.left = ((i * 37) % 100) + '%';
+        f.style.animationDelay = Math.round(durata * 0.45 * i / n) + 'ms';
+        el.appendChild(f);
+      }
+      campo.appendChild(el);
+      suono('se_m_stat_increase', { lato: latoDi(bersaglio), ritmo: su ? 1 : 0.7 });
+      setTimeout(() => { el.remove(); resolve(); }, durata);
+    });
+  }
+
+  // Abilità in azione: una targhetta col suo nome scivola dal lato del Pokémon.
+  // Non ferma la lotta: il messaggio che segue spiega cosa succede.
+  async function segnalaAbilita(ist) {
+    try {
+      const info = await PokeAPI.getAbilita(ist.abilitaChiave);
+      const campo = $('battaglia-schermo'), nem = latoBattler(ist) === 'nemico';
+      campo.querySelectorAll('.targa-abilita.' + (nem ? 'nemico' : 'giocatore')).forEach(x => x.remove());
+      const el = document.createElement('div');
+      el.className = 'targa-abilita ' + (nem ? 'nemico' : 'giocatore');
+      el.innerHTML = `<small>${ist.nome}</small>${info.nomeIt}`;
+      campo.appendChild(el);
+      setTimeout(() => el.remove(), Math.max(1500, durataFx(2000)));
+    } catch (e) { /* solo decorativa */ }
   }
 
   /* ==========================================================
@@ -2148,6 +2226,7 @@ const Battle = (function () {
     // normale), quindi bypassa il controllo "ne ha già uno".
     if (tipoStato === 'confusion') {
       if (bersaglio.abilitaChiave === 'own-tempo') {
+        segnalaAbilita(bersaglio);
         await di(`${etichetta} non si lascia confondere!`);
         return;
       }
@@ -2158,6 +2237,21 @@ const Battle = (function () {
       bersaglio.confusione = 2 + Math.floor(Math.random() * 3);   // 2-4 turni
       aggiornaPannelli();
       await di(`${etichetta} è confuso!`);
+      return;
+    }
+    if (tipoStato === 'infatuation') {
+      const chi = causatore && causatore !== bersaglio ? causatore : null;
+      const opposti = chi && [chi.genere, bersaglio.genere].sort().join('') === 'FM';
+      if (bersaglio.abilitaChiave === 'oblivious') {
+        segnalaAbilita(bersaglio);
+        await di(`${etichetta} resta indifferente!`);
+      } else if (!opposti || _infatuato(bersaglio)) {
+        await di('...ma non ha funzionato!');
+      } else {
+        _infatua(bersaglio, chi);
+        aggiornaPannelli();
+        await di(`${etichetta} si è innamorato di ${etichettaCausatore || chi.nome}!`);
+      }
       return;
     }
     if (!STATI[tipoStato]) return;            // stato non gestito: ignora
@@ -2187,6 +2281,7 @@ const Battle = (function () {
         !causatore.condizione && !immuneAStato(causatore, tipoStato)) {
       causatore.condizione = { tipo: tipoStato, turni: 0, turniDormito: 0 };
       aggiornaPannelli();
+      segnalaAbilita(bersaglio);
       await di(`${etichettaCausatore || 'Il rivale'} è stato "sincronizzato" e ${STATI[tipoStato].nome.toLowerCase()} pure lui!`);
     }
   }
@@ -2232,16 +2327,19 @@ const Battle = (function () {
       if (!versoSe && c.modifica < 0) {
         const abil = obiettivo.abilitaChiave;
         if (abil === 'clear-body' || abil === 'white-smoke') {
+          segnalaAbilita(obiettivo);
           await di(`${etich} non si lascia abbassare le statistiche!`);
           continue;
         }
         if (abil === 'hyper-cutter' && c.stat === 'attack') {
+          segnalaAbilita(obiettivo);
           await di(`${etich} protegge il suo Attacco!`);
           continue;
         }
         // Occhioveglia (keen-eye, 19 ott 2026): la Precisione non si può
         // mai abbassare, a prescindere da chi lo fa.
         if (abil === 'keen-eye' && c.stat === 'accuracy') {
+          segnalaAbilita(obiettivo);
           await di(`${etich} protegge la sua Precisione!`);
           continue;
         }
@@ -2253,13 +2351,13 @@ const Battle = (function () {
       obiettivo.mod[c.stat] = Math.max(-6, Math.min(6, prima + modificaEff));
       const nome = STAT_NOMI[c.stat] || c.stat;
       if (obiettivo.mod[c.stat] === prima) {
-        await di(`${nome} di ${etich} non può cambiare ancora!`);
+        await di(`${nome} di ${etich} non può ${modificaEff > 0 ? 'salire' : 'scendere'} oltre!`);
       } else if (modificaEff > 0) {
         await frecceStat(obiettivo, modificaEff);
-        await di(`${nome} di ${etich} ${modificaEff >= 2 ? 'è aumentato molto!' : 'è aumentato!'}`);
+        await di(`${nome} di ${etich} ${modificaEff >= 2 ? 'sale molto!' : 'sale!'}`);
       } else {
         await frecceStat(obiettivo, modificaEff);
-        await di(`${nome} di ${etich} ${modificaEff <= -2 ? 'è diminuito molto!' : 'è diminuito!'}`);
+        await di(`${nome} di ${etich} ${modificaEff <= -2 ? 'scende molto!' : 'scende!'}`);
       }
       // Agonismo (competitive, 20 ott 2026): se l'AVVERSARIO ti abbassa una
       // statistica, l'Att.Speciale sale di 2 stadi (oltre al calo normale,
@@ -2270,7 +2368,8 @@ const Battle = (function () {
         obiettivo.mod['special-attack'] = Math.max(-6, Math.min(6, primaSpa + 2));
         if (obiettivo.mod['special-attack'] !== primaSpa) {
           await frecceStat(obiettivo, 2);
-          await di(`L'Agonismo di ${etich} fa salire molto l'Att. Speciale!`);
+          segnalaAbilita(obiettivo);
+          await di(`La Tenacia di ${etich} fa salire molto l'Att. Speciale!`);
         }
       }
     }
@@ -2278,7 +2377,13 @@ const Battle = (function () {
   }
 
   // Tiro di precisione, tenendo conto degli sbalzi di Precisione/Elusione
+  // La mossa riguarda solo chi la usa? (Maledizione: solo se non è di tipo Spettro)
+  function suDiSe(att, mossa) {
+    return mossa.bersaglio === 'user' || mossa.bersaglio === 'users-field' ||
+      (mossa.nome === 'curse' && !att.tipi.includes('ghost'));
+  }
   function colpisce(att, dif, mossa) {
+    if (suDiSe(att, mossa)) return true;   // anche se l'avversario è in volo o sottoterra
     // Seminvulnerabilità (Volo/Fossa/Sub/Rimbalzo, sess. 13 ott 2026): il
     // bersaglio non è raggiungibile da NESSUNA mossa mentre è in aria/
     // sottoterra/immerso — unica eccezione reale, Terremoto/Magnitudo
@@ -2319,7 +2424,7 @@ const Battle = (function () {
     if (att.abilitaChiave === 'compound-eyes') soglia *= 1.3;
     // Passogoffo (tangled-feet, 20 ott 2026): +33% elusione (soglia più bassa
     // per chi attacca) quando il difensore è confuso.
-    if (dif.abilitaChiave === 'tangled-feet' && dif.condizione && dif.condizione.tipo === 'confusion') {
+    if (dif.abilitaChiave === 'tangled-feet' && dif.confusione > 0) {
       soglia *= 0.67;
     }
     return Math.random() * 100 <= soglia;
@@ -2394,6 +2499,7 @@ const Battle = (function () {
     const numColpi = _numeroColpi(mossa, att);
     if (!opzioni.silenzioso) att._animazioneVista = false;
     let colpiAndati = 0;
+    let bloccata = false;
     let ultimoEff = 1;
     let ultimoDanno = 0;
 
@@ -2406,7 +2512,8 @@ const Battle = (function () {
 
       // MOD 6B: se il bersaglio si è protetto (Protezione/Individuazione),
       // niente effetto — blocca anche i colpi successivi della sequenza.
-      if (dif.protetto) {
+      if (dif.protetto && !suDiSe(att, mossa)) {
+        if (!(mossa.potenza > 0)) bloccata = true;
         await di(`${etichettaDif} si protegge dal colpo!`);
         break;
       }
@@ -2424,10 +2531,22 @@ const Battle = (function () {
         dif.hpAttuale = Math.min(dif.hpMax, dif.hpAttuale + guarigione);
         aggiornaPannelli();
         await testoFluttuante(dif, `+${dif.hpAttuale - primaHp}`, '#5cd65c');
+        segnalaAbilita(dif);
         await di(`${etichettaDif} assorbe l'acqua e recupera energia!`);
         break;
       }
       if (eff === 0) {
+        // Immune per Abilità e non per tipo: si mostra quale.
+        const tipoVero = att.abilitaChiave === 'normalize' ? 'normal' : mossa.tipo;
+        if (efficaciaConScrappy({ ...mossa, tipo: tipoVero }, att, dif) > 0) {
+          segnalaAbilita(dif);
+          if (dif.abilitaChiave === 'sap-sipper') await frecceStat(dif, 1);
+          if (dif.abilitaChiave === 'flash-fire' && !dif.scudofuoco) {
+            dif.scudofuoco = true;
+            await di(`${etichettaDif} assorbe le fiamme: le sue mosse Fuoco sono più forti!`);
+            break;
+          }
+        }
         await di(`Non ha alcun effetto su ${etichettaDif}!`);
         break;
       }
@@ -2454,7 +2573,8 @@ const Battle = (function () {
           // semplificata (Gen 5+): qui non esistono mosse OHKO (Fissure/
           // Guillottina/Supergelo) da gestire come caso separato.
           sopravvive = true;
-          await di(`${etichettaDif} resiste all'attacco grazie alla Tenacia!`);
+          segnalaAbilita(dif);
+          await di(`${etichettaDif} resiste all'attacco grazie a Vigore!`);
         }
       }
       dif.hpAttuale = sopravvive ? 1 : Math.max(0, dif.hpAttuale - danno);
@@ -2470,7 +2590,14 @@ const Battle = (function () {
       const statoContatto = ABILITA_CONTATTO_STATO[dif.abilitaChiave];
       if (statoContatto && mossa.classe !== 'special' && att.hpAttuale > 0 &&
           !att.condizione && Math.random() < 0.3) {
+        segnalaAbilita(dif);
         await applicaStato(att, statoContatto, etichettaAtt);
+      }
+      // Incantevole (cute-charm, 1 gen 2027): 30% di far innamorare chi colpisce.
+      if (dif.abilitaChiave === 'cute-charm' && mossa.classe !== 'special' && att.hpAttuale > 0 && dif.hpAttuale > 0 &&
+          !_infatuato(att) && [att.genere, dif.genere].sort().join('') === 'FM' && Math.random() < 0.3) {
+        segnalaAbilita(dif);
+        await applicaStato(att, 'infatuation', etichettaAtt, dif, etichettaDif);
       }
       // Spora (effect-spore, 20 ott 2026): come sopra ma a scelta fra 3 stati
       // (10% ciascuno sul contatto, invece di un 30% su un solo stato).
@@ -2478,6 +2605,7 @@ const Battle = (function () {
       if (statiContattoMulti && mossa.classe !== 'special' && att.hpAttuale > 0 &&
           !att.condizione && Math.random() < 0.3) {
         const scelto = statiContattoMulti[Math.floor(Math.random() * statiContattoMulti.length)];
+        segnalaAbilita(dif);
         await applicaStato(att, scelto, etichettaAtt);
       }
       // Pellerugginosa (rough-skin, 20 ott 2026): 1/8 degli HP massimi di
@@ -2487,7 +2615,8 @@ const Battle = (function () {
         att.hpAttuale = Math.max(0, att.hpAttuale - dannoRS);
         lampeggia(att);
         aggiornaPannelli();
-        await di(`${etichettaAtt} è ferito dalla Pellerugginosa di ${etichettaDif}!`);
+        segnalaAbilita(dif);
+        await di(`${etichettaAtt} è ferito dal Cartavetro di ${etichettaDif}!`);
       }
       // Cambio Colore (color-change, 20 ott 2026): il difensore diventa del
       // tipo della mossa che l'ha appena colpito (se è ancora in gioco).
@@ -2495,6 +2624,7 @@ const Battle = (function () {
           !(dif.tipi.length === 1 && dif.tipi[0] === mossa.tipo)) {
         dif.tipi = [mossa.tipo];
         aggiornaPannelli();
+        segnalaAbilita(dif);
         await di(`${etichettaDif} cambia tipo: ora è di tipo ${(typeof TIPO_NOMI !== 'undefined' && TIPO_NOMI[mossa.tipo]) || mossa.tipo}!`);
       }
       // Punto Collera (anger-point, 20 ott 2026): un colpo critico subito fa
@@ -2504,7 +2634,8 @@ const Battle = (function () {
         dif.mod.attack = 6;
         if (dif.mod.attack !== prima) {
           aggiornaPannelli();
-          await di(`Il Punto Collera di ${etichettaDif} fa salire l'Attacco al massimo!`);
+          segnalaAbilita(dif);
+          await di(`La Grancollera di ${etichettaDif} fa salire l'Attacco al massimo!`);
         }
       }
       // Timido (rattled, 19 ott 2026): +1 Velocità se colpito da una mossa
@@ -2515,6 +2646,7 @@ const Battle = (function () {
         dif.mod.speed = Math.max(-6, Math.min(6, prima + 1));
         if (dif.mod.speed !== prima) {
           aggiornaPannelli();
+          segnalaAbilita(dif);
           await di(`${etichettaDif} si agita, la sua Velocità aumenta!`);
         }
       }
@@ -2525,7 +2657,8 @@ const Battle = (function () {
         dif.mod.defense = Math.max(-6, Math.min(6, primaDef - 1));
         dif.mod.speed = Math.max(-6, Math.min(6, primaVel + 1));
         aggiornaPannelli();
-        await di(`L'Armatura Debole di ${etichettaDif} si spezza: Difesa giù, Velocità su!`);
+        segnalaAbilita(dif);
+        await di(`Il Sottilguscio di ${etichettaDif} si spezza: Difesa giù, Velocità su!`);
       }
       // Efficacia mostrata una volta sola per sequenza multi-colpo (come il
       // gioco vero: "Colpito N volte!" + efficacia, non ripetuta a ogni colpo).
@@ -2547,7 +2680,8 @@ const Battle = (function () {
           lampeggia(att);
           aggiornaPannelli();
           await testoFluttuante(att, `-${variazione}`, '#ff5c5c');
-          await di(`Il Liquidoozio di ${etichettaDif} fa male a ${etichettaAtt}!`);
+          segnalaAbilita(dif);
+          await di(`La Melma di ${etichettaDif} fa male a ${etichettaAtt}!`);
         } else if (mossa.drain > 0) {
           const primaHp = att.hpAttuale;
           att.hpAttuale = Math.min(att.hpMax, att.hpAttuale + variazione);
@@ -2597,11 +2731,12 @@ const Battle = (function () {
       // Polvere Scudo (shield-dust, 20 ott 2026): il portatore ignora gli
       // effetti SECONDARI delle mosse subite (non il danno, solo stato/
       // cambiStat qui sotto).
+      await _provaTentennamento(att, dif, mossa, etichettaDif);
       const senzaEffettiSecondari = dif.abilitaChiave === 'shield-dust';
       // Grazianidea (serene-grace, 20 ott 2026): raddoppia la probabilità
       // di QUALSIASI effetto secondario delle mosse di chi la possiede.
       const moltProbSecondaria = att.abilitaChiave === 'serene-grace' ? 2 : 1;
-      if (!senzaEffettiSecondari && mossa.statoEffetto && (STATI[mossa.statoEffetto] || mossa.statoEffetto === 'confusion') &&
+      if (!senzaEffettiSecondari && mossa.statoEffetto && statoGestito(mossa.statoEffetto) &&
           (mossa.statoEffetto === 'confusion' || !dif.condizione) &&
           (mossa.statoProbabilita === 0 || Math.random() * 100 < mossa.statoProbabilita * moltProbSecondaria)) {
         await applicaStato(dif, mossa.statoEffetto, etichettaDif, att, etichettaAtt);
@@ -2615,6 +2750,9 @@ const Battle = (function () {
     }
 
     // --- MOSSA DI STATO (niente potenza): applica solo l'effetto ---
+    if (bloccata) return;   // fermata da Protezione
+    if (mossa.nome === 'rest') { await _riposo(att, etichettaAtt); return; }
+    if (mossa.nome === 'curse') { await _maledizione(att, dif, mossa, etichettaAtt, etichettaDif); return; }
     let qualcosa = false;
     if (MOSSE_METEO[mossa.nome]) {
       qualcosa = true;
@@ -2637,7 +2775,7 @@ const Battle = (function () {
         await di(MSG_SCHERMO[chiave]);
       }
     }
-    if (mossa.statoEffetto && (STATI[mossa.statoEffetto] || mossa.statoEffetto === 'confusion')) {
+    if (mossa.statoEffetto && statoGestito(mossa.statoEffetto)) {
       qualcosa = true;
       // Mosse come Riposo hanno bersaglio "user": lo stato va a chi la usa,
       // non all'avversario (bug corretto punto 4, sess. 16 set 2026 — prima
@@ -2672,6 +2810,59 @@ const Battle = (function () {
     if (!qualcosa) await di('...ma non succede nulla!');
   }
 
+  // RIPOSO (1 gen 2027): PS al massimo e via ogni stato, ma dorme per 2 turni esatti.
+  async function _riposo(att, etich) {
+    if (att.hpAttuale >= att.hpMax) { await di(`${etich} ha già PS pieni!`); return; }
+    if (ABILITA_IMMUNE_STATO[att.abilitaChiave] === 'sleep' || (att.abilitaChiave === 'leaf-guard' && meteoBattaglia === 'sun')) {
+      segnalaAbilita(att);
+      await di(`${etich} non riesce a dormire!`);
+      return;
+    }
+    const recuperati = att.hpMax - att.hpAttuale;
+    att.hpAttuale = att.hpMax;
+    att.condizione = { tipo: 'sleep', turni: 0, turniDormito: 0, riposo: att.abilitaChiave === 'early-bird' ? 1 : 2 };
+    aggiornaPannelli();
+    await testoFluttuante(att, `+${recuperati}`, '#5cd65c');
+    await di(`${etich} si addormenta e recupera tutti i PS!`);
+  }
+
+  // MALEDIZIONE (1 gen 2027): gli Spettro pagano metà dei PS e il bersaglio ne perde 1/4 a ogni
+  // turno finché resta in campo; tutti gli altri scambiano Velocità con Attacco e Difesa.
+  async function _maledizione(att, dif, mossa, etichAtt, etichDif) {
+    if (!att.tipi.includes('ghost')) {
+      const cambi = [{ stat: 'speed', modifica: -1 }, { stat: 'attack', modifica: 1 }, { stat: 'defense', modifica: 1 }];
+      await applicaCambiStat(att, dif, { ...mossa, bersaglio: 'user', cambiStat: cambi }, etichAtt, etichDif);
+      return;
+    }
+    if (dif.maledetto) { await di(`Ma ${etichDif} è già maledetto!`); return; }
+    att.hpAttuale = Math.max(0, att.hpAttuale - Math.max(1, Math.floor(att.hpMax / 2)));
+    dif.maledetto = true;
+    lampeggia(att);
+    aggiornaPannelli();
+    await di(`${etichAtt} sacrifica metà dei suoi PS e lancia una maledizione su ${etichDif}!`);
+  }
+
+  // TENTENNAMENTO (1 gen 2027): probabilità % delle mosse che possono far perdere il turno
+  // a chi non ha ancora agito.
+  const MOSSE_TENTENNA = { bite: 30, headbutt: 30, stomp: 30, 'rolling-kick': 30, 'needle-arm': 30, astonish: 30, 'rock-slide': 30,
+    snore: 30, 'sky-attack': 30, twister: 20, 'hyper-fang': 10, 'bone-club': 10, extrasensory: 10, 'fake-out': 100,
+    'iron-head': 30, 'air-slash': 30, 'dark-pulse': 20, 'zen-headbutt': 20, 'dragon-rush': 20 };
+  async function _provaTentennamento(att, dif, mossa, etichDif) {
+    let prob = MOSSE_TENTENNA[mossa.nome] || 0;
+    if (att.abilitaChiave === 'serene-grace') prob *= 2;
+    const tanfo = !prob && att.abilitaChiave === 'stench' && Math.random() < 0.1;   // Tanfo: 10%
+    if (dif.haAgito || dif.abilitaChiave === 'shield-dust' || !(tanfo || Math.random() * 100 < prob)) return;
+    if (dif.abilitaChiave === 'inner-focus') {
+      segnalaAbilita(dif);
+      await di(`${etichDif} non si fa intimorire!`);
+      return;
+    }
+    if (tanfo) segnalaAbilita(att);
+    dif.tentenna = true;
+  }
+  // All'inizio di ogni turno nessuno ha ancora agito.
+  function _nuovoTurno() { for (const p of _inCampo()) { p.haAgito = false; p.tentenna = false; } }
+
   // Variante di eseguiMossa per le mosse ad area (doppia): risolve la STESSA
   // mossa contro più bersagli in sequenza. Messaggio "usa X!" e consumo PP
   // una volta sola (primo bersaglio), le risoluzioni successive sono
@@ -2698,6 +2889,13 @@ const Battle = (function () {
     const c = att.condizione;
     if (!c) return true;
 
+    if (c.tipo === 'sleep' && c.riposo !== undefined) {   // sonno di Riposo: durata esatta
+      if (c.riposo > 0) { c.riposo -= 1; await di(`${etichetta} sta dormendo profondamente...`); return false; }
+      att.condizione = null;
+      aggiornaPannelli();
+      await di(`${etichetta} si è svegliato!`);
+      return true;
+    }
     if (c.tipo === 'sleep') {
       // Richiesta esplicita di Luca (18 ott 2026): probabilità di sveglia
       // crescente turno per turno invece di un 50/50 fisso — 1°:25%, 2°:35%,
@@ -2744,6 +2942,8 @@ const Battle = (function () {
     // MOD 6B: la propria protezione vale solo per la mossa avversaria
     // successiva, quindi scade all'inizio del proprio turno.
     att.protetto = false;
+    att.haAgito = true;
+    att.turniInCampo = (att.turniInCampo || 0) + 1;
 
     // 1) Ricarica obbligatoria (es. Iper Raggio): salta il turno
     if (att.deveRicaricare) {
@@ -2758,13 +2958,26 @@ const Battle = (function () {
     if (att.abilitaChiave === 'truant') {
       if (att._truantOzia) {
         att._truantOzia = false;
-        await di(`${etichettaAtt} ozia per la Pigrizia!`);
+        segnalaAbilita(att);
+        await di(`${etichettaAtt} ozia: è un Pigrone!`);
         return;
       }
       att._truantOzia = true;
     }
 
     if (!(await puoAgire(att, etichettaAtt))) return;
+
+    if (att.tentenna) {
+      att.tentenna = false; att.inCarica = null; att.seminvulnerabile = null;
+      await di(`${etichettaAtt} tentenna e perde il turno!`);
+      if (att.abilitaChiave === 'steadfast' && (att.mod.speed || 0) < 6) {   // Cuordeciso
+        att.mod.speed = (att.mod.speed || 0) + 1;
+        segnalaAbilita(att);
+        await frecceStat(att, 1);
+        await di(`La Velocità di ${etichettaAtt} aumenta!`);
+      }
+      return;
+    }
 
     // MOD 6B: CONFUSIONE — può ferirsi da solo e saltare la mossa
     if (att.confusione && att.confusione > 0) {
@@ -2783,6 +2996,25 @@ const Battle = (function () {
           return;
         }
       }
+    }
+
+    // Infatuazione: metà delle volte non riesce ad attaccare. Finisce se uno dei due esce.
+    if (att.infatuatoDa && !_infatuato(att)) { _infatua(att, null); aggiornaPannelli(); }
+    if (att.infatuatoDa) {
+      await di(`${etichettaAtt} è innamorato di ${att.infatuatoDa.nome}!`);
+      if (Math.random() < 0.5) {
+        att.inCarica = null; att.seminvulnerabile = null;
+        await di(`${etichettaAtt} non riesce ad attaccare!`);
+        return;
+      }
+    }
+
+    // Bruciapelo funziona solo appena entrati in campo.
+    if (mossa.nome === 'fake-out' && att.turniInCampo > 1) {
+      if (mossa.pp < 900) mossa.pp = Math.max(0, mossa.pp - 1);
+      await di(`${etichettaAtt} usa ${mossa.nomeIt}!`);
+      await di('...ma non ha funzionato!');
+      return;
     }
 
     // MOD 6B: PROTEZIONE (mossa di stato speciale) — successo decrescente se ripetuta
@@ -2960,6 +3192,15 @@ const Battle = (function () {
   // oggetto, e anche nel turno in cui l'avversario va KO (vedi nemicoSconfitto
   // e gestisciKO, che prima chiudevano il turno senza farlo scattare).
   async function _dannoVelenoScottatura(ist, etich) {
+    await _dannoStato(ist, etich);
+    // Maledizione di uno Spettro: 1/4 dei PS massimi a ogni turno.
+    if (!ist || !ist.maledetto || ist.hpAttuale <= 0 || ist.abilitaChiave === 'magic-guard') return;
+    ist.hpAttuale = Math.max(0, ist.hpAttuale - Math.max(1, Math.floor(ist.hpMax / 4)));
+    lampeggia(ist);
+    aggiornaPannelli();
+    await di(`${etich} è tormentato dalla maledizione!`);
+  }
+  async function _dannoStato(ist, etich) {
     if (!ist || ist.hpAttuale <= 0 || !ist.condizione || ist.abilitaChiave === 'magic-guard') return;
     const tipo = ist.condizione.tipo;
     if (tipo !== 'poison' && tipo !== 'burn') return;
@@ -2969,7 +3210,8 @@ const Battle = (function () {
     if (tipo === 'poison' && ist.abilitaChiave === 'poison-heal') {
       ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + quantita);
       aggiornaPannelli();
-      await di(`${etich} recupera HP grazie al Guarveleno!`);
+      segnalaAbilita(ist);
+      await di(`${etich} recupera HP grazie a Velencura!`);
       return;
     }
     ist.hpAttuale = Math.max(0, ist.hpAttuale - quantita);
@@ -3032,6 +3274,7 @@ const Battle = (function () {
         ist.mod.speed = Math.max(-6, Math.min(6, prima + 1));
         if (ist.mod.speed !== prima) {
           aggiornaPannelli();
+          segnalaAbilita(ist);
           await di(`La Velocità di ${etich} aumenta!`);
         }
       }
@@ -3041,6 +3284,7 @@ const Battle = (function () {
         if (guarisce) {
           ist.condizione = null;
           aggiornaPannelli();
+          segnalaAbilita(ist);
           await di(`${etich} si è curato da solo!`);
         }
       }
@@ -3049,13 +3293,15 @@ const Battle = (function () {
         const cura = Math.max(1, Math.floor(ist.hpMax / 16));
         ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + cura);
         aggiornaPannelli();
-        await di(`${etich} recupera HP grazie a Pioggiabeneficio! 🌧️`);
+        segnalaAbilita(ist);
+        await di(`${etich} recupera HP grazie a Copripioggia! 🌧️`);
       }
       // Corpogelo (ice-body, 19 ott 2026): stesso principio ma sotto la grandine.
       if (ist.abilitaChiave === 'ice-body' && meteoBattaglia === 'hail' && ist.hpAttuale < ist.hpMax) {
         const cura = Math.max(1, Math.floor(ist.hpMax / 16));
         ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + cura);
         aggiornaPannelli();
+        segnalaAbilita(ist);
         await di(`${etich} recupera HP grazie a Corpogelo! ❄️`);
       }
       // Forza Solare (solar-power, 19 ott 2026): +50% Att.Speciale sotto il
@@ -3064,7 +3310,8 @@ const Battle = (function () {
         const danno = Math.max(1, Math.floor(ist.hpMax / 8));
         ist.hpAttuale = Math.max(0, ist.hpAttuale - danno);
         aggiornaPannelli();
-        await di(`${etich} è prosciugato dalla Forza Solare!`);
+        segnalaAbilita(ist);
+        await di(`${etich} è prosciugato da Solarpotere!`);
       }
       // Pellesecca (dry-skin, 20 ott 2026): 1/8 HP max di cura sotto la
       // pioggia, 1/8 HP max di danno sotto il sole (il resto — cura dalle
@@ -3074,12 +3321,14 @@ const Battle = (function () {
           const cura = Math.max(1, Math.floor(ist.hpMax / 8));
           ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + cura);
           aggiornaPannelli();
-          await di(`${etich} recupera HP grazie a Pellesecca! 🌧️`);
+          segnalaAbilita(ist);
+          await di(`${etich} recupera HP grazie a Pellearsa! 🌧️`);
         } else if (meteoBattaglia === 'sun') {
           const danno = Math.max(1, Math.floor(ist.hpMax / 8));
           ist.hpAttuale = Math.max(0, ist.hpAttuale - danno);
           aggiornaPannelli();
-          await di(`${etich} è prosciugato dal sole per via di Pellesecca!`);
+          segnalaAbilita(ist);
+          await di(`${etich} è prosciugato dal sole per via di Pellearsa!`);
         }
       }
     }
@@ -3189,6 +3438,12 @@ const Battle = (function () {
   function _mossaInutileNelContesto(attaccante, bersagli, m) {
     const bersaglio = bersagli[0]; // lotta singola: un solo bersaglio possibile
     if (!bersaglio) return false;
+    // Riposo solo quando serve; Maledizione non due volte sullo stesso e non da mezzi morti.
+    if (m.nome === 'rest' && (attaccante.hpAttuale > attaccante.hpMax / 2 || ABILITA_IMMUNE_STATO[attaccante.abilitaChiave] === 'sleep')) return true;
+    if (m.nome === 'curse') {
+      if (attaccante.tipi.includes('ghost')) { if (bersaglio.maledetto || attaccante.hpAttuale <= attaccante.hpMax * 0.6) return true; }
+      else if ((attaccante.mod.attack || 0) >= 2) return true;
+    }
     // Meteo: inutile ripetere una mossa che imposta un meteo già attivo.
     if (MOSSE_METEO[m.nome] && meteoBattaglia === MOSSE_METEO[m.nome].tipo) return true;
     // Schermi (Riflesso/Schermoluce/Salvaguardia): inutile se già attivo sul
@@ -3203,12 +3458,14 @@ const Battle = (function () {
     // confusione: inutile se il bersaglio ha già un problema di stato (i 5
     // maggiori sono mutuamente esclusivi), è già immune per tipo/Abilità, o
     // è protetto dalla Salvaguardia sul suo lato.
-    if (m.statoEffetto === 'confusion') {
+    if (m.statoEffetto === 'infatuation') {
+      if (_infatuato(bersaglio) || bersaglio.abilitaChiave === 'oblivious' || [attaccante.genere, bersaglio.genere].sort().join('') !== 'FM') return true;
+    } else if (m.statoEffetto === 'confusion') {
       if (bersaglio.confusione > 0 || bersaglio.abilitaChiave === 'own-tempo') return true;
     } else if (m.statoEffetto && STATI[m.statoEffetto]) {
       if (bersaglio.condizione || immuneAStato(bersaglio, m.statoEffetto)) return true;
     }
-    if (m.statoEffetto && (STATI[m.statoEffetto] || m.statoEffetto === 'confusion')) {
+    if (m.statoEffetto && statoGestito(m.statoEffetto)) {
       const schermiBers = _schermiDiLato(bersaglio);
       if (schermiBers && schermiBers.safeguard > 0) return true;
     }
@@ -3367,6 +3624,7 @@ const Battle = (function () {
     indiceNemico = migliore;
     nemico = squadraNemica[indiceNemico];
     nemico.inCarica = null; nemico.deveRicaricare = false; nemico.seminvulnerabile = null;
+    azzeraModificatori(nemico); nemico.confusione = 0;   // come per i miei: chi rientra riparte da zero
     // Bug corretto 22 ott 2026 (segnalato da Luca, caso Ginevra→Gardevoir):
     // mancavano aggiornaSprite(true)/animaEntrataPokemon, le stesse due
     // chiamate che il percorso del KO (nemicoSconfitto) già fa dopo aver
@@ -3434,6 +3692,7 @@ const Battle = (function () {
   // a curarsi (consuma il turno, niente attacco quel giro se lo fa).
   async function turnoNemicoEFine() {
     numeroTurnoBattaglia += 1;
+    _nuovoTurno();
     if (!(await _provaSwitchNemico()) && !(await _provaCuraNemico())) {
       await eseguiTurno(nemico, mio, scegliMossaNemico(), etichettaNemico(), mio.nome);
       // KO doppio (22 ott 2026, richiesta Luca — Autodistruzione/Esplosione):
@@ -3457,6 +3716,7 @@ const Battle = (function () {
   async function turnoCompleto(mossaMia) {
     nascondiMenu();
     numeroTurnoBattaglia += 1;
+    _nuovoTurno();
 
     if ((await _provaSwitchNemico()) || (await _provaCuraNemico())) {
       await eseguiTurno(mio, nemico, mossaMia, mio.nome, etichettaNemico());
@@ -3888,8 +4148,8 @@ const Battle = (function () {
     const prima = mio.mod[stat] || 0;
     mio.mod[stat] = Math.max(-6, Math.min(6, prima + 1));
     aggiornaPannelli();
-    if (mio.mod[stat] === prima) await di(`${nome} di ${mio.nome} non può aumentare ancora!`);
-    else await di(`${nome} di ${mio.nome} è aumentato! ${OGGETTI[chiave].icona}`);
+    if (mio.mod[stat] === prima) await di(`${nome} di ${mio.nome} non può salire oltre!`);
+    else await di(`${nome} di ${mio.nome} sale! ${OGGETTI[chiave].icona}`);
 
     await turnoNemicoEFine();
   }
@@ -4071,6 +4331,7 @@ const Battle = (function () {
         await _dannoVelenoScottatura(mio, mio.nome);
         if (mio.hpAttuale <= 0) {   // steso dal veleno: si vede subito, prima del prossimo avversario
           await animaKO(mio);
+          koMiei += 1;
           await di(`${mio.nome} è esausto!`);
           mioGiaKO = true;
           if (!statoGioco.squadra.some(p => p.hpAttuale > 0)) { await gestisciKO(true, true); return; }
@@ -4205,6 +4466,7 @@ const Battle = (function () {
   async function gestisciKO(turnoChiuso = false, giaMostrato = false) {
     if (!giaMostrato) {
       await animaKO(mio);
+      koMiei += 1;
       await di(`${mio.nome} è esausto!`);
     }
 
@@ -4259,6 +4521,7 @@ const Battle = (function () {
 
   function fineBattaglia(esito) {
     inCorso = false;
+    _ripristinaSquadra();
     _dissolviBattaglia();
     // Musica (4 dic 2026): il tema di vittoria, se c'era, è già partito al
     // KO finale (nemicoSconfitto) — qui si torna sempre al tema della mappa,
@@ -4554,6 +4817,7 @@ const Battle = (function () {
   async function avvia(opzioni) {
     if (inCorso) return;
     inCorso = true;
+    koMiei = 0;
     if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
     if (typeof Suoni !== 'undefined') { Suoni.prepara(); ((opzioni.stato && opzioni.stato.squadra) || []).slice(0, 2).forEach(p => p && Suoni.caricaVerso(p.id)); }
     statoGioco = opzioni.stato;
@@ -4607,6 +4871,7 @@ const Battle = (function () {
       if (onFine) onFine('errore');
       return;
     }
+    await _ripristinaSquadra();
     mio = statoGioco.squadra[indiceAttivo];
     partecipantiBattaglia = new Set([indiceAttivo]);
     azzeraModificatori(mio); // sbalzi di statistica freschi a inizio lotta
@@ -4969,8 +5234,8 @@ const Battle = (function () {
     const prima = m.mod[stat] || 0;
     m.mod[stat] = Math.max(-6, Math.min(6, prima + 1));
     aggiornaPannelli();
-    if (m.mod[stat] === prima) await di(`${nome} di ${etichetta} non può aumentare ancora!`);
-    else await di(`${nome} di ${etichetta} è aumentato! ${OGGETTI[chiave].icona}`);
+    if (m.mod[stat] === prima) await di(`${nome} di ${etichetta} non può salire oltre!`);
+    else await di(`${nome} di ${etichetta} sale! ${OGGETTI[chiave].icona}`);
     _doppiaSceltaAzione(slot, { tipo: 'nessuna' });
   }
 
@@ -5129,6 +5394,7 @@ const Battle = (function () {
   }
 
   async function fineTurnoStatiDoppia() {
+    _nuovoTurno();
     await fineTurnoMeteoDoppia();
     const tutti = [...doppiaMieiAttivi, ...doppiaNemiciAttivi].filter(x => x && x.hpAttuale > 0);
     for (const ist of tutti) await _dannoVelenoScottatura(ist, etichettaDi(ist));
@@ -5172,6 +5438,7 @@ const Battle = (function () {
       const m = doppiaMieiAttivi[s];
       if (!m || m.hpAttuale > 0) continue;
       await animaKO(m);
+      koMiei += 1;
       await di(`${m.nome} è esausto!`);
       // Slot ALLEATO: sostituzione automatica dal SUO banco (stesso schema
       // dei nemici sotto), mai una scelta del giocatore — la squadra è
@@ -5318,6 +5585,7 @@ const Battle = (function () {
 
   function fineBattagliaDoppia(esito) {
     inCorso = false;
+    _ripristinaSquadra();
     modoDoppia = false;
     // Torna al tema della mappa con dissolvenza (js/musica.js)
     if (typeof Musica !== 'undefined') Musica.ripristina();
@@ -5364,6 +5632,7 @@ const Battle = (function () {
   async function avviaDoppia(opzioni) {
     if (inCorso) return;
     inCorso = true;
+    koMiei = 0;
     if (typeof MotoreSmeraldo !== 'undefined') MotoreSmeraldo.prepara();   // scarica il motore delle animazioni
     if (typeof Suoni !== 'undefined') { Suoni.prepara(); ((opzioni.stato && opzioni.stato.squadra) || []).slice(0, 2).forEach(p => p && Suoni.caricaVerso(p.id)); }
     modoDoppia = true;
@@ -5430,6 +5699,7 @@ const Battle = (function () {
       doppiaMieiIndici = [indiciVivi[0], indiciVivi.length > 1 ? indiciVivi[1] : null];
       doppiaMieiAttivi = doppiaMieiIndici.map(idx => idx === null ? null : statoGioco.squadra[idx]);
     }
+    await _ripristinaSquadra();
     doppiaMieiAttivi.forEach((m, i) => {
       if (!m) return;
       azzeraModificatori(m);
@@ -5546,6 +5816,7 @@ const Battle = (function () {
 
   // Funzioni pubbliche del modulo
   return {
+    mieiKO: () => koMiei,
     avvia, avviaDoppia, creaIstanza, caramellaRara, assegnaExpFuoriBattaglia, evolviIstanza, trovaEvoluzioneAuto, generaGenere, trovaSpecieBase,
     sceglieSlotAbilita, abilitaChiaveDaSlot,
     spostaCursore, confermaCursore, indietroCursore,

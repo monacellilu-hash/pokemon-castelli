@@ -83,6 +83,25 @@ const InterfacciaLotta = (() => {
     const c = condizione(pkm);
     el.className = 'stato-pkm ' + (c ? c.classe : '');
     el.textContent = c ? c.sigla : '';
+    segnali(info, pkm);
+  }
+
+  // Targhette accanto al pannello: statistiche salite (verdi) o scese (rosse),
+  // confusione, infatuazione e maledizione. La Guida le spiega ("I segnali in lotta").
+  const SIGLE_STAT = { attack: 'ATT', defense: 'DIF', 'special-attack': 'A.SP', 'special-defense': 'D.SP', speed: 'VELOC', accuracy: 'PREC', evasion: 'ELU' };
+  function segnali(info, pkm) {
+    let el = info.querySelector(':scope > .segnali');
+    if (!el) { el = document.createElement('div'); el.className = 'segnali'; info.appendChild(el); }
+    const t = [];
+    if (pkm.confusione > 0 && pkm.condizione) t.push('<i class="confusione">CNF</i>');
+    if (pkm.infatuatoDa) t.push('<i class="amore">INF</i>');
+    if (pkm.maledetto) t.push('<i class="maledetto">MAL</i>');
+    for (const k of Object.keys(SIGLE_STAT)) {
+      const v = (pkm.mod && pkm.mod[k]) || 0;
+      if (v) t.push(`<i class="${v > 0 ? 'su' : 'giu'}">${SIGLE_STAT[k]}<b>${v > 0 ? '▲' : '▼'}</b>${Math.abs(v)}</i>`);
+    }
+    const html = t.join('');
+    if (el.innerHTML !== html) el.innerHTML = html;
   }
 
   function bottone(classe, html, alClic, spento) {

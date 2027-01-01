@@ -99,6 +99,36 @@ body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
 .doppia #info-giocatore > .stato-pkm, .doppia #info-giocatore-2 > .stato-pkm { top: 43px; }
 .doppia #info-nemico > .stato-pkm, .doppia #info-nemico-2 > .stato-pkm { left: 226px; right: auto; top: 14px; }
 
+/* Targhette delle statistiche cambiate (ATT ▲2) e degli altri effetti in corso */
+.segnali { position: absolute; display: flex; flex-wrap: wrap; gap: 3px; left: 2px; width: 250px; }
+#info-nemico > .segnali, #info-nemico-2 > .segnali { top: calc(100% + 8px); }
+#info-giocatore > .segnali, #info-giocatore-2 > .segnali { bottom: calc(100% + 6px); flex-wrap: wrap-reverse; }
+.segnali i { font-style: normal; font-size: 9px; line-height: 9px; padding: 4px 4px 3px; border-radius: 4px; color: #fff; border: 1px solid #fff9; white-space: nowrap; }
+.segnali b { font-weight: normal; font-family: sans-serif; font-size: 12px; margin: 0 1px; }
+.segnali .su { background: #23853f; } .segnali .giu { background: #c4301f; }
+.segnali .confusione { background: #b8508a; } .segnali .amore { background: #e0457a; } .segnali .maledetto { background: #54407c; }
+/* In doppio i pannelli sono attaccati: le targhette stanno in colonna di fianco */
+.doppia .pannello-info > .segnali { top: 0; bottom: auto; width: auto; height: 54px; gap: 2px; flex-flow: column wrap; align-content: flex-start; }
+.doppia #info-nemico > .segnali, .doppia #info-nemico-2 > .segnali { top: 0; left: calc(100% + 7px); }
+.doppia #info-giocatore > .segnali, .doppia #info-giocatore-2 > .segnali { bottom: auto; left: auto; right: calc(100% + 7px); flex-wrap: wrap-reverse; }
+.doppia .segnali i { font-size: 7px; line-height: 7px; padding: 2px 3px 2px; border: 0; } .doppia .segnali b { font-size: 8px; line-height: 6px; margin: 0; }
+
+/* Frecce che salgono o scendono davanti al Pokémon quando cambia una statistica */
+.fx-stat { width: 120px; height: 130px; translate: -50% -50%; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 25% 75%, transparent); mask: linear-gradient(transparent, #000 25% 75%, transparent); }
+.fx-stat i { position: absolute; width: 16px; height: 26px; translate: -50% 0; opacity: 0; background: #47d86a;
+  clip-path: polygon(50% 0, 100% 42%, 68% 42%, 68% 100%, 32% 100%, 32% 42%, 0 42%); animation: fx-stat-su calc(var(--d) * .55) linear; }
+.fx-stat.giu i { background: #f0503a; rotate: 180deg; animation-name: fx-stat-giu; }
+@keyframes fx-stat-su { from { top: 100%; opacity: 1; } to { top: -26px; opacity: 1; } }
+@keyframes fx-stat-giu { from { top: -26px; opacity: 1; } to { top: 100%; opacity: 1; } }
+
+/* Nome dell'Abilità che entra in azione */
+.targa-abilita { position: absolute; z-index: 6; padding: 7px 14px 6px; font-size: 11px; line-height: 13px; color: #ffd84a; background: #1b3a57f2; border: 2px solid #ffd84a; pointer-events: none; animation: targa-abilita 1.5s ease-out both; }
+.targa-abilita small { display: block; font-size: 8px; line-height: 10px; color: #cfe0ee; }
+.targa-abilita.nemico { right: 0; top: 168px; text-align: right; border-right: 0; border-radius: 10px 0 0 10px; --da: 100%; }
+.targa-abilita.giocatore { left: 0; top: 196px; border-left: 0; border-radius: 0 10px 10px 0; --da: -100%; }
+@keyframes targa-abilita { 0% { transform: translateX(var(--da)); } 12%, 85% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+
 /* Ombra dei Pokémon che volano o galleggiano */
 .ombra-pkm { position: absolute; left: 50%; z-index: 1; border-radius: 50%; background: #1c2b1c59; translate: -50% -50%; pointer-events: none; transition: opacity .15s; }
 

@@ -6272,6 +6272,10 @@ const EFFETTI_MOSSE_SPECIALI = {
   'dream-eater': 'Funziona solo se il bersaglio dorme.',
   'explosion': 'Colpo fortissimo, ma chi la usa va KO.', 'self-destruct': 'Colpo fortissimo, ma chi la usa va KO.',
   'memento': 'Chi la usa va KO.',
+  'rest': 'Recupera tutti i PS e toglie veleno, paralisi e gli altri stati, ma chi la usa dorme per 2 turni.',
+  'curse': 'Se la usa uno Spettro: perde metà dei PS, ma il bersaglio ne perde un quarto a ogni turno. Per tutti gli altri: alza Attacco e Difesa, abbassa la Velocità.',
+  'attract': 'Fa innamorare il bersaglio, se è del sesso opposto: metà delle volte non attacca.',
+  'fake-out': 'Fa perdere il turno al bersaglio. Funziona solo appena entrati in campo.',
 };
 ['hyper-beam', 'giga-impact', 'hydro-cannon', 'blast-burn', 'frenzy-plant', 'rock-wrecker'].forEach(n => {
   EFFETTI_MOSSE_SPECIALI[n] = 'Colpo fortissimo, ma il turno dopo devi riposare.';
@@ -6286,6 +6290,10 @@ const EFFETTI_MOSSE_SPECIALI = {
   EFFETTI_MOSSE_SPECIALI[n] = 'Il primo turno sparisce e quasi nulla può colpirlo, il secondo attacca.';
 });
 // Mosse che fanno danno ma abbassano le statistiche di chi le usa (come MOSSE_AUTOABBASSANO in battle.js).
+// Mosse che possono far tentennare (come MOSSE_TENTENNA in battle.js).
+const MOSSE_TENTENNAMENTO = { bite: 30, headbutt: 30, stomp: 30, 'rolling-kick': 30, 'needle-arm': 30, astonish: 30, 'rock-slide': 30,
+  snore: 30, 'sky-attack': 30, twister: 20, 'hyper-fang': 10, 'bone-club': 10, extrasensory: 10, 'iron-head': 30, 'air-slash': 30,
+  'dark-pulse': 20, 'zen-headbutt': 20, 'dragon-rush': 20 };
 const MOSSE_CHE_STANCANO = ['superpower', 'close-combat', 'overheat', 'draco-meteor', 'psycho-boost', 'v-create', 'hammer-arm'];
 
 function descriviEffettoMossa(d) {
@@ -6298,6 +6306,8 @@ function descriviEffettoMossa(d) {
   if (danno && d.drain > 0) frasi.push('Chi la usa recupera parte dei PS tolti.');
   if (danno && d.drain < 0) frasi.push('Anche chi la usa si fa un po\' male.');
   if (!danno && d.healing > 0) frasi.push(d.healing >= 100 ? 'Recupera tutti i PS.' : `Recupera il ${d.healing}% dei PS.`);
+
+  if (MOSSE_TENTENNAMENTO[d.nome]) frasi.push(`Se colpisce per prima può far perdere il turno al bersaglio (${MOSSE_TENTENNAMENTO[d.nome]}%).`);
 
   const versoSe = d.bersaglio === 'user' || d.bersaglio === 'users-field';
   const verbi = { paralysis: 'paralizza', poison: 'avvelena', burn: 'scotta', sleep: 'addormenta', freeze: 'congela', confusion: 'confonde' };
@@ -7292,6 +7302,8 @@ function alPasso(nuovaPosizione, veroPasso = true) {
   avanzaTempo();
   controllaEventiTempo();
   GameMap.aggiornaVeloTempo();
+  GameMap.aggiornaSegreti();   // alle 21 e alle 6 cambiano gli incontri notturni (js/segreti.js)
+  if (stato.passi % 5 === 0) { Traguardi.controlla(); Traguardi.avvisa(); }
   aggiornaMeteo();
 
   // F9.2: consuma i passi del repellente, se attivo
