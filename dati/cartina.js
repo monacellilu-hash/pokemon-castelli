@@ -17,7 +17,7 @@ const CARTINA = { w: 240, h: 200, casella: 8, posti: [
   { id: 'tuscolo', nome: 'Tuscolo', tipo: 'speciale', x: 3, y: 9, mappe: /^tuscolo|^boschetto|^antro_reg/, testo: 'La città antica sopra Frascati: boschi, rovine e iscrizioni in latino.' },
   { id: 'lago_albano', nome: 'Lago di Albano', tipo: 'lago', x: 14, y: 16, mappe: /^lago_albano|^interno_lago|^antro_kyogre|^casa_sul_lago/, testo: 'Un cratere pieno d\'acqua. Nessuno sa davvero quanto è profondo.' },
   { id: 'lago_nemi', nome: 'Lago di Nemi', tipo: 'lago', x: 24, y: 15, mappe: /^lago_nemi|^museo_navi|^nemi_daycare/, testo: 'Lo Specchio di Diana. Sulla riva c\'è il Museo delle Navi.' },
-  { id: 'nemi_paese', nome: 'Nemi', tipo: 'citta', x: 25, y: 11, mappe: /^nemi_(?!daycare)|_nemi$/, testo: 'Il paese delle fragoline, affacciato sul suo lago.' },
+  { id: 'nemi_paese', nome: 'Nemi', tipo: 'citta', x: 25, y: 11, volo: 'Nemi', mappe: /^nemi_(?!daycare)|_nemi$/, testo: 'Il paese delle fragoline, affacciato sul suo lago.' },
   { id: 'safari', nome: 'Zona Safari', tipo: 'bosco', x: 24, y: 18, mappe: /safarizone/, testo: 'Prati e stagni sopra Albano. Si entra col biglietto.' },
 
   // ── Strade ──

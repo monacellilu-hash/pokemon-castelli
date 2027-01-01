@@ -3499,6 +3499,7 @@ const GameMap = (function () {
       }
       // Masso spingibile (puzzle MN Forza): un solo frame statico, si sposta
       // di casella in casella quando il giocatore ci cammina contro con la MN.
+      this.load.image('bordo-bosco', 'sprites/ui/bordo_bosco.png');   // alberi fuori dai confini delle mappe
       this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
         { frameWidth: 32, frameHeight: 32 });
@@ -3950,6 +3951,7 @@ const GameMap = (function () {
       tileSize  = tmj.tilewidth;
       mappaCorrente = chiave;
       mappaInfo = { ...def, mapW, mapH };
+      if (typeof aggiornaBottoneVolo === 'function') aggiornaBottoneVolo(); // il tasto Volo dipende dal luogo
       if (mappaInfo.interno && !mappaInfo.biciConsentita) biciAttiva = false;   // niente bici in edifici/interni (punto 9) - eccezione Lega Pokémon
       // Sub (19 ott 2026): bug segnalato da Luca — camminava "normale" con
       // il follower perché il punto d'immersione porta PRIMA su
@@ -4222,6 +4224,17 @@ const GameMap = (function () {
       const LAYER_NAMES  = ['ground', 'deco_sotto', 'deco_sott', 'edifici', 'sopra_testa'];
       const LAYER_DEPTHS = { ground: 0, deco_sotto: 1, deco_sott: 1, edifici: 2, sopra_testa: 50 };
 
+      // Fuori dai confini si vede bosco, mai nero (come i "bordi" dei giochi
+      // originali). Solo disegno: in quelle caselle non si cammina. Sotto a ogni
+      // mappa resta un fondo nero, per i disegni che hanno buchi voluti (grotte).
+      const bosco = this.add.tileSprite(0, 0, mapW * tileSize, mapH * tileSize, 'bordo-bosco').setOrigin(0).setDepth(-20);
+      layerObjects.push({ layer: bosco, lo: 0, depth: -20, offPxX: 0, offPxY: 0 });
+      for (const k of chiavi) {
+        const b = clusterBoxes[k];
+        const fondo = this.add.rectangle(b.offsetX * tileSize, b.offsetY * tileSize, b.w * tileSize, b.h * tileSize, 0x000000).setOrigin(0).setDepth(-19);
+        layerObjects.push({ layer: fondo, lo: 0, depth: -19, offPxX: 0, offPxY: 0 });
+      }
+
       // Depth PER TIPO di layer (non per mappa): così gli alberi/edifici di una
       // mappa non finiscono mai sopra il player quando è nella mappa accanto.
       for (const k of chiavi) {
@@ -4282,6 +4295,7 @@ const GameMap = (function () {
       spawnGuard = { tx: sx, ty: sy };
 
       mappaInfo = { ...MAPPE[chiaveEntrata], mapW: boxEntrata.w, mapH: boxEntrata.h };
+      if (typeof aggiornaBottoneVolo === 'function') aggiornaBottoneVolo(); // il tasto Volo dipende dal luogo
       if (mappaInfo.interno && !mappaInfo.biciConsentita) biciAttiva = false;   // niente bici in edifici/interni (punto 9) - eccezione Lega Pokémon
 
       // Camera sul bounding box dell'INTERO cluster (Parte 4): nessun ricalcolo
@@ -6301,6 +6315,7 @@ const GameMap = (function () {
           mappaCorrente = nuovaSub;
           const box = clusterBoxes[mappaCorrente];
           mappaInfo = { ...MAPPE[mappaCorrente], mapW: box.w, mapH: box.h };
+          if (typeof aggiornaBottoneVolo === 'function') aggiornaBottoneVolo(); // il tasto Volo dipende dal luogo
           if (mappaInfo.interno && !mappaInfo.biciConsentita) biciAttiva = false;   // niente bici in edifici/interni (punto 9) - eccezione Lega Pokémon
           const comune = MAPPA_COMUNE[mappaCorrente];
           if (comune && typeof stato !== 'undefined' && Array.isArray(stato.cittaVisitate) &&
@@ -14124,11 +14139,18 @@ const GameMap = (function () {
   class MappaRegioneScene extends Phaser.Scene {
     constructor() { super({ key: 'MappaRegioneScene' }); }
 
+    // volo: aperta dal tasto Volo, il cursore passa solo sulle città dove puoi atterrare.
+    init(dati) { this._volo = !!(dati && dati.volo); }
+
     create() {
       this.input.enabled = false; // solo tasti, vedi PartyScene
       // Nei pochi interni comuni a più città vale l'ultimo posto noto: la Borgata.
       this._qui = CARTINA.postoDi(mappaCorrente);
-      this._scelto = this._qui || CARTINA.posti.find(p => p.id === 'borgata');
+      const mete = this._volo ? new Set(meteVolo().map(m => m.comune)) : null;
+      this._posti = mete ? CARTINA.posti.filter(p => mete.has(p.volo)) : CARTINA.posti;
+      const da = this._qui || CARTINA.posti.find(p => p.id === 'borgata');
+      const lontano = p => Math.hypot(p.x - da.x, p.y - da.y);
+      this._scelto = this._posti.reduce((a, b) => (lontano(b) < lontano(a) ? b : a)); // dove sei, o la città più vicina
       this._meta = CARTINA.posti.find(p => p.id === Obiettivi.posto()) || null;
       this._secondari = Obiettivi.secondari();
       this._acceso = true;
@@ -14140,29 +14162,44 @@ const GameMap = (function () {
       const vai = (dx, dy) => { const p = this._vicino(dx, dy); if (p) this._scegli(p); };
       _tastiMenu(this, {
         su: () => vai(0, -1), giu: () => vai(0, 1), sinistra: () => vai(-1, 0), destra: () => vai(1, 0),
-        conferma: () => { if (this._meta) this._scegli(this._scelto === this._meta && this._qui ? this._qui : this._meta); },
-        indietro: () => { this.scene.stop(); this.scene.launch('ZainoScene'); },
+        conferma: () => { if (this._volo) this._vola(); else if (this._meta) this._scegli(this._scelto === this._meta && this._qui ? this._qui : this._meta); },
+        indietro: () => { if (this._volo) this._chiudi(); else { this.scene.stop(); this.scene.launch('ZainoScene'); } },
       });
+    }
+
+    _chiudi() {
+      this.scene.stop();
+      if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
+    }
+    _vola() {
+      const meta = meteVolo().find(m => m.comune === this._scelto.volo);
+      this._chiudi();
+      if (meta) voloVerso(meta.lat, meta.lon, meta.comune);
     }
 
     _scegli(p) { this._scelto = p; this._acceso = true; this._tela.ridisegna(); }
 
     // Il posto più vicino in quella direzione: conta di più chi sta dritto davanti.
+    // Se davanti non c'è nessuno si prende anche chi è molto di lato.
     _vicino(dx, dy) {
-      let migliore = null, costo = Infinity;
-      for (const p of CARTINA.posti) {
-        const a = (p.x - this._scelto.x) * dx + (p.y - this._scelto.y) * dy;
-        const lato = Math.abs((p.x - this._scelto.x) * dy) + Math.abs((p.y - this._scelto.y) * dx);
-        if (a <= 0 || lato > a * 2) continue;
-        const c = a + lato * 2;
-        if (c < costo) { costo = c; migliore = p; }
+      for (const largo of [2, Infinity]) {
+        let migliore = null, costo = Infinity;
+        for (const p of this._posti) {
+          const a = (p.x - this._scelto.x) * dx + (p.y - this._scelto.y) * dy;
+          const lato = Math.abs((p.x - this._scelto.x) * dy) + Math.abs((p.y - this._scelto.y) * dx);
+          if (a <= 0 || lato > a * largo) continue;
+          const c = a + lato * 2;
+          if (c < costo) { costo = c; migliore = p; }
+        }
+        if (migliore || !this._volo) return migliore;
       }
-      return migliore;
+      return null;
     }
 
     _disegna(t) {
       const C = TelaMenu.COLORI, c = t.ctx, qui = this._scelto;
-      const z = t.cornice('MAPPA', 'Castelli Romani', [['◀▶▲▼', 'Scegli'], ...(this._meta ? [['A', this._scelto === this._meta && this._qui ? 'Dove sei' : 'Obiettivo']] : []), ['B', 'Esci']]);
+      const tastoA = this._volo ? [['A', 'Vola']] : this._meta ? [['A', this._scelto === this._meta && this._qui ? 'Dove sei' : 'Obiettivo']] : [];
+      const z = t.cornice(this._volo ? 'VOLO' : 'MAPPA', this._volo ? 'Dove vuoi andare?' : 'Castelli Romani', [['◀▶▲▼', 'Scegli'], ...tastoA, ['B', 'Esci']]);
       const k = t.verticale ? Math.min(z.w / CARTINA.w, (z.h - 104) / CARTINA.h) : Math.min((z.w - 150) / CARTINA.w, z.h / CARTINA.h);
       const w = CARTINA.w * k, h = CARTINA.h * k, mx = t.verticale ? z.x + (z.w - w) / 2 : z.x, my = z.y;
       t.rett(mx - 2, my - 2, w + 4, h + 4, C.bordo, 4);
@@ -14184,6 +14221,13 @@ const GameMap = (function () {
         c.beginPath(); c.arc(x + 8 * k, y - 6 * k, 5.5, 0, 7); c.fillStyle = '#2468d8'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke();
         t.testo('!', x + 8 * k + 0.5, y - 6 * k + 0.5, { dim: 6, colore: '#fff', allinea: 'center' });
       });
+      // In volo: un'ala azzurra sulle città dove puoi atterrare.
+      if (this._volo) {
+        this._posti.forEach(p => {
+          const [x, y] = punto(p);
+          c.beginPath(); c.arc(x, y - 1, 6, 0, 7); c.fillStyle = '#2aa7e8'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+        });
+      }
       // Bandierina dell'obiettivo.
       if (this._meta) {
         const [x, y] = punto(this._meta), su = this._acceso ? 0 : 2, v = x + 15 > mx + w ? -1 : 1;
