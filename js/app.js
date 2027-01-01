@@ -7262,40 +7262,20 @@ function alPasso(nuovaPosizione, veroPasso = true) {
   stato.passiDaCheck += 1;
 
   // Veleno fuori dalla lotta (richiesta esplicita di Luca): 1 HP di danno
-  // ogni 5 passi, come nei giochi veri — solo fuori da una battaglia (lì
-  // ci pensa già battle.js coi suoi turni) e solo se la mappa lo consente
-  // (non durante un dialogo/cutscene che blocca i passi comunque).
+  // ogni 5 passi — solo fuori da una battaglia (lì ci pensa battle.js).
+  // Non manda mai KO: arrivato a 1 PS il Pokémon resiste e GUARISCE
+  // (richiesta di Luca, 1 gen 2027; prima poteva stendere tutta la squadra).
   if (stato.passi % 5 === 0 && !stato.incontroAttivo) {
     let colpito = false;
+    const guariti = [];
     (stato.squadra || []).forEach(p => {
-      if (p.hpAttuale > 0 && p.condizione && p.condizione.tipo === 'poison') {
-        p.hpAttuale = Math.max(0, p.hpAttuale - 1);
-        colpito = true;
-      }
+      if (!(p.hpAttuale > 0 && p.condizione && p.condizione.tipo === 'poison')) return;
+      p.hpAttuale = Math.max(1, p.hpAttuale - 1);
+      colpito = true;
+      if (p.hpAttuale === 1) { p.condizione = null; guariti.push(p.nome); }
     });
-    if (colpito) {
-      // Se il veleno ha appena steso l'ULTIMO Pokémon in grado di lottare
-      // (richiesta esplicita di Luca, 9 ott 2026): stessa conseguenza di una
-      // sconfitta in battaglia — squadra curata, teletrasporto all'ultimo
-      // Centro Pokémon usato (o Borgata Tuscolana se non ce n'è ancora uno).
-      const vivi = (stato.squadra || []).filter(p => p.hpAttuale > 0);
-      if (vivi.length === 0) {
-        mostraToast('☠️ Il veleno ha steso il tuo ultimo Pokémon! Torni di corsa al Centro Pokémon...', 3000);
-        stato.squadra.forEach(p => {
-          p.hpAttuale = p.hpMax;
-          p.condizione = null;
-          (p.mosse || []).forEach(m => { m.pp = m.ppMax; });
-        });
-        salvaPartita();
-        const centro = stato.ultimoCentroCura;
-        if (typeof GameMap !== 'undefined' && GameMap.vaiAMappa) {
-          if (centro && centro.mappa) GameMap.vaiAMappa(centro.mappa, centro.tx, centro.ty);
-          else GameMap.vaiAMappa('borgata_tuscolana');
-        }
-        return; // niente altro da fare per questo passo (cambio mappa in corso)
-      }
-      mostraToast('☠️ Il veleno ha ferito un tuo Pokémon...', 1600);
-    }
+    if (guariti.length) mostraToast(`💜 ${guariti.join(' e ')} ${guariti.length > 1 ? 'hanno' : 'ha'} resistito al veleno: ora ${guariti.length > 1 ? 'stanno' : 'sta'} bene!`, 2600);
+    else if (colpito) mostraToast('☠️ Il veleno ha ferito un tuo Pokémon...', 1600);
   }
 
   // Spiegazione automatica della difficoltà (richiesta esplicita di Luca):

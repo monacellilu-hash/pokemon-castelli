@@ -63,6 +63,7 @@ const GUIDA = [
     ['TOCCA', 'In lotta tocchi direttamente i pulsanti. Per mandare avanti i messaggi tocca un punto qualsiasi della zona blu.'],
     ['MOSSE', 'Le Fisiche usano l\'Attacco, le Speciali l\'Attacco Speciale. Quelle di Stato non fanno danni, ma aiutano.'],
     ['PP', 'È quante volte puoi ancora usare una mossa. Si ricaricano al Centro Pokémon.'],
+    ['VELENO', 'Veleno e scottatura tolgono PS a ogni turno, sempre. Fuori dalla lotta il veleno si ferma a 1 PS e guarisce da solo.'],
     ['KO', 'Se perdi tutta la squadra, riparti dall\'ultimo Centro Pokémon in cui ti sei curato.'],
   ] },
   { titolo: 'Super efficace e STAB', icona: 'CHARIZARD', righe: [
