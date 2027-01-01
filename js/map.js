@@ -3283,9 +3283,11 @@ const GameMap = (function () {
   // piazzato in Tiled (vedi docs/GUIDA-CUTSCENE.md) — questa tabella resta
   // per i casi rapidi/di prova. Chiave = chiave mappa in MAPPE.
   const CUTSCENE_SPAWN = {
-    'borgata_tuscolana': 'demo_vicino_curioso',
+    // Chi ha già iniziato l'avventura non va mandato dal Professore.
+    'borgata_tuscolana': () => (stato.squadra && stato.squadra.length ? 'benvenuto_marchese_ritorno' : 'benvenuto_marchese'),
   };
   let npcSprites       = [];
+  const scenaAperta = new Set();   // id delle cutscene in corso (vedi _giocaCutscene)
   let npcStato         = [];   // stato dinamico di NPC e trainer (movimento, direzione)
   let massiSprites     = [];
   let massiStato        = [];   // stato dinamico dei massi spingibili (MN Forza): {id, tx, ty, sprite}
@@ -3322,7 +3324,7 @@ const GameMap = (function () {
   // aggiunta anche la sua riga qui.
   const NPC_SPRITE_INDEX = {
     'Capitano': 'Unici/', 'Capopalestra_Ariccia': 'Unici/', 'Capopalestra_Marino_Matilde': 'Unici/',
-    'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
+    'Marchese': 'Unici/', 'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
     'Er_pres_superquattro': 'Unici/', 'Erborista_colonna': 'Unici/', 'GdF_grunt_donna': 'Gdf & Cotral/',
     'GdF_grunt_uomo': 'Gdf & Cotral/', 'Gianluca Funivia': 'Unici/', 'Giorgia_capopalestra': 'Unici/',
     'Grunt_Cotral_donna': 'Gdf & Cotral/', 'Grunt_Cotral_uomo': 'Gdf & Cotral/', 'Igino_Grottaferrata': 'Unici/',
@@ -4008,7 +4010,7 @@ const GameMap = (function () {
       attesaRilascioDirezione = true;
       ultimaDirezionePremuta = null;
 
-      bloccato = false;
+      if (scenaInCorso) sbloccoInAttesa = true; else bloccato = false;
       this._preparaVicine();
     }
 
@@ -5192,7 +5194,7 @@ const GameMap = (function () {
       if (collGrid && collGrid[ty] && collGrid[ty][tx] === 1) return false;
       if (acquaSurf && acquaSurf.has(tx + ',' + ty)) return false;
       if (tx === posTile.tx && ty === posTile.ty) return false;
-      for (const o of npcStato) if (o.tx === tx && o.ty === ty) return false;
+      for (const o of npcStato) if (!o.nascosto && o.tx === tx && o.ty === ty) return false;
       for (const m of massiStato) if (m.tx === tx && m.ty === ty) return false;
       return true;
     }
@@ -6002,7 +6004,7 @@ const GameMap = (function () {
       if (collGrid && collGrid[ty] && collGrid[ty][tx] === 1) return false;
       if (tx === posTile.tx && ty === posTile.ty) return false;
       for (const o of npcStato) {
-        if (o !== self && o.tx === tx && o.ty === ty) return false;
+        if (o !== self && !o.nascosto && o.tx === tx && o.ty === ty) return false;
       }
       return true;
     }
@@ -6520,7 +6522,7 @@ const GameMap = (function () {
 
       // NPC e trainer sono solidi: non ci si passa attraverso
       for (const o of npcStato) {
-        if (o.tx === newTx && o.ty === newTy) {
+        if (!o.nascosto && o.tx === newTx && o.ty === newTy) {
           giraSulPosto();
           return;
         }
@@ -7124,7 +7126,7 @@ const GameMap = (function () {
     _eventoInCasella(tx, ty) {
       for (const st of npcStato) {
         if ((st.tipo === 'npc' || st.tipo === 'trainer' || st.tipo === 'leggendario') &&
-            st.tx === tx && st.ty === ty)
+            !st.nascosto && st.tx === tx && st.ty === ty)
           return st.ev;
       }
       for (const ev of eventiMappa) {
@@ -7619,6 +7621,13 @@ const GameMap = (function () {
     // Esegue tutti i passi di una cutscene in ordine, bloccando il movimento
     // per tutta la durata. Vedi dati/cutscene.js per i tipi di passo supportati.
     async _giocaCutscene(cutsceneId) {
+      if (scenaAperta.has(cutsceneId)) return 'interrompi';   // mai due volte insieme
+      scenaAperta.add(cutsceneId);
+      try { return await dentroUnaScena(() => this._eseguiCutscene(cutsceneId)); }
+      finally { scenaAperta.delete(cutsceneId); }
+    }
+
+    async _eseguiCutscene(cutsceneId) {
       const passi = (typeof CUTSCENE !== 'undefined') ? CUTSCENE[cutsceneId] : null;
       if (!passi) { console.warn('[Cutscene] id sconosciuto:', cutsceneId); return 'interrompi'; }
       bloccaMovimento();
@@ -7654,7 +7663,8 @@ const GameMap = (function () {
     _controllaCutsceneSpawn() {
       // 1) Tabella CUTSCENE_SPAWN (in codice, vedi cima file): niente oggetto
       // Tiled da mantenere, comoda per test rapidi.
-      const cutsceneCodice = CUTSCENE_SPAWN[mappaCorrente];
+      const vocePerMappa = CUTSCENE_SPAWN[mappaCorrente];
+      const cutsceneCodice = typeof vocePerMappa === 'function' ? vocePerMappa() : vocePerMappa;
       if (cutsceneCodice) {
         const idUnivoco = `cutscene_spawn_codice:${mappaCorrente}`;
         const giaVista = typeof stato !== 'undefined' && stato.cutsceneViste &&
@@ -7837,7 +7847,8 @@ const GameMap = (function () {
         case 'nascondi_npc':
         case 'mostra_npc': {
           const st = npcStato.find(s => s.id === passo.npc);
-          if (st && st.sprite) st.sprite.setVisible(passo.tipo === 'mostra_npc');
+          if (st) st.nascosto = passo.tipo === 'nascondi_npc';   // chi è nascosto libera anche la sua casella
+          if (st && st.sprite) st.sprite.setVisible(!st.nascosto);
           return Promise.resolve();
         }
         case 'esclamativo':
@@ -8418,11 +8429,48 @@ const GameMap = (function () {
       if (j >= 0) npcStato.splice(j, 1);
     }
 
+    // Strada più corta (a caselle) da un NPC fino accanto al giocatore, girando
+    // intorno a mobili, alberi e persone. null = non esiste o è troppo lunga.
+    _stradaVersoGiocatore(st) {
+      const arrivo = (x, y) => Math.abs(posTile.tx - x) + Math.abs(posTile.ty - y) <= 1;
+      if (arrivo(st.tx, st.ty)) return [];
+      const visti = new Map([[st.tx + ',' + st.ty, null]]);
+      const coda = [[st.tx, st.ty, 0]];
+      while (coda.length) {
+        const [x, y, passi] = coda.shift();
+        if (passi >= 45) return null;
+        for (const [dx, dy] of Math.abs(posTile.tx - x) >= Math.abs(posTile.ty - y)
+          ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+          if (visti.has(k) || !this._liberoPerNPC(nx, ny, st)) continue;
+          visti.set(k, [x, y]);
+          if (arrivo(nx, ny)) {
+            const strada = [];
+            for (let c = [nx, ny]; visti.get(c[0] + ',' + c[1]); c = visti.get(c[0] + ',' + c[1])) strada.unshift(c);
+            return strada;
+          }
+          coda.push([nx, ny, passi + 1]);
+        }
+      }
+      return null;
+    }
+
     // Cammina "a vista" verso il giocatore, un passo alla volta (asse con più
     // distanza per primo), finché non è adiacente o esaurisce i tentativi.
     // Usato sia da _spawnNpcTemp/sfide sia dal passo cutscene generico
     // 'muovi_npc_verso_giocatore' (vedi _eseguiPassoCutscena).
     async _camminaVersoGiocatore(st, maxPassi) {
+      const strada = this._stradaVersoGiocatore(st);
+      if (strada) {
+        for (const [nx, ny] of strada) {
+          if (!this._liberoPerNPC(nx, ny, st)) break;
+          st.dir = this._direzioneTraCaselle(st.tx, st.ty, nx, ny);
+          await this._passoTrainer(st, nx, ny);
+        }
+        if (strada.length) st.dir = this._direzioneTraCaselle(st.tx, st.ty, posTile.tx, posTile.ty);
+        if (st.sprite) this._setNpcFrame(st.sprite, st.dir, false);
+        return;
+      }
       let tentativi = maxPassi || 20;
       while (tentativi-- > 0) {
         const dtx = posTile.tx - st.tx, dty = posTile.ty - st.ty;
@@ -8546,7 +8594,7 @@ const GameMap = (function () {
       if (typeof salvaPartita === 'function') salvaPartita();
       if (typeof mostraDialogo === 'function') {
         await mostraDialogo('???', [
-          'Bravo complimenti, ora valli a cercare nella mappa, buona fortuna per Diana!',
+          'Bravo complimenti, ora valli a cercare nella mappa, e buona fortuna!',
         ]);
       }
       sbloccaMovimento();
@@ -8557,7 +8605,7 @@ const GameMap = (function () {
     // alla posizione del giocatore, vedi commento sopra.
     _checkLatiosLatiasTrigger() {
       if (mappaCorrente !== 'tunnel_roccioso_4f') return;
-      if (typeof stato === 'undefined' || stato.incontroAttivo || dialogoInCorso) return;
+      if (typeof stato === 'undefined' || stato.incontroAttivo || dialogoInCorso || scenaInCorso) return;
       if (!stato.flags) stato.flags = {};
 
       if (!stato.flags.latiosLatiasCutscene1Vista) {
@@ -8592,7 +8640,7 @@ const GameMap = (function () {
     // Una tantum (stato.flags.rocca_cutscene1_vista).
     _checkRoccaBasoTrigger() {
       if (mappaCorrente !== 'rocca_di_papa') return;
-      if (typeof stato === 'undefined' || stato.incontroAttivo || dialogoInCorso) return;
+      if (typeof stato === 'undefined' || stato.incontroAttivo || dialogoInCorso || scenaInCorso) return;
       if (!stato.flags) stato.flags = {};
       if (stato.flags.rocca_cutscene1_vista || stato.flags.baso_tornato) return;
       const CENTRO_CERCHIO = { tx: 25, ty: 43 };
@@ -9559,9 +9607,9 @@ const GameMap = (function () {
         // Luogotenente): il seguito narrativo lo mostra già il codice qui
         // sotto, a schermo di battaglia chiuso.
         esito = await this._battagliaDoppiaAlleato(alleatoCamilla, [
-          { nome: grunt1.ev.nome || 'Addetto CoTrAL', ...aspettoLotta(DATI_TRAINER['cotral_osservatorio_grunt_ext_1']), squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].squadra,
+          { nome: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].nome, ...aspettoLotta(DATI_TRAINER['cotral_osservatorio_grunt_ext_1']), squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].squadra,
             premioSoldi: DATI_TRAINER['cotral_osservatorio_grunt_ext_1'].premio || 0 },
-          { nome: grunt2.ev.nome || 'Addetta CoTrAL', ...aspettoLotta(DATI_TRAINER['cotral_osservatorio_grunt_ext_2']), squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].squadra,
+          { nome: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].nome, ...aspettoLotta(DATI_TRAINER['cotral_osservatorio_grunt_ext_2']), squadra: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].squadra,
             premioSoldi: DATI_TRAINER['cotral_osservatorio_grunt_ext_2'].premio || 0 },
         ]);
       }
@@ -11165,7 +11213,7 @@ const GameMap = (function () {
 
     _checkSuicuneTrigger() {
       if (mappaCorrente !== 'lago_nemi') return;
-      if (typeof stato === 'undefined' || stato.incontroAttivo || dialogoInCorso) return;
+      if (typeof stato === 'undefined' || stato.incontroAttivo || dialogoInCorso || scenaInCorso) return;
       if (!stato.flags) stato.flags = {};
       if (stato.flags.caniLeggendariRoaming) return;
       const trio = npcStato.filter(s =>
@@ -11589,7 +11637,7 @@ const GameMap = (function () {
       const visti = [];
 
       for (const st of npcStato) {
-        if (st.tipo !== 'trainer') continue;
+        if (st.tipo !== 'trainer' || st.nascosto) continue;
         const id = st.id;
         if (!id) continue;
         if (trainerBattuti.has(id)) continue;
@@ -12499,6 +12547,16 @@ const GameMap = (function () {
   /* ══════════════════════════════════════════════════════════
      INTERIOR SCENE — fallback per interni senza TMJ
      ══════════════════════════════════════════════════════════ */
+
+  // Scene scritte in codice: stesso lucchetto di quelle di dati/cutscene.js.
+  ['avviaSfidaPorchettari', '_latiosLatiasCutscene1', '_latiosLatiasCutscene2', '_cutsceneOsservatorioBoss',
+    '_cutsceneBossFinaleOsservatorio', '_cutsceneMasoMontepo3', '_epilogoMasoMontepo3', '_avviaCotralSoloConCamilla',
+    '_cutsceneCamillaInvito', '_cutsceneOsservatorioConfronto', '_cutsceneBasoCotralRocca', '_epilogoBasoCotralRocca',
+    'avviaSfidaParentiRocco', '_suicuneScappaCutscene'].forEach((nome) => {
+    const originale = GameScene.prototype[nome];
+    if (!originale) { console.warn('[Scene] metodo mancante:', nome); return; }
+    GameScene.prototype[nome] = function (...dati) { return dentroUnaScena(() => originale.apply(this, dati)); };
+  });
 
   class InteriorScene extends Phaser.Scene {
     constructor() { super({ key: 'InteriorScene' }); }
@@ -13600,8 +13658,8 @@ const GameMap = (function () {
      (togli oggetto, rilascia, ...); A su Mosse entra nel dettaglio mossa.
      ══════════════════════════════════════════════════════════ */
 
-  const SIGLE_STATO_SOMMARIO = { paralysis: 'PAR', sleep: 'SON', poison: 'VEL', burn: 'SCO', freeze: 'CON' };
-  const COLORI_STATO = { PAR: '#c89000', SON: '#6a7078', VEL: '#a040a0', SCO: '#d85020', CON: '#1a98a8', KO: '#b02020' };
+  const SIGLE_STATO_SOMMARIO = { paralysis: 'PAR', sleep: 'SON', poison: 'VEL', burn: 'SCT', freeze: 'CON' };
+  const COLORI_STATO = { PAR: '#c89000', SON: '#6a7078', VEL: '#a040a0', SCT: '#d85020', CON: '#1a98a8', KO: '#b02020' };
 
   class PartyDetailScene extends Phaser.Scene {
     constructor() { super({ key: 'PartyDetailScene' }); }
@@ -14983,99 +15041,161 @@ const GameMap = (function () {
   }
 
   /* ══════════════════════════════════════════════════════════
-     SELEZIONE SQUADRA PALESTRA (modalità difficile, item 10, richiesta
-     esplicita di Luca 10 ott 2026): lista con segno di spunta, come la
-     scelta delle mosse — il giocatore sceglie ESATTAMENTE "limite" Pokémon
-     da portare in palestra. A seleziona/deseleziona, B su un default
-     rapido (i primi "limite" in ordine) se non vuole scegliere a mano.
+     SELEZIONE SQUADRA PALESTRA (modalità difficile): il giocatore sceglie
+     ESATTAMENTE "limite" Pokémon da portare dentro. Ridisegnata il 1 gen 2027
+     con TelaMenu: capopalestra e tipo in vista, una scheda per Pokémon, il
+     numero dice l'ordine in cui entrano in campo (l'1 parte per primo).
+     A sceglie o toglie, B toglie l'ultimo scelto, poi ENTRA per confermare.
      ══════════════════════════════════════════════════════════ */
 
   class SelezionaSquadraPalestraScene extends Phaser.Scene {
     constructor() { super({ key: 'SelezionaSquadraPalestraScene' }); }
 
-    init(data) { this._chiaveMappa = data.chiaveMappa; this._limite = data.limite; }
-
-    create() {
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x0c1840, 1).setDepth(0);
-      this.add.text(CW / 2, 24, '⚔️ SCEGLI LA SQUADRA', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '15px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5).setDepth(2);
-      this._testoConta = this.add.text(CW / 2, 54, '', {
-        fontFamily: 'Arial', fontSize: '14px', color: '#fff',
-      }).setOrigin(0.5).setDepth(2);
-      this.add.text(CW / 2, CH - 16, 'A seleziona/deseleziona · B = prendi i primi automaticamente', {
-        fontFamily: 'Arial', fontSize: '11px', color: '#888',
-      }).setOrigin(0.5).setDepth(2);
-
-      this._scelti = new Set();
-      this._cursore = 0;
-      this._righe = [];
-      const y0 = 90;
-      stato.squadra.forEach((pkm, i) => {
-        const y = y0 + i * 40;
-        const casella = this.add.text(70, y, '☐', { fontSize: '20px', color: '#fff' }).setOrigin(0, 0.5).setDepth(2);
-        const testo = this.add.text(105, y, `${pkm.nome}  Lv.${pkm.livello}`, {
-          fontFamily: 'Arial', fontSize: '14px', color: '#fff',
-        }).setOrigin(0, 0.5).setDepth(2);
-        this._righe.push({ casella, testo });
-      });
-      this._aggiorna();
-
-      this.input.keyboard.on('keydown-UP', () => {
-        this._cursore = (this._cursore - 1 + stato.squadra.length) % stato.squadra.length;
-        this._aggiorna();
-      });
-      this.input.keyboard.on('keydown-DOWN', () => {
-        this._cursore = (this._cursore + 1) % stato.squadra.length;
-        this._aggiorna();
-      });
-      const conferma = () => {
-        if (this._scelti.has(this._cursore)) {
-          this._scelti.delete(this._cursore);
-        } else {
-          if (this._scelti.size >= this._limite) {
-            if (typeof mostraToast === 'function') mostraToast(`Puoi portarne solo ${this._limite}: deselezionane uno prima.`, 2000);
-            return;
-          }
-          this._scelti.add(this._cursore);
-        }
-        this._aggiorna();
-        if (this._scelti.size === this._limite) this._confermaFinale();
-      };
-      this.input.keyboard.on('keydown-ENTER', conferma);
-      this.input.keyboard.on('keydown-SPACE', conferma);
-
-      const defaultRapido = () => {
-        const idx = stato.squadra.map((p, i) => i).slice(0, this._limite);
-        this._chiudi(idx);
-      };
-      this.input.keyboard.on('keydown-ESC', defaultRapido);
-      this.input.keyboard.on('keydown-B', defaultRapido);
+    init(data) {
+      this._chiaveMappa = data.chiaveMappa;
+      this._palestra = PALESTRE[Object.keys(LIMITE_SQUADRA_PALESTRA_DIFFICILE).indexOf(data.chiaveMappa)] || null;
+      this._tipo = this._palestra && Object.keys(TIPO_NOMI).find(t => TIPO_NOMI[t] === this._palestra.tipo);
+      // Le Uova non lottano: non si possono scegliere.
+      this._limite = Math.min(data.limite, stato.squadra.filter(p => !p.uovo).length);
+      this._scelti = [];
+      this._cursore = 0;      // 0-5 = schede, 'entra' = pulsante in fondo
+      this._avviso = '';
     }
 
-    _confermaFinale() {
-      this._chiudi(Array.from(this._scelti));
+    preload() {
+      const carica = (k, f) => { if (!this.textures.exists(k)) this.load.image(k, f); };
+      if (this._palestra) carica('ritratto-' + this._palestra.capopalestra.nome, `sprites/ritratti_lotta/${this._palestra.capopalestra.nome}.png`);
+      carica('ui-party-ball', 'sprites/ui/party/icon_ball.png');
+      carica('ui-party-ball-sel', 'sprites/ui/party/icon_ball_sel.png');
+      stato.squadra.forEach(p => carica(`pkm-icon-${chiaveIconaPokemon(p.nome)}`, `sprites/pokemon_icons/${chiaveIconaPokemon(p.nome)}.png`));
+    }
+
+    create() {
+      this.input.enabled = false;   // solo tasti, come gli altri menu
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      const tasto = (nomi, fai) => nomi.forEach(n => this.input.keyboard.on('keydown-' + n, () => { this._avviso = ''; fai(); this._tela.ridisegna(); }));
+      const n = stato.squadra.length;
+      const muovi = (dRiga, dCol) => {
+        if (this._cursore === 'entra') { if (dRiga < 0) this._cursore = n - 1; return; }
+        const nuovo = this._cursore + dRiga * 2 + dCol;
+        if (dCol && Math.floor(nuovo / 2) !== Math.floor(this._cursore / 2)) return;
+        if (nuovo >= 0 && nuovo < n) this._cursore = nuovo;
+        else if (dRiga > 0) this._cursore = Math.floor(this._cursore / 2) < Math.floor((n - 1) / 2) ? n - 1 : 'entra';
+      };
+      tasto(['UP'], () => muovi(-1, 0));
+      tasto(['DOWN'], () => muovi(1, 0));
+      tasto(['LEFT'], () => muovi(0, -1));
+      tasto(['RIGHT'], () => muovi(0, 1));
+      tasto(['ENTER', 'SPACE'], () => this._premiA());
+      tasto(['ESC', 'B'], () => { if (this._scelti.length) this._cursore = this._scelti.pop(); });
+    }
+
+    _pronta() { return this._scelti.length === this._limite; }
+
+    _premiA() {
+      const i = this._cursore;
+      if (i === 'entra') {
+        if (!this._pronta()) { this._avviso = `Te ne ${this._limite - this._scelti.length === 1 ? 'manca 1' : 'mancano ' + (this._limite - this._scelti.length)}!`; return; }
+        if (!this._scelti.some(k => stato.squadra[k].hpAttuale > 0)) { this._avviso = 'Serve un Pokémon in forma!'; return; }
+        this._chiudi(this._scelti.slice());
+        return;
+      }
+      const gia = this._scelti.indexOf(i);
+      if (gia >= 0) { this._scelti.splice(gia, 1); return; }
+      if (stato.squadra[i].uovo) { this._avviso = 'Un Uovo non può lottare!'; return; }
+      if (this._pronta()) { this._avviso = `Massimo ${this._limite}: prima togline uno.`; return; }
+      this._scelti.push(i);
+      if (this._pronta()) this._cursore = 'entra';
     }
 
     _chiudi(idx) {
       this.scene.stop();
       if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
-      if (typeof confermaSelezioneSquadraPalestra === 'function') {
-        confermaSelezioneSquadraPalestra(this._chiaveMappa, idx);
-      }
+      if (typeof confermaSelezioneSquadraPalestra === 'function') confermaSelezioneSquadraPalestra(this._chiaveMappa, idx);
     }
 
-    _aggiorna() {
-      this._testoConta.setText(`Selezionati: ${this._scelti.size}/${this._limite}`);
-      this._righe.forEach((r, i) => {
-        r.casella.setText(this._scelti.has(i) ? '☑' : '☐');
-        const conCursore = i === this._cursore;
-        r.testo.setColor(conCursore ? '#ffcb05' : '#fff');
-        r.casella.setColor(conCursore ? '#ffcb05' : (this._scelti.has(i) ? '#5be18a' : '#fff'));
-      });
+    // Consigli su questo Pokémon contro il tipo della palestra: [forte, debole]
+    _consigli(pkm) {
+      const eff = (att, dif) => dif.reduce((m, t) => { const v = (TABELLA_TIPI[att] || {})[t]; return m * (v === undefined ? 1 : v); }, 1);
+      return [pkm.mosse.some(m => m.potenza > 0 && eff(m.tipo, [this._tipo]) > 1), eff(this._tipo, pkm.tipi) > 1];
+    }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, pal = this._palestra, colore = TIPO_COLORI[this._tipo] || C.testata;
+      const z = t.cornice('Scegli la squadra', `${this._scelti.length}/${this._limite}`, [['A', 'Scegli'], ['B', 'Togli'], ['▲▼◀▶', 'Muovi']]);
+      const vert = t.verticale;
+      // Riquadro del capopalestra: in alto (verticale) o a sinistra (orizzontale).
+      const capo = vert ? { x: z.x, y: z.y, w: z.w, h: 74 } : { x: z.x, y: z.y, w: 128, h: z.h - 36 };
+      t.rett(capo.x, capo.y, capo.w, capo.h, colore, 8, '#ffffff55', 2);
+      t.rett(capo.x + 3, capo.y + 3, capo.w - 6, capo.h / 2 - 3, 'rgba(255,255,255,.14)', 6);
+      const bianco = { colore: '#fff', ombra: 'rgba(0,0,0,.6)' };
+      if (pal) {
+        const k = 'ritratto-' + pal.capopalestra.nome;
+        if (vert) {
+          t.sprite(k, capo.x + 6, capo.y + 4, 70, capo.h - 4, 1.2);
+          t.testo(`Palestra di ${pal.comune}`, capo.x + 84, capo.y + 17, { ...bianco, dim: 9, max: capo.w - 92 });
+          const w = t.testo(pal.capopalestra.nome, capo.x + 84, capo.y + 37, { ...bianco, dim: 12 });
+          t.etichetta(`TIPO ${pal.tipo.toUpperCase()}`, capo.x + 84 + w + 10, capo.y + 28, Math.min(96, capo.w - 102 - w), 18, 'rgba(0,0,0,.38)', 8);
+          this._postiSquadra(t, capo.x + 82, capo.y + 48, 22);
+        } else {
+          t.sprite(k, capo.x + 8, capo.y + 6, capo.w - 16, capo.h - 92, 1.5);
+          const y = capo.y + capo.h - 76;
+          t.testo(pal.capopalestra.nome, capo.x + capo.w / 2, y, { ...bianco, dim: 12, allinea: 'center', max: capo.w - 10 });
+          t.testo(pal.comune, capo.x + capo.w / 2, y + 16, { ...bianco, dim: 8, allinea: 'center', max: capo.w - 10 });
+          t.etichetta(`TIPO ${pal.tipo.toUpperCase()}`, capo.x + 14, y + 27, capo.w - 28, 17, 'rgba(0,0,0,.38)', 8);
+          this._postiSquadra(t, capo.x + capo.w / 2 - Math.min(6, this._limite) * 9, y + 49, 18);
+        }
+      }
+      // Schede dei Pokémon
+      const g = vert ? { x: z.x, y: capo.y + capo.h + 8, w: z.w, h: z.h - capo.h - 8 - 44 } : { x: z.x + 136, y: z.y, w: z.w - 136, h: z.h };
+      const gap = 6, w = (g.w - gap) / 2, h = Math.min(112, (g.h - gap * 2) / 3);
+      stato.squadra.forEach((p, i) => this._scheda(t, p, i, g.x + (i % 2) * (w + gap), g.y + Math.floor(i / 2) * (h + gap), w, h));
+      // Pulsante ENTRA (o l'avviso quando qualcosa non va)
+      const b = vert ? { x: z.x, y: z.y + z.h - 36, w: z.w, h: 36 } : { x: z.x, y: z.y + z.h - 30, w: 128, h: 30 };
+      const pronta = this._pronta(), sopra = this._cursore === 'entra';
+      t.rett(b.x, b.y, b.w, b.h, this._avviso ? '#a8281e' : pronta ? '#1f8a48' : C.testata, 8, sopra ? C.giallo : '#ffffff33', sopra ? 3 : 2);
+      const manca = this._limite - this._scelti.length;
+      const scritta = this._avviso || (pronta ? (vert ? 'ENTRA IN PALESTRA' : 'ENTRA') : manca === 1 ? 'Ne manca 1' : `Scegline ${vert ? 'ancora ' : ''}${manca}`);
+      if (!vert && this._avviso) t.paragrafo(scritta, b.x + 6, b.y + 9, b.w - 10, { dim: 6.5, passo: 11, colore: '#fff' });
+      else t.testo(scritta, b.x + b.w / 2, b.y + b.h / 2 + 1, { dim: vert ? 11 : 10, colore: pronta || this._avviso ? '#fff' : C.chiaroDebole, allinea: 'center', max: b.w - 16 });
+    }
+
+    // Una Poké Ball per posto: piena se già assegnata.
+    _postiSquadra(t, x, y, passo) {
+      for (let i = 0; i < this._limite; i++) {
+        t.ctx.globalAlpha = i < this._scelti.length ? 1 : 0.35;
+        t.sprite(i < this._scelti.length ? 'ui-party-ball-sel' : 'ui-party-ball', x + i * passo, y, passo - 2, 20, 1);
+      }
+      t.ctx.globalAlpha = 1;
+    }
+
+    _scheda(t, p, i, x, y, w, h) {
+      const C = TelaMenu.COLORI, posto = this._scelti.indexOf(i), scelto = posto >= 0, sopra = this._cursore === i;
+      const spento = !scelto && (this._pronta() || p.uovo), bassa = h < 90;   // in orizzontale le schede sono basse
+      t.rett(x, y, w, h, scelto ? C.cartaScelta : C.carta, 8);
+      t.ctx.globalAlpha = spento ? 0.45 : 1;
+      const lato = Math.min(64, h - 34);
+      t.immagine(`pkm-icon-${chiaveIconaPokemon(p.nome)}`, x + 4, y + (h - lato) / 2 - 10, lato, lato);
+      const xT = x + lato + 10, wT = x + w - 8 - xT;
+      t.testo(p.uovo ? 'Uovo' : p.nome, xT, y + 14, { dim: 9, max: wT - (scelto ? 20 : 0) });
+      if (!p.uovo) {
+        t.testo(p.hpAttuale <= 0 ? 'KO' : `Lv.${p.livello}`, xT, y + 29, { dim: 8, colore: p.hpAttuale <= 0 ? C.scende : C.testoDebole });
+        const wt = Math.min(58, (wT - 4) / p.tipi.length);
+        p.tipi.forEach((tp, k) => t.tipo(tp, xT + k * (wt + 3), y + (bassa ? 35 : 38), wt, bassa ? 12 : 14));
+        t.barraPS(x + 8, y + h - (bassa ? 25 : 30), w - 16, bassa ? 6 : 8, p);
+        const [forte, debole] = this._tipo ? this._consigli(p) : [false, false], yc = y + h - (bassa ? 9 : 11);
+        let xc = x + 8;
+        if (forte) { t.freccia('su', xc + 4, yc, 3.5, C.sale); xc += 12 + t.testo('Forte qui', xc + 12, yc + 0.5, { dim: 7, colore: C.sale }); xc += 8; }
+        if (debole) { t.freccia('giu', xc + 4, yc, 3.5, C.scende); t.testo(forte ? 'Rischia' : 'Debole qui', xc + 12, yc + 0.5, { dim: 7, colore: C.scende, max: x + w - 6 - xc - 12 }); }
+        if (!forte && !debole) t.testo('Alla pari', xc, yc + 0.5, { dim: 7, colore: C.testoDebole });
+      }
+      t.ctx.globalAlpha = 1;
+      if (scelto) {
+        t.rett(x + w - 25, y + 4, 21, 21, '#1f8a48', 10.5, '#fff', 2);
+        t.testo(posto + 1, x + w - 14, y + 15.5, { dim: 10, colore: '#fff', allinea: 'center' });
+      }
+      t.rett(x, y, w, h, null, 8, sopra ? C.giallo : scelto ? '#1f8a48' : '#0e2233', sopra ? 4 : 2);
     }
   }
 
@@ -15275,16 +15395,9 @@ const GameMap = (function () {
     scena.scene.launch(sceneKey || 'PauseMenuScene', dati);
   }
 
-  // Apre la schermata di scelta squadra all'ingresso di una palestra in
-  // modalità difficile (item 10) — vedi _applicaLimiteSquadraPalestra,
-  // js/app.js. Stesso meccanismo di apriMenuNativo, senza nascondere HUD/
-  // D-pad (il giocatore deve comunque poter navigare la lista).
-  function apriSelezioneSquadraPalestra(chiaveMappa, limite) {
-    if (!phaserGame || !scena) return;
-    menuNativoAperto = true;
-    scena.scene.pause();
-    scena.scene.launch('SelezionaSquadraPalestraScene', { chiaveMappa, limite });
-  }
+  // Scelta della squadra all'ingresso di una palestra (modalità difficile),
+  // vedi _applicaLimiteSquadraPalestra in js/app.js.
+  const apriSelezioneSquadraPalestra = (chiaveMappa, limite) => apriMenuNativo('SelezionaSquadraPalestraScene', { chiaveMappa, limite });
 
   // Box del PC (modalità 'strumenti', aperto da un PC di un Centro Pokémon —
   // non fa parte della lista del menu Start): stesso ingresso nativo, ma
@@ -15399,8 +15512,25 @@ const GameMap = (function () {
     return false;
   }
 
+  // LUCCHETTO DELLE SCENE: finché una cutscene è in corso il giocatore resta
+  // fermo. Prima ogni dialogo, alla fine, ridava i comandi anche a metà scena:
+  // ci si poteva muovere e far ripartire la scena sopra sé stessa. Ora chi chiede
+  // lo sblocco durante una scena viene messo in attesa fino all'ultimo passo.
+  let scenaInCorso = 0;
+  let sbloccoInAttesa = false;
+  async function dentroUnaScena(fai) {
+    scenaInCorso++;
+    bloccaMovimento();
+    try { return await fai(); }
+    finally {
+      scenaInCorso--;
+      if (!scenaInCorso && sbloccoInAttesa) sbloccaMovimento();
+    }
+  }
+
   function bloccaMovimento() {
     bloccato = true;
+    sbloccoInAttesa = false;
     // [A] resta SEMPRE visibile su mobile (non lo nascondiamo più durante
     // dialoghi/battaglie/menu: premiA() in app.js ora sa cosa fare in
     // ognuno di questi contesti — conferma il dialogo, il cursore di
@@ -15411,6 +15541,8 @@ const GameMap = (function () {
   }
 
   function sbloccaMovimento() {
+    if (scenaInCorso) { sbloccoInAttesa = true; return; }
+    sbloccoInAttesa = false;
     bloccato = false;
     if (scena) scena._aggiornaEventoVicino();
     // Punto centrale unico chiamato a fine di OGNI lotta (selvatico E

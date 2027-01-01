@@ -107,6 +107,7 @@ body.in-lotta:not(.scelta-aperta) #btn-b { display: none !important; }
 .segnali b { font-weight: normal; font-family: sans-serif; font-size: 12px; margin: 0 1px; }
 .segnali .su { background: #23853f; } .segnali .giu { background: #c4301f; }
 .segnali .confusione { background: #b8508a; } .segnali .amore { background: #e0457a; } .segnali .maledetto { background: #54407c; }
+.segnali .buono { background: #2f7d4f; } .segnali .cattivo { background: #8a5a1e; }
 /* In doppio i pannelli sono attaccati: le targhette stanno in colonna di fianco */
 .doppia .pannello-info > .segnali { top: 0; bottom: auto; width: auto; height: 54px; gap: 2px; flex-flow: column wrap; align-content: flex-start; }
 .doppia #info-nemico > .segnali, .doppia #info-nemico-2 > .segnali { top: 0; left: calc(100% + 7px); }

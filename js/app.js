@@ -6277,6 +6277,7 @@ const EFFETTI_MOSSE_SPECIALI = {
   'attract': 'Fa innamorare il bersaglio, se è del sesso opposto: metà delle volte non attacca.',
   'fake-out': 'Fa perdere il turno al bersaglio. Funziona solo appena entrati in campo.',
 };
+Object.assign(EFFETTI_MOSSE_SPECIALI, MosseSpeciali.DESCRIZIONI);   // Parassiseme, Sostituto & co.
 ['hyper-beam', 'giga-impact', 'hydro-cannon', 'blast-burn', 'frenzy-plant', 'rock-wrecker'].forEach(n => {
   EFFETTI_MOSSE_SPECIALI[n] = 'Colpo fortissimo, ma il turno dopo devi riposare.';
 });

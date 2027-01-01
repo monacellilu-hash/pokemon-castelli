@@ -70,6 +70,11 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   si ferma a 1 PS e guarisce. Le porte senza vetro restano buie di notte (richiesta di Luca).
 - **ABILITÀ E STATISTICHE** (1 gen 2027): quando un'Abilità scatta chiama `segnalaAbilita(ist)`, quando cambia una statistica `frecceStat(ist, ±n)` (js/battle.js); le targhette
   (ATT ▲2, CNF, INF, MAL) le disegna `segnali` in `js/interfaccia-lotta.js`. Eco e Cambiacolore valgono solo per la lotta: ci pensa `_ripristinaSquadra`.
+- **MOSSE PARTICOLARI** (1 gen 2027): Parassiseme, Sostituto, Staffetta & co. stanno in `js/mosse-speciali.js` (una funzione in `EFFETTI`, o una riga in `FISSO`/`VARIABILE`, più il testo
+  in `DESCRIZIONI`). Quello che dura solo in campo va in `MosseSpeciali.vol(ist)`, mai in un campo nuovo del Pokémon: così non finisce nel salvataggio. Chi entra passa da `_entraPulito`, chi esce da `_esce`.
+- **LOTTA IN DOPPIO** (1 gen 2027): ogni cosa nuova deve andare in tutti e due i motori; a fine round si controllano sempre i KO (`_doppiaGestisciEventualiKO`), altrimenti la lotta si blocca.
+- **SCENE SCRITTE NEL CODICE** (1 gen 2027): vanno dentro `dentroUnaScena(...)` (js/map.js), che blocca i movimenti; quelle di `dati/cutscene.js` lo fanno da sole.
+- **LINEE ROSSE NEI TILESET** (1 gen 2027): sono i segnaposto dei fogli originali: `strumenti/disegni/togli_segnaposto.py` li toglie.
 - **SEGRETI NOTTURNI E TIMBRI** (1 gen 2027): tutto in `js/segreti.js`. Un segreto = una voce in `SEGRETI_NOTTURNI` + un oggetto Tiled `npc` con id `notte_<paese>` e condizione
   `segreto:<paese>`; un traguardo = una riga in `TRAGUARDI`. Il premio finale non deve mai dipendere da qualcosa che si può perdere per sempre (es. i leggendari).
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.

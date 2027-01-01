@@ -478,15 +478,17 @@ const DATI_NPC = {
     dialogo: ["Abito qui sul lago da sempre, in quella casetta. La sera, quando è tutto calmo, senti dei rumori strani venì dall'acqua…"],
   },
 
-  // DEMO cutscene-allo-spawn (sessione di test, vedi js/map.js CUTSCENE_SPAWN
-  // e dati/cutscene.js 'demo_vicino_curioso'): resta esattamente dov'è già su
-  // Tiled (movimento/direzione invariati, NON toccare il .tmx/.tmj per questo
-  // test), la cutscene lo raggiunge camminando dalla sua posizione reale.
+  // Il Marchese (richiesta di Luca, 1 gen 2027): ti dà il benvenuto la prima
+  // volta che esci di casa (cutscene 'benvenuto_marchese').
   'pallet_oldman': {
-    sprite: 'NPC 10', nome: 'Osvaldo',
+    sprite: 'Marchese', nome: 'Marchese',
     direzione: 'sud',
     movimento: 'random',
-    dialogo: ['Aoooo! Il vino dei Castelliiii! Vai su, vai, e portamene un fiasco!'],
+    dialogo: [
+      'Allora, ti stai divertendo? Questo gioco l\'ho voluto proprio per quello.',
+      'Se hai un dubbio consulta la Guida: START, poi Guida. C\'è scritto tutto.',
+      'E quando torni da \'ste parti portami un fiasco di vino buono, mi raccomando!',
+    ],
   },
 
   'pallet_girl': {
@@ -2701,11 +2703,14 @@ const DATI_NPC = {
   // apposta (nessuna lotta in questa scena, solo dialogo).
   'npc_antro_kyogre_9_5': {
     sprite: 'Capopalestra_Marino_Matilde', nome: 'Matilde', direzione: 'est', movimento: 'fisso',
-    dialogo: ['Il lago sta già morendo. Kyogre è l\'unica speranza che resti.'],
+    dialogo: [
+      'Kyogre dorme, e finché dorme è al sicuro. Solo la Pietra Zaffiro può svegliarlo.',
+      'Quella pietra ce l\'ha il Team GdF, nel rifugio sotto Marino. Toglila a Lorenzo e poi torna da noi.',
+    ],
   },
   'npc_antro_kyogre_9_6': {
     sprite: 'Capopalestra_Ariccia', nome: 'Isa', direzione: 'est', movimento: 'fisso',
-    dialogo: ['Il GdF non capisce cosa rischia di distruggere.'],
+    dialogo: ['Noi restiamo di guardia a Kyogre. Tu pensa alla Pietra Zaffiro: è al Rifugio GdF di Marino.'],
   },
   // BUG VERO trovato 27 ott 2026 (segnalato da Luca: "Lorenzo post cutscene
   // ancora visibile" + "posso catturare Kyogre di nuovo"): gate/condizione

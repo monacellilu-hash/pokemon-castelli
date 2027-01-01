@@ -96,6 +96,7 @@ const InterfacciaLotta = (() => {
     if (pkm.confusione > 0 && pkm.condizione) t.push('<i class="confusione">CNF</i>');
     if (pkm.infatuatoDa) t.push('<i class="amore">INF</i>');
     if (pkm.maledetto) t.push('<i class="maledetto">MAL</i>');
+    for (const [classe, sigla] of MosseSpeciali.targhette(pkm)) t.push(`<i class="${classe}">${sigla}</i>`);
     for (const k of Object.keys(SIGLE_STAT)) {
       const v = (pkm.mod && pkm.mod[k]) || 0;
       if (v) t.push(`<i class="${v > 0 ? 'su' : 'giu'}">${SIGLE_STAT[k]}<b>${v > 0 ? '▲' : '▼'}</b>${Math.abs(v)}</i>`);
@@ -119,7 +120,7 @@ const InterfacciaLotta = (() => {
     const b = bottone('mossa',
       `<span class="nome ${l > 13 ? 'xl' : l > 10 || m.nomeIt.length > 18 ? 'l' : ''}">${m.nomeIt}</span>` +
       `<span class="tipo">${nomeTipo(m.tipo)}</span>` +
-      `<span class="piede"><span>${m.classe !== 'status' ? 'POT.' + (m.potenza || '—') : 'STATO'}</span>` +
+      `<span class="piede"><span>${m.classe !== 'status' ? 'POT.' + (m.potenza || '?') : 'STATO'}</span>` +
       `<span class="${m.pp <= m.ppMax / 4 ? 'pochi' : ''}">PP ${m.pp}/${m.ppMax}</span></span>`, alClic, spento);
     b.style.background = colore(m.tipo);
     return b;
