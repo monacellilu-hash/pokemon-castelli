@@ -53,6 +53,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   `strumenti/cartina/disegna_cartina.py` (rilancialo se sposti un posto). Nuova missione = una riga in `obiettivi.js`; nuova mappa = controlla che un `mappe:` di `cartina.js` la riconosca.
 - **BORDI DELLE MAPPE** (1 gen 2027): le mappe nei gruppi `.world` si toccano casella per casella. Se ne ridisegni una, TUTTI i passaggi con le vicine devono restare (es. Percorso 3 ha
   DUE ingressi da Grottaferrata, alto y 26-28 e basso y 39-44). Fuori dai confini `_caricaCluster` disegna bosco (`sprites/ui/bordo_bosco.png`), mai nero.
+- **OGGETTI E VARCHI** (1 gen 2027): un oggetto a terra non deve MAI tappare un passaggio chiuso da una MN: raccolto, sparisce e il blocco diventa inutile. Chiudi il varco con un muro vero.
+- **LAYER** (1 gen 2027): in `layerObjects` (js/map.js) solo layer di tile; fondali e disegni vanno in `sfondoObjects`, altrimenti raccogliere un oggetto manda in errore il gioco.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
   `outside.tsx`/`outside_pallet.tsx` basta un rettangolo `erba_alta` (anche piccolo, ovunque) con
   l'id della tabella: il suo id vale per TUTTE le caselle derba della mappa. Su una mappa SENZA

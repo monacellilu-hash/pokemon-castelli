@@ -4210,10 +4210,14 @@ const Battle = (function () {
   // (display:none, vedi .dissolvenza-uscita in style.css). onFine() parte
   // comunque subito, invariato: la logica di gioco (teletrasporti, dialoghi
   // ecc.) non aspetta l'animazione, è solo un effetto visivo sopra.
+  // Se un'altra lotta parte prima che la sfumatura finisca (due doppie di fila,
+  // scena di Baso), la chiusura in sospeso va annullata o nasconderebbe la nuova.
+  let timerDissolvenza = null;
   function _dissolviBattaglia() {
     const el = $('schermata-battaglia');
     el.classList.add('dissolvenza-uscita');
-    setTimeout(() => {
+    clearTimeout(timerDissolvenza);
+    timerDissolvenza = setTimeout(() => {
       el.classList.add('nascosto');
       el.classList.remove('dissolvenza-uscita');
     }, 500);
@@ -4577,6 +4581,7 @@ const Battle = (function () {
 
     // Mostriamo subito la schermata con un messaggio di caricamento
     nascondiMenu();
+    clearTimeout(timerDissolvenza);
     $('schermata-battaglia').classList.remove('nascosto', 'dissolvenza-uscita');
     // Difesa: se la lotta precedente era in doppia (Battle.avviaDoppia), la
     // classe "doppia" riposiziona/ridimensiona TUTTI gli elementi del campo
@@ -4586,6 +4591,7 @@ const Battle = (function () {
     // doppia). fineBattagliaDoppia() la toglie già a fine lotta, ma qui la
     // togliamo comunque per sicurezza, non deve mai dipendere da quello.
     $('schermata-battaglia').classList.remove('doppia');
+    ['zona-nemico-2', 'zona-giocatore-2', 'info-nemico-2', 'info-giocatore-2'].forEach(id => { const e = $(id); if (e) e.classList.add('nascosto'); });
     // Sfondo/piattaforme DOPO aver tolto "nascosto": impostaSfondoBattaglia
     // legge le dimensioni reali del campo (getBoundingClientRect), che sono
     // 0x0 finché lo schermo è display:none — prima le piattaforme uscivano
@@ -5303,7 +5309,8 @@ const Battle = (function () {
     // cambierebbe di scatto a metà dissolvenza.
     const el = $('schermata-battaglia');
     el.classList.add('dissolvenza-uscita');
-    setTimeout(() => {
+    clearTimeout(timerDissolvenza);
+    timerDissolvenza = setTimeout(() => {
       el.classList.add('nascosto');
       el.classList.remove('dissolvenza-uscita', 'doppia');
       // Bug segnalato da Luca (14 ott 2026, "la doppia fa saltare la
@@ -5414,6 +5421,7 @@ const Battle = (function () {
     });
 
     nascondiMenu();
+    clearTimeout(timerDissolvenza);
     $('schermata-battaglia').classList.remove('nascosto', 'dissolvenza-uscita');
     $('schermata-battaglia').classList.add('doppia');
     impostaSfondoBattaglia(temaSfondo);
