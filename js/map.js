@@ -7747,7 +7747,7 @@ const GameMap = (function () {
           // Segnaposto nel testo: {maschile|femminile} sceglie in base al
           // genere del giocatore (es. "ragazzino|ragazzina"), {nome} è il
           // nome del personaggio scelto a inizio partita.
-          const genereF = typeof stato !== 'undefined' && stato.genere === 'F';
+          const genereF = typeof stato !== 'undefined' && giocaLaRagazza();
           const nomePg = (typeof stato !== 'undefined' && stato.nomeGiocatore) || (genereF ? 'Rossa' : 'Rosso');
           const risolvi = (t) => String(t)
             .replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_m, a, b) => (genereF ? b : a))
@@ -8120,7 +8120,7 @@ const GameMap = (function () {
     // Salva un booleano in stato.flags[salva_flag] (true = Sì, false = No).
     async _cutscenaSceltaSiNo(passo) {
       if (typeof mostraScelta !== 'function') return;
-      const scelta = await mostraScelta(passo.messaggio || 'Sei sicuro?', passo.testoSi || 'Sì', passo.testoNo || 'No');
+      const scelta = await mostraScelta(passo.messaggio || 'Sei {sicuro|sicura}?', passo.testoSi || 'Sì', passo.testoNo || 'No');
       if (typeof stato !== 'undefined' && passo.salva_flag) {
         if (!stato.flags) stato.flags = {};
         stato.flags[passo.salva_flag] = (scelta === 1);
@@ -8183,7 +8183,7 @@ const GameMap = (function () {
       while (!scelto) {
         const i = await mostraSceltaLista(passo.messaggio || 'Scegli un oggetto:', nomi);
         if (i < 0) continue;
-        const conf = await mostraScelta(`Sei sicuro? ${OGGETTI[chiavi[i]].nome}`, 'Sì', 'No');
+        const conf = await mostraScelta(`Sei {sicuro|sicura}? ${OGGETTI[chiavi[i]].nome}`, 'Sì', 'No');
         if (conf === 1) scelto = chiavi[i];
       }
       if (!stato.zaino[scelto]) stato.zaino[scelto] = 0;
@@ -8594,7 +8594,7 @@ const GameMap = (function () {
       if (typeof salvaPartita === 'function') salvaPartita();
       if (typeof mostraDialogo === 'function') {
         await mostraDialogo('???', [
-          'Bravo complimenti, ora valli a cercare nella mappa, e buona fortuna!',
+          '{Bravo|Brava} complimenti, ora valli a cercare nella mappa, e buona fortuna!',
         ]);
       }
       sbloccaMovimento();
@@ -9282,7 +9282,7 @@ const GameMap = (function () {
         await mostraDialogo('Maso', [
           'Oh, ma guarda chi si vede. Pensavi davvero di poterci fermare?',
           'Ormai abbiamo quello che volevamo: non hai più alcuna speranza di cambiare le cose.',
-          'Ma visto che insisti tanto... facciamolo a modo tuo. Vediamo quanto sei bravo davvero!',
+          'Ma visto che insisti tanto... facciamolo a modo tuo. Vediamo quanto sei {bravo|brava} davvero!',
         ]);
       }
 
@@ -10100,7 +10100,7 @@ const GameMap = (function () {
     // come placeholder (stile FireRed, coerente con lo sprite 'player-red').
     _nomeGiocatore() {
       if (typeof stato !== 'undefined' && stato.nomeGiocatore) return stato.nomeGiocatore;
-      return (typeof stato !== 'undefined' && stato.genere === 'F') ? 'Rossa' : 'Rosso';
+      return (typeof stato !== 'undefined' && giocaLaRagazza()) ? 'Rossa' : 'Rosso';
     }
 
     _gestisciTrigger(ev) {
@@ -12721,7 +12721,7 @@ const GameMap = (function () {
     squadra(t, x, y) { t.ball(x, y, 10); },
     zaino(t, x, y) { t.sprite('ui-bag-pic-1', x - 13, y - 13, 26, 26); },
     carta(t, x, y) {   // la testa del personaggio, dal suo sprite sulla mappa
-      const src = t._sorgente(stato.genere === 'F' ? 'player-girl-red' : 'player-red');
+      const src = t._sorgente(giocaLaRagazza() ? 'player-girl-red' : 'player-red');
       if (src) t.ctx.drawImage(src, 0, 0, 32, 30, x - 15, y - 15, 30, 28);
     },
     salva(t, x, y) {
@@ -12766,7 +12766,7 @@ const GameMap = (function () {
     create() {
       this.input.enabled = false; // solo tasti, vedi PartyScene
       // Come in Essentials, la voce della Scheda Allenatore è il nome del giocatore.
-      const nomePg = stato.nomeGiocatore || (stato.genere === 'F' ? 'Rossa' : 'Rosso');
+      const nomePg = stato.nomeGiocatore || (giocaLaRagazza() ? 'Rossa' : 'Rosso');
       this._voci = VOCI_MENU_START.map(v => ({ ...v, etichetta: v.etichetta || nomePg }));
       this._cursore = ultimaVoceStart;
       // Trasparente: la mappa (in pausa) resta visibile dietro la finestra.
@@ -12915,7 +12915,7 @@ const GameMap = (function () {
     }
 
     _disegna(t) {
-      const C = TelaMenu.COLORI, femmina = stato.genere === 'F';
+      const C = TelaMenu.COLORI, femmina = giocaLaRagazza();
       const p = _cartaAllenatore(t, 0), su = t.verticale;
       const r = { x: p.x + 12, y: p.y + 12, w: p.w - 24, h: p.h - 24 };
       const meta = su ? r.w : r.w * 0.5;
@@ -13905,7 +13905,7 @@ const GameMap = (function () {
 
       const natura = Battle.NATURE_DB && Battle.NATURE_DB[pkm.natura];
       const abilita = this._abilitaInfo(pkm);
-      const femmina = stato.genere === 'F';
+      const femmina = giocaLaRagazza();
       const hExp = t.verticale ? 66 : 54;
       t.righe([
         ['N. Pokédex', String(pkm.id).padStart(3, '0')],
@@ -14844,7 +14844,7 @@ const GameMap = (function () {
       }
       // Tu sei qui.
       if (this._qui && this._acceso) {
-        const [x, y] = punto(this._qui), testa = t._sorgente(stato.genere === 'F' ? 'player-girl-red' : 'player-red');
+        const [x, y] = punto(this._qui), testa = t._sorgente(giocaLaRagazza() ? 'player-girl-red' : 'player-red');
         if (testa) c.drawImage(testa, 0, 0, 32, 30, x - 11, y - 11, 22, 21);
         else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = colore; c.fill(); }
       }
@@ -15289,7 +15289,7 @@ const GameMap = (function () {
       // Riepilogo della partita.
       const a = su ? { ...z, h: 138 } : { ...z, w: z.w * 0.48 };
       t.rett(a.x, a.y, a.w, a.h, C.carta, 8);
-      const femmina = stato.genere === 'F';
+      const femmina = giocaLaRagazza();
       t.righe([
         ['Allenatore', stato.nomeGiocatore || (femmina ? 'Rossa' : 'Rosso')],
         ['Zona', nomeVisualizzatoMappa(mappaCorrente) || '—'],

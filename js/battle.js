@@ -1218,6 +1218,7 @@ const Battle = (function () {
   // vuole avere il tempo di leggere (es. "Pokémon ha imparato X").
   function scriviMessaggio(testo) {
     const el = $('battaglia-messaggio');
+    testo = perGenere(testo);   // frasi dell'avversario rivolte al giocatore (js/app.js)
     el.textContent = testo;
     el.classList.toggle('lungo', testo.length > 78);
     el.scrollTop = 0;

@@ -95,7 +95,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_frascati': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Erba.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Erba.',
       'Donnie coltiva vigne e pescheti da una vita: dicono che parli ai suoi Pokémon come parla alle sue vigne.',
       'Vedi la botte in fondo? Chiude la strada per Donnie. Si sposta solo se la riempi con tre grappoli buoni.',
       'Leggi il cartello e guarda bene dove crescono le viti. Se ne raccogli uno acerbo, ricominci da capo!',
@@ -104,7 +104,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_grottaferrata': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Psico.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Psico.',
       'Igino medita ogni alba tra questi chiostri: dice che una mente calma vince più lotte dei pugni.',
       'Qui non ci sono porte: si passa solo sulle piastre, che ti spostano con la forza del pensiero.',
       'In ogni stanza c\'è una domanda. Sali sulla piastra della risposta giusta. Se sbagli finisci nella Stanza del Dubbio!',
@@ -113,7 +113,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_marino': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Acqua.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Acqua.',
       'Matilde adora la fontana dei Quattro Mori: dice che alla Sagra dell\'Uva versa vino, ma i suoi Pokémon bevono solo acqua di sorgente.',
       'I volantini rossi riempiono e svuotano la vasca. Vuota, cammini sulle colonne di pietra. Piena, cammini sulle botti che galleggiano.',
       'Se ti sembra di non poter andare avanti, prova a girare un volantino. E occhio: c\'è chi attacca in coppia!',
@@ -122,7 +122,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_monteporzio': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Elettro.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Elettro.',
       'Biretta passa le notti all\'Osservatorio: dice che l\'energia dei telescopi e quella dei suoi Pokémon vengono dalla stessa fonte.',
       'I raggi bloccano la strada. Ogni leva inverte TUTTI i raggi del suo colore: quelli accesi si spengono, quelli spenti si accendono.',
       'Ne apri uno e ne chiudi un altro: pensa prima di tirare. E davanti a Biretta ti aspettano in due!',
@@ -131,7 +131,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_roccadipapa': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Lotta.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Lotta.',
       'Baso si allena spostando i massi della Rocca: i suoi pugni sono duri come il peperino.',
       'In ogni stanza spingi i massi sulle piastre con Forza: quando sono tutte coperte, le sbarre si aprono.',
       'Un masso si spinge ma non si tira! Se resta incastrato, suona il gong: tornano tutti al loro posto.',
@@ -140,7 +140,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_albano': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Roccia.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Roccia.',
       'Giorgia custodisce i Castra Albana, l\'accampamento dei legionari: qui si passa solo usando la testa.',
       'Spingi una colonna e cade dritta davanti a te, lunga due caselle. Sul fosso fa da ponte, sul pavimento lascia un muro di macerie.',
       'Se sbagli, suona il corno del centurione: le colonne di quel cortile tornano in piedi. E occhio alla domanda delle tre porte. Ave!',
@@ -149,7 +149,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_ariccia': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Buio.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Buio.',
       'Isa esce solo quando le fraschette si svuotano e il ponte resta deserto: la notte è il suo regno.',
       'La tua lanterna illumina due passi, non di più. Gli occhi gialli nel buio? Sono allenatori che ti aspettano.',
       'Sulle lastre segui la luna: nuova, crescente, piena, calante, e poi da capo. Sull\'ultimo pezzo il vento spegne la lanterna: corri da un lume viola all\'altro.',
@@ -159,7 +159,7 @@ const DATI_NPC = {
   'npc_spiega_palestra_genzano': {
     sprite: 'NPC 14', nome: 'Guida', direzione: 'nord', movimento: 'fisso',
     dialogo: [
-      'Benvenuto! Questa palestra usa Pokémon di tipo Fuoco.',
+      '{Benvenuto|Benvenuta}! Questa palestra usa Pokémon di tipo Fuoco.',
       'Camilla cura l\'Infiorata ogni giugno: dice che senza il calore del vulcano laziale i suoi fiori non sboccerebbero così belli.',
       'I tappeti di petali stanno sospesi sulla lava. Ogni petalo regge un passo solo, poi brucia: devi calpestarli TUTTI, una volta sola.',
       'Se resti senza strada i petali ricrescono e riparti dall\'inizio del tappeto. Sei all\'ultima palestra dei Castelli: in bocca al lupo!',
@@ -597,7 +597,7 @@ const DATI_NPC = {
   /* ── Frascati Sud ── */
   'fra_sud_npc1': {
     sprite: 'NPC 06', nome: 'Anselmo', direzione: 'sud', movimento: 'random',
-    dialogo: ['Benvenuto a Frascati! Qui se cerchi le vigne sei nel posto giusto.'],
+    dialogo: ['{Benvenuto|Benvenuta} a Frascati! Qui se cerchi le vigne sei nel posto giusto.'],
   },
   'fra_sud_npc2': {
     sprite: 'NPC 28', nome: 'Nerina', direzione: 'ovest', movimento: 'fisso',
@@ -671,7 +671,7 @@ const DATI_NPC = {
   /* ── Frascati Ovest (Piazza San Rocco) ── */
   'fra_ovest_npc1': {
     sprite: 'NPC 11', nome: 'Elvira', direzione: 'est', movimento: 'fisso',
-    dialogo: ['Benvenuto in Piazza San Rocco, il cuore storico di Frascati.'],
+    dialogo: ['{Benvenuto|Benvenuta} in Piazza San Rocco, il cuore storico di Frascati.'],
   },
   'fra_ovest_npc2': {
     sprite: 'NPC 10', nome: 'Amleto', direzione: 'nord', movimento: 'random',
@@ -707,7 +707,7 @@ const DATI_NPC = {
   /* ── Venditore del Poké Market di Frascati ── */
   'pokemon market venditore': {
     sprite: 'NPC 21', nome: 'Commesso', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market! Cosa ti serve?'],
     azione: 'apriMarketFrascati',
   },
 
@@ -715,7 +715,7 @@ const DATI_NPC = {
      (ex IndigoPlateau_PokemonCenter_1F, estratta da FireRed il 5 ott 2026). ── */
   'pokemon market venditore lega': {
     sprite: 'NPC 21', nome: 'Commesso', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto! Qui trovi solo l\'occorrente per l\'ultima sfida: la Lega Pokémon.'],
+    dialogo: ['{Benvenuto|Benvenuta}! Qui trovi solo l\'occorrente per l\'ultima sfida: la Lega Pokémon.'],
     azione: 'apriMarketLega',
   },
 
@@ -752,7 +752,7 @@ const DATI_NPC = {
      il 5F ne ha due). ── */
   'pokemon market venditore dept 2f': {
     sprite: 'NPC 21', nome: 'Commesso', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al 2° piano! Qui trovi Poké Ball di ogni tipo.'],
+    dialogo: ['{Benvenuto|Benvenuta} al 2° piano! Qui trovi Poké Ball di ogni tipo.'],
     azione: 'apriMarketDept2f',
   },
   'pokemon market venditore dept 3f': {
@@ -784,7 +784,7 @@ const DATI_NPC = {
   },
   'npc_dept_random_2': {
     sprite: 'NPC 15', nome: 'Inserviente', direzione: 'sud', movimento: 'random',
-    dialogo: ['Benvenuto al Grande Magazzino! Sei al piano terra.'],
+    dialogo: ['{Benvenuto|Benvenuta} al Grande Magazzino! Sei al piano terra.'],
   },
   'npc_dept_random_3': {
     sprite: 'NPC 19', nome: 'Cliente', direzione: 'sud', movimento: 'random',
@@ -981,7 +981,7 @@ const DATI_NPC = {
   },
   'npc_albano_casadoppia_luxury_2_3': {
     sprite: 'trainer_GENTLEMAN', nome: 'Don Ferrante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Il tuo sguardo mi piace, ragazzo. Ricorda: si perde quando si smette di imparare.'],
+    dialogo: ['Il tuo sguardo mi piace, {ragazzo|ragazza}. Ricorda: si perde quando si smette di imparare.'],
   },
   'npc_albano_casadoppia_luxury_2_4': {
     sprite: 'NPC 04', nome: 'Signora Elsa', direzione: 'sud', movimento: 'fisso',
@@ -1198,7 +1198,7 @@ const DATI_NPC = {
      riusava il file/venditore di Frascati) ── */
   'pokemon market venditore grottaferrata': {
     sprite: 'NPC 04', nome: 'Sidonia', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Grottaferrata! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Grottaferrata! Cosa ti serve?'],
     azione: 'apriMarketGrottaferrata',
   },
 
@@ -1220,13 +1220,13 @@ const DATI_NPC = {
   },
   'npc_pokecenter_genzano_1': {
     sprite: 'NPC 10', nome: 'Baldassarre', direzione: 'sud', movimento: 'random',
-    dialogo: ["Sei arrivato apposta per l'Infiorata? È lo spettacolo dell'anno, qui a Genzano."],
+    dialogo: ["Sei {arrivato|arrivata} apposta per l'Infiorata? È lo spettacolo dell'anno, qui a Genzano."],
   },
 
   /* ── Market di Marino (mappa dedicata) ── */
   'pokemon market venditore marino': {
     sprite: 'NPC 21', nome: 'Fioravante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Marino! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Marino! Cosa ti serve?'],
     azione: 'apriMarketMarino',
   },
   'venditore speciale marino': {
@@ -1267,7 +1267,7 @@ const DATI_NPC = {
   /* ── Market di Castel Gandolfo (mappa dedicata) ── */
   'pokemon market venditore castel gandolfo': {
     sprite: 'NPC 21', nome: 'Amilcare', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Castel Gandolfo! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Castel Gandolfo! Cosa ti serve?'],
     azione: 'apriMarketCastelGandolfo',
   },
   'venditore speciale castel gandolfo': {
@@ -1279,7 +1279,7 @@ const DATI_NPC = {
   /* ── Market di Albano Laziale (mappa dedicata) ── */
   'pokemon market venditore albano': {
     sprite: 'NPC 26', nome: 'Cesarina', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Albano! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Albano! Cosa ti serve?'],
     azione: 'apriMarketAlbano',
   },
   'venditore speciale albano': {
@@ -1292,7 +1292,7 @@ const DATI_NPC = {
      nessuna palestra) ── */
   'pokemon market venditore genzano': {
     sprite: 'NPC 28', nome: 'Fioralba', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Genzano! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Genzano! Cosa ti serve?'],
     azione: 'apriMarketGenzano',
   },
   /* ── Gate lato Via dei Laghi verso Percorso 12 (sessione 8 agosto, seconda
@@ -1332,7 +1332,7 @@ const DATI_NPC = {
   /* ── Market di Monte Porzio Catone (mappa dedicata) ── */
   'pokemon market venditore monteporzio': {
     sprite: 'NPC 21', nome: 'Ubaldo', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Monte Porzio! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Monte Porzio! Cosa ti serve?'],
     azione: 'apriMarketMonteporzio',
   },
   'venditore speciale monteporzio': {
@@ -1344,7 +1344,7 @@ const DATI_NPC = {
   /* ── Market di Rocca di Papa (mappa dedicata) ── */
   'pokemon market venditore rocca di papa': {
     sprite: 'NPC 21', nome: 'Sabino', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Rocca di Papa! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Rocca di Papa! Cosa ti serve?'],
     azione: 'apriMarketRoccaDiPapa',
   },
   'venditore speciale rocca di papa': {
@@ -1356,7 +1356,7 @@ const DATI_NPC = {
   /* ── Market di Ariccia (mappa dedicata, sessione 6 agosto) ── */
   'pokemon market venditore ariccia': {
     sprite: 'NPC 21', nome: 'Adalgiso', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Ariccia! Cosa ti serve?'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Ariccia! Cosa ti serve?'],
     azione: 'apriMarketAriccia',
   },
   'venditore speciale ariccia': {
@@ -1908,7 +1908,7 @@ const DATI_NPC = {
   'p7_teofilo': {
     sprite: 'NPC 10', nome: 'Vecchio Camillo', direzione: 'ovest', movimento: 'fisso',
     dialogo: [
-      'Vengo qui perché non ci viene nessuno. Poi sei arrivato tu.',
+      'Vengo qui perché non ci viene nessuno. Poi sei {arrivato|arrivata} tu.',
       'Nella cisterna ci si specchiavano le legioni. Adesso ci si specchia Silvio, quello che parla con l\'acqua.',
     ],
   },
@@ -2201,7 +2201,7 @@ const DATI_NPC = {
   // Market e Erborista (dentro pokemon-castelli-poke_market_colonna.tmj).
   'pokemon market venditore colonna': {
     sprite: 'NPC 26', nome: 'Marzia', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market di Colonna! Qui trovi solo roba seria, da fine avventura.'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market di Colonna! Qui trovi solo roba seria, da fine avventura.'],
     azione: 'apriMarketColonna',
   },
   'erborista colonna': {
@@ -2427,7 +2427,7 @@ const DATI_NPC = {
   // basta (non "diventa" un grunt come gli altri — richiesta esplicita).
   'osservatorio_receptionist': {
     sprite: 'NPC 04', nome: 'Receptionist', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto all\'Osservatorio! Studiamo il clima dei Castelli Romani, prego, faccia pure un giro.'],
+    dialogo: ['{Benvenuto|Benvenuta} all\'Osservatorio! Studiamo il clima dei Castelli Romani, prego, faccia pure un giro.'],
   },
 
   // Ricercatori "di copertura" (visibili SOLO prima della rivelazione) — 7
@@ -2460,7 +2460,7 @@ const DATI_NPC = {
   'cotral_osservatorio_1f_a': { sprite: 'Grunt_Cotral_uomo', nome: 'Addetto CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['Il rifugio è scoperto. Fatti sotto, se hai il coraggio.'] },
   'cotral_osservatorio_1f_b': { sprite: 'Grunt_Cotral_donna', nome: 'Addetta CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['Non dovevi vedere niente di tutto questo.'] },
   'cotral_osservatorio_1f_c': { sprite: 'Grunt_Cotral_uomo', nome: 'Addetto CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['Qui dentro comandiamo noi, ricordatelo.'] },
-  'cotral_osservatorio_2f_a': { sprite: 'Grunt_Cotral_donna', nome: 'Addetta CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['Sei arrivato più a fondo di chiunque altro. Fin qui, però.'] },
+  'cotral_osservatorio_2f_a': { sprite: 'Grunt_Cotral_donna', nome: 'Addetta CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['Sei {arrivato|arrivata} più a fondo di chiunque altro. Fin qui, però.'] },
   'cotral_osservatorio_2f_b': { sprite: 'Grunt_Cotral_uomo', nome: 'Addetto CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['La statua non è un semplice ornamento, sai? Ma questo non ti riguarda.'] },
   'cotral_osservatorio_3f_a': { sprite: 'Grunt_Cotral_donna', nome: 'Addetta CoTrAL', direzione: 'sud', movimento: 'random', dialogo: ['Ultimo piano, ultima possibilità di andartene.'] },
   // Fermo immobile: si parla con lui per iniziare la lotta (azione), NON ha
@@ -2511,7 +2511,7 @@ const DATI_NPC = {
      il ristorante), solo chiacchiere, nessuna azione speciale. -- */
   'npc_ristorante_laghi_1f_1': {
     sprite: 'NPC 06', nome: 'Oste', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Ristorante dei Laghi! Le camere sono di sopra, fai pure con comodo.'],
+    dialogo: ['{Benvenuto|Benvenuta} al Ristorante dei Laghi! Le camere sono di sopra, fai pure con comodo.'],
   },
   'npc_ristorante_laghi_2f_1': {
     sprite: 'NPC 17', nome: 'Ospite', direzione: 'sud', movimento: 'fisso',
@@ -2547,7 +2547,7 @@ const DATI_NPC = {
      bancone (market vero, mk-herbshop in js/data.js). -- */
   'npc_lavaridgetown_herbshop_1': {
     sprite: 'NPC 28', nome: 'Erborista', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto! Qui trovi le cure migliori e qualche oggetto raro per i tuoi Pokémon... a un prezzo adeguato, eh.'],
+    dialogo: ['{Benvenuto|Benvenuta}! Qui trovi le cure migliori e qualche oggetto raro per i tuoi Pokémon... a un prezzo adeguato, eh.'],
     azione: 'apriMarketErboristeria',
   },
   'npc_lavaridgetown_herbshop_2': {
@@ -2791,7 +2791,7 @@ const DATI_NPC = {
   'npc_deoxys_baselancio_entrata_1': {
     sprite: 'NPC 04', nome: 'Addetta', direzione: 'sud', movimento: 'fisso',
     dialogo: [
-      'Benvenuto alla base! Sei la nuova recluta che aspettavamo?',
+      '{Benvenuto|Benvenuta} alla base! Sei la nuova recluta che aspettavamo?',
       'Il Capitano è nell\'ufficio in fondo, ti sta aspettando.',
     ],
   },
@@ -2902,7 +2902,7 @@ const DATI_NPC = {
   // ── Centro Pokémon e Market ──
   'pokemon market venditore nemi': {
     sprite: 'NPC 21', nome: 'Gino', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Poké Market de Nemi! Prodotti de montagna e de lago.'],
+    dialogo: ['{Benvenuto|Benvenuta} al Poké Market de Nemi! Prodotti de montagna e de lago.'],
     azione: 'apriMarketNemi',
   },
   'venditore speciale nemi': {
@@ -2913,7 +2913,7 @@ const DATI_NPC = {
   // ── Palazzo Ruspoli ──
   'nemi_ruspoli_principe': {
     sprite: 'trainer_GENTLEMAN', nome: 'Principe Ruspoli', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto a Palazzo Ruspoli. Il castello medievale è il simbolo de Nemi.',
+    dialogo: ['{Benvenuto|Benvenuta} a Palazzo Ruspoli. Il castello medievale è il simbolo de Nemi.',
       'Le mura risalgono al Medioevo; la torre cilindrica sta qua da prima che i tuoi nonni nascessero.',
       'Da quassù si vede tutto il lago. Ma attento: i miei Pokémon sono più antichi del tuo Pokédex.'],
   },
@@ -2996,13 +2996,13 @@ const DATI_NPC = {
   },
   'nemi_bar_barista': {
     sprite: 'NPC 24', nome: 'Barista', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto a \'Il Bosco de Diana\'! Offre la casa: crema de fragole.',
+    dialogo: ['{Benvenuto|Benvenuta} a \'Il Bosco de Diana\'! Offre la casa: crema de fragole.',
       'I Pokémon er caffè nun lo bevono, ma la crema je piace. Occhio che se ne affezzionano.'],
   },
   // ── Tempio di Diana ──
   'nemi_tempio_custode': {
     sprite: 'NPC 21', nome: 'Custode del Tempio', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Benvenuto al Tempio de Diana Nemorense. Qui se venerava la dea der bosco e della luna.',
+    dialogo: ['{Benvenuto|Benvenuta} al Tempio de Diana Nemorense. Qui se venerava la dea der bosco e della luna.',
       'Dicono che quando la luna è piena er lago riflette il volto de Diana. Io, de notte, nun ce passo.',
       'Il re del bosco, er \'Rex Nemorensis\', doveva custodì un albero sacro. Chi voleva er posto doveva staccà un ramo e batte er re.',
       'Una brutta tradizione. Oggi ce se limita a battagliare coi Pokémon, per fortuna.'],
