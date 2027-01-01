@@ -57,9 +57,6 @@ VETRI = {
 # Lampioni (braccio a destra e a sinistra): casella della lampada e punto luce in pixel
 LAMPIONI = {n: {128 * 8 + 1: (7, 16), 128 * 8 + 2: (24, 16)} for n in ('outside', 'Outside_pallet')}
 
-# Case senza finestre sulla facciata: lucina sopra la porta (punto luce in pixel)
-PORTE = {n: {190 * 8 + 2: (16, 3), 210 * 8 + 1: (16, 3)} for n in ('outside', 'Outside_pallet')}
-
 def e_vetro(p, modo):
     r, g, b, a = p
     if a < 200: return False
@@ -70,7 +67,7 @@ def e_vetro(p, modo):
 def acceso(p, modo):
     r, g, b, a = p
     t = .7 if modo == 'scuro' else max(0, min(1, ((.3 * r + .59 * g + .11 * b) - 90) / 130))
-    A, B = (240, 158, 58), (255, 238, 168)
+    A, B = (240, 178, 104), (255, 244, 208)
     return tuple(round(A[i] + (B[i] - A[i]) * t) for i in range(3)) + (255,)
 
 def main():
@@ -108,7 +105,6 @@ def main():
             lamp = LAMPIONI.get(nome, {}).get(i)
             cx, cy = lamp or (round((bb[0] + bb[2]) / 2), round((bb[1] + bb[3]) / 2))
             d[i] = [metti(im), tipo, cx, cy, 0 if lamp else legami.get(i, 0)]
-        for i, (cx, cy) in PORTE.get(nome, {}).items(): d[i] = [-1, 'e', cx, cy, 0]
         dati[nome] = d
     C = 16; foglio = Image.new('RGBA', (C * 32, -(-len(pezzi) // C) * 32))
     for k, im in enumerate(pezzi): foglio.paste(im, (k % C * 32, k // C * 32))
@@ -118,7 +114,7 @@ def main():
         "/* dati/luci.js — GENERATO da strumenti/luci/genera_luci.py: non modificare a mano.\n"
         "   Finestre e lampioni che si accendono di notte. Per ogni tileset:\n"
         "   casella: [pezzo di sprites/ui/finestre_accese.png, tipo, x, y del punto luce, legame con la casella a sinistra (1) e sopra (2)]\n"
-        "   tipo: 'c' casa, 'p' edificio pubblico (sempre acceso), 'l' lampione, 'e' luce sulla porta (senza pezzo: -1) */\n"
+        "   tipo: 'c' casa, 'p' edificio pubblico (sempre acceso), 'l' lampione */\n"
         "const LUCI_TILE = {\n" + js + "\n};\n")
     print(len(pezzi), 'pezzi', {n: len(d) for n, d in dati.items()})
 if __name__ == '__main__': main()

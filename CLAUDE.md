@@ -65,6 +65,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   Luci accese di notte: layer Tiled `luci`, oggetti `luce` con `colore` e `raggio` (es. Ariccia).
   Finestre e lampioni si accendono DA SOLI in ogni mappa, riconosciuti dal disegno (`dati/luci.js`, generato): per un edificio nuovo aggiungi i suoi vetri in
   `strumenti/luci/genera_luci.py` e rilancialo. Niente oggetti `luce` sulle finestre: si sommano e bruciano.
+- **VELENO E SCOTTATURA** (1 gen 2027): il danno passa SEMPRE da `_dannoVelenoScottatura` (js/battle.js), ogni turno, anche se in quel turno qualcuno va KO. Fuori dalla lotta il veleno
+  si ferma a 1 PS e guarisce. Le porte senza vetro restano buie di notte (richiesta di Luca).
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di

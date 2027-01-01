@@ -5095,12 +5095,10 @@ const GameMap = (function () {
         const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
         const mezza = (Math.max(...xs) - Math.min(...xs)) / 2, alta = (Math.max(...ys) - Math.min(...ys)) / 2;
         if (g.tipo === 'l') {
-          alone(g, x, y, 36, 36, 0.6, 0xffd080);
-          alone(g, x, y + 30, 108, 96, 0.5, 0xff9a3c);
-        } else if (g.tipo === 'e') {
-          alone(g, x, y, 46, 46, 0.5, 0xffc070);
+          alone(g, x, y, 36, 36, 0.6, 0xffe0b0);
+          alone(g, x, y + 30, 108, 96, 0.46, 0xffa050);
         } else {
-          alone(g, x, y + 4, mezza + 34, alta + 32, g.tipo === 'p' ? 0.34 : 0.26, 0xffb458);
+          alone(g, x, y + 4, mezza + 34, alta + 32, g.tipo === 'p' ? 0.34 : 0.26, 0xffc890);
         }
       }
     }

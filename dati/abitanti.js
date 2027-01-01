@@ -235,6 +235,19 @@ const ABITANTI_CASTELLI = {
   'npc_rayquaza_mtember_summitpath_2f_4': ['trainer_BIRDKEEPER', 'Ornitologo', 'Il mio Pidgeot non vuole volare più in alto di così. C\'è qualcuno, lassù, che non gradisce compagnia.'],
   'npc_rayquaza_mtember_summitpath_2f_5': ['NPC 10', 'Eremita', 'Un\'ombra lunga e verde passa davanti al sole, certe mattine. Poi torna il silenzio.'],
   'npc_rayquaza_mtember_summitpath_2f_7': ['trainer_SCIENTIST', 'Ricercatore', 'Lo strumento segna una pressione impossibile. O è rotto, o là sopra qualcosa respira.'],
+
+  // ── IN STRADA: danno un consiglio del posto e mandano alla Guida (1 gen 2027) ──
+  'guida_frascati': ['NPC 27', 'Ettore', 'Ho sfidato Vinicio con uno Squirtle. Erba contro Acqua: ho perso prima di dire buongiorno.', 'Contro l\'Erba vai di Fuoco, Volante o Coleottero. La tabella dei tipi sta nella Guida: premi START e aprila!'],
+  'guida_grottaferrata': ['NPC 15', 'Professor Renzi', 'Insegno matematica, quindi ti spiego la STAB con un conto: mossa dello stesso tipo di chi la usa, danno più metà.', 'Se poi è anche super efficace, il danno è triplo. Gli altri calcoli sono nella Guida, dentro START.'],
+  'guida_marino': ['NPC 14', 'Sora Assunta', 'Dalla fontana esce il vino, ma le pietre evolutive no: quelle le vende il secondo banco del Market.', 'Costano care! Prima guarda chi si evolve e con quale pietra: premi START, poi Guida.'],
+  'guida_monteporzio': ['NPC 04', 'Loredana', 'Ogni volta che mi curo al Centro Pokémon, poi salvo. Una sera non l\'ho fatto e ho rifatto tutta Monte Porzio a piedi.', 'Il gioco non salva da solo! Come si fa è scritto nella Guida: la trovi premendo START.'],
+  'guida_rocca': ['NPC 21', 'Nonno Settimio', 'Il ragazzo che mi ha battuto è tornato dopo sette giorni a chiedermi la rivincita. Io intanto mi ero allenato!', 'Anche tu puoi risfidare chi hai già battuto. Le regole sono nella Guida, dentro START.'],
+  'guida_gandolfo': ['NPC 25', 'Nico', 'Il mio Onix era un sassone. Gli ho dato un Rivestimento Metallico del Market e adesso è uno Steelix!', 'Certi Pokémon si evolvono solo con lo scambio o con l\'oggetto giusto. Premi START e cercali nella Guida.'],
+  'guida_albano': ['NPC 03', 'Gianna', 'Ho allenato tanto il mio Pokémon, e a un certo punto ha smesso di salire. Mica era stanco: era il level cap!', 'Ogni medaglia alza il limite. Quanto, te lo dice la Guida: premi START.'],
+  'guida_ariccia': ['NPC 16', 'Fiorella', 'La mia Chansey è arrivata con la porchetta e si è evoluta con l\'affetto. Ora è una Blissey, e vuole il bis.', 'Se hai fretta, il secondo banco del Market vende la Caramella Felicità. Chi si evolve per amicizia è nella Guida, dentro START.'],
+  'guida_genzano': ['NPC 13', 'Fabrizio', 'All\'Infiorata conta la pazienza, con i Pokémon conta la Potenza: la somma delle sei statistiche.', 'La leggi nel Pokédex, su ogni Pokémon che hai visto. Nella Guida, sotto START, c\'è scritto quando è alta.'],
+  'guida_nemi': ['NPC 08', 'Serenella', 'Nel bosco delle fragole il mio Oddish si è avvelenato. Camminando è sceso fino a 1 PS, poi ha resistito ed è guarito!', 'In lotta invece il veleno non si ferma: fa male a ogni turno. Ripassa le lotte nella Guida, dentro START.'],
+  'guida_percorso2': ['NPC 05', 'Michelino', 'Ho tirato dieci Poké Ball a un Pokémon che stava benissimo. Dieci! E lui rideva.', 'Prima va indebolito, e se dorme è ancora meglio. I trucchi per catturare sono nella Guida: premi START.'],
 };
 
 for (const [id, [sprite, nome, ...dialogo]] of Object.entries(ABITANTI_CASTELLI)) {

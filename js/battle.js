@@ -2955,6 +2955,29 @@ const Battle = (function () {
     }
   }
 
+  // Veleno e scottatura: 1/8 degli HP massimi, a chi è in campo, in OGNI turno
+  // (1 gen 2027, richiesta di Luca): anche se ha volato, cambiato, usato un
+  // oggetto, e anche nel turno in cui l'avversario va KO (vedi nemicoSconfitto
+  // e gestisciKO, che prima chiudevano il turno senza farlo scattare).
+  async function _dannoVelenoScottatura(ist, etich) {
+    if (!ist || ist.hpAttuale <= 0 || !ist.condizione || ist.abilitaChiave === 'magic-guard') return;
+    const tipo = ist.condizione.tipo;
+    if (tipo !== 'poison' && tipo !== 'burn') return;
+    const quantita = Math.max(1, Math.floor(ist.hpMax / 8));
+    // Guarveleno (poison-heal, 20 ott 2026): il veleno CURA invece di
+    // danneggiare (non tocca la scottatura, resta normale).
+    if (tipo === 'poison' && ist.abilitaChiave === 'poison-heal') {
+      ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + quantita);
+      aggiornaPannelli();
+      await di(`${etich} recupera HP grazie al Guarveleno!`);
+      return;
+    }
+    ist.hpAttuale = Math.max(0, ist.hpAttuale - quantita);
+    lampeggia(ist);
+    aggiornaPannelli();
+    await di(`${etich} è tormentato ${tipo === 'poison' ? 'dal veleno' : 'dalla scottatura'}!`);
+  }
+
   // Danni di fine turno da veleno e scottatura (1/8 degli HP massimi),
   // più la cura passiva dei Rimasugli (1/16 degli HP massimi)
   async function fineTurnoStati() {
@@ -2969,23 +2992,7 @@ const Battle = (function () {
     }
     const lista = [[mio, mio.nome], [nemico, etichettaNemico()]];
     for (const [ist, etich] of lista) {
-      if (ist.hpAttuale <= 0 || !ist.condizione || ist.abilitaChiave === 'magic-guard') continue;
-      if (ist.condizione.tipo === 'poison' || ist.condizione.tipo === 'burn') {
-        const quantita = Math.max(1, Math.floor(ist.hpMax / 8));
-        // Guarveleno (poison-heal, 20 ott 2026): il veleno CURA invece di
-        // danneggiare (non tocca la scottatura, resta normale).
-        if (ist.condizione.tipo === 'poison' && ist.abilitaChiave === 'poison-heal') {
-          ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + quantita);
-          aggiornaPannelli();
-          await di(`${etich} recupera HP grazie al Guarveleno!`);
-        } else {
-          ist.hpAttuale = Math.max(0, ist.hpAttuale - quantita);
-          lampeggia(ist);
-          aggiornaPannelli();
-          const causa = ist.condizione.tipo === 'poison' ? 'dal veleno' : 'dalla scottatura';
-          await di(`${etich} è tormentato ${causa}!`);
-        }
-      }
+      await _dannoVelenoScottatura(ist, etich);
     }
     for (const [ist, etich] of lista) {
       if (ist.hpAttuale <= 0 || ist.hpAttuale >= ist.hpMax) continue;
@@ -3437,8 +3444,8 @@ const Battle = (function () {
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
     }
     await fineTurnoStati();
-    if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
-    if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
+    if (nemico.hpAttuale <= 0) { await nemicoSconfitto(true); return; }
+    if (mio.hpAttuale <= 0) { await gestisciKO(true); return; }
     mostraMenuPrincipale();
   }
 
@@ -3456,8 +3463,8 @@ const Battle = (function () {
       if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
       if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
       await fineTurnoStati();
-      if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
-      if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
+      if (nemico.hpAttuale <= 0) { await nemicoSconfitto(true); return; }
+      if (mio.hpAttuale <= 0) { await gestisciKO(true); return; }
       mostraMenuPrincipale();
       return;
     }
@@ -3511,8 +3518,8 @@ const Battle = (function () {
 
     // Fine turno: veleno/scottatura colpiscono entrambi
     await fineTurnoStati();
-    if (nemico.hpAttuale <= 0) { await nemicoSconfitto(); return; }
-    if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
+    if (nemico.hpAttuale <= 0) { await nemicoSconfitto(true); return; }
+    if (mio.hpAttuale <= 0) { await gestisciKO(true); return; }
 
     mostraMenuPrincipale();
   }
@@ -3982,7 +3989,9 @@ const Battle = (function () {
      ESITI: vittoria, KO, sconfitta
      ========================================================== */
 
-  async function nemicoSconfitto() {
+  // turnoChiuso = veleno/scottatura sono già scattati in questo turno.
+  // mioGiaKO = il KO del tuo Pokémon è già stato mostrato.
+  async function nemicoSconfitto(turnoChiuso = false, mioGiaKO = false) {
     await animaKO(nemico);
     await di(`${etichettaNemico()} è esausto!`);
 
@@ -4058,6 +4067,15 @@ const Battle = (function () {
     // ANCORA VIVO nella squadra (hpAttuale > 0), in qualsiasi posizione.
     const prossimoIndice = squadraNemica.findIndex(p => p && p.hpAttuale > 0);
     if (modalita === 'allenatore' && prossimoIndice !== -1) {
+      if (!turnoChiuso && mio.hpAttuale > 0) {
+        await _dannoVelenoScottatura(mio, mio.nome);
+        if (mio.hpAttuale <= 0) {   // steso dal veleno: si vede subito, prima del prossimo avversario
+          await animaKO(mio);
+          await di(`${mio.nome} è esausto!`);
+          mioGiaKO = true;
+          if (!statoGioco.squadra.some(p => p.hpAttuale > 0)) { await gestisciKO(true, true); return; }
+        }
+      }
       // Stile lotta "Scelta" (default): prima che entri il prossimo avversario
       // si offre il cambio del proprio Pokémon; "Fisso" salta la domanda.
       let cambiatoPrima = false;
@@ -4080,7 +4098,7 @@ const Battle = (function () {
       // KO doppio (22 ott 2026): se "mio" è morto nello stesso scambio (es.
       // Autodistruzione), tocca comunque scegliere il sostituto PRIMA di
       // riaprire il menu principale — altrimenti restava in campo a 0 HP.
-      if (mio.hpAttuale <= 0) { await gestisciKO(); return; }
+      if (mio.hpAttuale <= 0) { await gestisciKO(true, mioGiaKO); return; }
       mostraMenuPrincipale();
       return;
     }
@@ -4184,11 +4202,17 @@ const Battle = (function () {
     return true;
   }
 
-  async function gestisciKO() {
-    await animaKO(mio);
-    await di(`${mio.nome} è esausto!`);
+  async function gestisciKO(turnoChiuso = false, giaMostrato = false) {
+    if (!giaMostrato) {
+      await animaKO(mio);
+      await di(`${mio.nome} è esausto!`);
+    }
 
     const vivi = statoGioco.squadra.filter(p => p.hpAttuale > 0);
+    if (!turnoChiuso && vivi.length > 0 && nemico.hpAttuale > 0) {
+      await _dannoVelenoScottatura(nemico, etichettaNemico());
+      if (nemico.hpAttuale <= 0) { await nemicoSconfitto(true, true); return; }
+    }
     if (vivi.length === 0) {
       // Sconfitta totale: si torna al sicuro con la squadra curata
       await di('Non hai più Pokémon in grado di lottare!');
@@ -5107,23 +5131,7 @@ const Battle = (function () {
   async function fineTurnoStatiDoppia() {
     await fineTurnoMeteoDoppia();
     const tutti = [...doppiaMieiAttivi, ...doppiaNemiciAttivi].filter(x => x && x.hpAttuale > 0);
-    for (const ist of tutti) {
-      if (!ist.condizione || ist.abilitaChiave === 'magic-guard') continue;
-      if (ist.condizione.tipo === 'poison' || ist.condizione.tipo === 'burn') {
-        const quantita = Math.max(1, Math.floor(ist.hpMax / 8));
-        if (ist.condizione.tipo === 'poison' && ist.abilitaChiave === 'poison-heal') {
-          ist.hpAttuale = Math.min(ist.hpMax, ist.hpAttuale + quantita);
-          aggiornaPannelli();
-          await di(`${etichettaDi(ist)} recupera HP grazie al Guarveleno!`);
-        } else {
-          ist.hpAttuale = Math.max(0, ist.hpAttuale - quantita);
-          lampeggia(ist);
-          aggiornaPannelli();
-          const causa = ist.condizione.tipo === 'poison' ? 'dal veleno' : 'dalla scottatura';
-          await di(`${etichettaDi(ist)} è tormentato ${causa}!`);
-        }
-      }
-    }
+    for (const ist of tutti) await _dannoVelenoScottatura(ist, etichettaDi(ist));
     for (const ist of tutti) {
       if (ist.hpAttuale <= 0 || ist.hpAttuale >= ist.hpMax) continue;
       if (ist.oggetto !== 'rimasugli') continue;
