@@ -12436,6 +12436,14 @@ const GameMap = (function () {
       t.testo(`Giorno ${stato.tempo.giorno}`, xi + 10, yi + 19, { dim: 8, colore: C.chiaroDebole, max: w - 66 });
       t.testo(formatOrario(stato.tempo.minuti), xi + w - 12, yi + 19, { dim: 9, colore: C.chiaro, allinea: 'right' });
       t.testo(_prezzoIt(stato.soldi || 0), xi + w - 12, yi + 42, { dim: 11, colore: C.giallo, allinea: 'right', max: w - 24 });
+      // Obiettivo: dove andare adesso (js/obiettivi.js), il posto sopra e il punto preciso sotto.
+      const [posto, punto] = Obiettivi.attuale().split(' - ');
+      t.rett(xi, yi + 68, w, punto ? 76 : 62, C.carta, 10, C.bordo, 3);
+      t.testo('OBIETTIVO', xi + 11, yi + 83, { dim: 7, colore: C.testoDebole });
+      if (punto) {
+        t.testo(posto, xi + 11, yi + 99, { dim: 8, max: w - 22 });
+        t.paragrafo(punto, xi + 11, yi + 117, w - 22, { dim: 8, passo: 13 });
+      } else t.paragrafo(posto, xi + 11, yi + 101, w - 22, { dim: 8, passo: 14 });
     }
   }
 
@@ -14108,317 +14116,124 @@ const GameMap = (function () {
   }
 
   /* ══════════════════════════════════════════════════════════
-     MAPPA REGIONALE (sess. 14 ott 2026, richiesta esplicita di Luca):
-     oggetto chiave "mappa_regione" (sempre posseduto, vedi ZainoScene) che
-     apre la mappa disegnata a mano da Luca (sprites/maps_tiled/
-     mappa_regione.tmj, layer object "posizioni" con tutti i luoghi — punti
-     per le città, rettangoli per percorsi/laghi). Cursore a frecce (un
-     pallino rosso scuro), un'etichetta in basso mostra il nome del punto
-     d'interesse quando il cursore ci si trova sopra — altrimenti resta vuota.
-     Caricamento a runtime via fetch() (stesso pattern di caricaMappa, mai
-     cache: i dati vengono letti una volta sola qui, non serve "no-store"
-     per un file che non cambia mentre si gioca, ma lo manteniamo per
-     coerenza con tutto il resto del progetto).
+     MAPPA DEI CASTELLI (rifatta il 1 gen 2027): oggetto chiave "mappa_regione".
+     Il disegno è sprites/ui/cartina_castelli.png, i posti sono in
+     dati/cartina.js. Le frecce saltano da un posto all'altro; lampeggiano
+     la testa del giocatore (dove sei) e la bandierina dell'obiettivo.
      ══════════════════════════════════════════════════════════ */
   class MappaRegioneScene extends Phaser.Scene {
     constructor() { super({ key: 'MappaRegioneScene' }); }
 
-    async create() {
-      this.input.enabled = false;
-      const CW = this.cameras.main.width, CH = this.cameras.main.height;
-      const sfondoScena = this.add.rectangle(CW / 2, CH / 2, CW, CH, 0x101018, 1).setDepth(0);
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      // Nei pochi interni comuni a più città vale l'ultimo posto noto: la Borgata.
+      this._qui = CARTINA.postoDi(mappaCorrente);
+      this._scelto = this._qui || CARTINA.posti.find(p => p.id === 'borgata');
+      this._meta = CARTINA.posti.find(p => p.id === Obiettivi.posto()) || null;
+      this._secondari = Obiettivi.secondari();
+      this._acceso = true;
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      _caricaMancanti(this, [['ui-cartina', 'sprites/ui/cartina_castelli.png']], () => this._tela.ridisegna());
+      this.time.addEvent({ delay: 450, loop: true, callback: () => { this._acceso = !this._acceso; this._tela.ridisegna(); } });
 
-      const testoCaricamento = this.add.text(CW / 2, CH / 2, 'Caricamento mappa…', {
-        fontFamily: 'Arial', fontSize: '13px', color: '#ccc',
-      }).setOrigin(0.5).setDepth(5);
-
-      let tmj;
-      try {
-        const resp = await fetch('sprites/maps_tiled/mappa_regione.tmj', { cache: 'no-store' });
-        tmj = await resp.json();
-      } catch (e) {
-        testoCaricamento.setText('Impossibile caricare la mappa regionale.');
-        this.input.enabled = true;
-        this.input.keyboard.once('keydown-B', () => { this.scene.stop(); this.scene.launch('ZainoScene'); });
-        this.input.keyboard.once('keydown-ESC', () => { this.scene.stop(); this.scene.launch('ZainoScene'); });
-        return;
-      }
-      testoCaricamento.destroy();
-
-      const mapW = tmj.width, mapH = tmj.height, tw = tmj.tilewidth, th = tmj.tileheight;
-      const larghezzaPx = mapW * tw, altezzaPx = mapH * th;
-      // IMPORTANTE: NON riusare la CW/CH lette all'inizio di create(). Con
-      // Phaser.Scale.RESIZE la camera non ha ancora le dimensioni finali nel
-      // primo istante di create() (si assesta dopo un frame) — leggerle solo
-      // ORA, dopo i due await sopra (fetch + caricamento texture), che hanno
-      // già dato tempo al resize di completarsi. Era la causa del cursore
-      // "scollegato" dalla mappa segnalata da Luca (14 ott 2026): offX/offY/
-      // scala calcolati su una camera più piccola di quella vera, usata poi
-      // per il rendering reale → mappa e cursore su due scale diverse.
-      const CW2 = this.cameras.main.width, CH2 = this.cameras.main.height;
-      sfondoScena.setPosition(CW2 / 2, CH2 / 2).setSize(CW2, CH2);
-      const scala = Math.min((CW2 - 24) / larghezzaPx, (CH2 - 56) / altezzaPx);
-      const offX = (CW2 - larghezzaPx * scala) / 2;
-      const offY = (CH2 - altezzaPx * scala) / 2 - 10;
-      this._scala = scala; this._offX = offX; this._offY = offY; this._tw = tw; this._th = th;
-      this._mapW = mapW; this._mapH = mapH;
-
-      // NOTA (14 ott 2026): NON usare un Container con setScale() per
-      // raggruppare i layer — Phaser.Tilemaps.TilemapLayer NON eredita
-      // correttamente lo scale di un Container antenato per il proprio
-      // disegno/culling (limite noto del motore): la POSIZIONE viene
-      // trasformata ma l'ESTENSIONE disegnata resta a scala 1, risultando
-      // in una mappa minuscola in alto a sinistra mentre il cursore (che
-      // usa la stessa scala ma calcolata a mano) restava "giusto" ma
-      // sembrava scollegato — era la mappa ad essere piccola, non il
-      // cursore fuori posto. Fix: scala e posiziona OGNI TilemapLayer
-      // direttamente (niente container).
-      const layersCreati = [];
-
-      // Carica le immagini di TUTTI i tileset usati dalla mappa, sia quelli
-      // ESTERNI (source, es. Town Map.tsj/map.tsj/outside.tsx — il loro
-      // tilecount NON è scritto nel riferimento della mappa, solo nel file
-      // vero, censito qui a mano una volta) sia quelli EMBEDDED (image +
-      // tilecount già scritti direttamente nel riferimento, es. i due
-      // sfondi .jpg e un secondo "map" interno — segnalati da Luca,
-      // mancavano nella prima versione di questa scena). Il percorso
-      // dell'immagine embedded è relativo a sprites/maps_tiled/, va risolto.
-      const TILECOUNT_ESTERNI = { 'Town Map.tsj': 1170, 'map.tsj': 240, 'outside.tsx': 4016 };
-      const IMG_ESTERNI = {
-        'Town Map.tsj': 'sprites/PNG/Game Boy Advance - Pokemon FireRed _ LeafGreen - Miscellaneous - Town Map.png',
-        'map.tsj': 'sprites/PNG/map.png',
-        'outside.tsx': 'sprites/PNG/Outside.png',
-      };
-      const risolviPercorso = (rel) => {
-        // "../PNG/sfondo.jpg" relativo a sprites/maps_tiled/ → sprites/PNG/sfondo.jpg
-        const parti = ('sprites/maps_tiled/' + rel).replace(/\\/g, '/').split('/');
-        const out = [];
-        for (const p of parti) {
-          if (p === '..') out.pop();
-          else if (p !== '.') out.push(p);
-        }
-        return out.join('/');
-      };
-      const tilesetsInfo = (tmj.tilesets || []).map((t, idxTs) => {
-        if (t.source) {
-          const nomeFile = String(t.source).replace(/\\/g, '/').split('/').pop();
-          const tilecount = TILECOUNT_ESTERNI[nomeFile];
-          if (!tilecount) return null;
-          return { firstgid: t.firstgid, nextGid: t.firstgid + tilecount, chiave: nomeFile, img: IMG_ESTERNI[nomeFile], tw: t.tilewidth || tw, th: t.tileheight || th };
-        }
-        if (t.image) {
-          return { firstgid: t.firstgid, nextGid: t.firstgid + (t.tilecount || 0), chiave: 'embedded-' + idxTs, img: risolviPercorso(t.image), tw: t.tilewidth || tw, th: t.tileheight || th };
-        }
-        return null;
-      }).filter(Boolean);
-
-      let daCaricare = 0;
-      for (const t of tilesetsInfo) {
-        const key = 'rm-' + t.chiave;
-        if (!this.textures.exists(key)) { this.load.image(key, t.img); daCaricare++; }
-      }
-      if (daCaricare > 0) {
-        await new Promise(ok => { this.load.once('complete', ok); this.load.start(); });
-      }
-
-      // Sfondo fotografico "opaco" (14 ott 2026, richiesta esplicita di
-      // Luca): i due rettangoli Tiled nel layer "opaco" (uno per "sfondo",
-      // uno per "sfondo 2" — stesso ordine di dichiarazione dei due
-      // tileset) NON hanno nessun gid: l'immagine va presa PER INTERO
-      // (non affettata a tile) e stirata sul rettangolo. Depth 0.5, sotto
-      // ai layer di terreno (depth 1): funziona come un "decolorante" —
-      // si vede ovunque TRANNE dove ci sono le strade vere, che vengono
-      // disegnate sopra e lo coprono.
-      const opacoLayers = (tmj.layers || []).filter(l => l.name === 'opaco' && l.type === 'objectgroup');
-      const NOMI_SFONDO_OPACO = ['sfondo', 'sfondo 2'];
-      opacoLayers.forEach((layer, idxLayer) => {
-        const rect = layer.objects && layer.objects[0];
-        const nomeTileset = NOMI_SFONDO_OPACO[idxLayer];
-        if (!rect || !nomeTileset) return;
-        const idxTs = (tmj.tilesets || []).findIndex(t => t.name === nomeTileset);
-        if (idxTs === -1) return;
-        const key = 'rm-embedded-' + idxTs;
-        if (!this.textures.exists(key)) return;
-        // Alpha ridotta (su sfondo nero della scena): Luca lo voleva proprio
-        // "decolorante" — le strade vere (depth 1, sopra) restano a colori
-        // pieni, il resto si vede smorzato/più scuro sotto.
-        // "sfondo 2" ruotato di 90° verso sinistra (richiesta esplicita di
-        // Luca, 14 ott 2026, lo vede così anche in Tiled): origine al
-        // centro del rettangolo, angolo -90°, e larghezza/altezza SCAMBIATE
-        // prima della rotazione (lo spazio locale è ruotato, serve
-        // "portrait" perché dopo i -90° diventi "landscape" sullo schermo).
-        if (nomeTileset === 'sfondo 2') {
-          const cx = offX + (rect.x + rect.width / 2) * scala;
-          const cy = offY + (rect.y + rect.height / 2) * scala;
-          this.add.image(cx, cy, key)
-            .setOrigin(0.5, 0.5).setDepth(0.5).setAlpha(0.45).setAngle(-90)
-            .setDisplaySize(rect.height * scala, rect.width * scala);
-        } else {
-          this.add.image(offX + rect.x * scala, offY + rect.y * scala, key)
-            .setOrigin(0, 0).setDepth(0.5).setAlpha(0.45)
-            .setDisplaySize(rect.width * scala, rect.height * scala);
-        }
+      const vai = (dx, dy) => { const p = this._vicino(dx, dy); if (p) this._scegli(p); };
+      _tastiMenu(this, {
+        su: () => vai(0, -1), giu: () => vai(0, 1), sinistra: () => vai(-1, 0), destra: () => vai(1, 0),
+        conferma: () => { if (this._meta) this._scegli(this._scelto === this._meta && this._qui ? this._qui : this._meta); },
+        indietro: () => { this.scene.stop(); this.scene.launch('ZainoScene'); },
       });
-
-      for (const layer of (tmj.layers || [])) {
-        if (layer.type !== 'tilelayer' || !layer.data) continue;
-        for (const t of tilesetsInfo) {
-          const data2d = [];
-          let haTile = false;
-          for (let r = 0; r < mapH; r++) {
-            const riga = [];
-            for (let c = 0; c < mapW; c++) {
-              const gid = layer.data[r * mapW + c];
-              if (gid >= t.firstgid && gid < t.nextGid) { riga.push(gid - t.firstgid); haTile = true; }
-              else riga.push(-1);
-            }
-            data2d.push(riga);
-          }
-          if (!haTile) continue;
-          const key = 'rm-' + t.chiave;
-          const tm = this.make.tilemap({ data: data2d, tileWidth: t.tw, tileHeight: t.th });
-          const tileset = tm.addTilesetImage('ts', key, t.tw, t.th, 0, 0);
-          const tl = tm.createLayer(0, tileset);
-          if (tl) {
-            tl.setPosition(offX, offY).setScale(scala).setDepth(1);
-            layersCreati.push(tl);
-          }
-        }
-      }
-
-      // Punti d'interesse: dal layer object "posizioni", in celle (tile).
-      const layerPosizioni = (tmj.layers || []).find(l => l.name === 'posizioni' && l.type === 'objectgroup');
-      this._posizioni = (layerPosizioni ? layerPosizioni.objects : []).map(o => ({
-        nome: o.name || '',
-        tx0: Math.floor(o.x / tw), ty0: Math.floor(o.y / th),
-        tx1: Math.floor((o.x + Math.max(o.width, 1) - 1) / tw),
-        ty1: Math.floor((o.y + Math.max(o.height, 1) - 1) / th),
-      })).filter(p => p.nome);
-
-      // Cursore: un pallino rosso scuro, un tile alla volta.
-      this._cx = Math.floor(mapW / 2);
-      this._cy = Math.floor(mapH / 2);
-      // Punto di partenza (richiesta esplicita di Luca, 4 nov 2026 — "rileva
-      // dove sei e ti segna con un cursore dove si trova il giocatore"): si
-      // parte dalla zona/città in cui ti trovi REALMENTE sulla mappa vera
-      // (mappaCorrente, stessa variabile usata da tutto il motore — questa
-      // scena vive nella stessa closure di GameMap, non serve passare per
-      // l'export). _trovaPosizioneGiocatore fa un confronto per inclusione
-      // (normTxt) più un piccolo elenco di alias per le sigle storiche delle
-      // chiavi mappa (es. "montepo" per "monteporzio") — non è garantito
-      // trovare un corrispondente per OGNI mappa (molti dungeon post-Lega
-      // non sono disegnati su questa cartina), in quel caso resta il
-      // fallback di sempre su Borgata Tuscolana.
-      const qui = this._trovaPosizioneGiocatore(this._posizioni, mappaCorrente);
-      const partenza = qui || this._posizioni.find(p => /tuscolana/i.test(p.nome));
-      if (partenza) { this._cx = partenza.tx0; this._cy = partenza.ty0; }
-
-      // Il cursore vive FUORI dal container scalato (coordinate schermo
-      // vere, non quelle della mappa) e ha un raggio fisso in pixel: così
-      // resta sempre ben visibile anche quando la mappa è scalata piccola
-      // per entrare nello schermo (segnalato da Luca: "ridicolmente piccolo").
-      this._cursore = this.add.circle(0, 0, 9, 0x8b0000, 1)
-        .setStrokeStyle(2, 0xffffff).setDepth(4);
-
-      this.add.text(CW2 / 2, Math.max(4, offY - 6), '🗺️ MAPPA REGIONALE', {
-        fontFamily: "'Press Start 2P', monospace", fontSize: '12px', color: '#ffcb05',
-        stroke: '#000', strokeThickness: 4,
-      }).setOrigin(0.5, 1).setDepth(3);
-
-      this._etichetta = this.add.text(CW2 / 2, offY + altezzaPx * scala + 18, '', {
-        fontFamily: 'Arial', fontSize: '13px', fontStyle: 'bold', color: '#fff8d8',
-        backgroundColor: '#1a2940', padding: { x: 10, y: 4 },
-      }).setOrigin(0.5, 0).setDepth(3);
-
-      this.add.text(CW2 / 2, CH2 - 6, 'Frecce per muoverti · B per uscire', {
-        fontFamily: 'Arial', fontSize: '11px', color: '#888',
-      }).setOrigin(0.5, 1).setDepth(3);
-
-      this._aggiornaCursore();
-
-      this.input.enabled = true;
-      const muovi = (dx, dy) => {
-        this._cx = Phaser.Math.Clamp(this._cx + dx, 0, mapW - 1);
-        this._cy = Phaser.Math.Clamp(this._cy + dy, 0, mapH - 1);
-        this._aggiornaCursore();
-      };
-      this.input.keyboard.on('keydown-UP',    () => muovi(0, -1));
-      this.input.keyboard.on('keydown-DOWN',  () => muovi(0, 1));
-      this.input.keyboard.on('keydown-LEFT',  () => muovi(-1, 0));
-      this.input.keyboard.on('keydown-RIGHT', () => muovi(1, 0));
-      const esci = () => { this.scene.stop(); this.scene.launch('ZainoScene'); };
-      this.input.keyboard.on('keydown-B', esci);
-      this.input.keyboard.on('keydown-ESC', esci);
     }
 
-    // Trova in "posizioni" (i rettangoli nominati della cartina) quello che
-    // corrisponde alla mappa VERA in cui si trova il giocatore in questo
-    // momento. 1) inclusione diretta via normTxt (stesso principio di
-    // risolviMappa) — copre i casi semplici ("frascati_centro" → "Frascati").
-    // 2) un piccolo elenco di alias per le sigle/abbreviazioni storiche che
-    // non condividono una sottostringa diretta (es. "montepo" vs
-    // "monteporzio"). Nessun match per i dungeon non disegnati su questa
-    // cartina (es. Bunkerino, Via Vittoria) — torna null, il chiamante
-    // ripiega sul vecchio default (Borgata Tuscolana).
-    _trovaPosizioneGiocatore(posizioni, chiaveMappa) {
-      if (!chiaveMappa || typeof normTxt !== 'function') return null;
-      const nd = normTxt(chiaveMappa);
-      // 1) match ESATTO — priorità massima. Deve venire PRIMA di qualunque
-      // confronto per sottostringa, altrimenti un nome di città corto (es.
-      // "albano") risulterebbe "più lungo/migliore" di se stesso scartato a
-      // favore di un altro match per sottostringa (es. "spiaggia di
-      // albano") — bug reale trovato 4 nov 2026, segnalato da Luca.
-      const esatto = posizioni.find(p => normTxt(p.nome) === nd);
-      if (esatto) return esatto;
-      // 2) alias noti per le sigle/abbreviazioni storiche delle chiavi
-      // mappa — PRIMA del generico per sottostringa del punto 3: altrimenti
-      // "lago_albano" finiva hijackato dalla città "albano" (sottostringa
-      // valida ma sbagliata di "lagoalbano"), mai arrivando a risolversi
-      // nel vero "lago di albano" — stesso bug di cui sopra, variante
-      // diversa. Il confronto qui dentro è ESATTO sul nome pieno (non per
-      // inclusione): altrimenti "lagodialbano".includes("albano") avrebbe
-      // fatto hijackare di nuovo il risultato verso la città "albano".
-      const ALIAS_POSIZIONE = {
-        montepo: 'monteporzio',
-        roccapapa: 'roccadipapa',
-        villaaldobrandini: 'frascati',
-        boscosignortuscolo: 'tuscolo',
-        tunnelroccioso: 'ingressotunnelroccioso',
-        safarizone: 'zonasafari',
-        lagoalbano: 'lagodialbano',
-        lagonemi: 'lagodinemi',
-        spiaggiaalbano: 'spiaggiadialbano',
-      };
-      for (const abbr of Object.keys(ALIAS_POSIZIONE)) {
-        if (!nd.includes(abbr)) continue;
-        const pieno = ALIAS_POSIZIONE[abbr];
-        const match = posizioni.find(p => normTxt(p.nome) === pieno);
-        if (match) return match;
-      }
-      // 3) inclusione generica, ultima spiaggia — preferisce il match più
-      // lungo tra quelli possibili (es. "percorso 2" contro un eventuale
-      // "percorso" generico, se mai esistesse).
-      let migliore = null, migliorLen = 0;
-      for (const p of posizioni) {
-        const np = normTxt(p.nome);
-        if (!np) continue;
-        if (nd.includes(np) || np.includes(nd)) {
-          if (np.length > migliorLen) { migliore = p; migliorLen = np.length; }
-        }
+    _scegli(p) { this._scelto = p; this._acceso = true; this._tela.ridisegna(); }
+
+    // Il posto più vicino in quella direzione: conta di più chi sta dritto davanti.
+    _vicino(dx, dy) {
+      let migliore = null, costo = Infinity;
+      for (const p of CARTINA.posti) {
+        const a = (p.x - this._scelto.x) * dx + (p.y - this._scelto.y) * dy;
+        const lato = Math.abs((p.x - this._scelto.x) * dy) + Math.abs((p.y - this._scelto.y) * dx);
+        if (a <= 0 || lato > a * 2) continue;
+        const c = a + lato * 2;
+        if (c < costo) { costo = c; migliore = p; }
       }
       return migliore;
     }
 
-    _aggiornaCursore() {
-      // Centro del tile in coordinate MAPPA, convertito in coordinate
-      // SCHERMO vere (il cursore non è dentro il container scalato,
-      // vedi sopra) con lo stesso offset/scala usati per la mappa.
-      const mapPx = this._cx * this._tw + this._tw / 2;
-      const mapPy = this._cy * this._th + this._th / 2;
-      this._cursore.setPosition(this._offX + mapPx * this._scala, this._offY + mapPy * this._scala);
-      const qui = this._posizioni.find(p =>
-        this._cx >= p.tx0 && this._cx <= p.tx1 && this._cy >= p.ty0 && this._cy <= p.ty1);
-      this._etichetta.setText(qui ? qui.nome : '');
+    _disegna(t) {
+      const C = TelaMenu.COLORI, c = t.ctx, qui = this._scelto;
+      const z = t.cornice('MAPPA', 'Castelli Romani', [['◀▶▲▼', 'Scegli'], ...(this._meta ? [['A', this._scelto === this._meta && this._qui ? 'Dove sei' : 'Obiettivo']] : []), ['B', 'Esci']]);
+      const k = t.verticale ? Math.min(z.w / CARTINA.w, (z.h - 104) / CARTINA.h) : Math.min((z.w - 150) / CARTINA.w, z.h / CARTINA.h);
+      const w = CARTINA.w * k, h = CARTINA.h * k, mx = t.verticale ? z.x + (z.w - w) / 2 : z.x, my = z.y;
+      t.rett(mx - 2, my - 2, w + 4, h + 4, C.bordo, 4);
+      const src = t._sorgente('ui-cartina');
+      if (src) c.drawImage(src, mx, my, w, h); else t.rett(mx, my, w, h, '#8fd06a');
+      const punto = p => [mx + (p.x + 0.5) * CARTINA.casella * k, my + (p.y + 0.5) * CARTINA.casella * k];
+
+      // Il posto scelto: se è una strada si accende tutta, se no una cornice.
+      const colore = '#e8302a';
+      if (qui.strada && qui.tipo === 'percorso') {
+        c.beginPath();
+        qui.strada.forEach(([x, y], i) => { const [px, py] = punto({ x, y }); if (i) c.lineTo(px, py); else c.moveTo(px, py); });
+        c.lineCap = c.lineJoin = 'round'; c.strokeStyle = 'rgba(232,48,42,.75)'; c.lineWidth = 5 * k; c.stroke();
+      }
+      // Puntini blu: missioni secondarie aperte.
+      const conMissione = new Set(this._secondari.map(s => s.posto));
+      CARTINA.posti.filter(p => conMissione.has(p.id)).forEach(p => {
+        const [x, y] = punto(p);
+        c.beginPath(); c.arc(x + 8 * k, y - 6 * k, 5.5, 0, 7); c.fillStyle = '#2468d8'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke();
+        t.testo('!', x + 8 * k + 0.5, y - 6 * k + 0.5, { dim: 6, colore: '#fff', allinea: 'center' });
+      });
+      // Bandierina dell'obiettivo.
+      if (this._meta) {
+        const [x, y] = punto(this._meta), su = this._acceso ? 0 : 2, v = x + 15 > mx + w ? -1 : 1;
+        t.rett(x - 1, y - 24 + su, 2.5, 20, C.bordo);
+        c.beginPath(); c.moveTo(x + 1.5 * v, y - 24 + su); c.lineTo(x + 15 * v, y - 18.5 + su); c.lineTo(x + 1.5 * v, y - 13 + su); c.closePath();
+        c.fillStyle = C.giallo; c.fill(); c.strokeStyle = C.bordo; c.lineWidth = 1.5; c.stroke();
+      }
+      // Tu sei qui.
+      if (this._qui && this._acceso) {
+        const [x, y] = punto(this._qui), testa = t._sorgente(stato.genere === 'F' ? 'player-girl-red' : 'player-red');
+        if (testa) c.drawImage(testa, 0, 0, 32, 30, x - 11, y - 11, 22, 21);
+        else { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fillStyle = colore; c.fill(); }
+      }
+      // Cursore: quattro angoli.
+      const [x, y] = punto(qui), r = (qui.tipo === 'lago' ? 13 : 9.5) * k, a = 6;
+      for (const [s1, s2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        for (const [sp, col] of [[5, '#fff'], [2.5, colore]]) {
+          c.beginPath(); c.moveTo(x + s1 * (r - a), y + s2 * r); c.lineTo(x + s1 * r, y + s2 * r); c.lineTo(x + s1 * r, y + s2 * (r - a));
+          c.lineCap = 'square'; c.lineJoin = 'miter'; c.strokeStyle = col; c.lineWidth = sp; c.stroke();
+        }
+      }
+      this._scheda(t, t.verticale ? { x: z.x, y: my + h + 8, w: z.w, h: z.y + z.h - my - h - 8 } : { x: mx + w + 10, y: z.y, w: z.x + z.w - mx - w - 10, h: z.h });
+    }
+
+    // Il riquadro col posto scelto: nome, descrizione, palestra, missioni.
+    _scheda(t, r) {
+      const C = TelaMenu.COLORI, p = this._scelto, larg = r.w - 20, x = r.x + 10;
+      t.rett(r.x, r.y, r.w, r.h, C.carta, 8);
+      const riga = (testo, y, col) => t.paragrafo(testo, x, y, larg, { dim: 8, passo: 12, colore: col });
+      let y = t.verticale ? t.testo(p.nome, x, r.y + 15, { dim: 11, max: larg }) && r.y + 34
+        : t.paragrafo(p.nome, x, r.y + 15, larg, { dim: 9, passo: 13 }) + 3;
+      const note = [];
+      if (this._meta === p) note.push(['Obiettivo: ' + Obiettivi.attuale().split(' - ').pop(), '#b06a00']);
+      this._secondari.filter(s => s.posto === p.id).forEach(s => note.push(['! ' + s.testo.split(' - ').pop(), '#2458b8']));
+      const pal = p.palestra && PALESTRE.find(q => q.id === p.palestra);
+      if (pal) {
+        const vinta = (stato.medaglie || []).includes(pal.id);
+        note.push([vinta ? pal.medaglia + ' vinta' : `Palestra: tipo ${pal.tipo}`, vinta ? C.sale : C.testoDebole]);
+      }
+      // In fondo resta sempre scritto l'obiettivo, se non è già fra le note.
+      let fondo = r.y + r.h - 6;
+      if (this._meta !== p) {
+        const righe = t.verticale ? 1 : 3, yo = fondo - 6 - righe * 12;
+        t.rett(x, yo - 9, larg, 1, C.linea);
+        t.testo('OBIETTIVO', x, yo, { dim: 7, colore: C.testoDebole });
+        t.paragrafo(Obiettivi.attuale(), x, yo + 13, larg, { dim: 8, passo: 12, colore: '#b06a00', maxAltezza: righe * 12 });
+        fondo = yo - 12;
+      }
+      y = riga(p.testo, y, C.testo) + 4;
+      for (const [testo, col] of note) { if (y > fondo) break; y = riga(testo, y, col) + 1; }
     }
   }
 

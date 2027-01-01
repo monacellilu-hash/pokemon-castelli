@@ -3650,9 +3650,9 @@ const OGGETTI_CHIAVE = {
   // con tutte le città/percorsi/dungeon dei Castelli Romani, cursore a
   // frecce, nome del punto d'interesse sotto al cursore.
   'mappa_regione': {
-    nome: 'Mappa Regionale',
+    nome: 'Mappa dei Castelli',
     icona: '🗺️',
-    descrizione: 'La mappa di tutti i Castelli Romani. Premi A per consultarla.',
+    descrizione: 'Città, strade e laghi dei Castelli. Mostra dove sei e il tuo obiettivo. Premi A per aprirla.',
   },
   cannaPesca: {
     nome: 'Canna da Pesca',
