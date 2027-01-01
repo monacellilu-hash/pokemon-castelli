@@ -2007,15 +2007,20 @@ html, body {
   display: flex; align-items: center; justify-content: center; }
 #overlay-offline.nascosto, #overlay-offline .nascosto { display: none; }
 #offline-card { max-height: 96%; overflow-y: auto; box-sizing: border-box; }
+#offline-testata { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; text-align: left; }
+#offline-testata img { width: 60px; height: 60px; border-radius: 13px; image-rendering: pixelated; }
+#offline-card #offline-testata h2 { margin: 0; font: 14px/1.6 'Press Start 2P', monospace; }
 #offline-stato { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
 #offline-binario { height: 12px; border-radius: 6px; background: #10131a; overflow: hidden; margin: 0 0 14px; }
 #offline-barra { height: 100%; width: 0; background: #ffcb05; }
-#offline-tasti { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#offline-tasti { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 #offline-tasti button { min-width: 150px; justify-content: center; }
 #offline-tasti button:disabled { opacity: 0.6; }
+#btn-offline-scarica { background: #ffcb05; border-color: #ffcb05; color: #10131a; font-weight: bold; }
 @media (max-height: 400px) {
   #offline-card { padding: 10px 20px; }
-  #offline-card h2 { margin: 0 0 6px; font-size: 18px; }
+  #offline-testata { margin-bottom: 8px; }
+  #offline-testata img { width: 36px; height: 36px; border-radius: 8px; }
   #offline-stato, #offline-binario { margin-bottom: 8px; }
   #offline-tasti button { padding: 8px 14px; font-size: 15px; }
 }

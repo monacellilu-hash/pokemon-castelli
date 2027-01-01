@@ -1,5 +1,5 @@
 /* istruzioni-app.js — Passi per installare il gioco e scaricarlo, per Android e iPhone.
-   UNA sola lista, mostrata sia nel gioco (Opzioni → Gioca offline → Istruzioni) sia nella
+   UNA sola lista, mostrata sia nel gioco (Opzioni → Gioca offline) sia nella
    pagina da mandare agli amici (installa.html). Se cambia un menu del gioco, si corregge qui. */
 const ISTRUZIONI_APP = {
   android: {

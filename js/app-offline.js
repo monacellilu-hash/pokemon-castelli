@@ -99,12 +99,13 @@ const AppOffline = (function () {
   const el = id => document.getElementById(id);
   async function apri() {
     const ov = el('overlay-offline');
-    let peso = '', aperte = false;
+    let peso = '';
     ISTRUZIONI_APP.disegna(el('offline-istruzioni'));
     const disegna = () => {
       el('offline-stato').textContent = !supportato ? 'Questo browser non permette di giocare offline. Prova con Chrome o Safari aggiornati.'
         : inCorso ? `Sto scaricando: ${percento}%. Lascia aperto il gioco.`
         : messaggio || (pronto() ? 'Il gioco è sul telefono: puoi giocare anche senza internet. Si aggiorna da solo quando c\'è la rete.'
+          : ISTRUZIONI_APP.telefono() === 'iphone' && !installata() ? 'Su iPhone prima metti l\'icona sulla Home (passi qui sotto), poi apri il gioco da lì e scaricalo.'
           : 'Scarica tutto il gioco sul telefono per giocare anche senza internet. Meglio con il Wi-Fi.');
       el('offline-barra').style.width = (inCorso ? percento : pronto() ? 100 : 0) + '%';
       const bS = el('btn-offline-scarica');
@@ -112,17 +113,13 @@ const AppOffline = (function () {
       bS.disabled = inCorso;
       bS.textContent = inCorso ? 'Scaricamento…' : messaggio ? 'Riprova' : 'Scarica il gioco' + (peso ? ` (${peso})` : '');
       el('btn-offline-installa').classList.toggle('nascosto', !invito || installata());
-      el('offline-istruzioni').classList.toggle('nascosto', !aperte);
-      el('btn-offline-istruzioni').textContent = aperte ? 'Nascondi istruzioni' : 'Istruzioni';
     };
     const onS = () => scarica(), onI = async () => { const i = invito; invito = null; i.prompt(); await i.userChoice.catch(() => {}); disegna(); };
-    const onP = () => { aperte = !aperte; disegna(); el('offline-card').scrollTop = 0; };
     avvisa = disegna; disegna();
-    ov.classList.remove('nascosto');
+    ov.classList.remove('nascosto'); el('offline-card').scrollTop = 0;
     if (supportato && !pronto()) leggiElenco().then(e => { peso = mb(e.file.reduce((s, f) => s + f[1], 0)); disegna(); }).catch(() => {});
     el('btn-offline-scarica').addEventListener('click', onS);
     el('btn-offline-installa').addEventListener('click', onI);
-    el('btn-offline-istruzioni').addEventListener('click', onP);
     await new Promise(ok => {
       // B o Esc chiudono, come in ogni altro menu (in cattura: il menu sotto non deve sentirli)
       const tasto = e => { if (/^(Escape|b|B|x|X)$/.test(e.key)) { e.stopPropagation(); e.preventDefault(); fine(); } };
@@ -132,7 +129,6 @@ const AppOffline = (function () {
     });
     el('btn-offline-scarica').removeEventListener('click', onS);
     el('btn-offline-installa').removeEventListener('click', onI);
-    el('btn-offline-istruzioni').removeEventListener('click', onP);
     avvisa = null; ov.classList.add('nascosto');
   }
   function aggiorna() { if (avvisa) avvisa(); }

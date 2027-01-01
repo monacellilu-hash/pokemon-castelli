@@ -131,16 +131,15 @@
   <!-- Gioco come app e senza internet (js/app-offline.js), da Opzioni -->
   <div id="overlay-offline" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="offline-titolo">
     <div id="offline-card">
-      <h2 id="offline-titolo">Gioca offline</h2>
+      <div id="offline-testata"><img src="app/icona-192.png" alt=""><h2 id="offline-titolo">Castelli Romani sul telefono</h2></div>
       <p id="offline-stato" aria-live="polite"></p>
       <div id="offline-binario"><div id="offline-barra"></div></div>
-      <div id="offline-istruzioni" class="nascosto"></div>
       <div id="offline-tasti">
         <button id="btn-offline-scarica" class="card-starter">Scarica il gioco</button>
         <button id="btn-offline-installa" class="card-starter">Installa l'app</button>
-        <button id="btn-offline-istruzioni" class="card-starter">Istruzioni</button>
         <button id="btn-offline-chiudi" class="card-starter">Chiudi</button>
       </div>
+      <div id="offline-istruzioni"></div>
     </div>
   </div>
 
