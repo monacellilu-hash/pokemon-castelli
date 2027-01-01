@@ -52,7 +52,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
 - **OBIETTIVI E MAPPA** (1 gen 2027): la sequenza degli obiettivi (menu Start e Mappa) è in `js/obiettivi.js`; i posti della cartina in `dati/cartina.js`, disegnata da
   `strumenti/cartina/disegna_cartina.py` (rilancialo se sposti un posto). Nuova missione = una riga in `obiettivi.js`; nuova mappa = controlla che un `mappe:` di `cartina.js` la riconosca.
 - **BORDI DELLE MAPPE** (1 gen 2027): le mappe nei gruppi `.world` si toccano casella per casella. Se ne ridisegni una, TUTTI i passaggi con le vicine devono restare (es. Percorso 3 ha
-  DUE ingressi da Grottaferrata, alto y 26-28 e basso y 39-44). Fuori dai confini `_caricaCluster` disegna bosco (`sprites/ui/bordo_bosco.png`), mai nero.
+  DUE ingressi da Grottaferrata, alto y 26-28 e basso y 36-42; quello basso porta alla casa del maestro di scherma, MT Fendifoglia, accanto al parcheggione, che resta com'è per la storia di Deoxys). Fuori dai confini `_caricaCluster` disegna bosco (`sprites/ui/bordo_bosco.png`), mai nero.
+- **ALLENATORI** (1 gen 2027): mai lo stesso id su due mappe: cambiare i livelli di uno cambia anche l'altro (successo tra Percorso 3 e Castel Gandolfo).
 - **OGGETTI E VARCHI** (1 gen 2027): un oggetto a terra non deve MAI tappare un passaggio chiuso da una MN: raccolto, sparisce e il blocco diventa inutile. Chiudi il varco con un muro vero.
 - **LAYER** (1 gen 2027): in `layerObjects` (js/map.js) solo layer di tile; fondali e disegni vanno in `sfondoObjects`, altrimenti raccogliere un oggetto manda in errore il gioco.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di

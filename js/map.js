@@ -155,6 +155,13 @@ const GameMap = (function () {
       bloccaVuoti: true,
       latFissa: 41.7858, lonFissa: 12.6668,
     },
+    // Casa del maestro di scherma, accanto al parcheggione (MT Fendifoglia)
+    'grottaferrata_casa_scherma': {
+      file: 'sprites/maps_tiled/grottaferrata_casa_scherma.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7858, lonFissa: 12.6668,
+    },
     'percorso_11_casa4_1': {
       file: 'sprites/maps_tiled/percorso_11_casa4_1.tmj',
       interno: true,
