@@ -63,6 +63,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   Un tileset nuovo va registrato in `TILESET_META` + `TILESET_IMMAGINI`; se manca, `registraTilesetIgnoti` lo carica al volo ma senza animazione.
 - **NOTTE E LUCI** (1 gen 2027): la notte è una tinta in MULTIPLY; i rettangoli fermi sullo schermo si misurano con `_areaSchermo()` (lo zoom sui telefoni è < 1), mai con `cameras.main.width`.
   Luci accese di notte: layer Tiled `luci`, oggetti `luce` con `colore` e `raggio` (es. Ariccia).
+  Finestre e lampioni si accendono DA SOLI in ogni mappa, riconosciuti dal disegno (`dati/luci.js`, generato): per un edificio nuovo aggiungi i suoi vetri in
+  `strumenti/luci/genera_luci.py` e rilancialo. Niente oggetti `luce` sulle finestre: si sommano e bruciano.
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
