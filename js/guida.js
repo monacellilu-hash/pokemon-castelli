@@ -164,6 +164,23 @@ const GUIDA = [
       ['FRECCE', 'Su e giù cambi Pokémon, a destra e a sinistra cambi pagina.'],
     ];
   } },
+  { titolo: 'Giorno e notte', icona: 'HOOTHOOT', righe: () => [
+    ['ORA', `Adesso sono le ${formatOrario(stato.tempo.minuti)} del giorno ${stato.tempo.giorno}: ${{ mattina: 'è mattina', pomeriggio: 'è pomeriggio', sera: 'è sera', notte: 'è notte' }[fasciaOraria(stato.tempo.minuti)]}.`],
+    ['PASSI', 'Il tempo passa mentre cammini. Se stai fermo, l\'orologio si ferma.'],
+    ['GIORNO', 'Mattina dalle 6, pomeriggio dalle 12, sera dalle 18.'],
+    ['NOTTE', 'Dalle 21 alle 6 cala il buio. In molte zone trovi Pokémon diversi: se ne cerchi uno, prova a entrambe le ore.'],
+    ['EEVEE', 'Con tanta amicizia diventa Espeon di giorno e Umbreon di notte.'],
+    ['DORMI', 'Al PC del Centro Pokémon scegli a che ora svegliarti: così decidi tu se è giorno o notte.'],
+  ] },
+  { titolo: 'Il meteo', icona: 'CASTFORM', righe: () => [
+    ['ORA', { sole: 'Dove sei adesso splende un sole forte.', pioggia: 'Dove sei adesso piove.', grandine: 'Dove sei adesso grandina.', sabbia: 'Dove sei adesso c\'è una tempesta di sabbia.' }[(stato.meteo || {}).tipo] || 'Dove sei adesso il tempo è normale.'],
+    ['CAMBIA', 'All\'aperto il tempo cambia ogni qualche ora, e vale anche nelle lotte. Al chiuso non conta.'],
+    ['SOLE', 'Mosse Fuoco più forti della metà, mosse Acqua dimezzate. Mai di notte.'],
+    ['PIOGGIA', 'Il contrario: mosse Acqua più forti della metà, mosse Fuoco dimezzate.'],
+    ['GRANDINE', 'Ogni turno toglie un po\' di PS a tutti, tranne ai Pokémon Ghiaccio. A Monte Cavo c\'è sempre.'],
+    ['SABBIA', 'Ogni turno toglie un po\' di PS a tutti, tranne a Roccia, Terra e Acciaio.'],
+    ['MOSSE', 'Alcune mosse cambiano il meteo per 5 turni, per esempio Pioggiadanza.'],
+  ] },
   { titolo: 'Centro Pokémon e PC', icona: 'CHANSEY', righe: [
     ['CURA', 'Parla con l\'infermiera: rimette in forma tutta la squadra, gratis.'],
     ['BOX', 'Al PC depositi e riprendi i Pokémon.'],
