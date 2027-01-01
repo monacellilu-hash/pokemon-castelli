@@ -66,6 +66,22 @@ const GUIDA = [
     ['VELENO', 'Veleno e scottatura tolgono PS a ogni turno, sempre. Fuori dalla lotta il veleno si ferma a 1 PS e guarisce da solo.'],
     ['KO', 'Se perdi tutta la squadra, riparti dall\'ultimo Centro Pokémon in cui ti sei curato.'],
   ] },
+  { titolo: 'I segnali in lotta', icona: 'SPINDA', righe: [
+    ['ATT ▲2', 'Verde: statistica salita. Da 1 a 6: con 2 è il doppio.'],
+    ['DIF ▼1', 'Rosso: scesa. Cambia Pokémon e torna normale.'],
+    ['SIGLE', 'ATT Attacco, DIF Difesa, A.SP e D.SP le Speciali, VELOC Velocità, PREC Precisione, ELU Elusione.'],
+    ['CNF', 'Confuso: una volta su tre si colpisce da solo.'],
+    ['INF', 'Innamorato: metà delle volte non attacca.'],
+    ['MAL', 'Maledetto: perde 1/4 dei PS a turno. Cambialo!'],
+    ['STATI', 'PAR paralisi, VEL veleno, SCT scottatura, SON sonno, CON congelamento.'],
+  ] },
+  { titolo: 'Le Abilità', icona: 'GARDEVOIR', righe: [
+    ['COSA', 'Ogni Pokémon ha un\'Abilità che lavora da sola, senza usare mosse.'],
+    ['TARGA', 'Quando scatta, il suo nome appare in giallo di fianco al Pokémon.'],
+    ['DOVE', 'START, Pokémon, scegli chi vuoi: la spiegazione è nella pagina Statistiche.'],
+    ['ESEMPI', 'Prepotenza abbassa l\'Attacco di chi hai davanti. Levitazione evita le mosse Terra. Statico può paralizzare chi ti tocca.'],
+    ['!', 'Alcune mosse, come Morso e Bottintesta, possono far tentennare: chi non ha ancora attaccato perde il turno.'],
+  ] },
   { titolo: 'Super efficace e STAB', icona: 'CHARIZARD', righe: [
     ['x2', 'SUPER EFFICACE: danno doppio! Esempio: Acqua su Fuoco.'],
     ['x4', 'Se il nemico ha due tipi, deboli tutti e due. Esempio: Ghiaccio su Drago e Volante.'],
@@ -110,6 +126,7 @@ const GUIDA = [
     const tutti = guidaEvoluzioni('felicita'), ora = (e) => ({ giorno: ' di giorno', notte: ' di notte' }[e.condizione] || '');
     return [
       ['COS\'È', 'Alcuni Pokémon evolvono quando ti vogliono molto bene.'],
+      ['CUORI', 'Apri il Pokémon da START: con 5 cuori pieni è pronto.'],
       ['COME', 'L\'amicizia cresce a ogni livello preso: dopo circa 30 livelli con te, evolve da solo mentre sale.'],
       ['PRIMA', `Con la ${OGGETTI.caramella_felicita.nome} fai in fretta: ne bastano 3, poi sali di un livello. La vende il secondo venditore di ${guidaDove('caramella_felicita')}`],
       ['CHI', tutti.filter(e => !e.condizione).map(e => `${e.da} > ${e.a}`).join(', ') + '.'],
@@ -171,6 +188,20 @@ const GUIDA = [
     ['NOTTE', 'Dalle 21 alle 6 cala il buio. In molte zone trovi Pokémon diversi: se ne cerchi uno, prova a entrambe le ore.'],
     ['EEVEE', 'Con tanta amicizia diventa Espeon di giorno e Umbreon di notte.'],
     ['DORMI', 'Al PC del Centro Pokémon scegli a che ora svegliarti: così decidi tu se è giorno o notte.'],
+  ] },
+  { titolo: 'Segreti notturni', icona: 'HOOTHOOT', righe: [
+    ['QUANDO', 'Dalle 21 alle 6, in ogni paese c\'è qualcosa o qualcuno che di giorno non si vede.'],
+    ['COSA', 'Un Pokémon raro, un regalo o uno scambio. Parlaci con A.'],
+    ['DOVE', 'Negli angoli più tranquilli. START, Timbri: su ogni paese c\'è un indizio.'],
+    ['SE SCAPPA', 'Un Pokémon notturno sfuggito o messo KO torna la notte dopo, finché non lo catturi.'],
+    ['ASPETTA', 'Dal PC di un Centro Pokémon puoi dormire fino alle 21.'],
+  ] },
+  { titolo: 'I Timbri', icona: 'ARCANINE', righe: [
+    ['COSA', 'Una raccolta di 30 imprese. La trovi in START, alla voce Timbri.'],
+    ['PAESI', 'Trova il segreto notturno e raccogli tutti gli oggetti a terra del paese.'],
+    ['PALESTRE', 'Batti il Capopalestra senza che nessuno dei tuoi vada KO. Dopo 7 giorni puoi chiedere la rivincita.'],
+    ['PREMI', 'Ogni timbro dà soldi e spesso oggetti: arrivano da soli nella Borsa.'],
+    ['FINALE', 'Con tutti i timbri (i leggendari non servono) diventi Signore dei Castelli, con un gran premio.'],
   ] },
   { titolo: 'Il meteo', icona: 'CASTFORM', righe: () => [
     ['ORA', { sole: 'Dove sei adesso splende un sole forte.', pioggia: 'Dove sei adesso piove.', grandine: 'Dove sei adesso grandina.', sabbia: 'Dove sei adesso c\'è una tempesta di sabbia.' }[(stato.meteo || {}).tipo] || 'Dove sei adesso il tempo è normale.'],

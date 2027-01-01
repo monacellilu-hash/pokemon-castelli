@@ -2247,6 +2247,9 @@ const GameMap = (function () {
       const esito = verificaCondizione(String(cond).trim().slice(1));
       return esito.ok ? { ok: false, messaggio: '🔒 Non puoi ancora passare di qui.' } : { ok: true };
     }
+    // "segreto:<paese>": gli incontri che esistono solo di notte (js/segreti.js).
+    const seg = String(cond).match(/^segreto:(\w+)$/);
+    if (seg) return { ok: typeof Segreti !== 'undefined' && Segreti.presente(seg[1]) };
     const s = String(cond).toLowerCase();
     const flags = (typeof stato !== 'undefined' && stato.flags) ? stato.flags : {};
 
@@ -5312,6 +5315,29 @@ const GameMap = (function () {
     // sprite orfano DOPO che la seconda aveva già svuotato npcSprites,
     // quindi quello sprite non veniva mai distrutto (il bug della "copia
     // dello scienziato che rimane nella stanza" segnalato da Luca).
+    // Alle 21 e alle 6 (o dopo un incontro) fa comparire o sparire i segreti notturni.
+    _aggiornaSegreti() {
+      const adesso = eventiMappa.filter(e => /^segreto:/.test(e.props.condizione || '') && verificaCondizione(e.props.condizione).ok);
+      const ci = npcStato.filter(s => /^segreto:/.test(s.ev.props.condizione || ''));
+      if (adesso.length === ci.length && adesso.every(e => ci.some(s => s.ev === e))) return;
+      // Mai addosso al giocatore: aspetta che si sposti.
+      if (adesso.some(e => Math.abs(e.tx - posTile.tx) + Math.abs(e.ty - posTile.ty) < 2 && !ci.some(s => s.ev === e))) return;
+      this._rigeneraNpc();
+    }
+
+    // Segna le mappe dove non resta nessun oggetto a terra (timbri dei paesi, js/segreti.js).
+    _segnaMappePulite() {
+      const restano = {};
+      for (const k of (clusterAttivo ? Object.keys(clusterBoxes) : [mappaCorrente])) restano[k] = 0;
+      for (const ev of eventiMappa) {
+        if ((ev.tipo !== 'oggetto' && ev.tipo !== 'object') || !this._oggettoVisibile(ev)) continue;
+        const k = ev._mappaChiave || mappaCorrente;
+        if (!(stato.oggettiRaccolti || []).includes(`${k}:${ev.tx},${ev.ty}`)) restano[k] = (restano[k] || 0) + 1;
+      }
+      if (!stato.mappePulite) stato.mappePulite = {};
+      for (const k in restano) if (!restano[k]) stato.mappePulite[k] = true;
+    }
+
     async _rigeneraNpc() {
       this._aggiornaCancelliDinamici();
       for (const s of npcSprites) { try { s.destroy(); } catch (_) {} }
@@ -7560,6 +7586,7 @@ const GameMap = (function () {
           if (!stato.oggettiRaccolti) stato.oggettiRaccolti = [];
           stato.oggettiRaccolti.push(idUnivoco);
           this._nascondiTileOggetto(ev);
+          this._segnaMappePulite();
           this._controllaPasswordRifugio();
           const defChiave = (typeof OGGETTI_CHIAVE !== 'undefined' && OGGETTI_CHIAVE[contenuto]) || null;
           if (typeof mostraToast === 'function')
@@ -7577,6 +7604,7 @@ const GameMap = (function () {
           if (!stato.oggettiRaccolti) stato.oggettiRaccolti = [];
           stato.oggettiRaccolti.push(idUnivoco);
           this._nascondiTileOggetto(ev);
+          this._segnaMappePulite();
           const nomeVis = (typeof OGGETTI !== 'undefined' && OGGETTI[contenuto]) ? OGGETTI[contenuto].nome : contenuto;
           if (typeof mostraToast === 'function')
             mostraToast(`Hai trovato ${qta}× ${nomeVis}!`, 3000);
@@ -10336,6 +10364,7 @@ const GameMap = (function () {
         // resta invisibile (e non interagibile, vedi _eventoInCasella).
         if (raccolto || !this._oggettoVisibile(ev)) this._nascondiTileOggetto(ev);
       }
+      this._segnaMappePulite();
     }
 
     // true se l'oggetto a terra è già "in gioco": senza `condizione` sempre,
@@ -11420,7 +11449,11 @@ const GameMap = (function () {
       if (!dati) return;
 
       // Probabilità per casella (default 15% se la zona non la specifica)
-      const prob = (dati.probabilita != null) ? dati.probabilita : PROB_INCONTRO;
+      let prob = (dati.probabilita != null) ? dati.probabilita : PROB_INCONTRO;
+      // Abilità del primo in squadra: Risplendi attira i selvatici, Tanfo li allontana.
+      const capo = (stato.squadra || [])[0];
+      if (capo && capo.abilitaChiave === 'illuminate') prob *= 1.5;
+      if (capo && capo.abilitaChiave === 'stench') prob *= 0.5;
       if (Math.random() * 100 > prob) return;
 
       // Incontri differenziati giorno/notte (sess. 5 ott 2026, richiesta
@@ -11829,6 +11862,7 @@ const GameMap = (function () {
       stato.allenatoriBattutiGiorno[idFisico] = (stato.tempo && stato.tempo.giorno) || 0;
       // Capopalestra: assegna medaglia + alza il level cap (logica in app.js).
       // Il dialogo della medaglia gestisce da sé il blocco/sblocco movimento.
+      if (dati.palestraId) Traguardi.capoBattuto(dati.palestraId);
       if (dati.palestraId && typeof vinciPalestraTiled === 'function') {
         vinciPalestraTiled(dati.palestraId);
         // Camilla (Genzano, 8ª palestra): appena vinta, diventa "pronta a
@@ -12319,6 +12353,7 @@ const GameMap = (function () {
           if (esito === 'vittoria') {
             if (!stato.allenatoriBattutiGiorno) stato.allenatoriBattutiGiorno = {};
             stato.allenatoriBattutiGiorno[id] = (stato.tempo && stato.tempo.giorno) || 0;
+            if (dati.palestraId) Traguardi.capoBattuto(dati.palestraId);
           }
           if (typeof salvaPartita === 'function') salvaPartita();
         },
@@ -12611,6 +12646,7 @@ const GameMap = (function () {
     { chiave: 'squadra', etichetta: 'Pokémon', nativa: true },
     { chiave: 'zaino',   etichetta: 'Borsa',   nativa: true },
     { chiave: 'carta',   etichetta: null,      nativa: true },   // nome vero, calcolato in create()
+    { chiave: 'timbri',  etichetta: 'Timbri',  nativa: true },
     { chiave: 'salva',   etichetta: 'Salva',   nativa: true },
     { chiave: 'opzioni', etichetta: 'Opzioni', nativa: true },
     { chiave: 'guida',   etichetta: 'Guida',   nativa: true },
@@ -12645,6 +12681,12 @@ const GameMap = (function () {
       c.restore();
       c.beginPath(); c.arc(x, y, 3, 0, 7); c.fillStyle = TelaMenu.COLORI.carta; c.fill();
     },
+    timbri(t, x, y) {   // una coppa
+      t.rett(x - 10, y - 8, 20, 9, null, 4, '#c98a12', 2.5);
+      t.rett(x - 6, y - 11, 12, 13, '#f5b82e', 3, '#2b2f3a', 1.5);
+      t.rett(x - 2, y + 2, 4, 5, '#c98a12');
+      t.rett(x - 7, y + 7, 14, 4, '#2b2f3a', 1);
+    },
     guida(t, x, y) {   // un libretto col punto di domanda
       t.rett(x - 9, y - 11, 19, 22, '#2f9e63', 3, '#2b2f3a', 1.5);
       t.rett(x - 6, y - 10, 2, 20, '#1f6f45');
@@ -12657,7 +12699,7 @@ const GameMap = (function () {
     constructor() { super({ key: 'PauseMenuScene' }); }
 
     // Chiave voce → Scene nativa che la mostra.
-    static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', salva: 'SalvaScene', opzioni: 'OpzioniScene', guida: 'GuidaScene' };
+    static SCENA_PER_VOCE = { pokedex: 'PokedexScene', squadra: 'PartyScene', zaino: 'ZainoScene', carta: 'TrainerCardScene', timbri: 'TimbriScene', salva: 'SalvaScene', opzioni: 'OpzioniScene', guida: 'GuidaScene' };
 
     preload() {
       if (!this.textures.exists('ui-bag-pic-1')) this.load.image('ui-bag-pic-1', 'sprites/ui/bag/bag_1.png');
@@ -12691,7 +12733,7 @@ const GameMap = (function () {
     _disegna(t) {
       const C = TelaMenu.COLORI, n = this._voci.length;
       const w = 148, x = t.w - w - 8, y = 8;
-      const hR = Math.min(42, (t.h - 30) / n), h = n * hR + 14;
+      const hR = Math.min(t.verticale ? 40 : 42, (t.h - 30) / n), h = n * hR + 14;
       t.rett(x, y, w, h, C.carta, 10, C.bordo, 3);
       this._voci.forEach((v, i) => {
         const yr = y + 7 + i * hR, yc = yr + hR / 2;
@@ -12826,6 +12868,7 @@ const GameMap = (function () {
       const xn = r.x + lato + 14, wn = r.x + meta - xn;
       t.testo('ALLENATORE', xn, r.y + 14, { dim: 8, colore: C.testoDebole, max: wn });
       t.testo(stato.nomeGiocatore || (femmina ? 'Rossa' : 'Rosso'), xn, r.y + 34, { dim: 15, max: wn });
+      if (Traguardi.avuto('finale')) t.testo('Signore dei Castelli', xn, r.y + 52, { dim: 8, max: wn, colore: '#b07a10' });
       t.testo('DENARO', xn, r.y + (su ? 78 : 62), { dim: 8, colore: C.testoDebole });
       t.testo(`₽ ${(stato.soldi || 0).toLocaleString('it-IT')}`, xn, r.y + (su ? 97 : 80), { dim: 12, max: wn });
       const giorno = (stato.tempo && stato.tempo.giorno) || 1;
@@ -13148,6 +13191,76 @@ const GameMap = (function () {
      GUIDA — START → Guida: elenco degli argomenti e, con [A], la pagina
      (1 gen 2027, richiesta di Luca). I testi stanno in js/guida.js.
      ══════════════════════════════════════════════════════════ */
+  // TIMBRI (1 gen 2027): la raccolta dei traguardi, dati e premi in js/segreti.js.
+  let ultimoTimbro = 0;
+  class TimbriScene extends Phaser.Scene {
+    constructor() { super({ key: 'TimbriScene' }); }
+
+    preload() {
+      if (!this.textures.exists('ui-card-badges')) this.load.image('ui-card-badges', 'sprites/ui/trainercard/icon_badges.png');
+    }
+
+    create() {
+      this.input.enabled = false; // solo tasti, vedi PartyScene
+      Traguardi.controlla();
+      this._tela = new TelaMenu(this, (t) => this._disegna(t));
+      this._tela.ridisegna();
+      _caricaMancanti(this, Traguardi.TRAGUARDI.filter(g => g.icona).map(g => [`pkm-icon-${g.icona}`, `sprites/pokemon_icons/${g.icona}.png`]), () => this._tela.ridisegna());
+      const n = Traguardi.TRAGUARDI.length;
+      const muovi = (d) => () => { ultimoTimbro = (ultimoTimbro + d + n) % n; this._tela.ridisegna(); };
+      const col = () => this._colonne;
+      _tastiMenu(this, { su: () => muovi(-col())(), giu: () => muovi(col())(), sinistra: muovi(-1), destra: muovi(1),
+        indietro: () => { this.scene.stop(); this.scene.launch('PauseMenuScene'); } });
+    }
+
+    _disegna(t) {
+      const C = TelaMenu.COLORI, lista = Traguardi.TRAGUARDI, su = t.verticale;
+      const fatti = lista.filter(g => Traguardi.avuto(g.id)).length;
+      const z = t.cornice('TIMBRI', `${fatti}/${lista.length}`, [['▲▼◀▶', 'Scegli'], ['B', 'Indietro']]);
+      const a = su ? { x: z.x, y: z.y, w: z.w, h: z.h - 160 } : { x: z.x, y: z.y, w: z.w * 0.52, h: z.h };
+      const b = su ? { x: z.x, y: a.y + a.h + 6, w: z.w, h: 154 } : { x: a.x + a.w + 6, y: z.y, w: z.w - a.w - 6, h: z.h };
+      t.rett(a.x, a.y, a.w, a.h, C.carta, 8);
+      const col = this._colonne = 6, righe = Math.ceil(lista.length / col);
+      const wc = (a.w - 12) / col, hc = (a.h - 12) / righe;
+      lista.forEach((g, i) => {
+        const x = a.x + 6 + (i % col) * wc, y = a.y + 6 + Math.floor(i / col) * hc;
+        if (i === ultimoTimbro) t.rett(x + 1, y + 1, wc - 2, hc - 2, '#ffe68a', 6, C.giallo, 2);
+        this._timbro(t, g, x + wc / 2, y + hc / 2, Math.min(wc, hc) / 2 - 5, Traguardi.avuto(g.id));
+      });
+      const g = lista[ultimoTimbro], preso = Traguardi.avuto(g.id);
+      t.rett(b.x, b.y, b.w, b.h, C.carta, 8);
+      t.testo(g.titolo, b.x + 10, b.y + 16, { dim: 11, max: b.w - 20 });
+      const yT = b.y + 36, testo = typeof g.come === 'function' ? g.come() : g.come;
+      t.paragrafo(preso ? 'Completato! ' + (g.gruppo === 'paese' ? 'Hai scoperto tutto quello che c\'era da scoprire.' : g.gruppo === 'palestra' ? 'Vittoria perfetta, nessuno a terra.' : g.id === 'finale' ? 'Nessuno conosce i Castelli meglio di te.' : 'Un timbro da far vedere a tutti.') : testo,
+        b.x + 10, yT, b.w - 20, { dim: su ? 8 : 7, passo: su ? 14 : 11, maxAltezza: b.h - (su ? 62 : 78) });
+      t.testo(preso ? 'VINTO' : 'PREMIO', b.x + 10, b.y + b.h - (su ? 14 : 30), { dim: 7, colore: preso ? C.sale : C.testoDebole });
+      t.testo(Traguardi.testoPremio(g.premio), su ? b.x + 62 : b.x + 10, b.y + b.h - 14, { dim: 8, max: su ? b.w - 72 : b.w - 20, colore: preso ? C.sale : C.testo });
+    }
+
+    // Un timbro a inchiostro: un po' storto e colorato se preso, tratteggiato se manca.
+    _timbro(t, g, x, y, r, preso) {
+      const c = t.ctx, colore = preso ? { paese: '#c0392b', palestra: '#2a6ab0', impresa: '#b07a10' }[g.gruppo] : '#c3bda6';
+      c.save();
+      c.translate(x, y);
+      if (preso) c.rotate(((g.id.length * 7) % 5 - 2) * 0.07);
+      c.strokeStyle = colore;
+      c.lineWidth = preso ? 3 : 1.5;
+      if (!preso) c.setLineDash([4, 4]);
+      c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+      c.setLineDash([]);
+      if (preso) { c.lineWidth = 1; c.beginPath(); c.arc(0, 0, r - 4, 0, 7); c.stroke(); }
+      if (!preso) c.globalAlpha = g.sigla ? 1 : 0.45;
+      if (g.sigla) {
+        t.testo(g.sigla, 0, 1, { dim: Math.min(11, r * 0.5), allinea: 'center', colore });
+        if (preso) { c.fillStyle = colore; c.fillRect(-r * 0.5, -r * 0.42, r, 2); c.fillRect(-r * 0.5, r * 0.4, r, 2); }
+      } else if (g.palestra) {
+        const d = r * 1.25;
+        TrainerCardScene.prototype._disegnaMedaglia(t, g.medaglia, g.palestra, preso, -d / 2, -d / 2, d);
+      } else t.sprite(`pkm-icon-${g.icona}`, -r * 0.75, -r * 0.75, r * 1.5, r * 1.5);
+      c.restore();
+    }
+  }
+
   class GuidaScene extends Phaser.Scene {
     constructor() { super({ key: 'GuidaScene' }); }
 
@@ -13742,7 +13855,12 @@ const GameMap = (function () {
         ['Natura', (natura && natura.nomeIt) || pkm.natura || '—'],
         ['Abilità', abilita ? abilita.nomeIt : '…'],
         ['Oggetto', pkm.oggetto && OGGETTI[pkm.oggetto] ? OGGETTI[pkm.oggetto].nome : 'Nessuno'],
+        ['Amicizia', ''],
       ], { ...b, h: b.h - hExp - 6 });
+      // Cinque cuori: pieni tutti = l'amicizia che serve per evolvere (220).
+      const nR = 6, hR = Math.min(34, (b.h - hExp - 6) / nR), yA = b.y + hR * 5.5;
+      const cuori = Math.min(5, Math.floor((pkm.felicita || 0) / 44)), lc = Math.min(3, hR / 9);
+      for (let i = 0; i < 5; i++) this._cuore(t, b.x + b.w - (5 - i) * lc * 8 + lc, yA - lc * 3, lc, i < cuori ? '#e8456a' : '#d3cdb8');
 
       // Esperienza. Il giocatore resta sempre un livello sotto il cap.
       const e = { x: b.x, y: b.y + b.h - hExp, w: b.w, h: hExp };
@@ -13755,6 +13873,15 @@ const GameMap = (function () {
       t.barra(e.x + 10, e.y + hExp / 2 - 5, e.w - 20, 10, alCap ? 1 : (pkm.exp - da) / (a1 - da), alCap ? ['#ffd84a', '#e0a010'] : ['#5ab4ff', '#2a86dc']);
       t.testo(alCap ? 'Al massimo: serve una Medaglia' : `Mancano ${(a1 - pkm.exp).toLocaleString('it-IT')} al Lv.${pkm.livello + 1}`,
         e.x + 10, y3, { dim: 8, colore: alCap ? C.scende : C.testoDebole, max: e.w - 20 });
+    }
+
+    // Cuoricino a quadretti di lato l (7x6).
+    _cuore(t, x, y, l, colore) {
+      ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].forEach((riga, j) => {
+        const da = riga.indexOf('1'), a = riga.lastIndexOf('1');
+        if (j === 0) { t.rett(x + l, y, l * 2, l, colore); t.rett(x + l * 4, y, l * 2, l, colore); }
+        else t.rett(x + da * l, y + j * l, (a - da + 1) * l, l + 0.3, colore);
+      });
     }
 
     _paginaStatistiche(t, pkm, r) {
@@ -15237,7 +15364,7 @@ const GameMap = (function () {
       type:            Phaser.AUTO,
       parent:          'mappa',
       backgroundColor: '#000000',
-      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, GuidaScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
+      scene:           [GameScene, InteriorScene, PauseMenuScene, TrainerCardScene, PokedexScene, PokedexDetailScene, OpzioniScene, GuidaScene, TimbriScene, PartyScene, PartyDetailScene, ZainoScene, ZainoBersaglioScene, RecapScene, SalvaScene, BoxScene, MarketScene, SelezionaSquadraPalestraScene, PCMenuScene, CampioniScene, DormiScene, MappaRegioneScene],
       scale: {
         mode:       Phaser.Scale.RESIZE,
         autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -15600,6 +15727,7 @@ const GameMap = (function () {
     inizializza, bloccaMovimento, sbloccaMovimento, interagisciVicino,
     posizioneGiocatore, distanzaMetri, impostaVelocita,
     teleporta, vaiAMappa, rimuoviMarkerOggetto, debugStato, debugCaricaMappa,
+    aggiornaSegreti: () => { if (scena && scena._aggiornaSegreti && !bloccato) scena._aggiornaSegreti(); },
     debugNpcAttivi, debugCondizione, debugChiamaMetodo, debugImpostaPosTile, debugCollisione, debugValoreTile, debugSpawnList,
     temaBattaglia, mappaConsenteVolo, mappaAttuale, aggiornaVeloTempo,
     aggiornaVeloMeteo, contestoMeteo, aggiornaFollowerSpecie,
