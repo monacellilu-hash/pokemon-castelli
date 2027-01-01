@@ -1,0 +1,15 @@
+{
+ "columns": 6,
+ "image": "../../PNG/fontana_vino.png",
+ "imageheight": 1280,
+ "imagewidth": 192,
+ "margin": 0,
+ "name": "fontana_vino",
+ "spacing": 0,
+ "tilecount": 240,
+ "tiledversion": "1.12.2",
+ "tileheight": 32,
+ "tilewidth": 32,
+ "type": "tileset",
+ "version": "1.10"
+}

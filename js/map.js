@@ -1676,6 +1676,10 @@ const GameMap = (function () {
     'professor Castagno':    { key: 'ts-prof-cast',  tw: 16, th: 16, cols: 8  },
     // Fontana decorativa (Marino, sessione 10 agosto).
     'fontana':                { key: 'ts-fontana',    tw: 32, th: 32, cols: 6  },
+    // Marino, piazza della Sagra dell'Uva (1 gen 2027): fontana del vino animata
+    // (8 fotogrammi da 6x5 caselle, uno sotto l'altro) e banchi, botti, filari.
+    'fontana_vino':           { key: 'ts-fontana-vino', tw: 32, th: 32, cols: 6 },
+    'sagra_marino':           { key: 'ts-sagra-marino', tw: 32, th: 32, cols: 8 },
     // Tileset "veicoli" (Rocca di Papa, sess. 14 ott 2026): embedded
     // direttamente nel .tmj (niente file .tsj a sé), image veicoli.webp,
     // 240 tile, 15 colonne — mancava qui, quindi la texture non veniva mai
@@ -1803,6 +1807,8 @@ const GameMap = (function () {
     'ts-wfall-bot':   'sprites/PNG/Waterfall bottom.png',
     'ts-pkmn-mansion': 'sprites/PNG/Game Boy Advance - Pokemon FireRed _ LeafGreen - Maps (Caves, Forests, Oceans, Etc.) - Pokemon Mansion.png',
     'ts-fontana':     'sprites/PNG/fontana.webp',
+    'ts-fontana-vino': 'sprites/PNG/fontana_vino.png',
+    'ts-sagra-marino': 'sprites/PNG/sagra_marino.png',
     'ts-veicoli':     'sprites/PNG/veicoli.webp',
     'ts-int-gen-32':  'sprites/PNG/Interior general.png',
     'ts-palestra-roccia': 'palestra_roccia.webp',
@@ -3176,6 +3182,12 @@ const GameMap = (function () {
   // il gid del fotogramma F è: R*24 + F*3 + P (24 colonne, blocchi da 3).
   let acquaAnimTiles   = [];
   let acquaFrame       = 0;
+  // Disegni grandi animati a più caselle (oggi la fontana del vino): nome del
+  // tileset → caselle di un fotogramma e quanti fotogrammi. Girano più svelti
+  // dell'acqua (vedi _animaGrandi).
+  const GRANDI_ANIMATI = { 'fontana_vino': { caselle: 30, fotogrammi: 8 } };
+  let grandiAnimTiles  = [];
+  let grandiFrame      = 0;
   // Tileset delle cascate (Percorso 5): 4 fotogrammi in fila, nessuna variante
   // di forma (vedi _registraCascataAnimata).
   const CASCATA_TILESETS = ['Waterfall', 'Waterfall crest', 'Waterfall bottom', 'Waterfalllava', 'Waterfall bottomLava', 'Waterfall crestLava'];
@@ -3795,6 +3807,7 @@ const GameMap = (function () {
       // tutta la scena; le celle da animare cambiano a ogni cambio mappa
       // (vedi _registraAcquaAnimata/_pulisciLayers).
       this.time.addEvent({ delay: 450, loop: true, callback: () => this._animaAcqua() });
+      this.time.addEvent({ delay: 130, loop: true, callback: () => this._animaGrandi() });
 
       // I tileset divisi (Outside/Emerald) vengono caricati al volo da caricaMappa
       // quando una mappa li usa: qui avviamo la prima mappa, OPPURE riprendiamo
@@ -4373,6 +4386,7 @@ const GameMap = (function () {
         if (ts.name === 'Sea') this._registraAcquaAnimata(layer, data2d);
         else if (CASCATA_TILESETS.includes(ts.name)) this._registraCascataAnimata(layer, data2d);
         else if (FIORI_TILESETS.includes(ts.name)) this._registraFioriAnimati(layer, data2d);
+        else if (GRANDI_ANIMATI[ts.name]) this._registraGrandi(layer, data2d, GRANDI_ANIMATI[ts.name]);
         else if (ts.name === 'spiaggia_animata_onde') this._registraSpiaggiaAnimata(layer, data2d);
         else if (ts.name === 'lava_animata_v2') this._registraLavaAnimata(layer, data2d);
       }
@@ -4478,6 +4492,22 @@ const GameMap = (function () {
     // celle acqua totali possono essere migliaia: riscriverle TUTTE ad ogni tick,
     // comprese quelle fuori schermo, blocca il thread principale abbastanza da
     // sembrare che il gioco si sia impallato — da qui il filtro sulla vista.
+    _registraGrandi(layer, data2d, def) {
+      data2d.forEach((riga, ty) => riga.forEach((local, tx) => {
+        if (local >= 0) grandiAnimTiles.push({ layer, tx, ty, def, base: local % def.caselle, wx: layer.tileToWorldX(tx), wy: layer.tileToWorldY(ty) });
+      }));
+    }
+
+    _animaGrandi() {
+      if (!grandiAnimTiles.length) return;
+      grandiFrame = (grandiFrame + 1) % 840;
+      const v = this.cameras.main.worldView, m = 64;
+      for (const c of grandiAnimTiles) {
+        if (c.wx < v.x - m || c.wx > v.right + m || c.wy < v.y - m || c.wy > v.bottom + m) continue;
+        c.layer.putTileAt(c.base + (grandiFrame % c.def.fotogrammi) * c.def.caselle, c.tx, c.ty);
+      }
+    }
+
     _animaAcqua() {
       if (!acquaAnimTiles.length) return;
       // Contatore comune a 48 (mcm di 4/6/8/16, i vari cicli usati sotto): ogni
@@ -5875,6 +5905,7 @@ const GameMap = (function () {
       layerObjects = [];
       tilePokeballNascosti = {};
       acquaAnimTiles = [];
+      grandiAnimTiles = [];
       for (const s of npcSprites) {
         try { s.destroy(); } catch (_) {}
       }
