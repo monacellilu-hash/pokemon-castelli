@@ -1662,6 +1662,8 @@ const GameMap = (function () {
     'Gyms interior':         { key: 'ts-gyms-int',   tw: 32, th: 32, cols: 8  },
     // Pezzi disegnati apposta per gli enigmi delle palestre (botti, leve, raggi...)
     'palestre_enigmi':       { key: 'ts-pal-enigmi', tw: 32, th: 32, cols: 16 },
+    // Vecchio deposito di pullman (Rifugio CoTrAL, 1 gen 2027): disegnato apposta
+    'deposito_cotral':       { key: 'ts-deposito-cotral', tw: 32, th: 32, cols: 16 },
     'palestre_enigmi2':      { key: 'ts-pal-enigmi2', tw: 32, th: 32, cols: 16 },
     'Mart interior':         { key: 'ts-mart-int',   tw: 32, th: 32, cols: 8  },
     'professor Castagno':    { key: 'ts-prof-cast',  tw: 16, th: 16, cols: 8  },
@@ -1780,6 +1782,7 @@ const GameMap = (function () {
     'ts-gyms-int':    'sprites/PNG/Gyms interior.png',
     'ts-pal-enigmi':  'sprites/PNG/palestre_enigmi.png',
     'ts-pal-enigmi2': 'sprites/PNG/palestre_enigmi2.png',
+    'ts-deposito-cotral': 'sprites/PNG/deposito_cotral.png',
     'ts-mart-int':    'sprites/PNG/Mart interior.png',
     'ts-prof-cast':   'sprites/PNG/NPC_ProfOak.png',
     // Tileset nuovi

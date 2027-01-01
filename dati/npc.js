@@ -651,7 +651,7 @@ const DATI_NPC = {
     dialogo: ['I Boschi del Tuscolo, a nord, sono pieni di Pokémon. Vacci preparato!'],
   },
   'fra_nord_npc2': {
-    sprite: 'NPC 10', nome: 'Ottone', direzione: 'ovest', movimento: 'random',
+    sprite: 'NPC 10', nome: 'Ottone', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Dicono che tra le rovine antiche si nasconda un Pokémon misterioso...'],
   },
   'fra_nord_npc3': {
@@ -1387,7 +1387,7 @@ const DATI_NPC = {
   'p2_npc1': {
     sprite: 'NPC 14', nome: 'Ortensia',
     direzione: 'sud',
-    movimento: 'random',
+    movimento: 'fisso',
     dialogo: [
       'I castagni dei Castelli so\' famosi! D\'autunno qui è tutto un profumo.',
       'Dicono che nel laghetto laggiù ci stiano Pokémon grossi... ma senza saper nuotare non ci arrivi.',
@@ -1885,6 +1885,49 @@ const DATI_NPC = {
     dialogo: [
       'Da qui il lago sembra fermo. Poi ci metti la lenza e capisci chi comanda.',
       'In fondo alle scale c\'è la Spiaggia di Albano. Porta un costume e qualche Pozione.',
+    ],
+  },
+  /* ── Percorsi 2, 4, 5 e Frascati Nord rifatti (1 gen 2027) ── */
+  'p2_vignaiolo': {
+    sprite: 'NPC 25', nome: 'Sor Righetto', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Queste vigne le piantò mio nonno. Il vino lo faccio io, i danni li fanno gli Oddish.',
+      'Da qui hai due strade: su dritto per i campi, oppure a destra, girando attorno alle colline. Arrivano tutte e due a Grottaferrata.',
+    ],
+  },
+  'p4_scalpellino': {
+    sprite: 'NPC 27', nome: 'Mastro Ilario', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Peperino! Pietra di vulcano, grigia come il mio umore il lunedì. Mezza Marino è uscita da questa cava.',
+      'Le due guglie non le tocco: le ha lasciate mio padre, per far vedere quanto era alta la collina prima di noi.',
+    ],
+  },
+  'p4_fungarola': {
+    sprite: 'NPC 14', nome: 'Nunziata', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Cerco porcini. Finora ho trovato due Shroomish e un ombrello.',
+      'Giù in fondo al sentiero c\'è una radura tranquilla. Tranquilla finché non ci arriva quello con la bici.',
+    ],
+  },
+  'p5_astronoma': {
+    sprite: 'NPC_RAGAZZA', nome: 'Stella', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Hai visto i fiori? I rossi sono sette, messi proprio come l\'Orsa Maggiore. Li ho piantati io, una primavera alla volta.',
+      'Di notte li guardo da lassù, dall\'Osservatorio. Coi telescopi veri guardano il cielo. Io guardo il prato.',
+    ],
+  },
+  'p5_vignaiola': {
+    sprite: 'NPC 26', nome: 'Sora Agnese', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Uva di Monte Porzio, l\'ultima della stagione! Assaggiane una, offre la casa.',
+      'Più giù c\'è un recinto con lo stagno. Lo teniamo aperto: ai Pokémon selvatici piace bere in compagnia.',
+    ],
+  },
+  'fra_nord_giardiniere': {
+    sprite: 'NPC 24', nome: 'Giardiniere', direzione: 'sud', movimento: 'fisso',
+    dialogo: [
+      'Giardino all\'italiana: vuol dire che ogni siepe è dritta e la mia schiena no.',
+      'Al centro c\'è un angolo tutto chiuso. Si entra da sotto, non saltare le siepi che poi le ripoto io.',
     ],
   },
   /* ── Percorsi 8, 10 e 12 rifatti (1 gen 2027) ── */
