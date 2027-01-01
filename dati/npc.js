@@ -1842,6 +1842,42 @@ const DATI_NPC = {
   },
   // Maneggio dei Pratoni (Via dei Laghi, 1 gen 2027). `pokemon` = l'abitante è un
   // Pokémon: si disegna con il suo sprite di sprites/follower.
+  // ── Percorso 7 e 7b (1 gen 2027) — id propri: prima usavano quelli del Percorso 3 ──
+  'p7_casellante': {
+    sprite: 'NPC 24', nome: 'Casellante', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Giù per le scale trovi il bivio: a sinistra si va alla Spiaggia di Albano, a destra ad Albano Laziale.',
+      'Dalla spiaggia non tornare a mani vuote: laggiù c\'è quello che serve per andare sull\'acqua.',
+    ],
+  },
+  'p7_archeologa': {
+    sprite: 'Scenziato_donna', nome: 'Archeologa', direzione: 'nord', movimento: 'fisso',
+    dialogo: [
+      'Queste colonne erano qui prima dei Castelli. Secondo me ci si sfidava già allora.',
+      'Il mio collega sulla pedana ha preso la cosa troppo sul serio: sono tre giorni che non scende.',
+    ],
+  },
+  'p7_teofilo': {
+    sprite: 'NPC 10', nome: 'Vecchio Camillo', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Vengo qui perché non ci viene nessuno. Poi sei arrivato tu.',
+      'Nella cisterna ci si specchiavano le legioni. Adesso ci si specchia Silvio, quello che parla con l\'acqua.',
+    ],
+  },
+  'p7b_contadina': {
+    sprite: 'NPC 14', nome: 'Sora Agnese', direzione: 'est', movimento: 'fisso',
+    dialogo: [
+      'Mio marito Ovidio fa il cattivo, ma se lo batti diventa un agnellino.',
+      'Strada alta o strada bassa, alla spiaggia ci arrivi lo stesso. Quella bassa ha più erba... e più zanne.',
+    ],
+  },
+  'p7b_pescatore': {
+    sprite: 'trainer_FISHERMAN', nome: 'Pescatore', direzione: 'ovest', movimento: 'fisso',
+    dialogo: [
+      'Da qui il lago sembra fermo. Poi ci metti la lenza e capisci chi comanda.',
+      'In fondo alle scale c\'è la Spiaggia di Albano. Porta un costume e qualche Pozione.',
+    ],
+  },
   'npc_maneggio_stalliere': {
     sprite: 'NPC 24', nome: 'Stalliere', direzione: 'ovest', movimento: 'fisso',
     dialogo: [
