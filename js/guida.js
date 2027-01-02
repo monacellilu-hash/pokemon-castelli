@@ -262,6 +262,7 @@ const GUIDA = [
   ] },
   { titolo: 'MN e ostacoli', icona: 'LAPRAS', righe: [
     ['MN', 'Sono mosse speciali che aprono nuove strade. Le ricevi andando avanti nella storia.'],
+    ['FUMETTO', 'Vedi un fumetto con un disegno sopra una persona? Ha una MN pronta per te: parlaci!'],
     ['TAGLIO', 'Abbatte gli alberelli.'],
     ['ROCCIA', 'Spaccaroccia rompe le rocce crepate.'],
     ['FORZA', 'Sposta i massi.'],

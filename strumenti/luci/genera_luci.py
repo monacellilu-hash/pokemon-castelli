@@ -51,6 +51,7 @@ VETRI = {
     'outside': ('sprites/PNG/Outside.png', 8, OUTSIDE),
     'Outside_pallet': ('sprites/PNG/Outside_pallet.png', 8, PALLET),
     'Emerald_Outside': ('sprites/PNG/Emerald_Outside.png', 8, [('c', 'blu', [(1.1, 3.9, 1.9, 4.4)])]),
+    'botteghe': ('sprites/PNG/botteghe.png', 16, [('c', 'blu', [(1, 3, 4, 3.6), (1.05, 4, 1.95, 4.5), (2.5, 4, 4, 4.6)])]),
     'church': ('sprites/PNG/church.png', 8, [('p', 'scuro', [(0, 3, 2.55, 9.84), (5.45, 3, 8, 9.84)])]),
     'treni': ('sprites/PNG/treni.png', 7, [('p', 'scuro', [(3, 1, 6, 1.6)])]),
 }

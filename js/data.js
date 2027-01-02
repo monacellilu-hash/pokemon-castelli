@@ -154,7 +154,12 @@ const PALESTRE = [
         'Una cosa però non la digerisco: il Team GdF. Quei parassiti in giacca vogliono le nostre vigne per i loro traffici, e io non gliele do.',
         'Come un buon Frascati DOC, la mia squadra ha carattere. Vediamo se reggi il confronto!'
       ],
-      dialogoSconfitta: 'Che lotta! Hai la stoffa di un vino d\'annata. La Medaglia Vigna è tua, te la sei meritata!'
+      dialogoSconfitta: 'Che lotta! Hai la stoffa di un vino d\'annata. La Medaglia Vigna è tua, te la sei meritata!',
+      // Detto subito dopo la medaglia, finché la MN non ce l'hai (vinciPalestra, js/app.js).
+      indizioMN: { mn: 'taglio', testo: [
+        'Adesso passa da Fra\' Potatore: ha la bottega col tetto verde, qui a Frascati, vicino al Centro Pokémon.',
+        'Ti insegna a tagliare gli alberelli che chiudono le strade.'
+      ] }
     },
     gregari: [
       { id: 'greg-frasc-1', classe: 'Vendemmiatore', nome: 'Aldo',
@@ -319,7 +324,11 @@ const PALESTRE = [
         'Ogni notte studio le stelle… e i miei Pokémon Elettro generano l\'energia dei telescopi!',
         'Preparati: la mia squadra colpisce alla velocità della luce!'
       ],
-      dialogoSconfitta: 'Brilli più di una supernova! La Medaglia Stella è tua: portala in alto!'
+      dialogoSconfitta: 'Brilli più di una supernova! La Medaglia Stella è tua: portala in alto!',
+      indizioMN: { mn: 'spaccaroccia', testo: [
+        'Dal telescopio vedo tutti i Castelli. A Castel Gandolfo, accanto al Market, c\'è una casa col piccone sul tetto.',
+        'È la scuola degli Spaccatori: adesso ti insegneranno a rompere le rocce crepate.'
+      ] }
     },
     gregari: [
       { id: 'greg-mporzio-1', classe: 'Tecnico', nome: 'Fausto',
@@ -897,20 +906,25 @@ const ABITANTI = [
    ---------------------------------------------------------- */
 const DONATORI_MN = [
   {
+    // Davanti alla sua bottega, a Frascati centro (2 gen 2027): fermo, col fumetto delle forbici.
     id: 'mn-taglio', mn: 'taglio', nomeMN: 'MN Taglio',
-    nome: "Fra' Potatore", comune: 'Grottaferrata',
-    lat: 41.7866, lon: 12.6678,
-    medaglieMin: 2,
+    nome: "Fra' Potatore", comune: 'Frascati',
+    lat: 41.8067, lon: 12.6806,
+    palestraRichiesta: 'frascati',
+    medaglieMin: 1,   // fallback documentativo, la vera condizione è palestraRichiesta
     dialogoPrima: [
-      'Pace a te. Curo il giardino dell\'Abbazia da quarant\'anni.',
-      'Ma la MN Taglio la affido solo a chi ha già dato prova. Tu sei ancora {acerbo|acerba}: torna più avanti.'
+      'Pace e bene! Sono Fra\' Potatore: viti, siepi e alberelli dei Castelli passano tutti dalle mie forbici.',
+      'Ti insegnerei volentieri il mestiere, ma sei ancora troppo debole. Torna più avanti!'
     ],
     dialogoDono: [
-      'Pace a te. So dove tagliare e dove no, dopo quarant\'anni tra questi ulivi.',
-      'Vedo che le Medaglie non ti mancano: sei pronto. Tieni la MN TAGLIO!',
-      'Con questa i tuoi Pokémon abbattono gli alberelli che sbarrano certi sentieri. Dietro l\'Abbazia se n\'è appena liberato uno…'
+      'Pace e bene! Sono Fra\' Potatore. E tu sei {cresciuto|cresciuta} in fretta, si vede da come ti guardano i tuoi Pokémon.',
+      'Allora ti affido la MN TAGLIO. Insegnala a uno di loro!',
+      'Quando un alberello chiude la strada, mettiti davanti e premi A. Un colpo netto, e si passa.'
     ],
-    dialogoDopo: ['Il boschetto dietro l\'Abbazia ora è libero. Che la potatura sia con te.']
+    dialogoDopo: [
+      'Un taglio fatto bene non fa male alla pianta: le fa spazio.',
+      'Se trovi un alberello in mezzo alla strada, mettiti davanti e premi A.'
+    ]
   },
   {
     id: 'mn-surf', mn: 'surf', nomeMN: 'MN Surf',
@@ -971,10 +985,10 @@ const DONATORI_MN = [
       'Torna più avanti, quando la tua squadra sarà cresciuta.'
     ],
     dialogoDono: [
-      'Hai battuto Biretta! Allora sei pronto quanto serve.',
+      'Guarda che squadra! Adesso sì che sei {pronto|pronta}.',
       'Tieni la MN SPACCAROCCIA: con questa i tuoi Pokémon sbriciolano i massi che bloccano certi sentieri.'
     ],
-    dialogoDopo: ['La squadra è sempre a caccia di nuove reclute per spaccare rocce in giro per i Castelli.']
+    dialogoDopo: ['Un colpo solo, ma nel punto giusto. Trova una roccia crepata, mettiti davanti e premi A.']
   },
 ];
 
