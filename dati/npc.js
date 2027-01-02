@@ -2061,7 +2061,7 @@ const DATI_NPC = {
   'p7b_pescatore': {
     sprite: 'trainer_FISHERMAN', nome: 'Pescatore', direzione: 'ovest', movimento: 'fisso',
     dialogo: [
-      'La canna ce l\'hai nella Borsa? Allora mettiti davanti all\'acqua e premi A. Quando vedi il "!", tira subito.',
+      'La canna ce l\'hai nella Borsa. Guarda verso l\'acqua e usala, oppure assegnala a SELECT. Quando vedi il "!", premi A e tira!',
       'Da qui il lago sembra fermo. Poi ci metti la lenza e capisci chi comanda.',
       'In fondo alle scale c\'è la Spiaggia di Albano. Porta un costume e qualche Pozione.',
     ],

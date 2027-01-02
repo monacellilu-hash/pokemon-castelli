@@ -94,6 +94,7 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
 - **CHI DÀ LE MN** (2 gen 2027): sta FUORI, al lavoro, davanti a una bottega che si riconosce da lontano (insegna sul tetto), e porta un fumetto sopra la testa quando la MN è pronta:
   campo `dona` in `dati/npc.js` + voce in `DONATORI_MN` (js/data.js), un fotogramma in `sprites/ui/fumetti_mn.png`. Il capopalestra indica dove andare (`indizioMN`). Disegni: `strumenti/botteghe/genera.py`.
 - **PESCA** (2 gen 2027): `js/pesca.js` (chi abbocca, per posto e numero di medaglie) + `_pesca()` in `js/map.js`. Si pesca SOLO dove si può usare Surf (`trigger_surf`), anche senza avere Surf.
+  **Bici e Canna** si usano dalla Borsa (Usa / Assegna) o con SELECT (`stato.attrezzoSelect`), tutto da `usaAttrezzo` in `js/map.js`. [A] davanti all'acqua è SOLO per Surf (richiesta di Luca).
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di

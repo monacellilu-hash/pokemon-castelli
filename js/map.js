@@ -3814,8 +3814,7 @@ const GameMap = (function () {
       this.cursors  = this.input.keyboard.createCursorKeys();
       this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
       // Corsa: SHIFT tenuto premuto (equivalente del tasto B del Game Boy).
-      // Bicicletta: tasto B, si indossa/toglie solo se posseduta (zaino oggetti chiave).
-      // Canna da pesca: tasto P (vedi _pesca).
+      // Solo da PC: B = Bicicletta, P = Canna da pesca (vedi usaAttrezzo).
       this.shiftKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
       this.biciKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B);
       this.pescaKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
@@ -6310,35 +6309,9 @@ const GameMap = (function () {
       // Corsa: SHIFT tenuto premuto su PC, pulsante [B] a schermo su mobile.
       corsaAttiva = this.shiftKey.isDown || corsaTouchAttiva;
 
-      // Bicicletta: tasto B, si indossa/toglie solo se posseduta. Non si può
-      // pedalare mentre si sta surfando né dentro edifici/interni (palestre,
-      // stazioni, case, Lega...) — richiesta esplicita punto 9, sess. 16 set 2026.
-      if (Phaser.Input.Keyboard.JustDown(this.biciKey)) {
-        const haBici = typeof stato !== 'undefined' && stato.inventario &&
-                       stato.inventario.chiave && stato.inventario.chiave.bicicletta;
-        if (!haBici) {
-          if (typeof mostraToast === 'function') mostraToast('🚲 Non hai la Bicicletta.', 1800);
-        } else if (surfAttivo) {
-          if (typeof mostraToast === 'function') mostraToast('🚲 Non puoi usare la bici in acqua.', 1800);
-        } else if (mappaInfo && mappaInfo.interno && !mappaInfo.biciConsentita) {
-          if (typeof mostraToast === 'function') mostraToast('🚲 Non puoi usare la bici qui dentro.', 1800);
-        } else {
-          biciAttiva = !biciAttiva;
-          if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true);
-          this._aggiornaVisibilitaFollower();   // niente follower in bici
-        }
-      }
-
-      // Canna da pesca: tasto P (sul telefono: [A] davanti all'acqua, o dalla Borsa).
-      if (Phaser.Input.Keyboard.JustDown(this.pescaKey)) {
-        const haCanna = typeof stato !== 'undefined' && stato.inventario &&
-                        stato.inventario.chiave && stato.inventario.chiave.cannaPesca;
-        if (!haCanna) {
-          if (typeof mostraToast === 'function') mostraToast('🎣 Non hai la Canna da pesca.', 1800);
-        } else {
-          this._pesca();
-        }
-      }
+      // Solo da PC: tasto B = Bicicletta, tasto P = Canna da pesca (vedi usaAttrezzo).
+      if (Phaser.Input.Keyboard.JustDown(this.biciKey)) usaAttrezzo('bicicletta');
+      if (Phaser.Input.Keyboard.JustDown(this.pescaKey)) usaAttrezzo('cannaPesca');
       if (pescaInCorso) return;   // con la lenza in acqua non ci si muove
 
       // Interazione con Spazio (alias di [A], gestito anche via DOM in app.js).
@@ -10167,7 +10140,7 @@ const GameMap = (function () {
       return (typeof stato !== 'undefined' && giocaLaRagazza()) ? 'Rossa' : 'Rosso';
     }
 
-    _gestisciTrigger(ev, daScelta) {
+    _gestisciTrigger(ev) {
       const chiave = ev.tipo.replace('trigger_', '');   // es. "surf", "spaccaroccia"
       const NOMI = { surf: 'Surf', taglio: 'Taglio', spaccaroccia: 'Spaccaroccia',
                      forza: 'Forza', volo: 'Volo', sub: 'Sub', cascata: 'Cascata' };
@@ -10183,15 +10156,6 @@ const GameMap = (function () {
       // parte è una mappa da convertire, non un caso valido: avviso e stop.
       if (chiave === 'forza') {
         console.warn('[MN] trigger_forza trovato ma ignorato: va convertito in un oggetto masso.', ev);
-        return;
-      }
-
-      // Davanti all'acqua con la Canna da pesca: si sceglie se pescare (o usare Surf, se ce l'hai).
-      if (chiave === 'surf' && !daScelta && !surfAttivo && stato.inventario && stato.inventario.chiave && stato.inventario.chiave.cannaPesca) {
-        (ha ? mostraScelta('L\'acqua è calma. Che fai?', 'Surf', 'Pesca', 0) : mostraScelta('Vuoi pescare?', 'Sì', 'No', 0)).then(r => {
-          if (ha && r === 1) this._gestisciTrigger(ev, true);
-          else if (r === (ha ? 2 : 1)) this._pesca();
-        });
         return;
       }
 
@@ -11630,18 +11594,17 @@ const GameMap = (function () {
     /* ── CANNA DA PESCA (2 gen 2027) — cosa abbocca sta in js/pesca.js ──
        Da riva, davanti all'acqua su cui si può usare Surf: si lancia, si aspetta
        e quando sulla testa esce il "!" si preme A (o si tocca lo schermo). */
-    _latoAcqua() {
-      const lati = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-      const acqua = d => acquaSurf && acquaSurf.has((posTile.tx + lati[d][0]) + ',' + (posTile.ty + lati[d][1]));
-      const lato = acqua(facciata) ? facciata : Object.keys(lati).find(acqua);
-      return lato ? { lato, tx: posTile.tx + lati[lato][0], ty: posTile.ty + lati[lato][1] } : null;
+    _acquaDavanti() {
+      const [dx, dy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[facciata];
+      const tx = posTile.tx + dx, ty = posTile.ty + dy;
+      return acquaSurf && acquaSurf.has(tx + ',' + ty) ? { tx, ty } : null;
     }
 
     async _pesca() {
       if (bloccato || stato.incontroAttivo || pescaInCorso) return;
-      const qui = !surfAttivo && this._latoAcqua();
+      const qui = !surfAttivo && this._acquaDavanti();
       if (!qui) {
-        mostraToast(surfAttivo ? '🎣 Torna a riva per pescare.' : '🎣 Mettiti davanti all\'acqua dove si può usare Surf.', 2600);
+        mostraToast('🎣 Non si può usare qui. Mettiti davanti all\'acqua.', 2400);
         return;
       }
       const ev = eventiMappa.find(e => e.tipo === 'trigger_surf' && (e.w > 0 && e.h > 0
@@ -11651,8 +11614,7 @@ const GameMap = (function () {
       const fermo = () => { if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true); };
       pescaInCorso = true;
       bloccaMovimento();
-      biciAttiva = false;
-      facciata = qui.lato;
+      if (biciAttiva) { biciAttiva = false; this._aggiornaVisibilitaFollower(); }   // si scende dalla bici
       let preso = null, ancora = true;
       while (ancora && !preso) {
         playerSprite.anims.play(`${genereGiocatore}-fish-idle-${facciata}`, true);
@@ -14746,16 +14708,18 @@ const GameMap = (function () {
       // Le MT/MN stanno in una lista propria, dentro la tasca Chiave (14 ott 2026).
       this._mtMnAperto = !!(dati && dati.mtmn);
       this._info = null; // scheda della mossa di una MT/MN, se aperta
+      this._azione = null; // menu Usa/Assegna: null = chiuso, 0 = Usa, 1 = Assegna
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
       this._aggiorna();
 
       const muovi = (d) => {
         if (this._info || !this._voci.length) return;
+        if (this._azione !== null) { this._azione = 1 - this._azione; this._tela.ridisegna(); return; }
         this._cursore = Phaser.Math.Clamp(this._cursore + d, 0, this._voci.length - 1);
         this._tela.ridisegna();
       };
       const cambiaTasca = (d) => {
-        if (this._info) return;
+        if (this._info || this._azione !== null) return;
         const i = ZAINO_TASCHE.findIndex(x => x.id === zainoTascaAttiva);
         zainoTascaAttiva = ZAINO_TASCHE[(i + d + ZAINO_TASCHE.length) % ZAINO_TASCHE.length].id;
         this._apriLista(false);
@@ -14765,6 +14729,7 @@ const GameMap = (function () {
         conferma: () => this._conferma(),
         indietro: () => {
           if (this._info) { this._info = null; this._tela.ridisegna(); return; }
+          if (this._azione !== null) { this._azione = null; this._tela.ridisegna(); return; }
           if (this._mtMnAperto) { this._apriLista(false); return; }
           this.scene.stop();
           this.scene.launch('PauseMenuScene');
@@ -14789,10 +14754,21 @@ const GameMap = (function () {
       const v = this._voci[this._cursore];
       if (!v || !v.usabile) return;
       if (v.apriMtMn) { this._apriLista(true); return; }
-      if (v.pesca) {   // si chiude la Borsa e si lancia la lenza, se c'è l'acqua giusta davanti
-        this.scene.stop();
-        if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
-        setTimeout(() => scena && scena._pesca(), 120);
+      if (v.attrezzo) {   // Bicicletta e Canna: prima si sceglie fra Usa e Assegna
+        if (this._azione === null) this._azione = 0;
+        else if (this._azione === 1) {
+          stato.attrezzoSelect = v.chiave;
+          this._azione = null;
+          mostraToast(`SELECT: ${v.oggetto.nome}`, 1800);
+          this._aggiorna();
+          return;
+        } else {          // Usa: si chiudono Borsa e menu Start, poi si usa
+          this.scene.stop();
+          window.chiudiMenuNativoDaScene();
+          setTimeout(() => usaAttrezzo(v.chiave), 120);
+          return;
+        }
+        this._tela.ridisegna();
         return;
       }
       if (v.apriMappaRegione) { this.scene.stop(); this.scene.launch('MappaRegioneScene'); return; }
@@ -14857,8 +14833,8 @@ const GameMap = (function () {
             // chiave "usabile" con A: apre MappaRegioneScene invece di
             // restare un semplice promemoria come gli altri documenti.
             const apriMappa = id === 'mappa_regione';
-            const pesca = id === 'cannaPesca';
-            voci.push({ chiave: id, oggetto: { nome: def.nome || id, descrizione: def.descrizione || '', icona: def.icona || '🔑' }, quanti: null, img: null, usabile: apriMappa || pesca, diretto: false, apriMappaRegione: apriMappa, pesca });
+            const attrezzo = id === 'cannaPesca' || id === 'bicicletta';   // Usa / Assegna a SELECT
+            voci.push({ chiave: id, oggetto: { nome: def.nome || id, descrizione: def.descrizione || '', icona: def.icona || '🔑' }, quanti: null, img: null, usabile: apriMappa || attrezzo, diretto: false, apriMappaRegione: apriMappa, attrezzo });
           }
         }
         // Voce-contenitore "MT/MN" (solo se ne possiedi almeno una): apre la
@@ -14896,8 +14872,9 @@ const GameMap = (function () {
 
     _disegna(t) {
       const v = this._voci[this._cursore];
-      const azione = !v || !v.usabile ? null : v.apriMtMn || v.apriMappaRegione ? 'Apri' : 'Usa';
+      const azione = !v || !v.usabile ? null : v.apriMtMn || v.apriMappaRegione ? 'Apri' : v.attrezzo ? 'Usa / Assegna' : 'Usa';
       const aiuti = this._info ? [['A', 'Scegli il Pokémon'], ['B', 'Annulla']]
+        : this._azione !== null ? [['▲▼', 'Scegli'], ['A', 'Conferma'], ['B', 'Annulla']]
         : [['◀▶', 'Tasca'], ['▲▼', 'Scegli'], ...(azione ? [['A', azione]] : []), ['B', this._mtMnAperto ? 'Indietro' : 'Esci']];
       const z = t.cornice(this._mtMnAperto ? 'BORSA: MT/MN' : 'BORSA', '', aiuti);
       const tasca = ZAINO_TASCHE.findIndex(x => x.id === zainoTascaAttiva);
@@ -14905,9 +14882,10 @@ const GameMap = (function () {
       const vuoto = zainoTascaAttiva === 3 ? 'Non hai nessuna Ball. Comprale al Poké Market.'
         : zainoTascaAttiva === 2 ? (this._mtMnAperto ? 'Non hai nessuna MT/MN.' : 'Non hai oggetti chiave.')
         : 'Nessun oggetto. Compra al Poké Market di un comune.';
-      const righe = this._voci.map(x => ({ oggetto: x.oggetto, destra: x.quanti != null ? `x${x.quanti}` : '' }));
+      const righe = this._voci.map(x => ({ oggetto: x.oggetto, destra: x.quanti != null ? `x${x.quanti}` : x.attrezzo && attrezzoSelect() === x.chiave ? 'SELECT' : '' }));
       _schedaEElencoOggetti(t, p, righe, this._cursore, v && v.quanti != null ? `Ne hai ${v.quanti}` : '', vuoto, `ui-bag-pic-${ZAINO_TASCHE[tasca].disegno}`);
       if (this._info) this._disegnaInfoMossa(t);
+      if (this._azione !== null) t.menu([{ testo: 'Usa' }, { testo: 'Assegna a SELECT' }], this._azione, t.w / 2, t.h / 2);
     }
 
     _disegnaInfoMossa(t) {
@@ -15757,34 +15735,25 @@ const GameMap = (function () {
 
   function impostaVelocita(v) { velocita = v; }
 
-  // Bug segnalato da Luca (18 ott 2026): il tasto Select era "riservato alla
-  // Bicicletta" solo nel commento (premiSelect in js/app.js mostrava sempre
-  // "Non hai ancora la Bicicletta", a prescindere da averla o no) — il
-  // toggle vero esisteva già, ma SOLO dentro il tasto B di _sposta/update()
-  // (this.biciKey), irraggiungibile da fuori map.js. Stessa identica logica
-  // di quel blocco, richiamabile da qualunque punto (Select da tastiera,
-  // bottone touch, "Usa" dallo zaino).
-  function attivaBiciDaSelect() {
-    if (typeof stato === 'undefined' || bloccato) return;
-    const haBici = stato.inventario && stato.inventario.chiave && stato.inventario.chiave.bicicletta;
-    if (!haBici) {
-      if (typeof mostraToast === 'function') mostraToast('🚲 Non hai ancora la Bicicletta.', 1800);
+  // Gli attrezzi con "Usa / Assegna" nella Borsa: Bicicletta e Canna da pesca (2 gen 2027).
+  // Un punto solo per tutti i modi di usarli: Borsa, SELECT (js/app.js), tasti B e P da PC.
+  function usaAttrezzo(id) {
+    if (typeof stato === 'undefined' || bloccato || !scena) return;
+    const ce = stato.inventario && stato.inventario.chiave && stato.inventario.chiave[id];
+    if (id === 'cannaPesca') {
+      if (ce) scena._pesca(); else mostraToast('🎣 Non hai la Canna da pesca.', 1800);
       return;
     }
-    if (surfAttivo) {
-      if (typeof mostraToast === 'function') mostraToast('🚲 Non puoi usare la bici in acqua.', 1800);
-      return;
-    }
-    if (mappaInfo && mappaInfo.interno && !mappaInfo.biciConsentita) {
-      if (typeof mostraToast === 'function') mostraToast('🚲 Non puoi usare la bici qui dentro.', 1800);
+    if (!ce) { mostraToast('🚲 Non hai ancora la Bicicletta.', 1800); return; }
+    // Niente bici in acqua né dentro gli edifici.
+    if (surfAttivo || (mappaInfo && mappaInfo.interno && !mappaInfo.biciConsentita)) {
+      mostraToast('🚲 Non si può usare qui.', 1800);
       return;
     }
     biciAttiva = !biciAttiva;
-    if (playerSprite && scena && scena._animKeyPlayer) {
-      playerSprite.anims.play(scena._animKeyPlayer('idle', facciata), true);
-    }
-    if (scena && scena._aggiornaVisibilitaFollower) scena._aggiornaVisibilitaFollower();
-    if (typeof mostraToast === 'function') mostraToast(biciAttiva ? '🚲 Sali in bici!' : '🚲 Scendi dalla bici.', 1500);
+    if (playerSprite) playerSprite.anims.play(scena._animKeyPlayer('idle', facciata), true);
+    scena._aggiornaVisibilitaFollower();   // niente follower in bici
+    mostraToast(biciAttiva ? '🚲 Sali in bici!' : '🚲 Scendi dalla bici.', 1500);
   }
 
   function teleporta(pos) {
@@ -16066,7 +16035,7 @@ const GameMap = (function () {
     avviaEpilogoBasoCotralRocca, avviaLottaOsservatorioSingola,
     posizioneAttualeSalvabile, stackAttualeSalvabile, ripristinaStack,
     apriMenuNativo, apriBoxNativo, apriMarketNativo, apriSelezioneSquadraPalestra, chiudiMenuNativo, tornaAMenuNativo, menuNativoAttivo,
-    emitTastoSceneNative, fadeOutIn, rigeneraNpcMappa, attivaBiciDaSelect,
+    emitTastoSceneNative, fadeOutIn, rigeneraNpcMappa, usaAttrezzo,
   };
 
 })();

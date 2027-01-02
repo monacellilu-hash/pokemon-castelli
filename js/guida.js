@@ -45,7 +45,7 @@ const GUIDA = [
     ['A', 'Parli, leggi i cartelli, raccogli gli oggetti e confermi.'],
     ['B', 'Tienilo premuto mentre cammini: corri! Nei menu torna indietro.'],
     ['START', 'Apre il menu: Pokédex, squadra, borsa, salvataggio, opzioni e questa guida.'],
-    ['SELECT', 'Sali e scendi dalla bici, quando ce l\'hai. Solo all\'aperto.'],
+    ['SELECT', 'Usa la Bici o la Canna: scegli tu quale dalla Borsa, con Assegna.'],
   ] },
   { titolo: 'Salvare', icona: 'SNORLAX', righe: [
     ['!', 'Il gioco NON salva da solo. Salva spesso!'],
@@ -271,7 +271,8 @@ const GUIDA = [
   ] },
   { titolo: 'Pescare', icona: 'MAGIKARP', righe: [
     ['DOVE', 'Solo nell\'acqua dove si può usare Surf: laghi, fiumi e stagni grandi.'],
-    ['A', 'Mettiti davanti all\'acqua, premi A e scegli di pescare. Oppure usa la Canna dalla Borsa.'],
+    ['USA', 'Guarda verso l\'acqua, apri la Borsa, scegli la Canna e poi Usa.'],
+    ['SELECT', 'Con Assegna la Canna va sul tasto SELECT: la lanci senza aprire la Borsa.'],
     ['!', 'Aspetta i puntini. Quando appare il "!" premi subito A: troppo presto o troppo tardi e scappa.'],
     ['CHI', 'Ogni lago ha i suoi Pokémon. Con più medaglie ne abboccano di più forti e più rari.'],
   ] },
