@@ -76,6 +76,9 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
 - **SCENE SCRITTE NEL CODICE** (1 gen 2027): vanno dentro `dentroUnaScena(...)` (js/map.js), che blocca i movimenti; quelle di `dati/cutscene.js` lo fanno da sole.
 - **RAGAZZO O RAGAZZA** (1 gen 2027): `stato.genere` vale `'boy'` o `'girl'` (mai confrontarlo con `'F'`): usa `giocaLaRagazza()`. Nei testi rivolti al giocatore scrivi `{bravo|brava}`:
   dialoghi, scelte, avvisi e messaggi di lotta lo risolvono da soli (`perGenere`, js/app.js).
+- **CLASSIFICA MONDIALE** (2 gen 2027): `js/classifica.js` + Firebase (Firestore e accesso anonimo), niente account per chi gioca e niente GitHub. Regole da incollare su Firebase:
+  `strumenti/classifica/regole.txt`; se cambi i campi di una riga cambia anche lì. In `MODALITA_TEST` non si manda nulla. `salvaPartita()` è vuota di proposito (si salva solo a mano):
+  quello che non si può perdere, come l'identità in classifica, va anche in `localStorage`.
 - **LINEE ROSSE NEI TILESET** (1 gen 2027): sono i segnaposto dei fogli originali: `strumenti/disegni/togli_segnaposto.py` li toglie.
 - **SEGRETI NOTTURNI E TIMBRI** (1 gen 2027): tutto in `js/segreti.js`. Un segreto = una voce in `SEGRETI_NOTTURNI` + un oggetto Tiled `npc` con id `notte_<paese>` e condizione
   `segreto:<paese>`; un traguardo = una riga in `TRAGUARDI`. Il premio finale non deve mai dipendere da qualcosa che si può perdere per sempre (es. i leggendari).

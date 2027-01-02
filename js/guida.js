@@ -279,6 +279,13 @@ const GUIDA = [
     ['TIENI', 'Alcuni oggetti funzionano se li fai tenere a un Pokémon. Si danno dalla Borsa.'],
     ['BALL', 'Le Poké Ball per terra contengono oggetti: raccoglile con A.'],
   ] },
+  { titolo: 'Classifica mondiale', icona: 'DRAGONITE', righe: [
+    'Quando vinci la Lega il gioco ti chiede se vuoi comparire in classifica, col nome che hai scelto e la tua squadra. Non serve nessun account.',
+    'La trovi nel PC di ogni Centro Pokémon. Con ◀▶ passi da Difficile a Facile.',
+    'Conta chi ha vinto la Lega più volte. A parità, sta davanti chi ci è riuscito prima.',
+    'Hai vinto senza internet? La vittoria parte da sola appena torna la rete.',
+    'Cambi telefono? Porta con te il salvataggio e ritrovi il tuo posto. Se cambi idea, lì col tasto A togli il tuo nome.',
+  ] },
   { titolo: 'Giocare offline', icona: 'UMBREON', righe: [
     ['1', 'Vai in START, Opzioni, Gioca offline.'],
     ['2', 'Scarica il gioco con il Wi-Fi: poi funziona anche senza internet.'],
