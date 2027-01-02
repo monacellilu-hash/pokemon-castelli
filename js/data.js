@@ -903,7 +903,7 @@ const DONATORI_MN = [
     medaglieMin: 2,
     dialogoPrima: [
       'Pace a te. Curo il giardino dell\'Abbazia da quarant\'anni.',
-      'Ma la MN Taglio la affido solo a chi ha già dato prova: torna quando avrai almeno 2 Medaglie.'
+      'Ma la MN Taglio la affido solo a chi ha già dato prova. Tu sei ancora {acerbo|acerba}: torna più avanti.'
     ],
     dialogoDono: [
       'Pace a te. So dove tagliare e dove no, dopo quarant\'anni tra questi ulivi.',
@@ -925,7 +925,7 @@ const DONATORI_MN = [
     trainerRichiesto: 'npc_casa_sul_lago_1',
     dialogoPrima: [
       'Fijo, quella canna vale più de te. Ma prima fatti le ossa.',
-      'Torna quando avrai battuto la palestra de Monte Porzio, e t\'imparo a nuotà.'
+      'Adesso sei troppo debole, er lago te se magna. Torna più avanti, e t\'imparo a nuotà.'
     ],
     // Mostrato quando la palestra è già fatta ma il nipote non è ancora battuto.
     dialogoPrimaNipote: [
@@ -947,7 +947,7 @@ const DONATORI_MN = [
     medaglieMin: 6,   // fallback documentativo, la vera condizione è palestraRichiesta
     dialogoPrima: [
       'La funicolare risale dar \'32! Ma in cima ce porto solo i campioni veri.',
-      'Torna quanno hai battuto la palestra de Albano, e te faccio vedè er mondo dall\'alto.'
+      'Tu sei ancora troppo debole pe\' quell\'aria fina. Torna più avanti, e te faccio vedè er mondo dall\'alto.'
     ],
     dialogoDono: [
       'Sei salito fin quassù? Bravo. Da Monte Cavo se vede tutto er Lazio.',
@@ -967,8 +967,8 @@ const DONATORI_MN = [
     palestraRichiesta: 'monte-porzio',
     medaglieMin: 4,   // fallback documentativo, la vera condizione è palestraRichiesta
     dialogoPrima: [
-      'Sto cercando uno più forte di Biretta. Torna da me quando lo sarai.',
-      'Non sei ancora all\'altezza.'
+      'Cerco gente forte, per spaccare i massi. E tu non sei ancora all\'altezza.',
+      'Torna più avanti, quando la tua squadra sarà cresciuta.'
     ],
     dialogoDono: [
       'Hai battuto Biretta! Allora sei pronto quanto serve.',

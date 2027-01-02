@@ -107,6 +107,7 @@ let stato = {
   medaglie:          [],    // id delle palestre battute
   velocita:          1,     // booster di velocità in battaglia: 1, 2 o 3
   rivale:            null,
+  classifica:        null,  // classifica mondiale: null = mai chiesto (js/classifica.js)
   campioniLega:      [],    // Sala della Fama: una voce per ogni vittoria sulla Lega (dic 2026)
   legCatturati:      [],    // F11: ID dei leggendari catturati (permanente)
   legCooldown:       null,  // F11: { id, zonaId } — impedisce il re-trigger immediato
@@ -124,6 +125,7 @@ let stato = {
   flags:             {
     starterScelto:    false,
     pokedexRicevuto:  false,
+    mappe0102:        true,   // partita nata con le mappe del 2 gen 2027 (vedi caricaPartita)
     museoVisitato:    false,  // F10: il giocatore ha assistito al furto delle Sfere
     sfereRubate:      false,  // F10: le Sfere sono nelle mani del Team GdF
     gdFSconfitto:     false,  // F10: Crasso sconfitto e GdF sgominato
@@ -236,6 +238,21 @@ async function caricaPartita() {
       // Migrazione F10: flag GdF
       if (!stato.flags) stato.flags = {};
       if (stato.flags.museoVisitato  === undefined) stato.flags.museoVisitato  = false;
+      // Arco del murales (2 gen 2027): chi aveva già il registro della Villa non trova
+      // blocchi nuovi; chi aveva salvato in una mappa ridisegnata non finisce in un muro.
+      if (!stato.flags.mappe0102) {
+        stato.flags.mappe0102 = true;
+        if (stato.flags.documentoVillaOttenuto || stato.flags.legaCompletata) {
+          for (const n of ['cg_fernando_partito', 'gdf_scavi_battuti', 'tuscolo_murales_intro', 'tuscolo_fernando_sconfitto', 'villa_papa_aperta', 'albano_palestra_aperta']) stato.flags[n] = true;
+        }
+        const museoFatto = stato.flags.museoSceneCompleta || stato.flags.museoLiberato;
+        if (museoFatto || (stato.cutsceneViste || []).includes('cutscene_npc:gdf_gate_nemi')) stato.flags.nemi_museo_aperto = true;
+        if (museoFatto || (stato.medaglie || []).includes('albano')) stato.flags.albano_palestra_aperta = true;
+        const p = stato.mappaSalvata;
+        if (p && p.chiave === 'tuscolo_profondo' && p.ty >= 15) p.ty += 14;
+        if (p && p.chiave === 'museo_navi_1f') { p.tx = 19; p.ty = 37; }
+        if (p && p.chiave === 'museo_navi_2f') { p.tx = 3; p.ty = 35; }
+      }
       if (stato.flags.sfereRubate    === undefined) stato.flags.sfereRubate    = false;
       if (stato.flags.gdFSconfitto   === undefined) stato.flags.gdFSconfitto   = false;
       // Migrazione F11: leggendari
@@ -2705,111 +2722,6 @@ function registraCampioneLega() {
     rivale: (stato.rivale && stato.rivale.nome) || '',
     difficolta: stato.difficolta || '',
     squadra,
-  });
-}
-
-// ── Albo d'oro MONDIALE (6 dic 2026, richiesta di Luca) ──────────────────
-// Si sblocca con la PRIMA vittoria sulla Lega. Il gioco non scrive mai nel
-// repository (niente chiavi nel browser): apre una pagina "nuova issue" di
-// GitHub già compilata, il giocatore tocca solo "Invia"; un'Action sul
-// repository (.github/workflows/albo-campioni.yml) controlla i dati e li
-// aggiunge a campioni/albo.json, che il gioco poi legge (AlboScene, map.js).
-const GITHUB_REPO = 'monacellilu-hash/pokemon-castelli';
-const URL_ALBO_MONDIALE = `https://raw.githubusercontent.com/${GITHUB_REPO}/master/campioni/albo.json`;
-
-function iscriviCampioneMondiale() {
-  if (!githubUtente()) {   // serve l'account: lo chiede, poi riprova
-    chiediGithub(true).then(u => { if (u) iscriviCampioneMondiale(); });
-    return true;
-  }
-  const lista = stato.campioniLega || [];
-  const ultimo = lista[lista.length - 1];
-  if (!ultimo) return false;
-  const dati = {
-    github: githubUtente(), nome: ultimo.giocatore, rivale: ultimo.rivale, difficolta: ultimo.difficolta,
-    vittorie: lista.length, squadra: ultimo.squadra,
-  };
-  const corpo = 'Questa issue è stata preparata dal gioco: tocca solo **Submit new issue** per iscriverti all\'Albo d\'oro.\n' +
-    'Non modificare il blocco qui sotto (viene controllato in automatico).\n\n```json\n' +
-    JSON.stringify(dati, null, 1) + '\n```\n';
-  const url = `https://github.com/${GITHUB_REPO}/issues/new?title=` +
-    encodeURIComponent(`[Campione] ${ultimo.giocatore}`) + '&body=' + encodeURIComponent(corpo);
-  const w = window.open(url, '_blank');
-  if (!w && typeof mostraToast === 'function') mostraToast('Il browser ha bloccato la pagina: riprova dal PC → Albo d\'oro mondiale.', 5000);
-  return true;
-}
-
-// Dopo la PRIMA vittoria sulla Lega: propone l'iscrizione (poi resta sempre
-// disponibile dal PC del Centro Pokémon).
-async function offriIscrizioneAlbo() {
-  const msg = githubUtente()
-    ? 'Vuoi iscrivere il tuo nome all\'Albo d\'oro mondiale dei campioni? Si apre una pagina di GitHub: tocca solo "Submit new issue".'
-    : 'Vuoi iscrivere il tuo nome all\'Albo d\'oro mondiale dei campioni? Prima devi accedere con GitHub (puoi farlo anche più tardi da Opzioni).';
-  const r = await mostraScelta(msg, 'Sì', 'No, più tardi');
-  if (r === 1) iscriviCampioneMondiale();
-}
-
-// ── Account GitHub (6 dic 2026, richiesta di Luca) ───────────────────────
-// ATTENZIONE: un gioco statico non può fare un vero login OAuth (servirebbe un
-// server con un segreto). Qui "accedere" = dichiarare il proprio nome utente
-// GitHub; la verifica vera avviene all'iscrizione all'Albo: la issue la apre
-// l'utente loggato su GitHub e l'Action (.github/scripts/albo.js) controlla
-// che l'autore coincida col nome dichiarato. Salvato sul DISPOSITIVO
-// (localStorage, non nel salvataggio): vale per tutte le partite.
-const CHIAVE_GITHUB = 'pkc_github';           // nome utente ('' = nessuno)
-const CHIAVE_GITHUB_SCELTA = 'pkc_github_scelta';   // 'login' | 'senza' (già deciso)
-function githubUtente() { try { return localStorage.getItem(CHIAVE_GITHUB) || ''; } catch (e) { return ''; } }
-function githubUtenteValido(u) { return /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(u); }
-
-// Mostra l'overlay. daPasso2 = salta la scelta e chiede subito il nome
-// (usato da Opzioni/PC/iscrizione). Ritorna il nome utente scelto, '' se si
-// continua senza accedere/si esce.
-function chiediGithub(daPasso2) {
-  return new Promise(resolve => {
-    const ov = document.getElementById('overlay-github');
-    const p1 = document.getElementById('github-passo1'), p2 = document.getElementById('github-passo2');
-    const input = document.getElementById('input-github'), err = document.getElementById('github-errore');
-    const testo = document.getElementById('github-testo');
-    const bAcc = document.getElementById('btn-github-accedi'), bSalta = document.getElementById('btn-github-salta');
-    const bConf = document.getElementById('btn-github-conferma'), bIndietro = document.getElementById('btn-github-indietro');
-    const mostraPasso2 = () => {
-      p1.classList.add('nascosto'); p2.classList.remove('nascosto'); err.textContent = '';
-      testo.textContent = githubUtente()
-        ? `Account attuale: @${githubUtente()}. Scrivi un altro nome utente per cambiarlo, oppure lascia vuoto per uscire.`
-        : 'Scrivi il tuo nome utente GitHub (lo trovi sul tuo profilo). Quando ti iscrivi, GitHub verifica che sia davvero il tuo.';
-      input.value = githubUtente();
-      setTimeout(() => input.focus(), 50);
-    };
-    const chiudi = (valore) => {
-      ov.classList.add('nascosto');
-      [[bAcc, onAcc], [bSalta, onSalta], [bConf, onConf], [bIndietro, onIndietro]].forEach(([b, f]) => b.removeEventListener('click', f));
-      input.removeEventListener('keydown', onTasto);
-      resolve(valore);
-    };
-    const onAcc = () => mostraPasso2();
-    const onSalta = () => { try { localStorage.setItem(CHIAVE_GITHUB_SCELTA, 'senza'); } catch (e) {} chiudi(''); };
-    const onConf = () => {
-      const u = input.value.trim().replace(/^@/, '');
-      if (!u) {   // vuoto = esci dall'account
-        try { localStorage.setItem(CHIAVE_GITHUB, ''); localStorage.setItem(CHIAVE_GITHUB_SCELTA, 'senza'); } catch (e) {}
-        return chiudi('');
-      }
-      if (!githubUtenteValido(u)) { err.textContent = 'Nome non valido: solo lettere, numeri e trattini.'; return; }
-      try { localStorage.setItem(CHIAVE_GITHUB, u); localStorage.setItem(CHIAVE_GITHUB_SCELTA, 'login'); } catch (e) {}
-      chiudi(u);
-    };
-    const onIndietro = () => chiudi(githubUtente());
-    // I tasti scritti nel campo non devono arrivare al gioco (A/B/frecce di Phaser ascoltano su window)
-    const onTasto = (e) => { e.stopPropagation(); if (e.key === 'Enter') onConf(); };
-    ov.classList.remove('nascosto');
-    if (daPasso2) { mostraPasso2(); bIndietro.textContent = 'Annulla'; }
-    else {
-      p1.classList.remove('nascosto'); p2.classList.add('nascosto'); bIndietro.textContent = 'Indietro';
-      testo.textContent = "Accedi con GitHub per registrare le tue vittorie nell'Albo d'oro dei campioni della Lega. Senza accesso puoi giocare lo stesso, ma non potrai iscriverti alla classifica. Puoi accedere anche più tardi.";
-    }
-    bAcc.addEventListener('click', onAcc); bSalta.addEventListener('click', onSalta);
-    bConf.addEventListener('click', onConf); bIndietro.addEventListener('click', onIndietro);
-    input.addEventListener('keydown', onTasto);
   });
 }
 
@@ -7593,12 +7505,10 @@ async function avvia() {
     Musica.impostaMuto(stato.opzioni.musicaAttiva === false);
   }
 
-  // Schermata account GitHub: solo la prima volta su questo dispositivo
-  // (poi si accede quando si vuole da Opzioni o dall'Albo d'oro).
-  let sceltaGithub = null;
-  try { sceltaGithub = localStorage.getItem(CHIAVE_GITHUB_SCELTA); } catch (e) {}
-  if (!sceltaGithub || !stato.genere || !stato.nomeGiocatore) Caricamento.nascondi();   // prima ci sono le domande
-  if (!sceltaGithub) await chiediGithub(false);
+  // Resti del vecchio accesso con GitHub, tolto il 2 gen 2027 (ora js/classifica.js).
+  try { ['pkc_github', 'pkc_github_scelta'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  Classifica.allinea();   // vittorie alla Lega rimaste da mandare
+  if (!stato.genere || !stato.nomeGiocatore) Caricamento.nascondi();   // prima ci sono le domande
 
   if (!stato.genere) {
     stato.genere = await scegliGenere();

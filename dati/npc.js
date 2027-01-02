@@ -16,16 +16,125 @@ const SPRITE_CENCIARELS = 'Scenziato_donna';
 
 const DATI_NPC = {
 
-  /* ── Guardia del Tuscolo (14 dic 2026, ritaratura livelli): blocca la strada
-     di Frascati Nord verso il Tuscolo finché non hai la Medaglia Stella (4ª,
-     Monte Porzio). Gli allenatori del Tuscolo sono tarati sul cap di quel
-     momento. Sparisce da sola quando la condizione (gate:true + condizione
-     sull'oggetto Tiled) è vera. ── */
-  'fra_nord_guardia_tuscolo': {
-    sprite: 'trainer_POKEMONRANGER_M', nome: 'Guardaboschi', direzione: 'sud', movimento: 'fisso',
+  /* ── Scavi del GdF a Frascati Nord (2 gen 2027): il Team chiude il Tuscolo col
+     cordone rosso. Dalla 4ª medaglia parte la scena 'scavi_frascati'
+     (dati/cutscene.js): vinta la lotta, flag gdf_scavi_battuti e si passa. ── */
+  'cordone_scavi': {
+    sprite: 'Cordone_rosso', nome: 'Cartello', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['SCAVI IN CORSO. Vietato l\'accesso. Vietato chiedere perché.'],
+  },
+  'scavi_gdf_capo': {
+    sprite: 'GdF_grunt_uomo', nome: 'Caposquadra GdF', direzione: 'sud', movimento: 'fisso',
     dialogo: [
-      'Alt! Il Tuscolo è area protetta: lassù i Pokémon e gli allenatori sono troppo forti per te, per ora.',
-      'Torna quando avrai battuto il Capopalestra di Monte Porzio e la Medaglia Stella ti brillerà sul petto. Allora ti lascio passare.',
+      'Il Tuscolo è chiuso. Scavi archeologici. Siamo archeologi, non si vede?',
+      'Vuoi passare? Ah ah! Sei troppo debole, non mi alzo nemmeno dalla sedia. Torna più avanti.',
+    ],
+  },
+  'scavi_gdf_a': {
+    sprite: 'GdF_grunt_uomo', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Il caposquadra fa passare solo chi lo batte. Con te non perde nemmeno tempo: sei ancora troppo debole.'],
+  },
+  'scavi_gdf_b': {
+    sprite: 'GdF_grunt_donna', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Tre settimane che scaviamo lassù. Ho trovato due monete, una scarpa e un mal di schiena.'],
+  },
+
+  /* ── Il GdF davanti alla Villa del Papa, a Castel Gandolfo (2 gen 2027): restano
+     finché non hai battuto Fernando al murales del Tuscolo E hai 5 medaglie: allora la
+     scena 'villa_papa_cordone' alza il flag villa_papa_aperta. ── */
+  'cordone_villa': {
+    sprite: 'Cordone_rosso', nome: 'Cartello', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['VILLA CHIUSA PER LAVORI. I lavori non si vedono perché sono segreti.'],
+  },
+  'villa_gdf_fernando': {
+    sprite: 'Luogotenente_GdF_1', nome: 'Fernando', direzione: 'nord', movimento: 'fisso',
+    dialogo: ['Non ho tempo. Devo leggere.'],
+  },
+  'villa_gdf_a': {
+    sprite: 'GdF_grunt_uomo', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso',
+    dialoghiCondizionali: [
+      { condizione: 'tuscolo_fernando_sconfitto', dialogo: [
+        'Fernando è dentro che cerca un registro, e non vuole disturbi.',
+        'E poi guardati: per la gente che c\'è là dentro sei ancora troppo debole. Torna più avanti.',
+      ] },
+      { condizione: 'cg_fernando_partito', dialogo: [
+        'Fernando è andato agli scavi del Tuscolo, sopra Frascati. Finché non torna, da qui non passa nessuno.',
+        'Sì, lo so che non dovevo dirtelo.',
+      ] },
+    ],
+    dialogo: ['Circolare. Il luogotenente sta leggendo.'],
+  },
+  'villa_gdf_b': {
+    sprite: 'GdF_grunt_donna', nome: 'Recluta GdF', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Dentro ci sono due preti che ci offrono il tè ogni mezz\'ora. È una tattica, ne sono sicura.'],
+  },
+  'cg_npc_7': {
+    sprite: 'NPC 20_guards', nome: 'Custode della Villa', direzione: 'nord', movimento: 'fisso',
+    dialoghiCondizionali: [
+      { condizione: 'documentoVillaOttenuto', dialogo: ['La Villa è di nuovo aperta. Entra pure: mosaici, statue e due preti che non vedono l\'ora di raccontarti tutto.'] },
+      { condizione: 'villa_papa_aperta', dialogo: ['Ti hanno tolto il cordone da soli! Cercano un registro in archivio, al piano di sopra.', 'Se vuoi fermarli, adesso la porta è libera.'] },
+      { condizione: 'tuscolo_fernando_sconfitto', dialogo: ['Sono entrati tutti di corsa, con Fernando in testa! Cercano un registro in archivio, al piano di sopra.', 'Quei due fanno i duri, ma ti tengono d\'occhio. Fai crescere ancora la squadra, e vedrai che si spostano da soli.'] },
+    ],
+    dialogo: ['Mi hanno tolto le chiavi. Trent\'anni di servizio, e mi hanno lasciato solo il berretto.'],
+  },
+
+  /* ── Dentro la Villa del Papa (2 gen 2027) ── */
+  'villa_papa_monsignore': {
+    sprite: 'Prete_anziano', nome: 'Monsignor Ilario', direzione: 'ovest', movimento: 'fisso',
+    dialoghiCondizionali: [
+      { condizione: 'legaCompletata', dialogo: [
+        '{Campione|Campionessa}! Adesso che capisci il latino, torna al Tuscolo e rileggi le iscrizioni.',
+        'Io le ho studiate quarant\'anni. Tu ci metterai un minuto. Non dirmi niente, ti prego.',
+      ] },
+      { condizione: 'documentoVillaOttenuto', dialogo: [
+        'Se ne sono andati, e hanno persino rimesso a posto le sedie. Grazie, {figliolo|figliola}.',
+        'Il registro parla chiaro: le due pietre salvate dall\'incendio sono al Museo delle Navi, sul Lago di Nemi. Vacci ben {preparato|preparata}: là comanda una certa Michela.',
+      ] },
+    ],
+    dialogo: [
+      'Sono entrati senza salutare. In quarant\'anni non era mai successo, e qui sono passati anche i giornalisti.',
+      'Cercano il registro del 1944. È di sopra, in archivio. Fai piano sulla scala: è più vecchia di me.',
+    ],
+  },
+  'villa_papa_don': {
+    sprite: 'Prete_giovane', nome: 'Don Agostino', direzione: 'ovest', movimento: 'fisso',
+    dialoghiCondizionali: [{ condizione: 'documentoVillaOttenuto', dialogo: [
+      'Ho pregato perché vincessi tu. Anche il mio Chansey, che di solito prega solo per la merenda.',
+      'In biblioteca puoi girare quanto vuoi. I libri non mordono. Quello in fondo a sinistra sì: dentro ci dorme un Rattata.',
+    ] }],
+    dialogo: [
+      'Ho offerto il tè a tutti per farli rallentare. Fernando ne ha bevuti quattro.',
+      'È all\'archivio, dietro gli scaffali. Lo riconosci: è l\'unico che legge muovendo le labbra.',
+    ],
+  },
+
+  /* ── Tuscolo, davanti al murales (2 gen 2027) ── */
+  'tusc_fernando': {
+    sprite: 'Luogotenente_GdF_1', nome: 'Fernando', direzione: 'nord', movimento: 'fisso',
+    dialogo: ['Ancora tu?'],
+  },
+  'tusc_grunt_a': {
+    sprite: 'GdF_grunt_uomo', nome: 'Recluta GdF', direzione: 'est', movimento: 'fisso',
+    dialogo: ['Zitto, il luogotenente sta guardando le figure.'],
+  },
+  'tusc_grunt_b': {
+    sprite: 'GdF_grunt_donna', nome: 'Recluta GdF', direzione: 'ovest', movimento: 'fisso',
+    dialogo: ['A me il drago in mezzo fa paura. Ma nessuno mi ascolta.'],
+  },
+  'tusc_archeologa': {
+    sprite: 'trainer_POKEMONRANGER_F', nome: 'Dottoressa Ottilia', direzione: 'nord', movimento: 'fisso',
+    dialoghiCondizionali: [
+      { condizione: 'legaCompletata', dialogo: [
+        'Ora capisci il latino? Allora leggi la scritta accanto al busto, qui a sinistra. Io ci ho perso il sonno.',
+        'E le tre porte in fondo? Ognuna vuole tre Pokémon dello stesso tipo. Le iscrizioni ti dicono quale.',
+      ] },
+      { condizione: 'documentoVillaOttenuto', dialogo: [
+        'Le pietre sono a Nemi? Allora sono al sicuro... no, aspetta: ci sono già quelli del GdF. Io resto qui: duemila anni di polvere non si spazzano da soli.',
+      ] },
+    ],
+    dialogo: [
+      'Fernando cerca il registro delle navi, alla Villa del Papa di Castel Gandolfo.',
+      'I suoi uomini là dentro sono i più forti che ha. Prima di andarci, fai crescere la squadra: il registro è enorme, non lo leggono in un giorno.',
     ],
   },
 
@@ -55,7 +164,7 @@ const DATI_NPC = {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Dopo Frascati la strada porta dritta a Grottaferrata.',
-      'Il Tuscolo, qui a nord, per ora è chiuso: il guardaboschi ti lascia passare solo con la Medaglia Stella di Monte Porzio.',
+      'Il Tuscolo, qui a nord, è chiuso: gente in divisa ha messo un cordone rosso e dice di fare scavi. Chi non è abbastanza forte lo rimandano indietro ridendo.',
     ],
   },
   // Duplicato del precedente (richiesta 3 nov 2026), più avanti sulla
@@ -64,12 +173,12 @@ const DATI_NPC = {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Questa strada va dritta a Grottaferrata, non c\'è da sbagliare.',
-      'Il Tuscolo è là a nord, ma il guardaboschi non ti fa entrare senza la Medaglia Stella: tornaci più avanti.',
+      'Il Tuscolo è là a nord, ma adesso è pieno di tizi del GdF che scavano. Vacci quando la tua squadra sarà bella tosta.',
     ],
   },
   'npc_hint_marino1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Le rocce che sbarrano la strada si spaccano, ma solo con la medaglia di Monte Porzio. A Castel Gandolfo c\'è chi insegna come.', 'Cerchi il Tunnel Roccioso? È a nord-est, sopra la strada per Genzano: lo chiamano Via dei Laghi.'],
+    dialogo: ['Le rocce che sbarrano la strada si spaccano. A Castel Gandolfo c\'è chi insegna come, ma solo a chi è già bello forte.', 'Cerchi il Tunnel Roccioso? È a nord-est, sopra la strada per Genzano: lo chiamano Via dei Laghi.'],
   },
   // Duplicati del precedente (richiesta 3 nov 2026): due passanti diversi,
   // uno dentro Marino e uno a Castel Gandolfo stessa, riusano orfani già
@@ -78,7 +187,7 @@ const DATI_NPC = {
   'npc_hint_castelgandolfo1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
-      'Qui c\'è chi insegna a spaccare le rocce, ma solo a chi ha già la medaglia di Monte Porzio.',
+      'Qui c\'è chi insegna a spaccare le rocce, ma i deboli li rimanda a casa.',
       'Il Tunnel Roccioso che si apre con quella mossa è su, verso Via dei Laghi.',
     ],
   },
@@ -432,6 +541,22 @@ const DATI_NPC = {
   },
   // Gate palestra Rocca di Papa: sparisce quando stato.flags.baso_tornato è
   // vero (sessione 8 agosto, cutscene "Baso è via").
+  // Palestra di Albano chiusa finché il GdF tiene la Villa del Papa (2 gen 2027): sparisce
+  // col flag albano_palestra_aperta (vittoria su Fernando alla Villa, js/map.js).
+  'gate_palestra_albano': {
+    sprite: 'trainer_BLACKBELT', nome: 'Allievo di Giorgia', direzione: 'sud', movimento: 'fisso',
+    dialoghiCondizionali: [
+      { condizione: 'tuscolo_fernando_sconfitto', dialogo: ['Il GdF si è chiuso dentro la Villa del Papa, a Castel Gandolfo. Finché stanno là, Giorgia non lascia le mura.', 'Se qualcuno li manda via, lei torna subito. Io non posso muovermi: reggo la porta.'] },
+    ],
+    dialogo: [
+      'Palestra chiusa. Il GdF sta davanti alla Villa del Papa, a Castel Gandolfo, e Giorgia ci ha messi tutti di guardia alle mura.',
+      'Quei tizi cercano qualcosa al Tuscolo, sopra Frascati. Se scopri che cosa, forse riusciamo a mandarli via.',
+    ],
+  },
+  'cordone_museo': {
+    sprite: 'Cordone_rosso', nome: 'Cartello', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['MUSEO CHIUSO PER INVENTARIO. Due navi: contate. Ora contiamo i chiodi.'],
+  },
   'gate_palestra_baso': {
     sprite: 'NPC 17', nome: 'Celso', direzione: 'nord', movimento: 'fisso',
     dialogo: ['Baso non c\'è, non vedi che sta succedendo?'],
@@ -900,7 +1025,7 @@ const DATI_NPC = {
   'npc_hint_monteporzio1': {
     nome: 'Ricercatrice', direzione: 'sud', movimento: 'fisso',
     dialogo: [
-      'Appena preso la medaglia di Biretta, torna a Castel Gandolfo: ci sono ricercatori che donano una MN a chi ha già 4 medaglie.',
+      'A Castel Gandolfo c\'è un gruppo che insegna a spaccare le rocce. Cercano gente forte: facci un salto.',
       'Cerchi il Museo delle Navi? È sopra il Lago di Nemi.',
       'Dicono pure che nel deserto qui intorno ci sia qualcosa di raro... ma sai come sono le leggende metropolitane.',
     ],
@@ -910,7 +1035,7 @@ const DATI_NPC = {
   // percorso_montepo_2.tmj.
   'npc_percorso_montepo_2_1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ho visto il Museo delle Navi, sopra il Lago di Nemi. Due navi grandi come palazzi, per una gita in barca di Caligola!', 'E tu, quando avrai quattro Medaglie, passa da Castel Gandolfo: i ricercatori lì regalano una MN.'],
+    dialogo: ['Ho visto il Museo delle Navi, sopra il Lago di Nemi. Due navi grandi come palazzi, per una gita in barca di Caligola!', 'E tu, quando la tua squadra sarà cresciuta, passa da Castel Gandolfo: lì insegnano a spaccare le rocce.'],
   },
   'npc_percorso_montepo_2_3': { sprite: 'NPC 28',
     nome: 'Passante', direzione: 'ovest', movimento: 'fisso',
@@ -922,14 +1047,14 @@ const DATI_NPC = {
   // Tiled già esistente su albano.tmj ma senza voce dedicata finora.
   'albano_npc2': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Hai già la Medaglia Scudo? Allora prova la Zona Safari: dicono che lì dentro c\'è chi fa volare chiunque dimostri di meritarselo.'],
+    dialogo: ['Ti piacerebbe volare? Prova la Zona Safari: dicono che lì dentro c\'è chi fa volare chiunque dimostri di meritarselo.'],
   },
   // Duplicato del precedente (richiesta 3 nov 2026): stesso indizio detto
   // da un secondo NPC già dentro la Zona Safari, riusa l'orfano libero
   // 'npc_safarizone_center_1' su safarizone_center.tmj.
   'npc_safarizone_center_1': { sprite: 'trainer_POKEMONRANGER_M',
     nome: 'Guardiano', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Con la Medaglia Scudo, chi dimostra di meritarselo qui dentro ottiene il permesso di Volo.'],
+    dialogo: ['Qui dentro c\'è chi dà il permesso di Volo. Ma lo dà solo agli Allenatori che se lo meritano.'],
   },
   'npc_albano_casadoppia_luxury_1_1': {
     sprite: 'NPC 22', nome: 'Samanta', direzione: 'sud', movimento: 'fisso',
@@ -1260,7 +1385,7 @@ const DATI_NPC = {
     sprite: 'trainer_POKEMONRANGER_M', nome: 'Guardia forestale', direzione: 'sud', movimento: 'fisso',
     dialogo: [
       'Da qui in poi il sentiero è franoso, nun se passa senza esperienza.',
-      'Torna quando avrai qualche Medaglia in più.',
+      'E tu sei ancora troppo debole: torna più avanti, quanno la squadra sarà cresciuta.',
     ],
   },
 
@@ -1309,7 +1434,7 @@ const DATI_NPC = {
      sparisce da solo appena hai la Medaglia Vigna, nessun codice ulteriore. */
   'villa_torlonia_guardiano': {
     sprite: 'NPC 20_guards', nome: 'Custode', direzione: 'ovest', movimento: 'fisso',
-    dialogo: ['Villa Torlonia è riservata a chi ha già dimostrato il proprio valore. Fatti rivedere con una Medaglia in tasca!'],
+    dialogo: ['Villa Torlonia è riservata a chi ha già dimostrato il proprio valore. Tu sei ancora alle prime armi: torna più avanti.'],
   },
 
   /* Il Signor Torlonia in persona, in fondo al primo piano (villa_torlonia_p1):
@@ -1524,7 +1649,7 @@ const DATI_NPC = {
     movimento: 'fisso',
     dialogo: [
       'Ehi, tu! Qui non si entra. Ordini del Comandante.',
-      'L\'Abbazia è... chiusa per "manutenzione". Torna quando sarai qualcuno — diciamo, con sette Medaglie.',
+      'L\'Abbazia è... chiusa per "manutenzione". Torna quando sarai qualcuno. Adesso sei troppo debole pure per bussare.',
     ],
   },
   // Sess. 1 ott 2026: prima aveva lo stesso id/dialogo di gdf_porta_abbazia
@@ -1542,26 +1667,26 @@ const DATI_NPC = {
     ],
   },
 
-  /* ── Lago di Nemi — Atto 4 (Museo delle Navi): gate GdF ──
-     Compare SOLO quando stato.flags.documentoVillaOttenuto è vero (Atto 3,
-     Castel Gandolfo): prima di allora il museo è normale/non presidiato.
-     Property Tiled: condizione: documentoVillaOttenuto (senza gate:true,
-     quindi appare solo a condizione vera). Blocca l'accesso finché non si
-     costruisce/risolve la scena del furto delle Orb (Atto 4). */
+  /* ── Lago di Nemi — Museo delle Navi chiuso dal GdF ──
+     Dal 2 gen 2027 (richiesta di Luca) Assuntina c'è DALL'INIZIO, col cordone
+     davanti all'ingresso: prima il museo era aperto a chiunque. Con il registro
+     della Villa e 6 medaglie parte la scena 'gdf_gate_nemi_passa' (dati/cutscene.js), flag
+     nemi_museo_aperto. Sparisce con gli altri quando il museo è liberato. */
   'gdf_gate_nemi': {
     sprite: 'GdF_grunt_donna', nome: 'Assuntina',
-    direzione: 'nord',
+    direzione: 'sud',
     movimento: 'fisso',
+    dialoghiCondizionali: [
+      { condizione: 'nemi_museo_aperto', dialogo: ['Passa, và. Ma Michela lo viene a sapé...'] },
+      { condizione: 'documentoVillaOttenuto', dialogo: [
+        'Er registro della Villa? Bello. Ma nun me freghi: {uno|una} de noi nun cià quella faccia da {pulcino|pulcina}.',
+        'Sei troppo debole, lassa perde. Torna più avanti.',
+      ] },
+    ],
     dialogo: [
       'Fermo lì! Il Museo è "chiuso per inventario". Ordini della Michela.',
       'Le navi de Nemi nasconnono quarcosa che ce serve. Nun te fa i cazzi tua e vattene.',
     ],
-    // Sess. 18 ott 2026 (richiesta Luca): col documento di Fernando in mano,
-    // Assuntina si scansa UNA VOLTA (cutscene 'gdf_gate_nemi_passa' in
-    // dati/cutscene.js) per lasciare libero il passaggio verso il Museo.
-    // Da quel momento in poi, parlandole, dice solo dialogo_dopo.
-    cutscene: 'gdf_gate_nemi_passa',
-    dialogo_dopo: 'Passa, và. Ma Michela lo viene a sapé...',
   },
 
   /* ── Castel Gandolfo (angolo nord-est, davanti alla Villa Pontificia occupata dal GdF) ── */
@@ -1650,7 +1775,7 @@ const DATI_NPC = {
     movimento: 'fisso',
     dialogo: [
       'Alt! L\'Osservatorio è chiuso al pubblico per la manutenzione degli strumenti.',
-      'Torna con qualche Medaglia in più, magari capiremo se sei affidabile.',
+      'Torna più avanti: adesso sei troppo {inesperto|inesperta} per stare in mezzo a questi strumenti.',
     ],
   },
   // Gate verso Via Vittoria: sparisce a 8 medaglie
@@ -1660,8 +1785,8 @@ const DATI_NPC = {
     direzione: 'sud',
     movimento: 'fisso',
     dialogo: [
-      'Via Vittoria è riservata agli Allenatori con tutte le Medaglie dei Castelli.',
-      'Otto medaglie, non una di meno. Regole della Lega.',
+      'Da qui si sale a Via Vittoria, e ci salgono solo i più forti dei Castelli.',
+      'Tu sei ancora troppo debole. Torna più avanti: quando sarai {pronto|pronta}, me ne accorgo da solo.',
     ],
   },
 

@@ -1,0 +1,15 @@
+{
+ "name": "murales_tuscolo",
+ "image": "../../PNG/murales_tuscolo.png",
+ "imagewidth": 704,
+ "imageheight": 256,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "columns": 22,
+ "tilecount": 176,
+ "margin": 0,
+ "spacing": 0,
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11"
+}

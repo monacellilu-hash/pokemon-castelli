@@ -623,6 +623,9 @@ const GameMap = (function () {
       file: 'sprites/maps_tiled/castel_gandolfo.tmj',
       latC: 41.7476, lonC: 12.6500,
     },
+    // Villa del Papa (2 gen 2027): niente Pokémon selvatici, è una casa.
+    'villa_papa_1f': { file: 'sprites/maps_tiled/villa_papa_1f.tmj', interno: true, latFissa: 41.7476, lonFissa: 12.6500 },
+    'villa_papa_2f': { file: 'sprites/maps_tiled/villa_papa_2f.tmj', interno: true, latFissa: 41.7476, lonFissa: 12.6500 },
     // ── Via dei Laghi — collega Castel Gandolfo a Lago di Nemi/Osservatorio/Albano ──
     'via_dei_laghi': {
       file: 'sprites/maps_tiled/via_dei_laghi.tmj',
@@ -1671,6 +1674,11 @@ const GameMap = (function () {
     'palestre_enigmi':       { key: 'ts-pal-enigmi', tw: 32, th: 32, cols: 16 },
     // Vecchio deposito di pullman (Rifugio CoTrAL, 1 gen 2027): disegnato apposta
     'deposito_cotral':       { key: 'ts-deposito-cotral', tw: 32, th: 32, cols: 16 },
+    // Murales del Tuscolo, reperti romani, Villa del Papa, nave restaurata (strumenti/reperti/genera.py)
+    'murales_tuscolo':       { key: 'ts-murales-tuscolo', tw: 32, th: 32, cols: 22 },
+    'reperti_romani':        { key: 'ts-reperti-romani', tw: 32, th: 32, cols: 16 },
+    'villa_papa':            { key: 'ts-villa-papa', tw: 32, th: 32, cols: 8  },
+    'nave_scena':            { key: 'ts-nave-scena', tw: 32, th: 32, cols: 9  },
     'palestre_enigmi2':      { key: 'ts-pal-enigmi2', tw: 32, th: 32, cols: 16 },
     'Mart interior':         { key: 'ts-mart-int',   tw: 32, th: 32, cols: 8  },
     'professor Castagno':    { key: 'ts-prof-cast',  tw: 16, th: 16, cols: 8  },
@@ -1799,6 +1807,10 @@ const GameMap = (function () {
     'ts-pal-enigmi':  'sprites/PNG/palestre_enigmi.png',
     'ts-pal-enigmi2': 'sprites/PNG/palestre_enigmi2.png',
     'ts-deposito-cotral': 'sprites/PNG/deposito_cotral.png',
+    'ts-murales-tuscolo': 'sprites/PNG/murales_tuscolo.png',
+    'ts-reperti-romani': 'sprites/PNG/reperti_romani.png',
+    'ts-villa-papa':  'sprites/PNG/villa_papa.png',
+    'ts-nave-scena':  'sprites/PNG/nave_scena.png',
     'ts-mart-int':    'sprites/PNG/Mart interior.png',
     'ts-prof-cast':   'sprites/PNG/NPC_ProfOak.png',
     // Tileset nuovi
@@ -2265,7 +2277,7 @@ const GameMap = (function () {
       const richieste = parseInt(mm[1], 10);
       const possedute = (typeof stato !== 'undefined' && Array.isArray(stato.medaglie)) ? stato.medaglie.length : 0;
       if (possedute < richieste) {
-        return { ok: false, messaggio: `🔒 Servono almeno ${richieste} Medaglie (ne hai ${possedute}).` };
+        return { ok: false, messaggio: '🔒 Sei ancora troppo debole per andare di là. Torna più avanti.' };
       }
       return { ok: true };
     }
@@ -2278,7 +2290,7 @@ const GameMap = (function () {
     if (medSingola) {
       const idMed = medSingola[1];
       const ha = typeof stato !== 'undefined' && Array.isArray(stato.medaglie) && stato.medaglie.includes(idMed);
-      return ha ? { ok: true } : { ok: false, messaggio: '🔒 Devi prima ottenere quella medaglia.' };
+      return ha ? { ok: true } : { ok: false, messaggio: '🔒 Sei ancora troppo debole per andare di là. Torna più avanti.' };
     }
 
     // Requisito "leggendario:<idSpecie>" — un leggendario preciso già
@@ -3323,6 +3335,7 @@ const GameMap = (function () {
   // d'attesa a Rocca di Papa col telefono). Aggiungendo un file di sprite va
   // aggiunta anche la sua riga qui.
   const NPC_SPRITE_INDEX = {
+    'Cordone_rosso': 'Gdf & Cotral/', 'Prete_anziano': 'Unici/', 'Prete_giovane': 'Unici/',
     'Capitano': 'Unici/', 'Capopalestra_Ariccia': 'Unici/', 'Capopalestra_Marino_Matilde': 'Unici/',
     'Marchese': 'Unici/', 'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
     'Er_pres_superquattro': 'Unici/', 'Erborista_colonna': 'Unici/', 'GdF_grunt_donna': 'Gdf & Cotral/',
@@ -4955,8 +4968,7 @@ const GameMap = (function () {
       // cutscene 'gdf_gate_nemi_passa' (18 ott 2026): niente campo generico
       // per "NPC spostato in modo permanente" nel motore, caso singolo
       // gestito qui a mano come gli altri self-heal sopra.
-      if (typeof stato !== 'undefined' && stato.cutsceneViste &&
-          stato.cutsceneViste.includes('cutscene_npc:gdf_gate_nemi')) {
+      if (typeof stato !== 'undefined' && stato.flags && stato.flags.nemi_museo_aperto) {
         const stAssuntina = npcStato.find(s => s.id === 'gdf_gate_nemi');
         if (stAssuntina) {
           stAssuntina.tx += 1; stAssuntina.homeTx += 1;
@@ -7277,21 +7289,33 @@ const GameMap = (function () {
         return;
       }
 
-      // Evento storia (es. iscrizione dei Regi): mostra un testo/cutscene.
-      // Se ha una "condizione" non soddisfatta, resta criptico (messaggio di blocco).
+      // Evento storia (iscrizioni in latino, murales, registro). Proprietà Tiled:
+      //   testo = quello che c'è scritto · traduzione = l'italiano, per le iscrizioni in latino
+      //   sempre: true = si legge da subito · titolo = nome sul riquadro
+      // Il latino si legge subito ma si CAPISCE solo dopo la Lega (flag lingue_antiche):
+      // la prima volta compare il "!" sopra la testa (2 gen 2027, richiesta di Luca).
       if (tipo === 'trigger_storia') {
-        // Le iscrizioni sono leggibili solo se "comprendi le lingue antiche"
-        // (sbloccato a fine Lega). Una "condizione" esplicita ha la precedenza.
-        const cond = ev.props.condizione || ev.props.richiede;
-        const leggibile = cond ? verificaCondizione(cond).ok
-                               : !!(stato && stato.flags && stato.flags.lingue_antiche);
-        if (!leggibile) {
-          const msg = ev.props.messaggio_gate || '📜 Iscrizione ancora indecifrabile… Torna più in là.';
-          if (typeof mostraDialogo === 'function') mostraDialogo('???', [msg]);
+        const p = ev.props, titolo = p.titolo || 'Iscrizione';
+        const cond = p.condizione || p.richiede;
+        if (cond && !verificaCondizione(cond).ok) {
+          mostraDialogo(titolo, [p.messaggio_gate || 'Non è ancora il momento.']);
           return;
         }
-        const testo = ev.props.testo || ev.props.dialogo || '...';
-        if (typeof mostraDialogo === 'function') mostraDialogo(ev.nome || '📜 Iscrizione', [testo]);
+        const righe = String(p.testo || '...').split('|');
+        if (!p.traduzione) { mostraDialogo(titolo, righe); return; }
+        if (!(stato.flags && stato.flags.lingue_antiche)) {
+          mostraDialogo(titolo, [...righe, 'È latino antico. Per ora non ci capisci niente.']);
+          return;
+        }
+        const capite = stato.iscrizioniCapite || (stato.iscrizioniCapite = []);
+        if (capite.includes(ev.id)) { mostraDialogo(titolo, [p.traduzione]); return; }
+        dentroUnaScena(async () => {
+          bloccaMovimento();
+          await this._mostraEsclamazione({ sprite: playerSprite });
+          await mostraDialogo(titolo, [...righe, 'Aspetta... adesso riesci a capirla!', p.traduzione]);
+          capite.push(ev.id);
+          sbloccaMovimento();
+        });
         return;
       }
 
@@ -12008,11 +12032,11 @@ const GameMap = (function () {
         if (primaVoltaLega) {
           this._giocaCutscene('lega_finale_remo').then(() => {
             if (typeof salvaPartita === 'function') salvaPartita();
-            // Si sblocca l'Albo d'oro mondiale: propone subito l'iscrizione
-            if (typeof offriIscrizioneAlbo === 'function') offriIscrizioneAlbo();
+            Classifica.dopoLega();   // chiede se entrare nella classifica mondiale
           });
           return true;
         }
+        if (Classifica.deciso()) Classifica.dopoLega();   // già deciso: si aggiorna da sola
         // Missione 5 di Cenciarels (Museo di Nemi): si attiva solo in
         // RI-sfida (legaCompletata era già vera PRIMA di questa vittoria,
         // quindi non la prima volta), solo se la squadra reale (niente
@@ -12088,9 +12112,10 @@ const GameMap = (function () {
       // Fernando è l'ultimo della fila. Appena ha parlato (dialogo_dopo già
       // mostrato DENTRO la battaglia appena finita), tutti e 7 scompaiono
       // insieme — vedi gate:true + condizione:documentoVillaOttenuto sui 7
-      // oggetti "gdf-villa-*" in castel_gandolfo.tmj/.tmx (flagVittoria qui
+      // oggetti "gdf-villa-*" in villa_papa_1f/2f.tmj (flagVittoria qui
       // sopra ha già settato documentoVillaOttenuto un istante fa).
       if (id === 'gdf-villa-7') {
+        stato.flags.albano_palestra_aperta = true;   // Giorgia lascia le mura e riapre la palestra di Albano
         this._rigeneraNpc().then(() => {
           sbloccaMovimento();
           if (typeof salvaPartita === 'function') salvaPartita();
@@ -13188,7 +13213,6 @@ const GameMap = (function () {
         // 'shift' = dopo un KO si sceglie chi mandare in campo; 'set' = decide il gioco (js/battle.js).
         { nome: 'Dopo un KO', chiave: 'stileLotta', valori: [['shift', 'Scelgo io'], ['set', 'Automatico']] },
         { nome: 'Gioca offline', offline: true },
-        { nome: 'Account GitHub', github: true },
       ];
       this._cursore = 0;
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
@@ -13211,10 +13235,6 @@ const GameMap = (function () {
     _cambia(d) {
       const v = this._voci[this._cursore];
       if (v.offline) { AppOffline.apri().then(() => this._tela.ridisegna()); return; }
-      if (v.github) { // apre l'accesso, non è un valore da scegliere
-        if (typeof chiediGithub === 'function') chiediGithub(true).then(() => this._tela.ridisegna());
-        return;
-      }
       stato.opzioni[v.chiave] = v.valori[(this._attivo(v) + d + v.valori.length) % v.valori.length][0];
       if (v.dopo) v.dopo();
       if (typeof salvaPartita === 'function') salvaPartita();
@@ -13231,9 +13251,8 @@ const GameMap = (function () {
         // In verticale i valori stanno sotto il nome, in orizzontale di fianco.
         const wNome = su ? z.w - 28 : z.w * 0.44;
         t.testo(v.nome, z.x + 14, su ? y + h * 0.27 : y + h / 2, { dim: 10, max: wNome - 8 });
-        const utente = v.github && typeof githubUtente === 'function' && githubUtente();
-        const valori = v.offline ? [AppOffline.etichetta()] : v.github ? [utente ? '@' + utente : 'Accedi'] : v.valori.map(([, nome]) => nome);
-        const attivo = v.github || v.offline ? 0 : this._attivo(v);
+        const valori = v.offline ? [AppOffline.etichetta()] : v.valori.map(([, nome]) => nome);
+        const attivo = v.offline ? 0 : this._attivo(v);
         const x0 = su ? z.x + 14 : z.x + wNome + 10, wTot = z.x + z.w - 14 - x0;
         const w = (wTot - (valori.length - 1) * 6) / valori.length, hB = su ? h * 0.38 : h - 12, yB = su ? y + h * 0.5 : y + 6;
         valori.forEach((nome, k) => {
@@ -14062,10 +14081,8 @@ const GameMap = (function () {
         { nome: 'Box', sotto: 'Deposita e prendi i Pokémon', icona: '📦', scena: 'BoxScene' },
         { nome: 'Dormi', sotto: 'Cura la squadra e scegli l\'ora', icona: '🌙', scena: 'DormiScene' },
         { nome: 'Campioni della Lega', sotto: 'Le tue vittorie', icona: '🏆', scena: 'CampioniScene' },
+        { nome: 'Classifica mondiale', sotto: 'I campioni di tutti i giocatori', icona: '🌍', scena: 'CampioniScene', dati: { mondiale: true } },
       ];
-      if (stato.flags && stato.flags.legaCompletata) {
-        this._voci.push({ nome: 'Albo d\'oro mondiale', sotto: 'I campioni di tutti i giocatori', icona: '🌍', scena: 'CampioniScene', dati: { mondiale: true } });
-      }
       this._cursore = 0;
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
       this._tela.ridisegna();
@@ -14110,7 +14127,8 @@ const GameMap = (function () {
       this._messaggio = '';
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
       const unisci = (...pezzi) => pezzi.filter(Boolean).join(' · ');
-      if (this._mondiale) this._caricaMondiale(unisci);
+      this._pagina = 'albo';   // 'albo' o 'veterani' (js/classifica.js)
+      if (this._mondiale) this._caricaMondiale();
       else {
         this._mostra((stato.campioniLega || []).slice().reverse().map(c => {
           const d = new Date(c.data);
@@ -14120,27 +14138,41 @@ const GameMap = (function () {
       }
       const vai = (d) => { this._primo = Phaser.Math.Clamp(this._primo + d, 0, Math.max(0, this._schede.length - 1)); this._tela.ridisegna(); };
       const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
+      const cambia = () => { this._pagina = this._pagina === 'albo' ? 'veterani' : 'albo'; this._primo = 0; this._caricaMondiale(); };
       _tastiMenu(this, {
         su: () => vai(-1), giu: () => vai(1), indietro,
-        conferma: this._mondiale ? () => { if (typeof iscriviCampioneMondiale === 'function') iscriviCampioneMondiale(); } : indietro,
+        sinistra: this._mondiale && cambia, destra: this._mondiale && cambia,
+        conferma: this._mondiale ? () => this._accountMondiale() : indietro,
       });
     }
 
-    // Albo d'oro MONDIALE: legge campioni/albo.json dal repository (vedi app.js).
-    _caricaMondiale(unisci) {
-      this._mostra([], 'Carico l\'albo...');
-      fetch(URL_ALBO_MONDIALE, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(albo => {
-        const lista = (albo.campioni || []).slice().reverse();
-        this._mostra(lista.map((c, i) => ({
-          titolo: `${lista.length - i}. ${c.nome} (@${c.github})`,
-          sotto: unisci(c.data, c.rivale && `vs ${c.rivale}`, c.difficolta, c.vittorie > 1 && `${c.vittorie} vittorie`),
-          squadra: c.squadra || [],
-        })), 'Nessun campione iscritto, per ora. Sii il primo: premi A!');
-      }).catch(() => this._mostra([], 'Albo non raggiungibile. Controlla la connessione e riprova.'));
+    // CLASSIFICA MONDIALE (js/classifica.js): Albo d'oro e Veterani.
+    _caricaMondiale() {
+      const pagina = this._pagina, albo = pagina === 'albo';
+      if (!Classifica.pronta()) { this._mostra([], 'La classifica mondiale apre tra poco. Le tue vittorie sono già al sicuro: entreranno da sole.'); return; }
+      this._mostra([], 'Carico la classifica...');
+      Classifica.allinea().then(() => Classifica.leggi(pagina)).then(righe => {
+        if (pagina !== this._pagina) return;   // intanto ha cambiato pagina
+        this._mostra(righe.map(c => {
+          const d = new Date(c.prima), tu = c.mia ? ' (tu)' : '';
+          return albo
+            ? { mia: c.mia, titolo: `${c.numero}° ${c.nome}${tu}`, sotto: (isNaN(d) ? '' : `Campione dal ${d.toLocaleDateString('it-IT')} · `) + c.modo, squadra: c.squadra }
+            : { mia: c.mia, titolo: `${c.numero ? c.numero + '.' : 'Oltre i primi 30:'} ${c.nome}${tu}`, sotto: `${c.vittorie} vittorie alla Lega · ${c.ultimoModo}`, squadra: c.ultimaSquadra };
+        }), albo ? 'Ancora nessun Campione. Il 1° posto è libero, e chi lo prende lo tiene per sempre!'
+          : 'Ancora nessun Veterano. Qui entra chi vince la Lega almeno due volte.');
+      }).catch(() => { if (pagina === this._pagina) this._mostra([], 'Classifica non raggiungibile. Controlla internet e riprova.'); });
+    }
+
+    async _accountMondiale() {
+      if (!Classifica.pronta() || this._occupato) return;
+      this._occupato = true;
+      this.input.keyboard.enabled = false;   // i tasti vanno alla domanda, non al menu sotto
+      try { if (await Classifica.gestisci() && !this._tela.chiusa) { this._primo = 0; this._caricaMondiale(); } }
+      finally { this._occupato = false; setTimeout(() => { if (!this._tela.chiusa) this.input.keyboard.enabled = true; }, 200); }
     }
 
     _mostra(schede, seVuoto) {
-      if (this._tela.chiusa) return; // uscito mentre l'albo si caricava
+      if (this._tela.chiusa) return; // uscito mentre si caricava
       this._schede = schede;
       this._messaggio = seVuoto;
       this._tela.ridisegna();
@@ -14150,8 +14182,16 @@ const GameMap = (function () {
 
     _disegna(t) {
       const C = TelaMenu.COLORI, n = this._schede.length;
-      const aiuti = this._mondiale ? [['▲▼', 'Scorri'], ['A', 'Iscriviti'], ['B', 'Indietro']] : [['▲▼', 'Scorri'], ['B', 'Indietro']];
-      const z = t.cornice(this._mondiale ? 'ALBO MONDIALE' : 'CAMPIONI', n ? `${this._primo + 1}/${n}` : '', aiuti);
+      const aiuti = this._mondiale ? [['▲▼', 'Scorri'], ['◀▶', 'Pagina'], ['A', Classifica.iscritto() ? 'Account' : 'Partecipa'], ['B', 'Indietro']] : [['▲▼', 'Scorri'], ['B', 'Indietro']];
+      const z = t.cornice(this._mondiale ? 'CLASSIFICA' : 'CAMPIONI', n ? `${this._primo + 1}/${n}` : '', aiuti);
+      if (this._mondiale) {   // le due pagine
+        ['albo', 'veterani'].forEach((m, i) => {
+          const w = (z.w - 6) / 2, x = z.x + i * (w + 6), qui = m === this._pagina;
+          t.rett(x, z.y, w, 24, qui ? C.giallo : C.cartaScura, 6);
+          t.testo(m === 'albo' ? 'Albo d\'oro' : 'Veterani', x + w / 2, z.y + 12.5, { dim: 10, allinea: 'center', colore: qui ? C.testo : C.testoDebole });
+        });
+        z.y += 30; z.h -= 30;
+      }
       if (!n) {
         t.rett(z.x, z.y, z.w, 110, C.carta, 8);
         t.paragrafo(this._messaggio, z.x + 16, z.y + 28, z.w - 32, { dim: 9, passo: 18, maxAltezza: 82 });
@@ -14160,7 +14200,7 @@ const GameMap = (function () {
       const quante = Math.max(1, Math.floor((z.h + 6) / 118)), h = Math.min(130, (z.h - 6 * (quante - 1)) / quante);
       this._schede.slice(this._primo, this._primo + quante).forEach((s, i) => {
         const y = z.y + i * (h + 6), w = (z.w - 20) / 6;
-        t.rett(z.x, y, z.w, h, C.carta, 8);
+        t.rett(z.x, y, z.w, h, s.mia ? C.cartaScelta : C.carta, 8, s.mia ? C.giallo : null, 3);
         t.testo('🏆', z.x + 20, y + 19, { dim: 14, allinea: 'center' });
         t.testo(s.titolo, z.x + 36, y + 18, { dim: 11, max: z.w - 48 });
         t.testo(s.sotto, z.x + 12, y + 37, { dim: 8, colore: C.testoDebole, max: z.w - 24 });
