@@ -122,6 +122,7 @@ let stato = {
   // mappa_regione: Mappa Regionale (sess. 14 ott 2026, richiesta esplicita
   // di Luca), sempre posseduta fin dall'inizio — vedi apriMappaRegione().
   inventario:        { chiave: { bicicletta: false, cannaPesca: true, mappa_regione: true } },
+  attrezzoSelect:    null,  // 'bicicletta' o 'cannaPesca': cosa fa SELECT (vedi attrezzoSelect())
   flags:             {
     starterScelto:    false,
     pokedexRicevuto:  false,
@@ -3036,7 +3037,7 @@ async function interagisciNegozioBici() {
   if (!stato.inventario.chiave) stato.inventario.chiave = {};
 
   if (stato.inventario.chiave.bicicletta) {
-    await mostraDialogo(nome, ['La tua bici va che è una meraviglia, eh? Premi SELECT per salire e scendere, ma solo all\'aperto.']);
+    await mostraDialogo(nome, ['La tua bici va che è una meraviglia, eh? Nella Borsa scegli Assegna, e con SELECT sali e scendi al volo. Solo all\'aperto, però.']);
     return;
   }
   if (!stato.inventario.chiave['buono-bici']) {
@@ -3051,7 +3052,8 @@ async function interagisciNegozioBici() {
   salvaPartita();
   await mostraDialogo(nome, [
     'Oh, hai un buono bici! Fammi vedere...',
-    'Ecco a te: la tua prima bicicletta! Premi B per usarla (fuori dagli interni).',
+    'Ecco a te: la tua prima bicicletta! Aprila dalla Borsa: con Usa ci sali subito, con Assegna la metti sul tasto SELECT.',
+    'Dentro casa no, però. I pavimenti, qui, li lavo io.',
   ]);
   if (typeof mostraToast === 'function') mostraToast('🚲 Hai ottenuto la Bicicletta!', 3000);
 }
@@ -5530,7 +5532,7 @@ window.apriSezioneMenuDaSceneNativa = apriSezioneMenuDaSceneNativa;
    - [B]        = indietro / annulla (chiude menu, avanza dialoghi, in
                   battaglia torna al menu precedente)
    - [Invio]    = Start: apre/chiude il menu
-   - [Shift]    = Select (in attesa della Bicicletta, vedi premiSelect)
+   - [Shift]    = Select: usa l'attrezzo assegnato dalla Borsa (premiSelect)
    - frecce ← → = scorrono le schede del menu (quando è aperto) / in
                   battaglia muovono il cursore fra i pulsanti (↑↓ pure)
    Il movimento sulla mappa resta con le frecce (gestito da map.js).
@@ -5596,13 +5598,20 @@ function premiStart() {
   if (typeof GameMap !== 'undefined' && GameMap.apriMenuNativo) GameMap.apriMenuNativo();
 }
 
-// Select: riservato alla Bicicletta. Bug segnalato da Luca (18 ott 2026):
-// diceva sempre "non hai la bicicletta" anche quando ce l'hai — il toggle
-// vero esisteva solo sul tasto B dentro map.js, qui non veniva mai chiamato.
+// SELECT usa l'attrezzo scelto nella Borsa con "Assegna": Bicicletta o Canna da pesca (2 gen 2027).
+// Finché non si sceglie niente vale la Bicicletta, se ce l'hai.
+function attrezzoSelect() {
+  const chiave = (stato.inventario && stato.inventario.chiave) || {};
+  const id = stato.attrezzoSelect;
+  return id && chiave[id] ? id : chiave.bicicletta ? 'bicicletta' : null;
+}
+
 function premiSelect() {
   if (sceltaAttiva || stato.incontroAttivo || !nascostoEl('overlay-dialogo') || !nascostoEl('pannello-menu')) return;
   if (typeof GameMap !== 'undefined' && GameMap.menuNativoAttivo && GameMap.menuNativoAttivo()) return;
-  if (typeof GameMap !== 'undefined' && GameMap.attivaBiciDaSelect) GameMap.attivaBiciDaSelect();
+  const id = attrezzoSelect();
+  if (id) GameMap.usaAttrezzo(id);
+  else mostraToast('Niente su SELECT: scegli un oggetto dalla Borsa e premi Assegna.', 2600);
 }
 
 function initTastiera() {

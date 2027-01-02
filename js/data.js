@@ -3664,12 +3664,12 @@ const OGGETTI_CHIAVE = {
   cannaPesca: {
     nome: 'Canna da Pesca',
     icona: '🎣',
-    descrizione: 'Mettiti davanti all\'acqua dove si può usare Surf e premi A. Quando vedi il "!", tira subito!',
+    descrizione: 'Usala davanti all\'acqua dove si può usare Surf. Quando vedi il "!", premi subito A!',
   },
   bicicletta: {
     nome: 'Bicicletta',
     icona: '🚲',
-    descrizione: 'Ti fa andare molto più veloce che a piedi.',
+    descrizione: 'Ti fa andare molto più veloce che a piedi. Solo all\'aperto.',
   },
   // Ricompensa per aver battuto la famiglia del ristorante di Via dei Laghi
   // (4 lotte consecutive, sess. 5 ott 2026) — si scambia con la bici vera da

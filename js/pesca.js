@@ -1,6 +1,6 @@
 /* pesca.js — La CANNA DA PESCA (2 gen 2027): cosa abbocca, dove e a che livello.
    Si pesca solo davanti all'acqua su cui si può usare Surf (rettangoli trigger_surf di Tiled),
-   da riva, con [A] davanti all'acqua, dalla Borsa o col tasto P. La scena (attesa, "!" e lenza)
+   da riva, guardando l'acqua: dalla Borsa (Usa), con SELECT (Assegna) o col tasto P. [A] resta per Surf. La scena (attesa, "!" e lenza)
    sta in js/map.js, metodo _pesca.
    Una riga = [numero del Pokémon, quanto è comune, da quante medaglie compare].
    Specie nuova in un posto: una riga in POSTI. Livelli: solo in LIVELLI. */
