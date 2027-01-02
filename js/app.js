@@ -125,6 +125,7 @@ let stato = {
   flags:             {
     starterScelto:    false,
     pokedexRicevuto:  false,
+    mappe0102:        true,   // partita nata con le mappe del 2 gen 2027 (vedi caricaPartita)
     museoVisitato:    false,  // F10: il giocatore ha assistito al furto delle Sfere
     sfereRubate:      false,  // F10: le Sfere sono nelle mani del Team GdF
     gdFSconfitto:     false,  // F10: Crasso sconfitto e GdF sgominato
@@ -237,6 +238,21 @@ async function caricaPartita() {
       // Migrazione F10: flag GdF
       if (!stato.flags) stato.flags = {};
       if (stato.flags.museoVisitato  === undefined) stato.flags.museoVisitato  = false;
+      // Arco del murales (2 gen 2027): chi aveva già il registro della Villa non trova
+      // blocchi nuovi; chi aveva salvato in una mappa ridisegnata non finisce in un muro.
+      if (!stato.flags.mappe0102) {
+        stato.flags.mappe0102 = true;
+        if (stato.flags.documentoVillaOttenuto || stato.flags.legaCompletata) {
+          for (const n of ['cg_fernando_partito', 'gdf_scavi_battuti', 'tuscolo_murales_intro', 'tuscolo_fernando_sconfitto']) stato.flags[n] = true;
+        }
+        const museoFatto = stato.flags.museoSceneCompleta || stato.flags.museoLiberato;
+        if (museoFatto || (stato.cutsceneViste || []).includes('cutscene_npc:gdf_gate_nemi')) stato.flags.nemi_museo_aperto = true;
+        if (museoFatto || (stato.medaglie || []).includes('albano')) stato.flags.albano_palestra_aperta = true;
+        const p = stato.mappaSalvata;
+        if (p && p.chiave === 'tuscolo_profondo' && p.ty >= 15) p.ty += 14;
+        if (p && p.chiave === 'museo_navi_1f') { p.tx = 19; p.ty = 37; }
+        if (p && p.chiave === 'museo_navi_2f') { p.tx = 3; p.ty = 35; }
+      }
       if (stato.flags.sfereRubate    === undefined) stato.flags.sfereRubate    = false;
       if (stato.flags.gdFSconfitto   === undefined) stato.flags.gdFSconfitto   = false;
       // Migrazione F11: leggendari

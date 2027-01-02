@@ -435,6 +435,7 @@ CUTSCENE['museo_navi_sfida'] = [
     'Qualcosa luccica sul pavimento, proprio dove stava il Capo GdF. Deve averla lasciata cadere durante la fuga...',
   ] },
   { tipo: 'flag', nome: 'museoSceneCompleta', valore: true },
+  { tipo: 'flag', nome: 'albano_palestra_aperta', valore: true },   // Giorgia riapre la palestra di Albano
   // Bug corretto 22 ott 2026 (punto 5, stesso schema di San Nilo): il
   // trigger Tiled del Museo delle Navi 2F ha flag_fine =
   // "museoLuogotenenteSconfitto", ma questa scena non lo impostava mai
@@ -492,18 +493,21 @@ CUTSCENE['museo_navi_intro'] = [
   ...CUTSCENE['museo_navi_sfida'],
 ];
 
-/* ── Lago di Nemi — Assuntina (gdf_gate_nemi) si scansa (18 ott 2026) ──
-   Parte parlandole quando ha già "condizione: documentoVillaOttenuto" vera
-   (quindi è già apparsa, vedi dati/npc.js). Una tantum (cutsceneUnaTantum
-   di default): dopo questa, _creaNpcStato la ricrea 1 casella a est,
-   rivolta a ovest, per sempre (vedi js/map.js — flag persistita in
-   stato.cutsceneViste, chiave 'cutscene_npc:gdf_gate_nemi'). */
+/* ── Lago di Nemi — Assuntina (gdf_gate_nemi) si scansa (18 ott 2026, rivista il
+   2 gen 2027) ── Parte avvicinandosi al museo col registro della Villa (flag
+   documentoVillaOttenuto). Col flag nemi_museo_aperto spariscono cordone e
+   cancello, e _creaNpcStato (js/map.js) la rimette 1 casella a est. */
 CUTSCENE['gdf_gate_nemi_passa'] = [
+  { tipo: 'esclamativo', npc: 'gdf_gate_nemi', durata: 700 },
   { tipo: 'dialogo', nome: 'Assuntina', testo: [
-    'Hai i documenti, puoi passare.',
+    'Fermo lì! Il Museo è... aspetta. Quello è er registro della Villa? Cor biglietto d\'ingresso?',
+    'E allora sei {uno|una} de noi. Passa, passa. Te levo pure er cordone.',
   ] },
-  { tipo: 'muovi_npc', npc: 'gdf_gate_nemi', direzione: 'est', passi: 1 },
-  { tipo: 'guarda', npc: 'gdf_gate_nemi', direzione: 'ovest' },
+  { tipo: 'fade_out', ms: 400 },
+  { tipo: 'flag', nome: 'nemi_museo_aperto', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'fade_in', ms: 400 },
+  { tipo: 'dialogo', nome: 'Assuntina', testo: ['...Aspetta. Ma tu la divisa \'ndo ce l\'hai?'] },
 ];
 
 /* ══════════════════════════════════════════════════════════
@@ -1194,4 +1198,101 @@ CUTSCENE['villa_6f_vuoto'] = [
     'Forse chi vive qui ha ancora paura di Mewtwo, al Bunkerino di Colonna.',
   ] },
   { tipo: 'flag', nome: 'villa6f_vuoto_visto', valore: true },
+];
+
+/* ══════════════════════════════════════════════════════════
+   ARCO DEL MURALES (2 gen 2027, richiesta di Luca): il Tuscolo entra nella storia.
+   1) 'cg_fernando_lettera'  Castel Gandolfo: Fernando legge di un murales e parte (niente lotta)
+   2) 'scavi_frascati'       Frascati Nord: il cordone rosso, serve la Medaglia Pigna (5ª)
+   3) 'tuscolo_murales'      Tuscolo profondo: Fernando e l'archeologa davanti al murales
+   4) Villa del Papa         gdf-villa-1..7, poi il flag documentoVillaOttenuto
+   Flag: cg_fernando_partito, gdf_scavi_battuti, tuscolo_murales_intro, tuscolo_fernando_sconfitto.
+   ══════════════════════════════════════════════════════════ */
+CUTSCENE['cg_fernando_lettera'] = [
+  { tipo: 'dialogo', nome: 'Fernando', testo: [
+    '"...e sulla parete del Tuscolo vidi dipinti due mostri: uno dell\'acqua, uno della terra."',
+    'Trecento anni fa un cardinale scrive questa lettera, e nessuno va a controllare. Incredibile.',
+  ] },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: ['Luogotenente, c\'è {un ragazzino|una ragazzina} che ascolta.'] },
+  { tipo: 'esclamativo', npc: 'villa_gdf_fernando', durata: 700 },
+  { tipo: 'guarda_reciproco', npc: 'villa_gdf_fernando' },
+  { tipo: 'dialogo', nome: 'Fernando', testo: [
+    'La Villa è chiusa. I giardini pure. Anche il cielo, se continui a fissarmi.',
+    'Voi due restate qui. Io vado agli scavi: se quel murales esiste, il Comandante Lorenzo avrà i suoi mostri.',
+  ] },
+  { tipo: 'fade_out', ms: 500 },
+  { tipo: 'flag', nome: 'cg_fernando_partito', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'aspetta', ms: 300 },
+  { tipo: 'fade_in', ms: 500 },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: ['Hai sentito il luogotenente. Da qui non si passa.'] },
+];
+
+CUTSCENE['scavi_frascati'] = [
+  { tipo: 'esclamativo', npc: 'scavi_gdf_capo', durata: 700 },
+  { tipo: 'guarda_reciproco', npc: 'scavi_gdf_capo' },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: ['Capo... ha la Medaglia Pigna. Ha battuto Baso!'] },
+  { tipo: 'dialogo', nome: 'Nerone', testo: [
+    'Cinque medaglie?! E va bene, mi alzo.',
+    'Lassù Fernando sta guardando un muro, e non vuole nessuno intorno. Ti fermo io!',
+  ] },
+  { tipo: 'battaglia', trainer: 'gdf_scavi_capo' },
+  { tipo: 'dialogo', nome: 'Nerone', testo: [
+    'Lo sapevo che dovevo restare seduto.',
+    'Ragazzi, si smonta! Prendete il cordone, quello l\'ho pagato io!',
+  ] },
+  { tipo: 'fade_out', ms: 500 },
+  { tipo: 'flag', nome: 'gdf_scavi_battuti', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'aspetta', ms: 300 },
+  { tipo: 'fade_in', ms: 500 },
+  { tipo: 'dialogo', nome: '', testo: ['La strada per il Tuscolo è libera!'] },
+];
+
+CUTSCENE['tuscolo_murales_sfida'] = [
+  { tipo: 'muovi_npc_verso_giocatore', npc: 'tusc_fernando', maxPassi: 20 },
+  { tipo: 'guarda_reciproco', npc: 'tusc_fernando' },
+  { tipo: 'dialogo', nome: 'Fernando', testo: ['Duemila anni di storia, e arrivi tu a rovinarmi la mattinata.'] },
+  { tipo: 'battaglia', trainer: 'gdf_fernando_tuscolo' },
+  { tipo: 'dialogo', nome: 'Fernando', testo: [
+    'Tieniti il murales. Quello che mi serviva l\'ho visto: due navi e due pietre.',
+    'E la dottoressa ha parlato di un registro, alla Villa del Papa. Uomini, a Castel Gandolfo! Tutti dentro!',
+  ] },
+  { tipo: 'fade_out', ms: 500 },
+  { tipo: 'flag', nome: 'tuscolo_fernando_sconfitto', valore: true },
+  { tipo: 'flag', nome: 'cg_fernando_partito', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'aspetta', ms: 300 },
+  { tipo: 'fade_in', ms: 500 },
+  { tipo: 'muovi_npc_verso_giocatore', npc: 'tusc_archeologa', maxPassi: 20 },
+  { tipo: 'guarda_reciproco', npc: 'tusc_archeologa' },
+  { tipo: 'dialogo', nome: 'Dottoressa Ottilia', testo: [
+    'Grazie! Mi tenevano qui da due giorni a tradurre. Ho tradotto tutto sbagliato, apposta.',
+    'Quelle dipinte sono le navi di Nemi. Bruciarono nel 1944, e da allora nessuno sa dove siano finite le due pietre.',
+    'Però qualcuno lo ha scritto: c\'è un registro nell\'archivio della Villa del Papa, a Castel Gandolfo.',
+  ] },
+  { tipo: 'dialogo', nome: 'Dottoressa Ottilia', testo: [
+    'Gli uomini di Fernando là dentro sono i migliori che ha. Fermali, prima che trovino quella pagina!',
+    'E dai un\'occhiata al murales, prima di andare. Non capita tutti i giorni.',
+  ] },
+];
+
+CUTSCENE['tuscolo_murales'] = [
+  { tipo: 'camera', npc: 'tusc_fernando', durata: 900 },
+  { tipo: 'dialogo', nome: 'Fernando', testo: [
+    'Un mostro del mare e uno della terra. Il cardinale non era matto.',
+    'E quelle? Due navi, e accanto a ogni nave una pietra. Dottoressa, dove sono adesso?',
+  ] },
+  { tipo: 'dialogo', nome: 'Archeologa', testo: [
+    'Le navi sono bruciate, le pietre non lo so! Forse c\'è scritto nel registro della Villa del Papa...',
+    '...Accidenti. Non dovevo dirlo.',
+  ] },
+  { tipo: 'esclamativo', npc: 'tusc_fernando', durata: 700 },
+  { tipo: 'guarda', npc: 'tusc_fernando', direzione: 'sud' },
+  { tipo: 'guarda', npc: 'tusc_archeologa', direzione: 'sud' },
+  { tipo: 'guarda', npc: 'tusc_grunt_a', direzione: 'sud' },
+  { tipo: 'guarda', npc: 'tusc_grunt_b', direzione: 'sud' },
+  { tipo: 'camera_reset', durata: 600 },
+  { tipo: 'flag', nome: 'tuscolo_murales_intro', valore: true },
+  ...CUTSCENE['tuscolo_murales_sfida'],
 ];

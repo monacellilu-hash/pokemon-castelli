@@ -125,7 +125,6 @@ const ABITANTI_CASTELLI = {
   'cg_npc_4': ['trainer_GENTLEMAN', 'Giardiniere', 'Le siepi si potano a occhio, il laghetto si pulisce a mano. I Goldeen mi danno indicazioni.'],
   'cg_npc_5': ['trainer_AROMALADY', 'Curatrice dei giardini', 'Rose, ortensie, lavanda... e un Roselia che si finge aiuola quando non vuole tornare a casa.'],
   'cg_npc_6': ['NPC 28', 'Ilaria', 'Piscina con vista lago. Il mio Golduck la snobba: dice che il cloro gli rovina le piume.'],
-  'cg_npc_7': ['NPC 20_guards', 'Custode della Villa', 'La Villa Pontificia non si visita a quest\'ora. Nemmeno con il Pokédex in mano, no.'],
 
   // ── CASTEL GANDOLFO, case ──
   'npc_castel_gandolfo_casa2_1_1': ['NPC 10', 'Nonno Urbano', 'Qui d\'estate veniva il Papa. Oggi vengono i turisti: fanno più rumore, ma comprano più gelati.'],

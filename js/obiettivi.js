@@ -10,7 +10,6 @@ const Obiettivi = (() => {
   const chiave = n => !!(stato.inventario && stato.inventario.chiave && stato.inventario.chiave[n]);
   const preso = id => legCatturato(id);
   const fuori = id => legCatturato(id) || legScomparso(id);   // catturato, o scappato per sempre
-  const battuto = id => (stato.allenatoriBattuti || []).includes(id);
   const lega = () => f('legaCompletata');
 
   const STORIA = [
@@ -25,9 +24,10 @@ const Obiettivi = (() => {
     ['Rocca di Papa', 'rocca', () => f('rocca_cutscene2_vista') || f('cotral_rocca_finale') || med('rocca-di-papa')],
     ['Percorso 11 - Rifugio CoTrAL', 'percorso_11', () => f('cotral_rocca_finale') || med('rocca-di-papa')],
     ['Palestra di Rocca di Papa', 'rocca', () => med('rocca-di-papa')],
-    ['Castel Gandolfo - Villa', 'castel_gandolfo', () => f('documentoVillaOttenuto')],
-    ['Palestra di Albano', 'albano', () => med('albano')],
+    ['Tuscolo - Scavi del GdF', 'tuscolo', () => f('tuscolo_fernando_sconfitto') || f('documentoVillaOttenuto')],
+    ['Castel Gandolfo - Villa del Papa', 'castel_gandolfo', () => f('documentoVillaOttenuto')],
     ['Lago di Nemi - Museo delle Navi', 'lago_nemi', () => f('museo_nemi_password')],
+    ['Palestra di Albano', 'albano', () => med('albano')],
     ['Palestra di Ariccia', 'ariccia', () => med('ariccia')],
     ['Grottaferrata - Abbazia', 'grottaferrata', () => f('abbazia_password')],
     ['Rocca di Papa - Monte Cavo', 'monte_cavo', () => mn('volo')],
@@ -49,7 +49,6 @@ const Obiettivi = (() => {
   const SECONDARI = [
     ['Rocca di Papa - Gianluca alla funivia', 'rocca', () => f('gianluca_grato'), () => f('baso_tornato')],
     ['Percorso 5 - Sveglia Snorlax', 'percorso_5', () => fuori(143), () => chiave('flauto')],
-    ['Tuscolo - Rovine', 'tuscolo', () => battuto('all-bosco-17') && battuto('all-bosco-18'), () => med('monte-porzio')],
     ['Via dei Laghi - Famiglia di Baso', 'via_laghi', () => f('famiglia_rocco_battuta'), () => med('rocca-di-papa')],
     ['Ariccia - Porchettari (di notte)', 'ariccia', () => f('piuma_porchettari'), () => med('albano')],
     ['Percorso 8 - Grotta di Ho-Oh', 'percorso_8', () => fuori(250), () => f('piuma_porchettari')],

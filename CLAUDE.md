@@ -82,6 +82,12 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
 - **LINEE ROSSE NEI TILESET** (1 gen 2027): sono i segnaposto dei fogli originali: `strumenti/disegni/togli_segnaposto.py` li toglie.
 - **SEGRETI NOTTURNI E TIMBRI** (1 gen 2027): tutto in `js/segreti.js`. Un segreto = una voce in `SEGRETI_NOTTURNI` + un oggetto Tiled `npc` con id `notte_<paese>` e condizione
   `segreto:<paese>`; un traguardo = una riga in `TRAGUARDI`. Il premio finale non deve mai dipendere da qualcosa che si può perdere per sempre (es. i leggendari).
+- **ARCO DEL MURALES** (2 gen 2027): ordine voluto da Luca: 5ª palestra → Tuscolo → Villa del Papa → Museo di Nemi → 6ª palestra (Albano) → sagra di Ariccia.
+  Flag, in ordine: `cg_fernando_partito` (facoltativa) → `gdf_scavi_battuti` → `tuscolo_fernando_sconfitto` → `documentoVillaOttenuto` → `nemi_museo_aperto` →
+  `museoSceneCompleta` + `albano_palestra_aperta`. Ogni blocco è un cordone (`Cordone_rosso`) + un oggetto `cancello`: se ne sposti uno, controlla che non si aggiri.
+  La stanza della scena al Museo 2F NON si tocca (richiesta di Luca). La Villa del Papa non ha selvatici, di proposito.
+- **SCRITTE DA LEGGERE** (2 gen 2027): oggetto Tiled `trigger_storia` con `testo` (`|` = pagina nuova), `titolo` e, se è latino, `traduzione`: prima della Lega si legge solo il
+  latino, dopo appare il "!" e l'italiano. Statue, mosaici, murales e nave: `python3 strumenti/reperti/genera.py`.
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
@@ -174,7 +180,8 @@ Cap prima di ogni palestra: **16, 23, 30, 37, 44, 50, 56, 62**; dopo l'8ª medag
 - **Facile**: nessun cap, livelli scritti nei dati (già ritarati) e -2 (battle.js).
 - Gli allenatori di percorso/dungeon in `dati/trainer.js` e gli incontri in `dati/incontri.js` seguono la stessa curva (per un livello nuovo scegli un valore coerente con
   la fascia: tra la palestra N e N+1 resta tra cap N e cap N+1).
-- **Tuscolo** (Ingresso/Interno/Versante/Rovine/Profondo): chiuso da una guardia a Frascati Nord finché non hai la **4ª medaglia** (Stella); allenatori 36-43.
+- **Tuscolo** (Ingresso/Interno/Versante/Rovine/Profondo): tappa OBBLIGATORIA dopo la **5ª medaglia** (Pigna); fino ad allora il GdF chiude Frascati Nord
+  col cordone rosso. Allenatori e GdF 44-47 (pochi, e già evoluti: richiesta di Luca). Villa del Papa 46-49, GdF di Nemi e Museo 47-50.
 - **Via Vittoria** 63-68 · **Lega** Superquattro 70-74, Campione 75-77 (75-77+ vedi `SUPERQUATTRO`/`REMO_LEGA`) · **post-Lega** (Bunkerino, Grotta del Vulcano, Villa Aldobrandini, Deoxys) 76-81.
 
 ## IL TEMPO (giorno/notte + conta-giorni) — meccanica

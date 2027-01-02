@@ -14,7 +14,7 @@ const CARTINA = { w: 240, h: 200, casella: 8, posti: [
   { id: 'tunnel', nome: 'Tunnel Roccioso', tipo: 'grotta', x: 17, y: 8, strada: [[14, 8], [20, 8], [20, 9]], mappe: /^tunnel_roccioso/, testo: 'Passa sotto i monti, da Monte Porzio a Via dei Laghi.' },
   { id: 'monte_cavo', nome: 'Monte Cavo', tipo: 'grotta', x: 9, y: 3, mappe: /^monte_cavo|^treno_lugia/, testo: 'La cima più fredda dei Castelli. Si sale con la funivia di Rocca di Papa.' },
   { id: 'vulcano', nome: 'Grotta del Vulcano', tipo: 'grotta', x: 5, y: 3, mappe: /^grotta_vulcano/, testo: 'Il vecchio Vulcano Laziale. Dicono che sia spento.' },
-  { id: 'tuscolo', nome: 'Tuscolo', tipo: 'speciale', x: 3, y: 9, mappe: /^tuscolo|^boschetto|^antro_reg/, testo: 'La città antica sopra Frascati: boschi, rovine e iscrizioni in latino.' },
+  { id: 'tuscolo', nome: 'Tuscolo', tipo: 'speciale', x: 3, y: 9, mappe: /^tuscolo|^boschetto|^antro_reg/, testo: 'La città antica sopra Frascati: boschi, rovine, un murales e iscrizioni in latino.' },
   { id: 'lago_albano', nome: 'Lago di Albano', tipo: 'lago', x: 14, y: 16, mappe: /^lago_albano|^interno_lago|^antro_kyogre|^casa_sul_lago/, testo: 'Un cratere pieno d\'acqua. Nessuno sa davvero quanto è profondo.' },
   { id: 'lago_nemi', nome: 'Lago di Nemi', tipo: 'lago', x: 24, y: 15, mappe: /^lago_nemi|^museo_navi|^nemi_daycare/, testo: 'Lo Specchio di Diana. Sulla riva c\'è il Museo delle Navi.' },
   { id: 'nemi_paese', nome: 'Nemi', tipo: 'citta', x: 25, y: 11, volo: 'Nemi', mappe: /^nemi_(?!daycare)|_nemi$/, testo: 'Il paese delle fragoline, affacciato sul suo lago.' },
@@ -37,10 +37,10 @@ const CARTINA = { w: 240, h: 200, casella: 8, posti: [
 
   // ── Città ── (palestra = id in PALESTRE · volo = nome in VOLO_TILED)
   { id: 'borgata', nome: 'Borgata Tuscolana', tipo: 'citta', x: 4, y: 22, volo: 'Borgata Tuscolana', mappe: /borgata|^lab_professore|^casamia|^casarivale|^pokecenter$/, testo: 'Casa tua. Il Prof. Castagno ha il laboratorio qui.' },
-  { id: 'frascati', nome: 'Frascati', tipo: 'citta', x: 3, y: 14, palestra: 'frascati', volo: 'Frascati', mappe: /frascati|^villa_|^rayquaza/, testo: 'Vigne, ville e la fontana di San Rocco.' },
+  { id: 'frascati', nome: 'Frascati', tipo: 'citta', x: 3, y: 14, palestra: 'frascati', volo: 'Frascati', mappe: /frascati|^villa_(?!papa)|^rayquaza/, testo: 'Vigne, ville e la fontana di San Rocco.' },
   { id: 'grottaferrata', nome: 'Grottaferrata', tipo: 'citta', x: 8, y: 12, palestra: 'grottaferrata', volo: 'Grottaferrata', mappe: /grottaferrata|^abbazia|^deoxys|^interno_palestra_moro/, testo: 'Il paese dell\'Abbazia di San Nilo.' },
   { id: 'marino', nome: 'Marino', tipo: 'citta', x: 13, y: 12, palestra: 'marino', volo: 'Marino', mappe: /marino/, testo: 'La città della Sagra dell\'Uva, con la Fontana dei Mori.' },
-  { id: 'castel_gandolfo', nome: 'Castel Gandolfo', tipo: 'citta', x: 17, y: 12, volo: 'Castel Gandolfo', mappe: /castel_gandolfo/, testo: 'La Villa e la terrazza più bella sul lago.' },
+  { id: 'castel_gandolfo', nome: 'Castel Gandolfo', tipo: 'citta', x: 17, y: 12, volo: 'Castel Gandolfo', mappe: /castel_gandolfo|^villa_papa/, testo: 'La Villa del Papa e la terrazza più bella sul lago.' },
   { id: 'monteporzio', nome: 'Monte Porzio Catone', tipo: 'citta', x: 13, y: 7, palestra: 'monte-porzio', volo: 'Monte Porzio Catone', mappe: /monteporzio/, testo: 'Il paese degli astronomi, in cima alla collina.' },
   { id: 'rocca', nome: 'Rocca di Papa', tipo: 'citta', x: 8, y: 6, palestra: 'rocca-di-papa', volo: 'Rocca di Papa', mappe: /rocca_di_papa|^interno_palestra_rocco/, testo: 'Il paese più alto dei Castelli. Da qui parte la funivia.' },
   { id: 'albano', nome: 'Albano Laziale', tipo: 'citta', x: 24, y: 20, palestra: 'albano', volo: 'Albano Laziale', mappe: /albano|^negozio_di_bici|^celadon_condominio/, testo: 'L\'accampamento dei legionari, diventato città.' },

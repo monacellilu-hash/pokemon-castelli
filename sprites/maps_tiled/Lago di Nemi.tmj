@@ -30072,45 +30072,6 @@
      "y": 809.333333333333
     },
     {
-     "height": 18.6666666666666,
-     "id": 133,
-     "name": "npc",
-     "opacity": 1,
-     "properties": [
-      {
-       "name": "condizione",
-       "type": "string",
-       "value": "documentoVillaOttenuto"
-      },
-      {
-       "name": "direzione",
-       "type": "string",
-       "value": "Sud"
-      },
-      {
-       "name": "id",
-       "type": "string",
-       "value": "gdf_gate_nemi"
-      },
-      {
-       "name": "sprite",
-       "type": "string",
-       "value": "GDF_GRUNT_SPRITE"
-      },
-      {
-       "name": "type",
-       "type": "string",
-       "value": "npc"
-      }
-     ],
-     "rotation": 0,
-     "type": "npc",
-     "visible": true,
-     "width": 21.3333333333333,
-     "x": 708.000000000003,
-     "y": 940.333333333333
-    },
-    {
      "height": 19.5,
      "id": 134,
      "name": "trainer",
@@ -30649,6 +30610,264 @@
      "width": 32,
      "x": 1344,
      "y": 160
+    },
+    {
+     "height": 32,
+     "id": 216,
+     "name": "Assuntina",
+     "rotation": 0,
+     "type": "npc",
+     "visible": true,
+     "width": 32,
+     "x": 1312,
+     "y": 800,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "museoGdfSparito"
+      },
+      {
+       "name": "direzione",
+       "type": "string",
+       "value": "sud"
+      },
+      {
+       "name": "gate",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "gdf_gate_nemi"
+      },
+      {
+       "name": "movimento",
+       "type": "string",
+       "value": "fisso"
+      },
+      {
+       "name": "noTestBypass",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "npc"
+      }
+     ]
+    },
+    {
+     "height": 32,
+     "id": 217,
+     "name": "cordone rosso",
+     "rotation": 0,
+     "type": "npc",
+     "visible": true,
+     "width": 32,
+     "x": 1280,
+     "y": 768,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "nemi_museo_aperto"
+      },
+      {
+       "name": "direzione",
+       "type": "string",
+       "value": "sud"
+      },
+      {
+       "name": "gate",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cordone_museo"
+      },
+      {
+       "name": "movimento",
+       "type": "string",
+       "value": "fisso"
+      },
+      {
+       "name": "noTestBypass",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "npc"
+      }
+     ]
+    },
+    {
+     "height": 32,
+     "id": 218,
+     "name": "cordone rosso",
+     "rotation": 0,
+     "type": "npc",
+     "visible": true,
+     "width": 32,
+     "x": 1312,
+     "y": 768,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "nemi_museo_aperto"
+      },
+      {
+       "name": "direzione",
+       "type": "string",
+       "value": "sud"
+      },
+      {
+       "name": "gate",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cordone_museo"
+      },
+      {
+       "name": "movimento",
+       "type": "string",
+       "value": "fisso"
+      },
+      {
+       "name": "noTestBypass",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "npc"
+      }
+     ]
+    },
+    {
+     "height": 32,
+     "id": 219,
+     "name": "cordone rosso",
+     "rotation": 0,
+     "type": "npc",
+     "visible": true,
+     "width": 32,
+     "x": 1344,
+     "y": 768,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "nemi_museo_aperto"
+      },
+      {
+       "name": "direzione",
+       "type": "string",
+       "value": "sud"
+      },
+      {
+       "name": "gate",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cordone_museo"
+      },
+      {
+       "name": "movimento",
+       "type": "string",
+       "value": "fisso"
+      },
+      {
+       "name": "noTestBypass",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "npc"
+      }
+     ]
+    },
+    {
+     "height": 32,
+     "id": 220,
+     "name": "cancello museo",
+     "rotation": 0,
+     "type": "cancello_condizione",
+     "visible": true,
+     "width": 96,
+     "x": 1280,
+     "y": 768,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "nemi_museo_aperto"
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "cancello_condizione"
+      }
+     ]
+    },
+    {
+     "height": 64,
+     "id": 221,
+     "name": "scena Assuntina",
+     "rotation": 0,
+     "type": "trigger_cutscene",
+     "visible": true,
+     "width": 32,
+     "x": 1248,
+     "y": 832,
+     "properties": [
+      {
+       "name": "condizione",
+       "type": "string",
+       "value": "documentoVillaOttenuto"
+      },
+      {
+       "name": "cutscene_id",
+       "type": "string",
+       "value": "gdf_gate_nemi_passa"
+      },
+      {
+       "name": "flag_fine",
+       "type": "string",
+       "value": "nemi_museo_aperto"
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "value": "trigger_assuntina"
+      },
+      {
+       "name": "quando",
+       "type": "string",
+       "value": "entra"
+      },
+      {
+       "name": "type",
+       "type": "string",
+       "value": "trigger_cutscene"
+      }
+     ]
     }
    ],
    "opacity": 1,
@@ -30659,7 +30878,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 216,
+ "nextobjectid": 222,
  "orientation": "orthogonal",
  "properties": [
   {

@@ -623,6 +623,9 @@ const GameMap = (function () {
       file: 'sprites/maps_tiled/castel_gandolfo.tmj',
       latC: 41.7476, lonC: 12.6500,
     },
+    // Villa del Papa (2 gen 2027): niente Pokémon selvatici, è una casa.
+    'villa_papa_1f': { file: 'sprites/maps_tiled/villa_papa_1f.tmj', interno: true, latFissa: 41.7476, lonFissa: 12.6500 },
+    'villa_papa_2f': { file: 'sprites/maps_tiled/villa_papa_2f.tmj', interno: true, latFissa: 41.7476, lonFissa: 12.6500 },
     // ── Via dei Laghi — collega Castel Gandolfo a Lago di Nemi/Osservatorio/Albano ──
     'via_dei_laghi': {
       file: 'sprites/maps_tiled/via_dei_laghi.tmj',
@@ -1671,6 +1674,11 @@ const GameMap = (function () {
     'palestre_enigmi':       { key: 'ts-pal-enigmi', tw: 32, th: 32, cols: 16 },
     // Vecchio deposito di pullman (Rifugio CoTrAL, 1 gen 2027): disegnato apposta
     'deposito_cotral':       { key: 'ts-deposito-cotral', tw: 32, th: 32, cols: 16 },
+    // Murales del Tuscolo, reperti romani, Villa del Papa, nave restaurata (strumenti/reperti/genera.py)
+    'murales_tuscolo':       { key: 'ts-murales-tuscolo', tw: 32, th: 32, cols: 22 },
+    'reperti_romani':        { key: 'ts-reperti-romani', tw: 32, th: 32, cols: 16 },
+    'villa_papa':            { key: 'ts-villa-papa', tw: 32, th: 32, cols: 8  },
+    'nave_scena':            { key: 'ts-nave-scena', tw: 32, th: 32, cols: 9  },
     'palestre_enigmi2':      { key: 'ts-pal-enigmi2', tw: 32, th: 32, cols: 16 },
     'Mart interior':         { key: 'ts-mart-int',   tw: 32, th: 32, cols: 8  },
     'professor Castagno':    { key: 'ts-prof-cast',  tw: 16, th: 16, cols: 8  },
@@ -1799,6 +1807,10 @@ const GameMap = (function () {
     'ts-pal-enigmi':  'sprites/PNG/palestre_enigmi.png',
     'ts-pal-enigmi2': 'sprites/PNG/palestre_enigmi2.png',
     'ts-deposito-cotral': 'sprites/PNG/deposito_cotral.png',
+    'ts-murales-tuscolo': 'sprites/PNG/murales_tuscolo.png',
+    'ts-reperti-romani': 'sprites/PNG/reperti_romani.png',
+    'ts-villa-papa':  'sprites/PNG/villa_papa.png',
+    'ts-nave-scena':  'sprites/PNG/nave_scena.png',
     'ts-mart-int':    'sprites/PNG/Mart interior.png',
     'ts-prof-cast':   'sprites/PNG/NPC_ProfOak.png',
     // Tileset nuovi
@@ -3323,6 +3335,7 @@ const GameMap = (function () {
   // d'attesa a Rocca di Papa col telefono). Aggiungendo un file di sprite va
   // aggiunta anche la sua riga qui.
   const NPC_SPRITE_INDEX = {
+    'Cordone_rosso': 'Gdf & Cotral/', 'Prete_anziano': 'Unici/', 'Prete_giovane': 'Unici/',
     'Capitano': 'Unici/', 'Capopalestra_Ariccia': 'Unici/', 'Capopalestra_Marino_Matilde': 'Unici/',
     'Marchese': 'Unici/', 'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
     'Er_pres_superquattro': 'Unici/', 'Erborista_colonna': 'Unici/', 'GdF_grunt_donna': 'Gdf & Cotral/',
@@ -4955,8 +4968,7 @@ const GameMap = (function () {
       // cutscene 'gdf_gate_nemi_passa' (18 ott 2026): niente campo generico
       // per "NPC spostato in modo permanente" nel motore, caso singolo
       // gestito qui a mano come gli altri self-heal sopra.
-      if (typeof stato !== 'undefined' && stato.cutsceneViste &&
-          stato.cutsceneViste.includes('cutscene_npc:gdf_gate_nemi')) {
+      if (typeof stato !== 'undefined' && stato.flags && stato.flags.nemi_museo_aperto) {
         const stAssuntina = npcStato.find(s => s.id === 'gdf_gate_nemi');
         if (stAssuntina) {
           stAssuntina.tx += 1; stAssuntina.homeTx += 1;
@@ -7277,21 +7289,33 @@ const GameMap = (function () {
         return;
       }
 
-      // Evento storia (es. iscrizione dei Regi): mostra un testo/cutscene.
-      // Se ha una "condizione" non soddisfatta, resta criptico (messaggio di blocco).
+      // Evento storia (iscrizioni in latino, murales, registro). Proprietà Tiled:
+      //   testo = quello che c'è scritto · traduzione = l'italiano, per le iscrizioni in latino
+      //   sempre: true = si legge da subito · titolo = nome sul riquadro
+      // Il latino si legge subito ma si CAPISCE solo dopo la Lega (flag lingue_antiche):
+      // la prima volta compare il "!" sopra la testa (2 gen 2027, richiesta di Luca).
       if (tipo === 'trigger_storia') {
-        // Le iscrizioni sono leggibili solo se "comprendi le lingue antiche"
-        // (sbloccato a fine Lega). Una "condizione" esplicita ha la precedenza.
-        const cond = ev.props.condizione || ev.props.richiede;
-        const leggibile = cond ? verificaCondizione(cond).ok
-                               : !!(stato && stato.flags && stato.flags.lingue_antiche);
-        if (!leggibile) {
-          const msg = ev.props.messaggio_gate || '📜 Iscrizione ancora indecifrabile… Torna più in là.';
-          if (typeof mostraDialogo === 'function') mostraDialogo('???', [msg]);
+        const p = ev.props, titolo = p.titolo || 'Iscrizione';
+        const cond = p.condizione || p.richiede;
+        if (cond && !verificaCondizione(cond).ok) {
+          mostraDialogo(titolo, [p.messaggio_gate || 'Non è ancora il momento.']);
           return;
         }
-        const testo = ev.props.testo || ev.props.dialogo || '...';
-        if (typeof mostraDialogo === 'function') mostraDialogo(ev.nome || '📜 Iscrizione', [testo]);
+        const righe = String(p.testo || '...').split('|');
+        if (!p.traduzione) { mostraDialogo(titolo, righe); return; }
+        if (!(stato.flags && stato.flags.lingue_antiche)) {
+          mostraDialogo(titolo, [...righe, 'È latino antico. Per ora non ci capisci niente.']);
+          return;
+        }
+        const capite = stato.iscrizioniCapite || (stato.iscrizioniCapite = []);
+        if (capite.includes(ev.id)) { mostraDialogo(titolo, [p.traduzione]); return; }
+        dentroUnaScena(async () => {
+          bloccaMovimento();
+          await this._mostraEsclamazione({ sprite: playerSprite });
+          await mostraDialogo(titolo, [...righe, 'Aspetta... adesso riesci a capirla!', p.traduzione]);
+          capite.push(ev.id);
+          sbloccaMovimento();
+        });
         return;
       }
 
@@ -12088,7 +12112,7 @@ const GameMap = (function () {
       // Fernando è l'ultimo della fila. Appena ha parlato (dialogo_dopo già
       // mostrato DENTRO la battaglia appena finita), tutti e 7 scompaiono
       // insieme — vedi gate:true + condizione:documentoVillaOttenuto sui 7
-      // oggetti "gdf-villa-*" in castel_gandolfo.tmj/.tmx (flagVittoria qui
+      // oggetti "gdf-villa-*" in villa_papa_1f/2f.tmj (flagVittoria qui
       // sopra ha già settato documentoVillaOttenuto un istante fa).
       if (id === 'gdf-villa-7') {
         this._rigeneraNpc().then(() => {
