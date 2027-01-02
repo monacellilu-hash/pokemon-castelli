@@ -1778,13 +1778,11 @@ const DATI_TRAINER = {
     dialogo_dopo: 'La fortuna nun c\'entrava, eri davero preparato.',
     premio: 2800,
   },
-  // Casa Segreta della Zona Safari (sess. 14 ott 2026, richiesta esplicita
-  // di Luca): sconfiggerlo regala il permesso d'uso della MN Volo
-  // (campo generico mnVittoria, vedi _applicaEsitoTrainer in js/map.js) —
-  // oggetto Tiled da convertire da "npc" a "trainer" (nota_origine
-  // dell'estrazione pret diceva già "Dona Volo se lo batti").
+  // Casa Segreta, nel punto più lontano della Zona Safari (insegna con le ali sul tetto):
+  // chi batte Policarpo ottiene la MN Volo (mnVittoria, vedi _applicaEsitoTrainer in js/map.js).
+  // È una sfida difficile di proposito (richiesta di Luca). `dona` = fumetto sulla testa.
   'npc_safarizone_secrethouse_1': {
-    sprite: 'trainer_SCIENTIST', ritratto: 'SCIENTIST', vista: 4,
+    sprite: 'Policarpo', ritratto: 'BIRDKEEPER', vista: 4, dona: 'mn-volo',
     classe: 'Guardiano', nome: 'Policarpo',
     squadra: [ { id: 18, livello: 69 }, { id: 169, livello: 69 } ],   // Pidgeot, Crobat
     dialogo_prima: 'Pochi sanno di questa casa nascosta nella Zona Safari. Tu però ci sei {arrivato|arrivata}: dimostrami che te lo meriti.',

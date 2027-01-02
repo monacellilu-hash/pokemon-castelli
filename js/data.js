@@ -468,7 +468,12 @@ const PALESTRE = [
         'Sono Giorgia: queste mura sono di pietra viva da duemila anni, e la mia palestra ne custodisce la durezza.',
         'Niente trucchi, niente scuse: solo pietra contro pietra. AVE!'
       ],
-      dialogoSconfitta: 'Per Giove! Sei duro come queste mura. La Medaglia Scudo è tua, ad maiora!'
+      dialogoSconfitta: 'Per Giove! Sei duro come queste mura. La Medaglia Scudo è tua, ad maiora!',
+      // Detto subito dopo la medaglia, finché la MN non ce l'hai (vinciPalestra, js/app.js).
+      indizioMN: { mn: 'volo', testo: [
+        'Un\'ultima cosa. Nella Zona Safari, nel punto più lontano, c\'è una casa con le ali sull\'insegna.',
+        'Ci vive Policarpo: chi lo batte impara a volare. È forte, però. Non andarci a cuor leggero.'
+      ] }
     },
     gregari: [
       { id: 'greg-albano-1', classe: 'Legionario', nome: 'Decio',
@@ -532,9 +537,6 @@ const PALESTRE = [
     descrizione: 'Tra le fraschette di notte e il viadotto misterioso, dominano i Pokémon di tipo Buio.',
     medaglia: 'Medaglia Fraschetta',
     mtDonata: 'mt07',
-    // MN Cascata: permesso concesso direttamente da questa palestra (sessione 12
-    // agosto). L'oggetto sul campo resta da assegnare (ancora da decidere dove).
-    mnDonata: 'cascata',
     capopalestra: {
       nome: 'Isa',
       premioSoldi: 5200,
@@ -954,21 +956,16 @@ const DONATORI_MN = [
     dialogoDopo: ['Vai a nuotà, fijo, che l\'acqua è bona! E saluta li pesci da parte mia.']
   },
   {
-    id: 'mn-volo', mn: 'volo', nomeMN: 'MN Volo',
-    nome: 'Faustino il funicolarista', comune: 'Rocca di Papa',
-    lat: 41.7625, lon: 12.7100,
-    palestraRichiesta: 'albano',   // sessione 12 agosto: permesso dopo la palestra di Albano, non a medaglie
-    medaglieMin: 6,   // fallback documentativo, la vera condizione è palestraRichiesta
-    dialogoPrima: [
-      'La funicolare risale dar \'32! Ma in cima ce porto solo i campioni veri.',
-      'Tu sei ancora troppo debole pe\' quell\'aria fina. Torna più avanti, e te faccio vedè er mondo dall\'alto.'
-    ],
-    dialogoDono: [
-      'Sei salito fin quassù? Bravo. Da Monte Cavo se vede tutto er Lazio.',
-      'Da quassù i Pokémon imparano a guardà er mondo dall\'alto. Tieni la MN VOLO!',
-      'Mo\' co\' un Pokémon che la sa usà voli in un lampo verso le città che hai già visitato. Usa il pulsante ✈️!'
-    ],
-    dialogoDopo: ['Vòi un altro giro in cima? Quando vòi. L\'aria fina fa bene ar Pokédex.']
+    // Casa Segreta, nella parte più lontana della Zona Safari: la dà Policarpo a chi lo batte
+    // (mnVittoria in dati/trainer.js). Qui c'è solo quando mostrare il fumetto.
+    id: 'mn-volo', mn: 'volo', nomeMN: 'MN Volo', nome: 'Policarpo', comune: 'Zona Safari',
+    pronta: () => !(stato.mn && stato.mn.volo),
+  },
+  {
+    // Percorso 10, casa col tetto blu in fondo al sentiero in basso. I testi sono in interagisciDonatoreCascata
+    // (js/app.js): qui c'è solo quando è pronto a darla (fumetto sulla testa).
+    id: 'mn-cascata', mn: 'cascata', nomeMN: 'MN Cascata', nome: 'Severo', comune: 'Percorso 10',
+    pronta: () => !!(stato.flags && stato.flags.legaCompletata && !stato.flags.severo_cascata),
   },
   {
     // MN Spaccaroccia (richiesta di Luca, 6 ott 2026): un tizio dentro una
@@ -3667,7 +3664,7 @@ const OGGETTI_CHIAVE = {
   cannaPesca: {
     nome: 'Canna da Pesca',
     icona: '🎣',
-    descrizione: 'Serve per pescare. Mettiti davanti all\'acqua e premi A.',
+    descrizione: 'Mettiti davanti all\'acqua dove si può usare Surf e premi A. Quando vedi il "!", tira subito!',
   },
   bicicletta: {
     nome: 'Bicicletta',

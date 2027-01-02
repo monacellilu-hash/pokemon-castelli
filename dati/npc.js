@@ -575,11 +575,19 @@ const DATI_NPC = {
     azione: 'interagisciGianluca',
   },
 
-  // Faustino il funicolarista: dona la MN Volo (richiede 6 Medaglie, vedi DONATORI_MN).
-  'faustino_funivia': {
-    sprite: 'trainer_HIKER', nome: 'Faustino', direzione: 'sud', movimento: 'fisso',
-    dialogo: [],
-    azione: 'interagisciDonatoreVolo',
+  // Casa di Policarpo, in fondo alla Zona Safari (2 gen 2027): Pidgeot sta davanti alla porta col
+  // fumetto delle ali finché non hai la MN Volo. Policarpo è in dati/trainer.js: si vince battendolo.
+  'pidgeot_policarpo': {
+    pokemon: 'pidgeot', nome: 'Pidgeot', direzione: 'sud', movimento: 'fisso', dona: 'mn-volo',
+    dialogo: ['Pidgeot apre un\'ala, controlla il vento e la richiude. Poi guarda la porta: il suo allenatore è dentro.'],
+  },
+  'casa_volo_pidgey': {
+    pokemon: 'pidgey', nome: 'Pidgey', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Pidgey si aggrappa al trespolo e sbatte le ali. Non si stacca di un centimetro, ma ci crede moltissimo.'],
+  },
+  'casa_volo_hoothoot': {
+    pokemon: 'hoothoot', nome: 'Hoothoot', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Hoothoot dorme su una zampa sola. Apre un occhio, ti giudica, lo richiude.'],
   },
 
   // Nonna Assunta: dona la MN Surf dopo la vittoria sulla palestra di Monte
@@ -1042,13 +1050,10 @@ const DATI_NPC = {
     nome: 'Passante', direzione: 'ovest', movimento: 'fisso',
     dialogo: ['Qui intorno al deserto girano voci su qualcosa di raro... chissà se è vero o solo una leggenda.'],
   },
-  // Spunto "da smarrimento" (3 nov 2026, richiesta esplicita di Luca): dopo
-  // Giorgia, verso la Zona Safari c'è chi dona il permesso Volo (vedi
-  // 'npc_safarizone_secrethouse_1' in dati/trainer.js, Policarpo) — oggetto
-  // Tiled già esistente su albano.tmj ma senza voce dedicata finora.
+  // Spunto "da smarrimento": dice dove trovare chi dona la MN Volo (Policarpo, 'npc_safarizone_secrethouse_1' in dati/trainer.js).
   'albano_npc2': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Ti piacerebbe volare? Prova la Zona Safari: dicono che lì dentro c\'è chi fa volare chiunque dimostri di meritarselo.'],
+    dialogo: ['Ti piacerebbe volare? Cerca Policarpo: ha la casa con le ali sull\'insegna, in fondo in fondo alla Zona Safari.'],
   },
   // Duplicato del precedente (richiesta 3 nov 2026): stesso indizio detto
   // da un secondo NPC già dentro la Zona Safari, riusa l'orfano libero
@@ -1813,7 +1818,7 @@ const DATI_NPC = {
     dialogo: ["Medaglia Scudo, la chiamano. Giorgia l'ha vinta a suon di pietra contro pietra."],
   },
   'albano_npc6': {
-    sprite: 'NPC 17', nome: 'Policarpo', direzione: 'sud', movimento: 'fisso',
+    sprite: 'NPC 17', nome: 'Romolo', direzione: 'sud', movimento: 'fisso',
     dialogo: ['Da qui se parte verso Ariccia. Dicono che pure lì c\'è \'na palestra tosta.'],
   },
 
@@ -2056,6 +2061,7 @@ const DATI_NPC = {
   'p7b_pescatore': {
     sprite: 'trainer_FISHERMAN', nome: 'Pescatore', direzione: 'ovest', movimento: 'fisso',
     dialogo: [
+      'La canna ce l\'hai nella Borsa? Allora mettiti davanti all\'acqua e premi A. Quando vedi il "!", tira subito.',
       'Da qui il lago sembra fermo. Poi ci metti la lenza e capisci chi comanda.',
       'In fondo alle scale c\'è la Spiaggia di Albano. Porta un costume e qualche Pozione.',
     ],
@@ -2902,8 +2908,20 @@ const DATI_NPC = {
      diverso: un ex Campione in pensione, in cerca di chi erediti la sua
      "legacy". Logica vera in interagisciDonatoreCascata (js/app.js). ── */
   'donatore_cascata': {
-    sprite: 'Nuovo_professor_oak', nome: 'Severo', direzione: 'sud', movimento: 'fisso',
-    azione: 'interagisciDonatoreCascata',
+    sprite: 'Severo', nome: 'Severo', direzione: 'sud', movimento: 'fisso',
+    azione: 'interagisciDonatoreCascata', dona: 'mn-cascata',
+  },
+  // Dentro la casa di Severo.
+  'casa_severo_livia': {
+    sprite: 'NPC 14', nome: 'Livia', direzione: 'est', movimento: 'fisso',
+    dialogo: [
+      'Nonno è qui fuori, che guarda passare gli allenatori. Dice che li riconosce dal passo.',
+      'Ha vinto la Lega tanti anni fa. Ne parla solo con chi c\'è {stato|stata} anche lui.',
+    ],
+  },
+  'casa_severo_vaporeon': {
+    pokemon: 'vaporeon', nome: 'Vaporeon', direzione: 'sud', movimento: 'fisso',
+    dialogo: ['Vaporeon ha qualche ruga e nessuna fretta. Su questo tappeto ha dormito dopo ogni vittoria.'],
   },
 
   /* ── Guardia di Borgata Tuscolana (19 ott 2026, richiesta esplicita di

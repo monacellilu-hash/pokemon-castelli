@@ -93,6 +93,7 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   latino, dopo appare il "!" e l'italiano. Statue, mosaici, murales e nave: `python3 strumenti/reperti/genera.py`.
 - **CHI DÀ LE MN** (2 gen 2027): sta FUORI, al lavoro, davanti a una bottega che si riconosce da lontano (insegna sul tetto), e porta un fumetto sopra la testa quando la MN è pronta:
   campo `dona` in `dati/npc.js` + voce in `DONATORI_MN` (js/data.js), un fotogramma in `sprites/ui/fumetti_mn.png`. Il capopalestra indica dove andare (`indizioMN`). Disegni: `strumenti/botteghe/genera.py`.
+- **PESCA** (2 gen 2027): `js/pesca.js` (chi abbocca, per posto e numero di medaglie) + `_pesca()` in `js/map.js`. Si pesca SOLO dove si può usare Surf (`trigger_surf`), anche senza avere Surf.
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
@@ -205,8 +206,8 @@ lineare, non va "corretto".
 | **Spaccaroccia** *(nuova)* | Castel Gandolfo — liberando la Villa (sotto-trama GdF) | Palestra di Marino (P3) |
 | **Forza** | NPC a Rocca di Papa, per andare a liberare il funivista rapito dal Team CoTrAL | Palestra di Monte Porzio (P4) |
 | **Surf** | Spiaggia di Albano (biforcazione del Percorso 7) | Palestra di Rocca di Papa (P5) |
-| **Volo** | Miniboss del dungeon innevato (funivia di Rocca di Papa) | Palestra di Albano Laziale (P6) |
-| **Cascata** | Genzano (dettagli da definire) | Palestra di Genzano (P8) |
+| **Volo** | Policarpo, Casa Segreta nel punto più lontano della Zona Safari: bisogna batterlo, ed è difficile di proposito (Ottaviano, a Monte Cavo, non dà niente) | Insieme all'oggetto |
+| **Cascata** | Severo, casetta in fondo al Percorso 10, solo DOPO la Lega (Isa non la dà più). Chi trova prima una cascata torna indietro: voluto | Insieme all'oggetto |
 | Sub | Non previsto al momento | — |
 
 Nota tecnica per l'implementazione (quando si passerà al codice): oggi il motore ha un solo flag
@@ -248,7 +249,7 @@ Tra le città: percorsi, boschi, grotte, laghi, ognuno con tabella incontri coer
 Un solo leggendario "di casa" per luogo; roaming sfalsati.
 - **Articuno(144)** — Rocca di Papa: dopo la palestra, la funivia porta a un **dungeon innevato** con
   un **miniboss** (uno sfidante indipendente, non appartiene a nessun team — vuole Articuno pure lui);
-  battuto lui, si arriva **direttamente** ad Articuno **e** si ottiene l'oggetto **MN Volo**.
+  battuto lui, si arriva **direttamente** ad Articuno (niente MN: il Volo lo dà Policarpo nella Zona Safari).
 - **Zapdos(145)** — **Osservatorio** (Monte Porzio) in un giorno di temporale (NPC meteorologo + conta-giorni).
 - **Moltres(146)** — **Via Vittoria**.
 - **Mewtwo(150)** — **Bunkerino**, doppia con Mew.

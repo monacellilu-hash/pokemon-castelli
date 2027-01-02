@@ -1331,6 +1331,12 @@ const GameMap = (function () {
       latFissa: 41.7196, lonFissa: 12.6752,
     },
     // ── Percorso 10 — Ariccia → Genzano (world Castelli_lasthree, cluster continuo). ──
+    'percorso_10_casa_severo': {
+      file: 'sprites/maps_tiled/percorso_10_casa_severo.tmj',
+      interno: true,
+      bloccaVuoti: true,
+      latFissa: 41.7130, lonFissa: 12.6810,
+    },
     'percorso_10': {
       file: 'sprites/maps_tiled/Percorso_10.tmj',
       latC: 41.7130, lonC: 12.6810,
@@ -1678,6 +1684,7 @@ const GameMap = (function () {
     'murales_tuscolo':       { key: 'ts-murales-tuscolo', tw: 32, th: 32, cols: 22 },
     'botteghe':              { key: 'ts-botteghe', tw: 32, th: 32, cols: 16 },
     'botteghe_interni':      { key: 'ts-botteghe-interni', tw: 32, th: 32, cols: 11 },
+    'botteghe_interni_2':    { key: 'ts-botteghe-interni-2', tw: 32, th: 32, cols: 11 },
     'reperti_romani':        { key: 'ts-reperti-romani', tw: 32, th: 32, cols: 16 },
     'villa_papa':            { key: 'ts-villa-papa', tw: 32, th: 32, cols: 8  },
     'nave_scena':            { key: 'ts-nave-scena', tw: 32, th: 32, cols: 9  },
@@ -1810,8 +1817,9 @@ const GameMap = (function () {
     'ts-pal-enigmi2': 'sprites/PNG/palestre_enigmi2.png',
     'ts-deposito-cotral': 'sprites/PNG/deposito_cotral.png',
     'ts-murales-tuscolo': 'sprites/PNG/murales_tuscolo.png',
-    'ts-botteghe': 'sprites/PNG/botteghe.png',
+    'ts-botteghe': 'sprites/PNG/botteghe.png?v=2',
     'ts-botteghe-interni': 'sprites/PNG/botteghe_interni.png',
+    'ts-botteghe-interni-2': 'sprites/PNG/botteghe_interni_2.png',
     'ts-reperti-romani': 'sprites/PNG/reperti_romani.png',
     'ts-villa-papa':  'sprites/PNG/villa_papa.png',
     'ts-nave-scena':  'sprites/PNG/nave_scena.png',
@@ -3153,7 +3161,7 @@ const GameMap = (function () {
   let corsaTouchAttiva = false; // pulsante [B] a schermo tenuto premuto (solo mobile)
   let biciAttiva       = false; // Bicicletta indossata (si toglie da sola in Surf)
   let subAttivo        = false; // 19 ott 2026: dentro una mappa "sott'acqua" (Antro di Kyogre)
-  let pescaFinoA       = 0;     // this.time.now: mostra la posa da pesca fino a questo istante
+  let pescaInCorso     = false; // lenza in acqua (vedi _pesca)
 
   // Follower — il primo Pokémon della squadra cammina dietro al giocatore,
   // fuori dal Box (sess. 8 set 2026, richiesta esplicita di Luca — un
@@ -3339,7 +3347,7 @@ const GameMap = (function () {
   // d'attesa a Rocca di Papa col telefono). Aggiungendo un file di sprite va
   // aggiunta anche la sua riga qui.
   const NPC_SPRITE_INDEX = {
-    'Fra_Potatore': 'Unici/', 'Spaccatore': 'Unici/',
+    'Fra_Potatore': 'Unici/', 'Spaccatore': 'Unici/', 'Policarpo': 'Unici/', 'Severo': 'Unici/',
     'Cordone_rosso': 'Gdf & Cotral/', 'Prete_anziano': 'Unici/', 'Prete_giovane': 'Unici/',
     'Capitano': 'Unici/', 'Capopalestra_Ariccia': 'Unici/', 'Capopalestra_Marino_Matilde': 'Unici/',
     'Marchese': 'Unici/', 'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
@@ -3622,7 +3630,7 @@ const GameMap = (function () {
       // di casella in casella quando il giocatore ci cammina contro con la MN.
       this.load.spritesheet('finestre-accese', 'sprites/ui/finestre_accese.png?v=3', { frameWidth: 32, frameHeight: 32 });
       this.load.image('bordo-bosco', 'sprites/ui/bordo_bosco.png');   // alberi fuori dai confini delle mappe
-      this.load.spritesheet('fumetti-mn', 'sprites/ui/fumetti_mn.png', { frameWidth: 40, frameHeight: 48 });   // MN pronta: taglio, spaccaroccia, surf
+      this.load.spritesheet('fumetti-mn', 'sprites/ui/fumetti_mn.png?v=2', { frameWidth: 40, frameHeight: 48 });   // MN pronta: taglio, spaccaroccia, surf, volo, cascata
       this.load.image('piccone', 'sprites/ui/piccone.png');
       this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
@@ -3807,7 +3815,7 @@ const GameMap = (function () {
       this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
       // Corsa: SHIFT tenuto premuto (equivalente del tasto B del Game Boy).
       // Bicicletta: tasto B, si indossa/toglie solo se posseduta (zaino oggetti chiave).
-      // Canna da pesca: tasto P, mostra solo la posa (nessun incontro, per ora).
+      // Canna da pesca: tasto P (vedi _pesca).
       this.shiftKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
       this.biciKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.B);
       this.pescaKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
@@ -5994,16 +6002,17 @@ const GameMap = (function () {
     }
 
     // Chi ha una MN pronta per te porta un fumetto sopra la testa (campo `dona` in
-    // dati/npc.js, condizioni in mnPronta di js/app.js): sparisce appena la prendi.
+    // dati/npc.js o dati/trainer.js, condizioni in mnPronta di js/app.js): sparisce appena la prendi.
     _aggiornaFumettiMN() {
       for (const st of npcStato) {
-        const dona = st.tipo === 'npc' && typeof DATI_NPC !== 'undefined' && DATI_NPC[st.id] && DATI_NPC[st.id].dona;
+        const scheda = st.tipo === 'npc' ? DATI_NPC[st.id] : st.tipo === 'trainer' ? DATI_TRAINER[st.id] : null;
+        const dona = scheda && scheda.dona;
         if (!dona || !st.sprite || !st.sprite.active) continue;
         const k = tileSize / 32;
         const pronta = !st.nascosto && mnPronta(dona);
         if (pronta && !st.fumetto) {
           const y = st.sprite.y - 48 * k;
-          st.fumetto = this.add.image(st.sprite.x, y, 'fumetti-mn', ['mn-taglio', 'mn-spaccaroccia', 'mn-surf'].indexOf(dona))
+          st.fumetto = this.add.image(st.sprite.x, y, 'fumetti-mn', ['mn-taglio', 'mn-spaccaroccia', 'mn-surf', 'mn-volo', 'mn-cascata'].indexOf(dona))
             .setOrigin(0.5, 1).setDepth(10000.6).setScale(k);   // sopra al buio della notte
           st.fumetto.sopraIlBuio = true;
           const su = this.tweens.add({ targets: st.fumetto, y: y - 5 * k, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -6320,24 +6329,17 @@ const GameMap = (function () {
         }
       }
 
-      // Canna da pesca: tasto P. Solo la posa per ora, nessun incontro (da
-      // progettare a parte: dove si può pescare, cosa si pesca).
+      // Canna da pesca: tasto P (sul telefono: [A] davanti all'acqua, o dalla Borsa).
       if (Phaser.Input.Keyboard.JustDown(this.pescaKey)) {
         const haCanna = typeof stato !== 'undefined' && stato.inventario &&
                         stato.inventario.chiave && stato.inventario.chiave.cannaPesca;
         if (!haCanna) {
           if (typeof mostraToast === 'function') mostraToast('🎣 Non hai la Canna da pesca.', 1800);
         } else {
-          pescaFinoA = _time + 1500;
-          if (playerSprite) playerSprite.anims.play(`${genereGiocatore}-fish-idle-${facciata}`, true);
+          this._pesca();
         }
       }
-      if (pescaFinoA && _time >= pescaFinoA) {
-        pescaFinoA = 0;
-        if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true);
-      }
-      // Mentre si mostra la posa da pesca, il movimento resta sospeso.
-      if (pescaFinoA) return;
+      if (pescaInCorso) return;   // con la lenza in acqua non ci si muove
 
       // Interazione con Spazio (alias di [A], gestito anche via DOM in app.js).
       if (this.spaceKey.isDown && !spaceWasDown) {
@@ -10165,7 +10167,7 @@ const GameMap = (function () {
       return (typeof stato !== 'undefined' && giocaLaRagazza()) ? 'Rossa' : 'Rosso';
     }
 
-    _gestisciTrigger(ev) {
+    _gestisciTrigger(ev, daScelta) {
       const chiave = ev.tipo.replace('trigger_', '');   // es. "surf", "spaccaroccia"
       const NOMI = { surf: 'Surf', taglio: 'Taglio', spaccaroccia: 'Spaccaroccia',
                      forza: 'Forza', volo: 'Volo', sub: 'Sub', cascata: 'Cascata' };
@@ -10181,6 +10183,15 @@ const GameMap = (function () {
       // parte è una mappa da convertire, non un caso valido: avviso e stop.
       if (chiave === 'forza') {
         console.warn('[MN] trigger_forza trovato ma ignorato: va convertito in un oggetto masso.', ev);
+        return;
+      }
+
+      // Davanti all'acqua con la Canna da pesca: si sceglie se pescare (o usare Surf, se ce l'hai).
+      if (chiave === 'surf' && !daScelta && !surfAttivo && stato.inventario && stato.inventario.chiave && stato.inventario.chiave.cannaPesca) {
+        (ha ? mostraScelta('L\'acqua è calma. Che fai?', 'Surf', 'Pesca', 0) : mostraScelta('Vuoi pescare?', 'Sì', 'No', 0)).then(r => {
+          if (ha && r === 1) this._gestisciTrigger(ev, true);
+          else if (r === (ha ? 2 : 1)) this._pesca();
+        });
         return;
       }
 
@@ -11586,7 +11597,11 @@ const GameMap = (function () {
         if (tiro <= 0) { scelto = p; break; }
       }
       const livello = scelto.min + Math.floor(Math.random() * (scelto.max - scelto.min + 1));
+      this._lottaSelvatica(scelto.id, livello, ev.tipo === 'acqua' || ev.tipo === 'trigger_surf');
+    }
 
+    // Fa partire la lotta con un selvatico (erba, grotta, acqua, canna da pesca).
+    _lottaSelvatica(idPokemon, livello, acqua) {
       cooldownIncontro = PASSI_TREGUA;   // tregua prima del prossimo incontro
       stato.incontroAttivo = true;
       bloccaMovimento();
@@ -11597,9 +11612,9 @@ const GameMap = (function () {
         if (typeof Musica !== 'undefined') Musica.suonaBattaglia('selvatico');
         this._transizioneIncontroSelvatico().then(() => {
           Battle.avvia({
-            idPokemon: scelto.id,
+            idPokemon,
             livello,
-            sfondo: temaBattaglia({ acqua: ev.tipo === 'acqua' || ev.tipo === 'trigger_surf' }),
+            sfondo: temaBattaglia({ acqua }),
             stato,
             onFine: (esito) => {
               stato.incontroAttivo = false;
@@ -11610,6 +11625,94 @@ const GameMap = (function () {
           this._chiudiTransizioneIncontro();
         });
       }
+    }
+
+    /* ── CANNA DA PESCA (2 gen 2027) — cosa abbocca sta in js/pesca.js ──
+       Da riva, davanti all'acqua su cui si può usare Surf: si lancia, si aspetta
+       e quando sulla testa esce il "!" si preme A (o si tocca lo schermo). */
+    _latoAcqua() {
+      const lati = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+      const acqua = d => acquaSurf && acquaSurf.has((posTile.tx + lati[d][0]) + ',' + (posTile.ty + lati[d][1]));
+      const lato = acqua(facciata) ? facciata : Object.keys(lati).find(acqua);
+      return lato ? { lato, tx: posTile.tx + lati[lato][0], ty: posTile.ty + lati[lato][1] } : null;
+    }
+
+    async _pesca() {
+      if (bloccato || stato.incontroAttivo || pescaInCorso) return;
+      const qui = !surfAttivo && this._latoAcqua();
+      if (!qui) {
+        mostraToast(surfAttivo ? '🎣 Torna a riva per pescare.' : '🎣 Mettiti davanti all\'acqua dove si può usare Surf.', 2600);
+        return;
+      }
+      const ev = eventiMappa.find(e => e.tipo === 'trigger_surf' && (e.w > 0 && e.h > 0
+        ? qui.tx >= e.tx0 && qui.tx <= e.tx1 && qui.ty >= e.ty0 && qui.ty <= e.ty1 : e.tx === qui.tx && e.ty === qui.ty));
+      const idAcqua = ev ? (ev.id || ev.props.id) : '';
+      const suona = n => { if (typeof Suoni !== 'undefined') Suoni.fai(n); };
+      const fermo = () => { if (playerSprite) playerSprite.anims.play(this._animKeyPlayer('idle', facciata), true); };
+      pescaInCorso = true;
+      bloccaMovimento();
+      biciAttiva = false;
+      facciata = qui.lato;
+      let preso = null, ancora = true;
+      while (ancora && !preso) {
+        playerSprite.anims.play(`${genereGiocatore}-fish-idle-${facciata}`, true);
+        suona('se_m_bubble2');
+        const esito = await this._attesaLenza(Pesca.abbocca());
+        if (esito === 'preso') { preso = Pesca.estrai(idAcqua, this._chiaveMappaPerCella(qui.tx, qui.ty) || mappaCorrente); break; }
+        fermo();
+        const frase = { niente: 'Non abbocca niente...', presto: 'Troppo presto! È scappato.', tardi: 'Troppo tardi! È scappato.' }[esito];
+        ancora = (await mostraScelta(`${frase} Lanci di nuovo?`, 'Sì', 'No')) === 1;
+      }
+      fermo();
+      pescaInCorso = false;
+      if (!preso) { sbloccaMovimento(); return; }
+      suona('se_pin');
+      await mostraDialogo('', ['Ha abboccato!']);
+      this._lottaSelvatica(preso.id, preso.livello, true);
+    }
+
+    // L'attesa: puntini sopra la testa, poi il "!". Risposte: 'preso', 'presto', 'tardi', 'niente'.
+    _attesaLenza(abbocca) {
+      return new Promise(resolve => {
+        const k = tileSize / 32, x = playerSprite.x, y = playerSprite.y - 56 * k;
+        const bolla = this.add.rectangle(x, y, 38 * k, 24 * k, 0xffffff).setStrokeStyle(2 * k, 0x283040).setDepth(10000.6);
+        const testo = this.add.text(x, y, '.', { fontFamily: 'Arial', fontSize: Math.round(20 * k) + 'px', fontStyle: 'bold', color: '#283040' })
+          .setOrigin(0.5).setDepth(10000.7);
+        const inizio = this.time.now, morso = 1400 + Math.random() * 2400;
+        let fase = 'attesa', giro = null;
+        const fine = esito => {
+          if (!giro) return;
+          giro.remove(); giro = null;
+          window.removeEventListener('keydown', tasto, true);
+          for (const t of ['pointerdown', 'click']) window.removeEventListener(t, tocco, true);
+          bolla.destroy(); testo.destroy();
+          resolve(esito);
+        };
+        const tira = () => {
+          if (fase === 'morso') fine('preso');
+          else if (this.time.now - inizio > 600) fine('presto');   // il tocco del lancio non conta
+        };
+        const tasto = e => {
+          if (!['a', ' ', 'enter'].includes((e.key || '').toLowerCase())) return;
+          e.preventDefault(); e.stopImmediatePropagation();
+          if (!e.repeat) tira();
+        };
+        const tocco = e => { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === 'pointerdown') tira(); };
+        window.addEventListener('keydown', tasto, true);
+        for (const t of ['pointerdown', 'click']) window.addEventListener(t, tocco, true);
+        giro = this.time.addEvent({ delay: 60, loop: true, callback: () => {
+          const t = this.time.now - inizio;
+          if (fase === 'attesa') {
+            testo.setText('.'.repeat(1 + Math.floor(t / 400) % 3));
+            if (t < morso) return;
+            if (!abbocca) { fine('niente'); return; }
+            fase = 'morso';
+            testo.setText('!').setColor('#d83828');
+            if (typeof Suoni !== 'undefined') Suoni.fai('se_pin');
+            this.tweens.add({ targets: [bolla, testo], y: y - 6 * k, duration: 90, yoyo: true });
+          } else if (t > morso + 1100) fine('tardi');   // un secondo abbondante: si gioca anche dal telefono
+        } });
+      });
     }
 
     // Effetto a schermo dell'incontro selvatico (4 dic 2026, richiesta
@@ -14686,6 +14789,12 @@ const GameMap = (function () {
       const v = this._voci[this._cursore];
       if (!v || !v.usabile) return;
       if (v.apriMtMn) { this._apriLista(true); return; }
+      if (v.pesca) {   // si chiude la Borsa e si lancia la lenza, se c'è l'acqua giusta davanti
+        this.scene.stop();
+        if (typeof window.chiudiMenuNativoDaScene === 'function') window.chiudiMenuNativoDaScene();
+        setTimeout(() => scena && scena._pesca(), 120);
+        return;
+      }
       if (v.apriMappaRegione) { this.scene.stop(); this.scene.launch('MappaRegioneScene'); return; }
       if (v.oggetto.categoria === 'fuga') {
         if (!fugaVietataQui()) { // si esce dal menu PRIMA di cambiare mappa
@@ -14748,7 +14857,8 @@ const GameMap = (function () {
             // chiave "usabile" con A: apre MappaRegioneScene invece di
             // restare un semplice promemoria come gli altri documenti.
             const apriMappa = id === 'mappa_regione';
-            voci.push({ chiave: id, oggetto: { nome: def.nome || id, descrizione: def.descrizione || '', icona: def.icona || '🔑' }, quanti: null, img: null, usabile: apriMappa, diretto: false, apriMappaRegione: apriMappa });
+            const pesca = id === 'cannaPesca';
+            voci.push({ chiave: id, oggetto: { nome: def.nome || id, descrizione: def.descrizione || '', icona: def.icona || '🔑' }, quanti: null, img: null, usabile: apriMappa || pesca, diretto: false, apriMappaRegione: apriMappa, pesca });
           }
         }
         // Voce-contenitore "MT/MN" (solo se ne possiedi almeno una): apre la

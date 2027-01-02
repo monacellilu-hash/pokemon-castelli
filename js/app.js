@@ -1606,7 +1606,8 @@ async function interagisciDonatoreCascata() {
       return;
     }
 
-    if (stato.mn && stato.mn.cascata) {
+    // Chi aveva già avuto la Cascata da Isa (vecchi salvataggi) sente comunque la sua storia.
+    if (stato.flags.severo_cascata) {
       await mostraDialogo('Severo', [
         'L\'acqua scende sempre verso il basso, ma chi sa usarla bene può anche farla risalire. Non dimenticarlo.',
       ]);
@@ -1625,12 +1626,13 @@ async function interagisciDonatoreCascata() {
 
     if (!stato.mn) stato.mn = {};
     stato.mn.cascata = true;
+    stato.flags.severo_cascata = true;
     _concediOggettoMN('cascata');
     salvaPartita();
     aggiornaHUD();
     await mostraDialogo('🎁 MN Cascata', [
       'Hai ottenuto la MN Cascata!',
-      'Ora puoi risalire le cascate che blocchi il cammino in giro per i Castelli.',
+      'Ora puoi risalire le cascate che bloccano il cammino in giro per i Castelli.',
     ]);
   } finally {
     if (!stato.incontroAttivo) GameMap.sbloccaMovimento();
@@ -2313,7 +2315,7 @@ async function vinciPalestra(palestra) {
     stato.zaino[palestra.mtDonata] += 1;
     messaggi.push(`${palestra.capopalestra.nome} ti regala anche la ${OGGETTI[palestra.mtDonata].nome}!`);
   }
-  // Permesso MN concesso direttamente dalla palestra (Cascata/Sub, sessione 12 agosto).
+  // Permesso MN concesso direttamente dalla palestra (solo Sub: la Cascata la dà Severo).
   if (palestra.mnDonata && !stato.mn[palestra.mnDonata]) {
     stato.mn[palestra.mnDonata] = true;
     // Sub è un caso speciale (26 ott 2026): Genzano dà SOLO il permesso, non
@@ -2321,7 +2323,7 @@ async function vinciPalestra(palestra) {
     // Lega (vedi interagisciLaboratorio), per non consegnarlo due volte e
     // non anticiparlo a gym 8 invece che a fine gioco come deciso da Luca.
     if (palestra.mnDonata !== 'sub') _concediOggettoMN(palestra.mnDonata);
-    const nomiMN = { cascata: 'Cascata', sub: 'Sub' };
+    const nomiMN = { sub: 'Sub' };
     messaggi.push(`${palestra.capopalestra.nome} ti dà anche il permesso di usare la MN ${nomiMN[palestra.mnDonata] || palestra.mnDonata}!`);
   }
   messaggi.push(prossima
@@ -4076,6 +4078,7 @@ async function interagisciDonatore(idDonatore) {
 // Questo donatore ti darebbe la MN adesso? Serve al fumetto sopra la sua testa (js/map.js).
 function mnPronta(idDonatore) {
   const d = DONATORI_MN.find(x => x.id === idDonatore);
+  if (d && d.pronta) return d.pronta();
   if (!d || (stato.mn && stato.mn[d.mn])) return false;
   const medagliaOk = d.palestraRichiesta
     ? (stato.medaglie || []).includes(d.palestraRichiesta)
@@ -4120,7 +4123,6 @@ async function _interagisciDonatoreTiled(idDonatore) {
 }
 
 function interagisciDonatoreSurf() { _interagisciDonatoreTiled('mn-surf'); }
-function interagisciDonatoreVolo() { _interagisciDonatoreTiled('mn-volo'); }
 function interagisciDonatoreSpaccaroccia() { _interagisciDonatoreTiled('mn-spaccaroccia'); }
 
 /* ============================================================
