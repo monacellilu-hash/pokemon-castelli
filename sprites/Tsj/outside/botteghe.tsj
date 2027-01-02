@@ -1,0 +1,1 @@
+{"name": "botteghe", "image": "../../PNG/botteghe.png", "imagewidth": 512, "imageheight": 160, "tilewidth": 32, "tileheight": 32, "columns": 16, "tilecount": 80, "margin": 0, "spacing": 0, "type": "tileset", "version": "1.10", "tiledversion": "1.11"}

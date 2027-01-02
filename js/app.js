@@ -2333,6 +2333,9 @@ async function vinciPalestra(palestra) {
 
   if (typeof Musica !== 'undefined') Musica.suonaMedaglia();
   await mostraDialogo('🏅 ' + (palestra.medaglia || 'Medaglia'), messaggi);
+  // Il capopalestra ti dice da chi andare a prendere la MN che si è appena sbloccata.
+  const indizio = palestra.capopalestra.indizioMN;
+  if (indizio && !(stato.mn && stato.mn[indizio.mn])) await mostraDialogo(palestra.capopalestra.nome, indizio.testo);
   if (typeof Musica !== 'undefined') Musica.ripristina();
 }
 
@@ -3402,32 +3405,8 @@ async function pagaIngressoSafari() {
   await mostraDialogo(nome, ['Biglietto pagato! Buona caccia nella riserva.']);
 }
 
-// NPC di Frascati che insegna la MN Taglio DOPO aver vinto la palestra (Medaglia
-// Vigna). Serve a farsi strada tra gli alberi/vigne verso i Boschi del Tuscolo.
-function donaTaglioFrascati() {
-  if (stato.incontroAttivo || dialogoInCorso) return;
-  const nome = 'Vecchio Vignaiolo';
-  if (stato.mn && stato.mn.taglio) {
-    mostraDialogo(nome, ['Te la cavi già bene tra le vigne, figliuolo!']);
-    return;
-  }
-  if (!stato.medaglie.includes('frascati')) {
-    mostraDialogo(nome, [
-      'Vedo che giri tra le vigne... ma prima dimostra il tuo valore!',
-      'Batti Donnie alla Palestra, poi ti insegno un trucco di noi vignaroli.'
-    ]);
-    return;
-  }
-  stato.mn.taglio = true;
-  stato.zaino.mn_taglio = (stato.zaino.mn_taglio || 0) + 1;   // mossa vera, riutilizzabile
-  salvaPartita();
-  aggiornaHUD();
-  mostraDialogo(nome, [
-    '{Bravo|Brava}! Hai battuto Donnie, eh? Te lo dicevo che ce la facevi.',
-    'Tieni, questa è la MN Taglio.',
-    'Fatti strada tra le vigne de li Castelli, figliuolo!'
-  ]);
-}
+// Fra' Potatore, a Frascati: testi e condizione in DONATORI_MN['mn-taglio'] (js/data.js).
+function donaTaglioFrascati() { _interagisciDonatoreTiled('mn-taglio'); }
 
 // Sfida dei Porchettari (Ariccia): solo tra le 23:00 e le 02:00 (a cavallo di
 // mezzanotte). Se l'orario è giusto, apre le 5 lotte di fila orchestrate da
@@ -4094,6 +4073,16 @@ async function interagisciDonatore(idDonatore) {
 // raggio di interazione [A]/Spazio del motore mappe), stesso testo/gate a
 // Medaglie di DONATORI_MN. Una funzione per donatore perché l'"azione" di un
 // NPC Tiled si chiama senza argomenti (window[dati.azione]()).
+// Questo donatore ti darebbe la MN adesso? Serve al fumetto sopra la sua testa (js/map.js).
+function mnPronta(idDonatore) {
+  const d = DONATORI_MN.find(x => x.id === idDonatore);
+  if (!d || (stato.mn && stato.mn[d.mn])) return false;
+  const medagliaOk = d.palestraRichiesta
+    ? (stato.medaglie || []).includes(d.palestraRichiesta)
+    : (stato.medaglie || []).length >= d.medaglieMin;
+  return medagliaOk && (!d.trainerRichiesto || (stato.allenatoriBattuti || []).includes(d.trainerRichiesto));
+}
+
 async function _interagisciDonatoreTiled(idDonatore) {
   if (stato.incontroAttivo || dialogoInCorso) return;
   const d = DONATORI_MN.find(x => x.id === idDonatore);
@@ -4130,8 +4119,6 @@ async function _interagisciDonatoreTiled(idDonatore) {
   mostraToast(`🎉 Hai ottenuto la ${d.nomeMN}!`, 5000);
 }
 
-// NB: la MN Taglio è già ottenibile a Frascati (donaTaglioFrascati, dopo la
-// Medaglia Vigna) — non va duplicata con un secondo donatore.
 function interagisciDonatoreSurf() { _interagisciDonatoreTiled('mn-surf'); }
 function interagisciDonatoreVolo() { _interagisciDonatoreTiled('mn-volo'); }
 function interagisciDonatoreSpaccaroccia() { _interagisciDonatoreTiled('mn-spaccaroccia'); }

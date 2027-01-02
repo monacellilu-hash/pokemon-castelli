@@ -1676,6 +1676,8 @@ const GameMap = (function () {
     'deposito_cotral':       { key: 'ts-deposito-cotral', tw: 32, th: 32, cols: 16 },
     // Murales del Tuscolo, reperti romani, Villa del Papa, nave restaurata (strumenti/reperti/genera.py)
     'murales_tuscolo':       { key: 'ts-murales-tuscolo', tw: 32, th: 32, cols: 22 },
+    'botteghe':              { key: 'ts-botteghe', tw: 32, th: 32, cols: 16 },
+    'botteghe_interni':      { key: 'ts-botteghe-interni', tw: 32, th: 32, cols: 11 },
     'reperti_romani':        { key: 'ts-reperti-romani', tw: 32, th: 32, cols: 16 },
     'villa_papa':            { key: 'ts-villa-papa', tw: 32, th: 32, cols: 8  },
     'nave_scena':            { key: 'ts-nave-scena', tw: 32, th: 32, cols: 9  },
@@ -1808,6 +1810,8 @@ const GameMap = (function () {
     'ts-pal-enigmi2': 'sprites/PNG/palestre_enigmi2.png',
     'ts-deposito-cotral': 'sprites/PNG/deposito_cotral.png',
     'ts-murales-tuscolo': 'sprites/PNG/murales_tuscolo.png',
+    'ts-botteghe': 'sprites/PNG/botteghe.png',
+    'ts-botteghe-interni': 'sprites/PNG/botteghe_interni.png',
     'ts-reperti-romani': 'sprites/PNG/reperti_romani.png',
     'ts-villa-papa':  'sprites/PNG/villa_papa.png',
     'ts-nave-scena':  'sprites/PNG/nave_scena.png',
@@ -3335,6 +3339,7 @@ const GameMap = (function () {
   // d'attesa a Rocca di Papa col telefono). Aggiungendo un file di sprite va
   // aggiunta anche la sua riga qui.
   const NPC_SPRITE_INDEX = {
+    'Fra_Potatore': 'Unici/', 'Spaccatore': 'Unici/',
     'Cordone_rosso': 'Gdf & Cotral/', 'Prete_anziano': 'Unici/', 'Prete_giovane': 'Unici/',
     'Capitano': 'Unici/', 'Capopalestra_Ariccia': 'Unici/', 'Capopalestra_Marino_Matilde': 'Unici/',
     'Marchese': 'Unici/', 'Dema_superquattro': 'Unici/', 'Donna': 'Civili/Donne/', 'Er_biretta_Capopalestra': 'Unici/',
@@ -3615,8 +3620,10 @@ const GameMap = (function () {
       }
       // Masso spingibile (puzzle MN Forza): un solo frame statico, si sposta
       // di casella in casella quando il giocatore ci cammina contro con la MN.
-      this.load.spritesheet('finestre-accese', 'sprites/ui/finestre_accese.png?v=2', { frameWidth: 32, frameHeight: 32 });
+      this.load.spritesheet('finestre-accese', 'sprites/ui/finestre_accese.png?v=3', { frameWidth: 32, frameHeight: 32 });
       this.load.image('bordo-bosco', 'sprites/ui/bordo_bosco.png');   // alberi fuori dai confini delle mappe
+      this.load.spritesheet('fumetti-mn', 'sprites/ui/fumetti_mn.png', { frameWidth: 40, frameHeight: 48 });   // MN pronta: taglio, spaccaroccia, surf
+      this.load.image('piccone', 'sprites/ui/piccone.png');
       this.load.image('enigma-colonna', 'sprites/Oggetti/enigma_colonna.png');   // palestra di Albano
       this.load.spritesheet('obj-masso', 'sprites/Oggetti/Object boulder.png',
         { frameWidth: 32, frameHeight: 32 });
@@ -5162,7 +5169,7 @@ const GameMap = (function () {
       if (this._celleAccese && this._celleAccese.size && this._vetriAccesi.visible) {
         const v = this.cameras.main.worldView;
         for (const s of [playerSprite, followerSprite, ...npcSprites]) {
-          if (!s || !s.active || !s.visible || !s.frame || !s.getBounds) continue;
+          if (!s || !s.active || !s.visible || !s.frame || !s.getBounds || s.sopraIlBuio) continue;
           if (s.x < v.x - 64 || s.x > v.right + 64 || s.y < v.y - 64 || s.y > v.bottom + 96) continue;
           const b = s.getBounds();
           let tocca = false;
@@ -5986,6 +5993,36 @@ const GameMap = (function () {
       }
     }
 
+    // Chi ha una MN pronta per te porta un fumetto sopra la testa (campo `dona` in
+    // dati/npc.js, condizioni in mnPronta di js/app.js): sparisce appena la prendi.
+    _aggiornaFumettiMN() {
+      for (const st of npcStato) {
+        const dona = st.tipo === 'npc' && typeof DATI_NPC !== 'undefined' && DATI_NPC[st.id] && DATI_NPC[st.id].dona;
+        if (!dona || !st.sprite || !st.sprite.active) continue;
+        const k = tileSize / 32;
+        const pronta = !st.nascosto && mnPronta(dona);
+        if (pronta && !st.fumetto) {
+          const y = st.sprite.y - 48 * k;
+          st.fumetto = this.add.image(st.sprite.x, y, 'fumetti-mn', ['mn-taglio', 'mn-spaccaroccia', 'mn-surf'].indexOf(dona))
+            .setOrigin(0.5, 1).setDepth(10000.6).setScale(k);   // sopra al buio della notte
+          st.fumetto.sopraIlBuio = true;
+          const su = this.tweens.add({ targets: st.fumetto, y: y - 5 * k, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          st.fumetto.once('destroy', () => su.remove());
+          npcSprites.push(st.fumetto);   // così se ne va insieme agli NPC quando cambi mappa
+        } else if (!pronta && st.fumetto) {
+          st.fumetto.destroy(); st.fumetto = null;
+        }
+        // Lo Spaccatore al lavoro: il piccone va su e giù sul masso davanti a lui.
+        if (dona === 'mn-spaccaroccia' && !st.piccone) {
+          st.piccone = this.add.image(st.sprite.x + 9 * k, st.sprite.y - 12 * k, 'piccone')
+            .setOrigin(0.1, 0.9).setDepth(21).setScale(0.8 * k).setAngle(-45);
+          const colpo = this.tweens.add({ targets: st.piccone, angle: 40, duration: 260, hold: 120, yoyo: true, repeat: -1, repeatDelay: 700, ease: 'Quad.easeIn' });
+          st.piccone.once('destroy', () => colpo.remove());
+          npcSprites.push(st.piccone);
+        }
+      }
+    }
+
     // Come si muove un NPC: comanda Tiled, altrimenti la sua scheda in
     // dati/npc.js (prima quel campo non lo leggeva nessuno: 77 abitanti segnati
     // "random" stavano fermi). Chi fa da guardia o ha una scena resta al suo posto.
@@ -6255,6 +6292,7 @@ const GameMap = (function () {
       // NPC e trainer si muovono/guardano ogni frame (Fix 4)
       frameCount++;
       this._aggiornaNPC();
+      if (frameCount % 20 === 0) this._aggiornaFumettiMN();
       this._controllaTrainerVista();
       this._aggiornaProfonditaFollower();
 

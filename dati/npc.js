@@ -187,7 +187,7 @@ const DATI_NPC = {
   'npc_hint_castelgandolfo1': {
     nome: 'Passante', direzione: 'sud', movimento: 'fisso',
     dialogo: [
-      'Qui c\'è chi insegna a spaccare le rocce, ma i deboli li rimanda a casa.',
+      'Vedi la casa col piccone sul tetto? Lì insegnano a spaccare le rocce, ma i deboli li rimandano a casa.',
       'Il Tunnel Roccioso che si apre con quella mossa è su, verso Via dei Laghi.',
     ],
   },
@@ -589,7 +589,7 @@ const DATI_NPC = {
   'mn-surf': {
     sprite: 'NPC 11', nome: 'Nonna Assunta', direzione: 'sud', movimento: 'fisso',
     dialogo: [],
-    azione: 'interagisciDonatoreSurf',
+    azione: 'interagisciDonatoreSurf', dona: 'mn-surf',
   },
 
   /* ── Lago di Albano — spiaggia ── */
@@ -747,10 +747,11 @@ const DATI_NPC = {
     sprite: 'NPC 28', nome: 'Argia', direzione: 'nord', movimento: 'fisso',
     dialogo: ['Un buon allenatore passa sempre dal Market prima di un viaggio.'],
   },
+  // Davanti alla bottega col tetto verde. dona = fumetto sopra la testa quando la MN è pronta (js/map.js).
   'fra_centro_npc3': {
-    sprite: 'NPC 07', nome: 'Fra\' Potatore', direzione: 'est', movimento: 'random',
-    dialogo: ['Poto le vigne da quando ero un bambino. Ogni tralcio tagliato bene è una bottiglia in più.'],
-    azione: 'donaTaglioFrascati',   // dà la MN Taglio dopo la palestra
+    sprite: 'Fra_Potatore', nome: 'Fra\' Potatore', direzione: 'sud', movimento: 'fisso',
+    dialogo: [],
+    azione: 'donaTaglioFrascati', dona: 'mn-taglio',
   },
   'fra_centro_npc4': {
     sprite: 'NPC 21', nome: 'Attilio', direzione: 'ovest', movimento: 'fisso',
@@ -1922,20 +1923,28 @@ const DATI_NPC = {
     azione: 'interagisciGuaritoreLaghi',
   },
 
-  /* -- MN Spaccaroccia (richiesta di Luca, 6 ott 2026): "Spaccatore" dentro
-     castel_gandolfo_casa4_1 (prima erano 2 NPC morti, senza voce qui). Dà
-     la MN solo dopo la Medaglia Stella (Biretta, Monte Porzio) — vedi
-     DONATORI_MN['mn-spaccaroccia'] in js/data.js + interagisciDonatoreSpaccaroccia
-     in js/app.js. -- */
-  // Scambiati su richiesta di Luca (6 ott 2026): non trovava "_1" in mappa,
-  // ora il donatore è "_2" (OBJ_EVENT_GFX_SCHOOL_KID_M).
+  /* -- Gli Spaccatori di Castel Gandolfo (rifatti il 2 gen 2027): lo Spaccatore
+     sta FUORI, accanto alla casa col piccone sul tetto, e dà la MN (vedi
+     DONATORI_MN['mn-spaccaroccia'] in js/data.js). Dentro ci sono gli allievi. -- */
+  'spaccatore_gandolfo': {
+    sprite: 'Spaccatore', nome: 'Spaccatore', direzione: 'est', movimento: 'fisso',
+    dialogo: [],
+    azione: 'interagisciDonatoreSpaccaroccia', dona: 'mn-spaccaroccia',
+  },
   'npc_castel_gandolfo_casa4_1_1': {
     sprite: 'trainer_HIKER', nome: 'Reclutatore', direzione: 'sud', movimento: 'fisso',
-    dialogo: ['Qui formiamo spaccatori di rocce per tutti i Castelli. Dura disciplina, ma ne vale la pena.'],
+    dialogo: [
+      '{Benvenuto|Benvenuta} alla scuola degli Spaccatori! Dura disciplina, ma ne vale la pena.',
+      'La mossa la insegna il maestro: sta qui fuori, accanto ai massi. Se ha un piccone in mano, è lui.',
+    ],
   },
   'npc_castel_gandolfo_casa4_1_2': {
-    sprite: 'trainer_BLACKBELT', nome: 'Spaccatore', direzione: 'sud', movimento: 'fisso',
-    azione: 'interagisciDonatoreSpaccaroccia',
+    sprite: 'trainer_BLACKBELT', nome: 'Tonino', direzione: 'est', movimento: 'fisso',
+    dialogo: ['Terzo mese di corso. Il masso sta benissimo, la mano un po\' meno.'],
+  },
+  'npc_castel_gandolfo_casa4_1_3': {
+    sprite: 'trainer_CRUSHGIRL', nome: 'Rina', direzione: 'ovest', movimento: 'fisso',
+    dialogo: ['Cerca la crepa, respira, colpisci. Oppure fallo fare al tuo Pokémon, che è meglio.'],
   },
   'via_laghi_infermiera': {
     // Cesira è la mamma di Baso (richiesta esplicita di Luca, sess. 19 set

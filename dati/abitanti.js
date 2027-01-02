@@ -49,8 +49,8 @@ const ABITANTI_CASTELLI = {
   'npc_frascati_centro_casa3_1_1': ['NPC 07', 'Saverio', 'Aggiusto botti da trent\'anni. Una buona botte è come un buon Pokémon: ci vuole pazienza.'],
   'npc_frascati_centro_casa4_1_1': ['NPC 03', 'Gianmarco', 'Appena finisco i compiti parto anche io per le otto Palestre. Me ne mancano solo... quaranta pagine.'],
   'npc_frascati_centro_casa4_1_2': ['NPC 22', 'Lorella', 'Hai le Pozioni? Le Ball? L\'Antidoto? Scusa, è che ho un figlio che vuole partire.'],
-  'npc_frascati_centro_casa4_2_1': ['NPC 14', 'Signora Ersilia', 'Affitto camere ai turisti. Cercano tutti la Villa, e trovano tutti la porchetta.'],
-  'npc_frascati_centro_casa4_2_2': ['NPC 15', 'Geometra Pavoni', 'Sono qui per misurare la collina del Tuscolo. Le rovine non stanno mai dove dice la mappa.'],
+  'npc_frascati_centro_casa4_2_1': ['NPC 14', 'Signora Ersilia', 'Aspetto il basilico di Fra\' Potatore. Lui è qui fuori, che parla con gli alberelli.'],
+  'npc_frascati_centro_casa4_2_2': ['NPC 15', 'Geometra Pavoni', 'Misuro la collina del Tuscolo, ma gli alberelli mi chiudono i sentieri. Meno male che Fra\' Potatore sa come farli cadere.'],
   'npc_frascati_centro_casapiccola_1_1': ['NPC 30', 'Sofia', 'Colleziono foglie. Quella di Chikorita me l\'ha regalata Chikorita, eh, non l\'ho staccata.'],
   'npc_frascati_centro_casapiccola_1_2': ['NPC 09', 'Papà Oreste', 'Faccio il cuoco in fraschetta. Stasera coda alla vaccara, e no: di vaccara, non di Slowpoke.'],
   'npc_frascati_centro_casapiccola_1_3': ['NPC 18', 'Nonno Fernando', 'Gioco a briscola con il mio Kadabra. Vince sempre lui, chissà come fa.'],
@@ -236,7 +236,7 @@ const ABITANTI_CASTELLI = {
   'npc_rayquaza_mtember_summitpath_2f_7': ['trainer_SCIENTIST', 'Ricercatore', 'Lo strumento segna una pressione impossibile. O è rotto, o là sopra qualcosa respira.'],
 
   // ── IN STRADA: danno un consiglio del posto e mandano alla Guida (1 gen 2027) ──
-  'guida_frascati': ['NPC 27', 'Ettore', 'Ho sfidato Vinicio con uno Squirtle. Erba contro Acqua: ho perso prima di dire buongiorno.', 'Contro l\'Erba vai di Fuoco, Volante o Coleottero. La tabella dei tipi sta nella Guida: premi START e aprila!'],
+  'guida_frascati': ['NPC 27', 'Ettore', 'Ho sfidato Donnie con uno Squirtle. Erba contro Acqua: ho perso prima di dire buongiorno.', 'Contro l\'Erba vai di Fuoco, Volante o Coleottero. La tabella dei tipi sta nella Guida: premi START e aprila!'],
   'guida_grottaferrata': ['NPC 15', 'Professor Renzi', 'Insegno matematica, quindi ti spiego la STAB con un conto: mossa dello stesso tipo di chi la usa, danno più metà.', 'Se poi è anche super efficace, il danno è triplo. Gli altri calcoli sono nella Guida, dentro START.'],
   'guida_marino': ['NPC 14', 'Sora Assunta', 'Dalla fontana esce il vino, ma le pietre evolutive no: quelle le vende il secondo banco del Market.', 'Costano care! Prima guarda chi si evolve e con quale pietra: premi START, poi Guida.'],
   'guida_monteporzio': ['NPC 04', 'Loredana', 'Ogni volta che mi curo al Centro Pokémon, poi salvo. Una sera non l\'ho fatto e ho rifatto tutta Monte Porzio a piedi.', 'Il gioco non salva da solo! Come si fa è scritto nella Guida: la trovi premendo START.'],

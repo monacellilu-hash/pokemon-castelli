@@ -91,6 +91,8 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   La stanza della scena al Museo 2F NON si tocca (richiesta di Luca). La Villa del Papa non ha selvatici, di proposito.
 - **SCRITTE DA LEGGERE** (2 gen 2027): oggetto Tiled `trigger_storia` con `testo` (`|` = pagina nuova), `titolo` e, se è latino, `traduzione`: prima della Lega si legge solo il
   latino, dopo appare il "!" e l'italiano. Statue, mosaici, murales e nave: `python3 strumenti/reperti/genera.py`.
+- **CHI DÀ LE MN** (2 gen 2027): sta FUORI, al lavoro, davanti a una bottega che si riconosce da lontano (insegna sul tetto), e porta un fumetto sopra la testa quando la MN è pronta:
+  campo `dona` in `dati/npc.js` + voce in `DONATORI_MN` (js/data.js), un fotogramma in `sprites/ui/fumetti_mn.png`. Il capopalestra indica dove andare (`indizioMN`). Disegni: `strumenti/botteghe/genera.py`.
 - **MARKET** (1 gen 2027): mai due voci con lo stesso id in `POKE_MARKET` (la seconda non si apre mai). Le pagine pietre/scambi della Guida leggono da lì.
 - **GUIDA** (1 gen 2027): START → Guida (sotto Opzioni), testi in `js/guida.js`. Se cambi un comando o una regola del gioco, aggiorna anche lì.
 - **INCONTRI SELVATICI** (sess. 24 ott 2026): su una mappa con tile derba di
