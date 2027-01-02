@@ -269,7 +269,7 @@ const GUIDA = [
     ['CASCATA', 'Ti fa risalire le cascate.'],
   ] },
   { titolo: 'Mappa, Volo e obiettivo', icona: 'PIDGEOT', righe: [
-    ['START', 'In questo menu trovi sempre il prossimo obiettivo: se ti perdi, guarda lì.'],
+    ['START', 'In questo menu trovi sempre il prossimo obiettivo, con cosa fare e da dove passare: se ti perdi, guarda lì.'],
     ['MAPPA', 'Sta nella Borsa, fra gli oggetti importanti. La bandierina ti dice dove andare.'],
     ['VOLO', 'Con la MN Volo appare un pulsante sullo schermo: torni subito nelle città già visitate.'],
   ] },
