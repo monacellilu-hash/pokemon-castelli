@@ -269,6 +269,12 @@ const GUIDA = [
     ['SURF', 'Ti porta sull\'acqua.'],
     ['CASCATA', 'Ti fa risalire le cascate.'],
   ] },
+  { titolo: 'Pescare', icona: 'MAGIKARP', righe: [
+    ['DOVE', 'Solo nell\'acqua dove si può usare Surf: laghi, fiumi e stagni grandi.'],
+    ['A', 'Mettiti davanti all\'acqua, premi A e scegli di pescare. Oppure usa la Canna dalla Borsa.'],
+    ['!', 'Aspetta i puntini. Quando appare il "!" premi subito A: troppo presto o troppo tardi e scappa.'],
+    ['CHI', 'Ogni lago ha i suoi Pokémon. Con più medaglie ne abboccano di più forti e più rari.'],
+  ] },
   { titolo: 'Mappa, Volo e obiettivo', icona: 'PIDGEOT', righe: [
     ['START', 'In questo menu trovi sempre il prossimo obiettivo, con cosa fare e da dove passare: se ti perdi, guarda lì.'],
     ['MAPPA', 'Sta nella Borsa, fra gli oggetti importanti. La bandierina ti dice dove andare.'],
