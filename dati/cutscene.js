@@ -435,7 +435,6 @@ CUTSCENE['museo_navi_sfida'] = [
     'Qualcosa luccica sul pavimento, proprio dove stava il Capo GdF. Deve averla lasciata cadere durante la fuga...',
   ] },
   { tipo: 'flag', nome: 'museoSceneCompleta', valore: true },
-  { tipo: 'flag', nome: 'albano_palestra_aperta', valore: true },   // Giorgia riapre la palestra di Albano
   // Bug corretto 22 ott 2026 (punto 5, stesso schema di San Nilo): il
   // trigger Tiled del Museo delle Navi 2F ha flag_fine =
   // "museoLuogotenenteSconfitto", ma questa scena non lo impostava mai
@@ -495,12 +494,12 @@ CUTSCENE['museo_navi_intro'] = [
 
 /* ── Lago di Nemi — Assuntina (gdf_gate_nemi) si scansa (18 ott 2026, rivista il
    2 gen 2027) ── Parte avvicinandosi al museo col registro della Villa (flag
-   documentoVillaOttenuto). Col flag nemi_museo_aperto spariscono cordone e
+   documentoVillaOttenuto) e 6 medaglie. Col flag nemi_museo_aperto spariscono cordone e
    cancello, e _creaNpcStato (js/map.js) la rimette 1 casella a est. */
 CUTSCENE['gdf_gate_nemi_passa'] = [
   { tipo: 'esclamativo', npc: 'gdf_gate_nemi', durata: 700 },
   { tipo: 'dialogo', nome: 'Assuntina', testo: [
-    'Fermo lì! Il Museo è... aspetta. Quello è er registro della Villa? Cor biglietto d\'ingresso?',
+    'Alt! Il Museo è... aspetta. E tu chi sei? Ammazza, che squadra! E quello è er registro della Villa? Cor biglietto d\'ingresso?',
     'E allora sei {uno|una} de noi. Passa, passa. Te levo pure er cordone.',
   ] },
   { tipo: 'fade_out', ms: 400 },
@@ -1202,12 +1201,37 @@ CUTSCENE['villa_6f_vuoto'] = [
 
 /* ══════════════════════════════════════════════════════════
    ARCO DEL MURALES (2 gen 2027, richiesta di Luca): il Tuscolo entra nella storia.
-   1) 'cg_fernando_lettera'  Castel Gandolfo: Fernando legge di un murales e parte (niente lotta)
-   2) 'scavi_frascati'       Frascati Nord: il cordone rosso, serve la Medaglia Pigna (5ª)
+   1) 'cg_fernando_lettera'  Castel Gandolfo (3 medaglie): Fernando legge di un murales, lotta e parte
+   2) 'scavi_frascati'       Frascati Nord: il cordone rosso, da 4 medaglie
    3) 'tuscolo_murales'      Tuscolo profondo: Fernando e l'archeologa davanti al murales
-   4) Villa del Papa         gdf-villa-1..7, poi il flag documentoVillaOttenuto
-   Flag: cg_fernando_partito, gdf_scavi_battuti, tuscolo_murales_intro, tuscolo_fernando_sconfitto.
+   4) 'villa_papa_cordone'   Castel Gandolfo, da 5 medaglie: le reclute si spostano da sole
+      Villa del Papa         gdf-villa-1..7, poi i flag documentoVillaOttenuto e albano_palestra_aperta
+   5) 'gdf_gate_nemi_passa'  Museo di Nemi, da 6 medaglie (vedi sopra)
+   Nessuno dice mai quante medaglie servono: "sei troppo debole, torna più avanti" (richiesta
+   di Luca). Quale palestra battere lo dicono gli obiettivi (js/obiettivi.js).
+   Flag: cg_fernando_intro, cg_fernando_partito, gdf_scavi_battuti, tuscolo_murales_intro,
+   tuscolo_fernando_sconfitto, villa_papa_aperta.
    ══════════════════════════════════════════════════════════ */
+// La lotta: riparte da qui se la perdi.
+CUTSCENE['cg_fernando_sfida'] = [
+  { tipo: 'guarda_reciproco', npc: 'villa_gdf_fernando' },
+  { tipo: 'dialogo', nome: 'Fernando', testo: ['Sei ancora qui? E va bene, ho un minuto. Mi basta e avanza.'] },
+  { tipo: 'battaglia', trainer: 'gdf_fernando_cg' },
+  { tipo: 'dialogo', nome: 'Fernando', testo: [
+    'Tanto la lettera l\'ho già letta: il murales è al Tuscolo, sopra Frascati.',
+    'Se esiste davvero, il Comandante Lorenzo avrà i suoi mostri. Voi due restate qui: non deve passare nessuno!',
+  ] },
+  { tipo: 'fade_out', ms: 500 },
+  { tipo: 'flag', nome: 'cg_fernando_partito', valore: true },
+  { tipo: 'rigenera_npc' },
+  { tipo: 'aspetta', ms: 300 },
+  { tipo: 'fade_in', ms: 500 },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: [
+    'Hai battuto il luogotenente... Bello. Ma da qui non si passa lo stesso.',
+    'Là dentro ti mangiano: sei ancora troppo debole. Torna più avanti.',
+  ] },
+];
+
 CUTSCENE['cg_fernando_lettera'] = [
   { tipo: 'dialogo', nome: 'Fernando', testo: [
     '"...e sulla parete del Tuscolo vidi dipinti due mostri: uno dell\'acqua, uno della terra."',
@@ -1218,22 +1242,35 @@ CUTSCENE['cg_fernando_lettera'] = [
   { tipo: 'guarda_reciproco', npc: 'villa_gdf_fernando' },
   { tipo: 'dialogo', nome: 'Fernando', testo: [
     'La Villa è chiusa. I giardini pure. Anche il cielo, se continui a fissarmi.',
-    'Voi due restate qui. Io vado agli scavi: se quel murales esiste, il Comandante Lorenzo avrà i suoi mostri.',
+  ] },
+  { tipo: 'flag', nome: 'cg_fernando_intro', valore: true },
+  ...CUTSCENE['cg_fernando_sfida'],
+];
+
+// Seconda visita: battuto Fernando al murales e con 5 medaglie, le reclute mollano il cordone.
+CUTSCENE['villa_papa_cordone'] = [
+  { tipo: 'esclamativo', npc: 'villa_gdf_a', durata: 700 },
+  { tipo: 'guarda_reciproco', npc: 'villa_gdf_a' },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: [
+    'Oh no. È {quello|quella} che ha battuto Fernando al Tuscolo. E nel frattempo è pure {cresciuto|cresciuta}!',
+  ] },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: [
+    'Io non ci provo nemmeno. Togliamo il cordone e diciamo che è stato il vento.',
   ] },
   { tipo: 'fade_out', ms: 500 },
-  { tipo: 'flag', nome: 'cg_fernando_partito', valore: true },
+  { tipo: 'flag', nome: 'villa_papa_aperta', valore: true },
   { tipo: 'rigenera_npc' },
   { tipo: 'aspetta', ms: 300 },
   { tipo: 'fade_in', ms: 500 },
-  { tipo: 'dialogo', nome: 'Recluta GdF', testo: ['Hai sentito il luogotenente. Da qui non si passa.'] },
+  { tipo: 'dialogo', nome: '', testo: ['La Villa del Papa è aperta!'] },
 ];
 
 CUTSCENE['scavi_frascati'] = [
   { tipo: 'esclamativo', npc: 'scavi_gdf_capo', durata: 700 },
   { tipo: 'guarda_reciproco', npc: 'scavi_gdf_capo' },
-  { tipo: 'dialogo', nome: 'Recluta GdF', testo: ['Capo... ha la Medaglia Pigna. Ha battuto Baso!'] },
+  { tipo: 'dialogo', nome: 'Recluta GdF', testo: ['Capo... guarda che squadra. Questa volta non mi viene da ridere.'] },
   { tipo: 'dialogo', nome: 'Nerone', testo: [
-    'Cinque medaglie?! E va bene, mi alzo.',
+    'Fammi vedere... Uhm. Sì, sei {cresciuto|cresciuta} parecchio. E va bene, mi alzo.',
     'Lassù Fernando sta guardando un muro, e non vuole nessuno intorno. Ti fermo io!',
   ] },
   { tipo: 'battaglia', trainer: 'gdf_scavi_capo' },
@@ -1272,7 +1309,8 @@ CUTSCENE['tuscolo_murales_sfida'] = [
     'Però qualcuno lo ha scritto: c\'è un registro nell\'archivio della Villa del Papa, a Castel Gandolfo.',
   ] },
   { tipo: 'dialogo', nome: 'Dottoressa Ottilia', testo: [
-    'Gli uomini di Fernando là dentro sono i migliori che ha. Fermali, prima che trovino quella pagina!',
+    'Gli uomini di Fernando là dentro sono i migliori che ha. Non andarci subito: prima fai crescere la squadra.',
+    'Il registro è enorme, e Fernando legge piano. Hai tempo.',
     'E dai un\'occhiata al murales, prima di andare. Non capita tutti i giorni.',
   ] },
 ];

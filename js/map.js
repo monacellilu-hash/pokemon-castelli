@@ -2277,7 +2277,7 @@ const GameMap = (function () {
       const richieste = parseInt(mm[1], 10);
       const possedute = (typeof stato !== 'undefined' && Array.isArray(stato.medaglie)) ? stato.medaglie.length : 0;
       if (possedute < richieste) {
-        return { ok: false, messaggio: `🔒 Servono almeno ${richieste} Medaglie (ne hai ${possedute}).` };
+        return { ok: false, messaggio: '🔒 Sei ancora troppo debole per andare di là. Torna più avanti.' };
       }
       return { ok: true };
     }
@@ -2290,7 +2290,7 @@ const GameMap = (function () {
     if (medSingola) {
       const idMed = medSingola[1];
       const ha = typeof stato !== 'undefined' && Array.isArray(stato.medaglie) && stato.medaglie.includes(idMed);
-      return ha ? { ok: true } : { ok: false, messaggio: '🔒 Devi prima ottenere quella medaglia.' };
+      return ha ? { ok: true } : { ok: false, messaggio: '🔒 Sei ancora troppo debole per andare di là. Torna più avanti.' };
     }
 
     // Requisito "leggendario:<idSpecie>" — un leggendario preciso già
@@ -12032,7 +12032,7 @@ const GameMap = (function () {
         if (primaVoltaLega) {
           this._giocaCutscene('lega_finale_remo').then(() => {
             if (typeof salvaPartita === 'function') salvaPartita();
-            Classifica.dopoLega();   // chiede se comparire nella classifica mondiale
+            Classifica.dopoLega();   // chiede se entrare nella classifica mondiale
           });
           return true;
         }
@@ -12115,6 +12115,7 @@ const GameMap = (function () {
       // oggetti "gdf-villa-*" in villa_papa_1f/2f.tmj (flagVittoria qui
       // sopra ha già settato documentoVillaOttenuto un istante fa).
       if (id === 'gdf-villa-7') {
+        stato.flags.albano_palestra_aperta = true;   // Giorgia lascia le mura e riapre la palestra di Albano
         this._rigeneraNpc().then(() => {
           sbloccaMovimento();
           if (typeof salvaPartita === 'function') salvaPartita();
@@ -14126,7 +14127,7 @@ const GameMap = (function () {
       this._messaggio = '';
       this._tela = new TelaMenu(this, (t) => this._disegna(t));
       const unisci = (...pezzi) => pezzi.filter(Boolean).join(' · ');
-      this._modo = stato.difficolta === 'facile' ? 'facile' : 'difficile';   // si apre sulla propria
+      this._pagina = 'albo';   // 'albo' o 'veterani' (js/classifica.js)
       if (this._mondiale) this._caricaMondiale();
       else {
         this._mostra((stato.campioniLega || []).slice().reverse().map(c => {
@@ -14137,38 +14138,36 @@ const GameMap = (function () {
       }
       const vai = (d) => { this._primo = Phaser.Math.Clamp(this._primo + d, 0, Math.max(0, this._schede.length - 1)); this._tela.ridisegna(); };
       const indietro = () => { this.scene.stop(); this.scene.launch('PCMenuScene'); };
-      const cambia = () => { this._modo = this._modo === 'facile' ? 'difficile' : 'facile'; this._primo = 0; this._caricaMondiale(); };
+      const cambia = () => { this._pagina = this._pagina === 'albo' ? 'veterani' : 'albo'; this._primo = 0; this._caricaMondiale(); };
       _tastiMenu(this, {
         su: () => vai(-1), giu: () => vai(1), indietro,
         sinistra: this._mondiale && cambia, destra: this._mondiale && cambia,
-        conferma: this._mondiale ? () => this._iscriviOTogli() : indietro,
+        conferma: this._mondiale ? () => this._accountMondiale() : indietro,
       });
     }
 
-    // CLASSIFICA MONDIALE (js/classifica.js): una pagina per difficoltà.
+    // CLASSIFICA MONDIALE (js/classifica.js): Albo d'oro e Veterani.
     _caricaMondiale() {
-      const modo = this._modo;
+      const pagina = this._pagina, albo = pagina === 'albo';
       if (!Classifica.pronta()) { this._mostra([], 'La classifica mondiale apre tra poco. Le tue vittorie sono già al sicuro: entreranno da sole.'); return; }
       this._mostra([], 'Carico la classifica...');
-      Classifica.allinea().then(() => Classifica.leggi(modo)).then(righe => {
-        if (modo !== this._modo) return;   // intanto ha cambiato pagina
+      Classifica.allinea().then(() => Classifica.leggi(pagina)).then(righe => {
+        if (pagina !== this._pagina) return;   // intanto ha cambiato pagina
         this._mostra(righe.map(c => {
-          const d = new Date(c.prima);
-          return {
-            titolo: `${c.posto ? c.posto + '.' : 'Oltre i primi 30:'} ${c.nome}${c.mia ? ' (tu)' : ''}`, mia: c.mia,
-            sotto: `${c.vittorie} ${c.vittorie === 1 ? 'vittoria' : 'vittorie'} alla Lega` + (isNaN(d) ? '' : ` · dal ${d.toLocaleDateString('it-IT')}`),
-            squadra: c.squadra,
-          };
-        }), `Ancora nessun campione in ${modo === 'facile' ? 'Facile' : 'Difficile'}. Il primo posto ti aspetta!`);
-      }).catch(() => { if (modo === this._modo) this._mostra([], 'Classifica non raggiungibile. Controlla internet e riprova.'); });
+          const d = new Date(c.prima), tu = c.mia ? ' (tu)' : '';
+          return albo
+            ? { mia: c.mia, titolo: `${c.numero}° ${c.nome}${tu}`, sotto: (isNaN(d) ? '' : `Campione dal ${d.toLocaleDateString('it-IT')} · `) + c.modo, squadra: c.squadra }
+            : { mia: c.mia, titolo: `${c.numero ? c.numero + '.' : 'Oltre i primi 30:'} ${c.nome}${tu}`, sotto: `${c.vittorie} vittorie alla Lega · ${c.ultimoModo}`, squadra: c.ultimaSquadra };
+        }), albo ? 'Ancora nessun Campione. Il 1° posto è libero, e chi lo prende lo tiene per sempre!'
+          : 'Ancora nessun Veterano. Qui entra chi vince la Lega almeno due volte.');
+      }).catch(() => { if (pagina === this._pagina) this._mostra([], 'Classifica non raggiungibile. Controlla internet e riprova.'); });
     }
 
-    async _iscriviOTogli() {
+    async _accountMondiale() {
       if (!Classifica.pronta() || this._occupato) return;
-      if (!(stato.campioniLega || []).length) { mostraToast('Prima devi vincere la Lega di Colonna!', 3000); return; }
       this._occupato = true;
       this.input.keyboard.enabled = false;   // i tasti vanno alla domanda, non al menu sotto
-      try { if (await (Classifica.iscritto() ? Classifica.togli() : Classifica.chiediIscrizione()) && !this._tela.chiusa) this._caricaMondiale(); }
+      try { if (await Classifica.gestisci() && !this._tela.chiusa) { this._primo = 0; this._caricaMondiale(); } }
       finally { this._occupato = false; setTimeout(() => { if (!this._tela.chiusa) this.input.keyboard.enabled = true; }, 200); }
     }
 
@@ -14183,13 +14182,13 @@ const GameMap = (function () {
 
     _disegna(t) {
       const C = TelaMenu.COLORI, n = this._schede.length;
-      const aiuti = this._mondiale ? [['▲▼', 'Scorri'], ['◀▶', 'Difficoltà'], ['A', Classifica.iscritto() ? 'Togli nome' : 'Partecipa'], ['B', 'Indietro']] : [['▲▼', 'Scorri'], ['B', 'Indietro']];
+      const aiuti = this._mondiale ? [['▲▼', 'Scorri'], ['◀▶', 'Pagina'], ['A', Classifica.iscritto() ? 'Account' : 'Partecipa'], ['B', 'Indietro']] : [['▲▼', 'Scorri'], ['B', 'Indietro']];
       const z = t.cornice(this._mondiale ? 'CLASSIFICA' : 'CAMPIONI', n ? `${this._primo + 1}/${n}` : '', aiuti);
       if (this._mondiale) {   // le due pagine
-        ['difficile', 'facile'].forEach((m, i) => {
-          const w = (z.w - 6) / 2, x = z.x + i * (w + 6), qui = m === this._modo;
+        ['albo', 'veterani'].forEach((m, i) => {
+          const w = (z.w - 6) / 2, x = z.x + i * (w + 6), qui = m === this._pagina;
           t.rett(x, z.y, w, 24, qui ? C.giallo : C.cartaScura, 6);
-          t.testo(m === 'facile' ? 'Facile' : 'Difficile', x + w / 2, z.y + 12.5, { dim: 10, allinea: 'center', colore: qui ? C.testo : C.testoDebole });
+          t.testo(m === 'albo' ? 'Albo d\'oro' : 'Veterani', x + w / 2, z.y + 12.5, { dim: 10, allinea: 'center', colore: qui ? C.testo : C.testoDebole });
         });
         z.y += 30; z.h -= 30;
       }

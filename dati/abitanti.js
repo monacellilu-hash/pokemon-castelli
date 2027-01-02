@@ -59,7 +59,7 @@ const ABITANTI_CASTELLI = {
   'npc_frascati_centro_casapiccola_2_3': ['NPC 04', 'Rossana', 'Parla piano, per favore: mio marito ha fatto il pane tutta la notte.'],
 
   // ── GROTTAFERRATA ──
-  'gdf_Montecavo': ['GdF_grunt_uomo', 'Recluta GdF', 'Strada chiusa per ordine del Comandante. Tre Medaglie, o fai dietrofront.'],
+  'gdf_Montecavo': ['GdF_grunt_uomo', 'Recluta GdF', 'Strada chiusa per ordine del Comandante. E poi sei troppo debole: torna più avanti, o non tornare proprio.'],
   'npc_grottaferrata_casa3_1_1': ['NPC 27', 'Emanuele', 'Suono l\'organo in Abbazia. L\'unico pubblico che non tossisce mai è il Natu sul cornicione.'],
   'npc_grottaferrata_casa3_2_1': ['NPC 10', 'Nonno Basilio', 'La Fiera di Grottaferrata si fa da più di quattrocento anni. E io mi ricordo quasi tutte le edizioni.'],
   'npc_grottaferrata_casa4_1_1': ['NPC 21', 'Dottor Livi', 'Restauro manoscritti dell\'Abbazia. In uno, del Mille e rotti, c\'è disegnato un Xatu. Preciso identico.'],
@@ -76,7 +76,7 @@ const ABITANTI_CASTELLI = {
   'marino_npc_6': ['NPC 16', 'Infermiera in pausa', 'Cinque minuti d\'aria e rientro. Dentro, la mia collega ti cura la squadra gratis.'],
   'marino_npc_7': ['NPC 28', 'Loredana', 'Esco con due buste e torno sempre a prendere la cosa che ho dimenticato. Oggi: i Repellenti.'],
   'marino_npc_8': ['trainer_FISHERMAN', 'Nello il vignarolo', 'Malvasia e Trebbiano, filari esposti a mezzogiorno. La vendemmia si fa a mano: i Bellsprout reggono le ceste.'],
-  'marino_npc_9': ['NPC 03', 'Lele', 'Aiuto Nello con le vigne. Lui dice che imparo il mestiere, io dico che porto le cassette.', 'Se vai a Castel Gandolfo, lì c\'è chi insegna a spaccare le rocce: ma prima ci vuole la medaglia di Monte Porzio.'],
+  'marino_npc_9': ['NPC 03', 'Lele', 'Aiuto Nello con le vigne. Lui dice che imparo il mestiere, io dico che porto le cassette.', 'Se vai a Castel Gandolfo, lì c\'è chi insegna a spaccare le rocce. Però vogliono gente forte, mica come me.'],
   'marino_npc_10': ['NPC 11', 'Sora Cesira', 'In questo vicolo ci si parla da una finestra all\'altra. Il telefono qui non ha mai attecchito.'],
   'marino_npc_11': ['trainer_TWINS', 'Bice', 'Giochiamo a nascondino! Il mio Wooper si nasconde sempre nella pozzanghera. Sempre.'],
   'marino_npc_12': ['NPC 27', 'Stefano', 'Dal Percorso 5 non si passa: c\'è uno Snorlax che russa in mezzo alla strada.', 'Si gira dal Tunnel Roccioso, a nord-est di Castel Gandolfo, sopra Via dei Laghi.'],

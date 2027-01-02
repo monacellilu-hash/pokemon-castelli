@@ -243,7 +243,7 @@ async function caricaPartita() {
       if (!stato.flags.mappe0102) {
         stato.flags.mappe0102 = true;
         if (stato.flags.documentoVillaOttenuto || stato.flags.legaCompletata) {
-          for (const n of ['cg_fernando_partito', 'gdf_scavi_battuti', 'tuscolo_murales_intro', 'tuscolo_fernando_sconfitto']) stato.flags[n] = true;
+          for (const n of ['cg_fernando_partito', 'gdf_scavi_battuti', 'tuscolo_murales_intro', 'tuscolo_fernando_sconfitto', 'villa_papa_aperta', 'albano_palestra_aperta']) stato.flags[n] = true;
         }
         const museoFatto = stato.flags.museoSceneCompleta || stato.flags.museoLiberato;
         if (museoFatto || (stato.cutsceneViste || []).includes('cutscene_npc:gdf_gate_nemi')) stato.flags.nemi_museo_aperto = true;

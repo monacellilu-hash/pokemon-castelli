@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Castelli Romani">
   <link rel="icon" href="app/icona-192.png">
   <link rel="apple-touch-icon" href="app/icona-192.png">
-  <link rel="stylesheet" href="style.css?v=20270102b">
+  <link rel="stylesheet" href="style.css?v=20270102d">
   <link rel="stylesheet" href="stile-lotta.css?v=20270101y">
 </head>
 <body>
@@ -118,6 +118,23 @@
       <input type="text" id="input-nome-pg" maxlength="12" placeholder="Il tuo nome" autocomplete="off">
       <button id="btn-conferma-nome" class="card-starter">Conferma</button>
     </div>
+  </div>
+
+  <!-- Account della classifica mondiale (js/classifica.js) -->
+  <div id="overlay-account" class="nascosto" role="dialog" aria-modal="true" aria-labelledby="account-titolo">
+    <form id="account-form" novalidate>
+      <h2 id="account-titolo"></h2>
+      <p id="account-aiuto"></p>
+      <input type="text" id="account-nome" name="username" maxlength="12" placeholder="Nome" aria-label="Nome" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <input type="password" id="account-password" name="password" maxlength="64" placeholder="Password" aria-label="Password" autocapitalize="off" spellcheck="false">
+      <label id="account-riga-vedi"><input type="checkbox" id="account-vedi"> Mostra la password</label>
+      <p id="account-errore" role="alert"></p>
+      <div id="account-tasti">
+        <button type="button" id="account-annulla">Annulla</button>
+        <button type="submit" id="account-ok"></button>
+      </div>
+      <button type="button" id="account-altro"></button>
+    </form>
   </div>
 
   <!-- Gioco come app e senza internet (js/app-offline.js), da Opzioni -->
@@ -294,14 +311,14 @@
   <script src="lib/phaser.min.js?v=3.60.0"></script>
 
   <!-- Dati mappe Tiled (NPC, trainer, porte, incontri, cartelli) -->
-  <script src="dati/npc.js?v=20270102c"></script>
-  <script src="dati/abitanti.js?v=20270102c"></script>
+  <script src="dati/npc.js?v=20270102d"></script>
+  <script src="dati/abitanti.js?v=20270102d"></script>
   <script src="dati/filler_npc.js?v=20261231p"></script>
-  <script src="dati/trainer.js?v=20270102c"></script>
+  <script src="dati/trainer.js?v=20270102d"></script>
   <script src="dati/porte.js?v=20261202a"></script>
   <script src="dati/incontri.js?v=20261231p"></script>
   <script src="dati/cartelli.js?v=20270101f"></script>
-  <script src="dati/cutscene.js?v=20270102c"></script>
+  <script src="dati/cutscene.js?v=20270102d"></script>
 
   <!-- Database mosse ed evoluzioni Gen 1-3 (prima di battle.js e app.js) -->
   <script src="dati/mosse.js?v=20261202a"></script>
@@ -319,29 +336,29 @@
   <script src="dati/mt_compatibilita.js?v=20261202a"></script>
 
   <!-- Script del gioco (ordine: dati → zone → api → mappa → battaglia → avvio) -->
-  <script src="js/data.js?v=20270101r"></script>
+  <script src="js/data.js?v=20270102d"></script>
   <script src="js/world.js?v=20261202a"></script>
   <script src="js/pokeapi.js?v=20270101a"></script>
   <script src="js/istruzioni-app.js?v=20270101p"></script>
   <script src="js/app-offline.js?v=20270101a"></script>
   <script src="js/clusters.js?v=20261209a"></script>
-  <script src="js/musica.js?v=20270102c"></script>
+  <script src="js/musica.js?v=20270102d"></script>
   <script src="js/tela-menu.js?v=20261231c"></script>
   <script src="js/elenco-suoni.js?v=20261231n"></script>
   <script src="js/suoni.js?v=20261231n"></script>
   <script src="js/villa.js?v=20261231q"></script>
   <script src="js/enigmi.js?v=20270101f"></script>
-  <script src="dati/cartina.js?v=20270102c"></script>
+  <script src="dati/cartina.js?v=20270102d"></script>
   <script src="dati/luci.js?v=20270101u"></script>
-  <script src="js/obiettivi.js?v=20270102c"></script>
+  <script src="js/obiettivi.js?v=20270102d"></script>
   <script src="js/segreti.js?v=20270101w"></script>
-  <script src="js/guida.js?v=20270102b"></script>
-  <script src="js/map.js?v=20270102c"></script>
+  <script src="js/guida.js?v=20270102d"></script>
+  <script src="js/map.js?v=20270102d"></script>
   <script src="js/ingresso-lotta.js?v=20261231m"></script>
   <script src="js/interfaccia-lotta.js?v=20270101y"></script>
   <script src="js/mosse-speciali.js?v=20270101y"></script>
   <script src="js/battle.js?v=20270102a"></script>
-  <script src="js/classifica.js?v=20270102b"></script>
-  <script src="js/app.js?v=20270102c"></script>
+  <script src="js/classifica.js?v=20270102d"></script>
+  <script src="js/app.js?v=20270102d"></script>
 </body>
 </html>

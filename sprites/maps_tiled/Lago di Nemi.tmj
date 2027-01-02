@@ -30080,7 +30080,7 @@
       {
        "name": "condizione",
        "type": "string",
-       "value": "documentoVillaOttenuto"
+       "value": "documentoVillaOttenuto+medaglie>=6"
       },
       {
        "name": "direzione",
@@ -30124,7 +30124,7 @@
       {
        "name": "condizione",
        "type": "string",
-       "value": "documentoVillaOttenuto"
+       "value": "documentoVillaOttenuto+medaglie>=6"
       },
       {
        "name": "direzione",
@@ -30168,7 +30168,7 @@
       {
        "name": "condizione",
        "type": "string",
-       "value": "documentoVillaOttenuto"
+       "value": "documentoVillaOttenuto+medaglie>=6"
       },
       {
        "name": "direzione",
@@ -30212,7 +30212,7 @@
       {
        "name": "condizione",
        "type": "string",
-       "value": "documentoVillaOttenuto"
+       "value": "documentoVillaOttenuto+medaglie>=6"
       },
       {
        "name": "direzione",
@@ -30256,7 +30256,7 @@
       {
        "name": "condizione",
        "type": "string",
-       "value": "documentoVillaOttenuto"
+       "value": "documentoVillaOttenuto+medaglie>=6"
       },
       {
        "name": "direzione",
@@ -30840,7 +30840,7 @@
       {
        "name": "condizione",
        "type": "string",
-       "value": "documentoVillaOttenuto"
+       "value": "documentoVillaOttenuto+medaglie>=6"
       },
       {
        "name": "cutscene_id",

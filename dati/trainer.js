@@ -1391,20 +1391,29 @@ const DATI_TRAINER = {
     premio: 680,
   },
 
-  /* ── TEAM GdF al Tuscolo (2 gen 2027): gli scavi. Aperti dalla 5ª medaglia
-     (cap 50). Scene in dati/cutscene.js: 'scavi_frascati' e 'tuscolo_murales'. ── */
+  /* ── TEAM GdF al Tuscolo (2 gen 2027): gli scavi. Aperti dalla 4ª medaglia
+     (cap 44). Scene in dati/cutscene.js: 'scavi_frascati' e 'tuscolo_murales'. ── */
+  // Fernando alla prima visita a Castel Gandolfo, davanti alla Villa (3 medaglie, cap 37)
+  'gdf_fernando_cg': {
+    sprite: 'Luogotenente_GdF_1', ritratto: 'Luogotenente_GdF_1',
+    classe: 'Luogotenente GdF', nome: 'Fernando',
+    squadra: [{ id: 42, livello: 32 }, { id: 24, livello: 32 }, { id: 109, livello: 33 }],
+    dialogo_prima: 'Ho un minuto. Mi basta e avanza.',
+    dialogo_dopo: 'Era solo riscaldamento. Il mio, non il tuo.',
+    premio: 1200,
+  },
   'gdf_scavi_capo': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Caposquadra GdF', nome: 'Nerone',
-    squadra: [{ id: 20, livello: 44 }, { id: 42, livello: 44 }, { id: 24, livello: 45 }],
-    dialogo_prima: 'Cinque medaglie? E va bene, mi alzo.',
+    squadra: [{ id: 20, livello: 37 }, { id: 42, livello: 37 }, { id: 24, livello: 38 }],
+    dialogo_prima: 'E va bene, mi alzo.',
     dialogo_dopo: 'Lo sapevo che dovevo restare seduto.',
     premio: 1500,
   },
   'gdf_tuscolo_1': {
     sprite: 'GdF_grunt_donna', ritratto: 'GdF_grunt_donna',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 20, livello: 44 }, { id: 110, livello: 45 }],
+    squadra: [{ id: 20, livello: 37 }, { id: 110, livello: 38 }],
     dialogo_prima: 'Come sei {entrato|entrata}? Il cordone era rosso! Rosso vuol dire NO!',
     dialogo_dopo: 'Il prossimo cordone lo metto con le spine.',
     premio: 1400,
@@ -1412,7 +1421,7 @@ const DATI_TRAINER = {
   'gdf_tuscolo_2': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 42, livello: 44 }, { id: 89, livello: 45 }],
+    squadra: [{ id: 42, livello: 39 }, { id: 89, livello: 40 }],
     dialogo_prima: 'Fernando è nella grotta col naso contro un muro. Non vuole essere disturbato!',
     dialogo_dopo: 'E va bene. Almeno bussa, prima di entrare.',
     premio: 1450,
@@ -1420,7 +1429,7 @@ const DATI_TRAINER = {
   'gdf_tuscolo_3': {
     sprite: 'GdF_grunt_donna', ritratto: 'GdF_grunt_donna',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 24, livello: 45 }, { id: 20, livello: 45 }],
+    squadra: [{ id: 24, livello: 40 }, { id: 20, livello: 40 }],
     dialogo_prima: 'Ho appena spolverato questa colonna. Non ti appoggiare!',
     dialogo_dopo: 'Ti sei {appoggiato|appoggiata}, vero?',
     premio: 1450,
@@ -1428,7 +1437,7 @@ const DATI_TRAINER = {
   'gdf_tuscolo_4': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 89, livello: 45 }, { id: 110, livello: 46 }],
+    squadra: [{ id: 89, livello: 40 }, { id: 110, livello: 41 }],
     dialogo_prima: 'Cerchiamo un dipinto con due mostri. Hai visto niente? No? Allora si lotta.',
     dialogo_dopo: 'Secondo me il mostro eri tu.',
     premio: 1450,
@@ -1436,7 +1445,7 @@ const DATI_TRAINER = {
   'gdf_tuscolo_5': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 42, livello: 45 }, { id: 24, livello: 46 }],
+    squadra: [{ id: 42, livello: 40 }, { id: 24, livello: 41 }],
     dialogo_prima: 'Mi avevano detto "lavoro all\'aria aperta". Non avevano detto niente di te.',
     dialogo_dopo: 'Domani chiedo il trasferimento al mare.',
     premio: 1450,
@@ -1444,20 +1453,20 @@ const DATI_TRAINER = {
   'gdf_fernando_tuscolo': {
     sprite: 'Luogotenente_GdF_1', ritratto: 'Luogotenente_GdF_1',
     classe: 'Luogotenente GdF', nome: 'Fernando',
-    squadra: [{ id: 42, livello: 46 }, { id: 24, livello: 46 }, { id: 110, livello: 47 }],
+    squadra: [{ id: 42, livello: 41 }, { id: 24, livello: 41 }, { id: 110, livello: 42 }],
     dialogo_prima: 'Duemila anni di storia, e arrivi tu a rovinarmi la mattinata.',
     dialogo_dopo: 'Il murales l\'ho già visto. Hai vinto una lotta, non la guerra.',
     premio: 2200,
   },
 
-  /* ── TEAM GdF dentro la Villa del Papa di Castel Gandolfo — 7 sfide (Lv 46-49) ──
+  /* ── TEAM GdF dentro la Villa del Papa di Castel Gandolfo — 7 sfide (Lv 45-48, 5 medaglie) ──
      Dal 2 gen 2027 stanno DENTRO (villa_papa_1f / villa_papa_2f), dopo il murales
      del Tuscolo. Il #7 (Fernando) custodisce il registro: a vittoria setta il flag
      "documentoVillaOttenuto", che apre il Museo delle Navi di Nemi. */
   'gdf-villa-1': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 24, livello: 46 }, { id: 42, livello: 46 }],
+    squadra: [{ id: 24, livello: 45 }, { id: 42, livello: 45 }],
     dialogo_prima: 'Pulisciti le scarpe! Il marmo è di Carrara e oggi le pulizie toccano a me.',
     dialogo_dopo: 'Ao, e mo\' come lo dico al Comandante...',
     premio: 1600,
@@ -1465,7 +1474,7 @@ const DATI_TRAINER = {
   'gdf-villa-2': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 89, livello: 46 }, { id: 20, livello: 47 }],
+    squadra: [{ id: 89, livello: 45 }, { id: 20, livello: 46 }],
     dialogo_prima: '{Un ragazzino|Una ragazzina}? Il Comandante Lorenzo ci ha detto di non far passare NESSUNO.',
     dialogo_dopo: 'Nun ce posso crede... manco tu dovevi passà.',
     premio: 1640,
@@ -1473,7 +1482,7 @@ const DATI_TRAINER = {
   'gdf-villa-3': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 110, livello: 46 }, { id: 24, livello: 47 }],
+    squadra: [{ id: 110, livello: 45 }, { id: 24, livello: 46 }],
     dialogo_prima: 'Cerchiamo un registro del 1944. Ma tu non hai sentito niente, chiaro?',
     dialogo_dopo: '...Va bene, hai sentito tutto. Però fai finta di no.',
     premio: 1680,
@@ -1481,7 +1490,7 @@ const DATI_TRAINER = {
   'gdf-villa-4': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 42, livello: 47 }, { id: 89, livello: 47 }],
+    squadra: [{ id: 42, livello: 46 }, { id: 89, livello: 46 }],
     dialogo_prima: 'Il meteo dei Castelli sarà nostro! Immagina: pioggia a comando sulle vigne dei concorrenti...',
     dialogo_dopo: 'Bah, mo\' me tocca aspettà Kyogre pure per asciugamme.',
     premio: 1680,
@@ -1489,7 +1498,7 @@ const DATI_TRAINER = {
   'gdf-villa-5': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 24, livello: 47 }, { id: 110, livello: 48 }],
+    squadra: [{ id: 24, livello: 46 }, { id: 110, livello: 47 }],
     dialogo_prima: 'Fernando dice che al Tuscolo gli hai rovinato la mattinata. Ora ci penso io!',
     dialogo_dopo: 'Fernando me l\'aveva detto che eri forte... e mo\' me tocca ammette che aveva ragione.',
     premio: 1720,
@@ -1497,7 +1506,7 @@ const DATI_TRAINER = {
   'gdf-villa-6': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 89, livello: 47 }, { id: 42, livello: 48 }],
+    squadra: [{ id: 89, livello: 46 }, { id: 42, livello: 47 }],
     dialogo_prima: 'Sei {arrivato|arrivata} fin qui? Troppo tardi: il luogotenente ha già il registro in mano.',
     dialogo_dopo: 'Vai pure avanti, tanto è già troppo tardi.',
     premio: 1760,
@@ -1509,21 +1518,21 @@ const DATI_TRAINER = {
   'gdf-villa-7': {
     sprite: 'Luogotenente_GdF_1', ritratto: 'Luogotenente_GdF_1',
     classe: 'Luogotenente GdF', nome: 'Fernando',
-    squadra: [{ id: 42, livello: 47 }, { id: 24, livello: 48 }, { id: 110, livello: 49 }],
+    squadra: [{ id: 42, livello: 47 }, { id: 24, livello: 47 }, { id: 110, livello: 48 }],
     dialogo_prima: 'Di nuovo tu! Al Tuscolo ero distratto dall\'arte. Qui c\'è solo carta: stavolta non hai scampo.',
     dialogo_dopo: 'Tieniti pure il registro, tanto l\'ho letto: le due pietre riposano al Museo delle Navi di Nemi. Corro ad avvisare Michela! ...C\'è anche un biglietto d\'ingresso per il Museo? E va bene, tieniti pure quello.',
     premio: 1800,
     flagVittoria: 'documentoVillaOttenuto',
   },
 
-  /* ── TEAM GdF al Lago di Nemi (Atto 4, Museo delle Navi) — 5 grunt (Lv 47-49) ──
+  /* ── TEAM GdF al Lago di Nemi (Atto 4, Museo delle Navi) — 5 grunt (Lv 51-53, 6 medaglie) ──
      Compaiono solo dopo "documentoVillaOttenuto" (vedi gate 'gdf_gate_nemi' in
      dati/npc.js, property Tiled condizione sullo stesso flag): presidiano il museo
      mentre il Team ruba l'Orb Rossa e l'Orb Blu (STORIA_COMPLETA, Atto 4). */
   'gdf_grunt_nemi_1': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 24, livello: 47 }, { id: 89, livello: 47 }],
+    squadra: [{ id: 24, livello: 51 }, { id: 89, livello: 51 }],
     dialogo_prima: 'Le navi romane nascondono le Orb da secoli. Mo\' so\' nostre.',
     dialogo_dopo: 'Vabbè, hai vinto tu... ma le Orb ce le siamo già prese.',
     premio: 1840,
@@ -1531,7 +1540,7 @@ const DATI_TRAINER = {
   'gdf_grunt_nemi_2': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 110, livello: 47 }, { id: 42, livello: 48 }],
+    squadra: [{ id: 110, livello: 51 }, { id: 42, livello: 52 }],
     dialogo_prima: 'Il museo è nostro finché non finiamo il lavoro. Fatti da parte!',
     dialogo_dopo: 'Che ce frega, tanto er Comandante ha già quello che voleva.',
     premio: 1880,
@@ -1539,7 +1548,7 @@ const DATI_TRAINER = {
   'gdf_grunt_nemi_3': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 20, livello: 48 }, { id: 24, livello: 48 }],
+    squadra: [{ id: 20, livello: 52 }, { id: 24, livello: 52 }],
     dialogo_prima: 'Rossa e Blu, le abbiamo trovate esattamente dove diceva il documento.',
     dialogo_dopo: 'Sei forte, ma sei {arrivato|arrivata} troppo tardi.',
     premio: 1920,
@@ -1547,7 +1556,7 @@ const DATI_TRAINER = {
   'gdf_grunt_nemi_4': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 89, livello: 48 }, { id: 110, livello: 49 }],
+    squadra: [{ id: 89, livello: 52 }, { id: 110, livello: 53 }],
     dialogo_prima: 'Kyogre e Groudon si risveglieranno grazie a queste due pietre. Non puoi fermarci.',
     dialogo_dopo: 'Ao, sei tosto... ma è già troppo tardi per fermare il piano.',
     premio: 1960,
@@ -1555,7 +1564,7 @@ const DATI_TRAINER = {
   'gdf_grunt_nemi_5': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 42, livello: 48 }, { id: 24, livello: 49 }],
+    squadra: [{ id: 42, livello: 52 }, { id: 24, livello: 53 }],
     dialogo_prima: 'L\'ultimo ostacolo prima che ce ne annamo con le Orb. Fatte sotto.',
     dialogo_dopo: 'Va bene, va bene... ma il Comandante è già lontano da qui.',
     premio: 2000,
@@ -1566,14 +1575,14 @@ const DATI_TRAINER = {
      vedi docs/STORIA_COMPLETA.md): sconfiggerla dà la 2ª parte della
      password del Rifugio GdF di Marino. RIVISTO il 22 set 2026: Michela si
      sfida DENTRO la cutscene del Museo (dati/cutscene.js, 'museo_navi_intro'/
-     'museo_navi_sfida'), livelli 47-50 (ritarati il 2 gen 2027: ci si arriva
-     tra la 5ª e la 6ª medaglia, cap 50). La password (flag museo_nemi_password +
+     'museo_navi_sfida'), livelli 52-55 (ritarati il 2 gen 2027: ci si arriva
+     tra la 6ª e la 7ª medaglia, cap 56). La password (flag museo_nemi_password +
      oggetto 'password_2') NON arriva più dalla vittoria: la dà la Poké Ball che
      compare a fine scena. */
   'gdf_grunt_museo_1': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 24, livello: 47 }, { id: 89, livello: 48 }],
+    squadra: [{ id: 24, livello: 52 }, { id: 89, livello: 53 }],
     dialogo_prima: 'Il museo è chiuso al pubblico. Motivi de sicurezza, capisci?',
     dialogo_dopo: 'Vabbè... ma il Capo è ancora di sopra.',
     premio: 1840,
@@ -1581,7 +1590,7 @@ const DATI_TRAINER = {
   'gdf_grunt_museo_2': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 110, livello: 48 }, { id: 42, livello: 48 }],
+    squadra: [{ id: 110, livello: 53 }, { id: 42, livello: 53 }],
     dialogo_prima: 'Nun te distraeva, e nun te distraere pure tu!',
     dialogo_dopo: 'Fatte sotto pure col Capo, allora, se sei così tosto.',
     premio: 1880,
@@ -1589,7 +1598,7 @@ const DATI_TRAINER = {
   'gdf_grunt_museo_3': {
     sprite: 'GdF_grunt_uomo', ritratto: 'GdF_grunt_uomo',
     classe: 'Recluta GdF', nome: 'Grunt',
-    squadra: [{ id: 20, livello: 48 }, { id: 24, livello: 49 }],
+    squadra: [{ id: 20, livello: 53 }, { id: 24, livello: 54 }],
     dialogo_prima: 'Er Capo nun vuole ospiti. Levate!',
     dialogo_dopo: 'Mo\' te tocca er Capo. Buona fortuna, ne avrai bisogno.',
     premio: 1920,
@@ -1598,9 +1607,9 @@ const DATI_TRAINER = {
     sprite: 'Luogotenente_GdF_2', ritratto: 'Luogotenente_GdF_2',
     classe: 'Luogotenente GdF', nome: 'Michela',
     squadra: [
-      { id: 24,  livello: 48 },  // Arbok
-      { id: 195, livello: 49 },  // Quagsire
-      { id: 130, livello: 50 },  // Gyarados (l'asso, ultimo)
+      { id: 24,  livello: 54 },  // Arbok
+      { id: 195, livello: 54 },  // Quagsire
+      { id: 130, livello: 55 },  // Gyarados (l'asso, ultimo)
     ],
     dialogo_prima: 'Fernando mi ha avvisato in tempo. Sono Michela, e questo museo resta sotto il nostro controllo.',
     dialogo_dopo: 'Tsk... hai vinto. Ma er piano è già avanti.',
@@ -1807,126 +1816,126 @@ const DATI_TRAINER = {
 
   'all-bosco-1': {
     classe: 'Coleotterista', nome: 'Bruco',
-    squadra: [{ id: 12, livello: 44 }, { id: 49, livello: 44 }, { id: 15, livello: 44 }],
+    squadra: [{ id: 49, livello: 37 }, { id: 15, livello: 38 }],
     dialogo_prima: 'Shhh! Stavo osservando un Butterfree. Ma una bella lotta non si rifiuta mai!',
     dialogo_dopo: 'Tornano nel bozzolo. Per la vergogna.',
     premio: 540,
   },
   'all-bosco-2': {
     classe: 'Scout', nome: 'Tita',
-    squadra: [{ id: 15, livello: 44 }, { id: 168, livello: 44 }, { id: 70, livello: 44 }],
+    squadra: [{ id: 15, livello: 38 }, { id: 168, livello: 38 }, { id: 70, livello: 38 }],
     dialogo_prima: 'Conosco ogni sentiero di questo bosco. E ogni allenatore che ci passa lo sfido!',
     dialogo_dopo: 'Mi sono perso... nella tua strategia.',
     premio: 600,
   },
   'all-bosco-3': {
     classe: 'Archeologa', nome: 'Livia',
-    squadra: [{ id: 75, livello: 44 }, { id: 47, livello: 45 }],
+    squadra: [{ id: 75, livello: 38 }, { id: 47, livello: 38 }],
     dialogo_prima: 'Scavo tra i ruderi del Tuscolo. Sotto la terra dei Castelli c\'è di tutto… anche guai!',
     dialogo_dopo: 'Reperti intatti, orgoglio in frantumi.',
     premio: 660,
   },
   'all-bosco-4': { ritratto: 'HIKER', sprite: 'trainer_HIKER',
     classe: 'Eremita', nome: 'Silvio',
-    squadra: [{ id: 44, livello: 44 }, { id: 70, livello: 45 }, { id: 45, livello: 45 }],
+    squadra: [{ id: 70, livello: 38 }, { id: 45, livello: 39 }],
     dialogo_prima: 'Vivo nel bosco da anni. I miei Pokémon Erba sono la mia famiglia. Mostrami rispetto… in battaglia!',
     dialogo_dopo: 'La natura sceglie il più forte. Oggi sei tu.',
     premio: 720,
   },
   'all-bosco-5': {
     classe: 'Botanica', nome: 'Fabia',
-    squadra: [{ id: 12, livello: 44 }, { id: 47, livello: 44 }],
+    squadra: [{ id: 12, livello: 38 }, { id: 47, livello: 38 }],
     dialogo_prima: 'Catalogo le piante di questi boschi. E i Pokémon che ci vivono!',
     dialogo_dopo: 'Nuova voce nel catalogo: ho perso.',
     premio: 580,
   },
   'all-bosco-6': { ritratto: 'POKEMONRANGER_F', sprite: 'trainer_POKEMONRANGER_F',
     classe: 'Ranger del parco', nome: 'Saveria',
-    squadra: [{ id: 15, livello: 44 }, { id: 286, livello: 44 }],
+    squadra: [{ id: 15, livello: 38 }, { id: 286, livello: 38 }],
     dialogo_prima: 'Proteggo questo bosco come parte del Parco Regionale. Ogni visitatore viene "testato"!',
     dialogo_dopo: 'Il test l\'hai superato.',
     premio: 600,
   },
   'all-bosco-7': {
     classe: 'Lumacaio', nome: 'Gelsomino',
-    squadra: [{ id: 44, livello: 44 }, { id: 15, livello: 45 }],
+    squadra: [{ id: 44, livello: 38 }, { id: 15, livello: 39 }],
     dialogo_prima: 'Colleziono lumache e Pokémon lenti ma potenti!',
     dialogo_dopo: 'Sono rimasto indietro.',
     premio: 600,
   },
   'all-bosco-8': {
     classe: 'Studente di storia', nome: 'Agostino',
-    squadra: [{ id: 75, livello: 44 }, { id: 12, livello: 45 }],
+    squadra: [{ id: 75, livello: 38 }, { id: 12, livello: 39 }],
     dialogo_prima: 'Studio le rovine di Tuscolo per la mia tesi. Ogni pietra ha una storia… come questa lotta!',
     dialogo_dopo: 'Capitolo difficile.',
     premio: 620,
   },
   'all-bosco-9': { ritratto: 'BUGCATCHER', sprite: 'trainer_BUGCATCHER',
     classe: 'Apicoltore', nome: 'Ciro',
-    squadra: [{ id: 15, livello: 44 }, { id: 12, livello: 45 }, { id: 15, livello: 45 }],
+    squadra: [{ id: 15, livello: 38 }, { id: 12, livello: 39 }, { id: 15, livello: 39 }],
     dialogo_prima: 'Le mie api raccolgono il polline in questi boschi. I miei Pokémon Coleottero sono altrettanto laboriosi!',
     dialogo_dopo: 'Le api sono tornate senza miele.',
     premio: 640,
   },
   'all-bosco-10': {
     classe: 'Naturalista', nome: 'Palmiro',
-    squadra: [{ id: 286, livello: 45 }, { id: 47, livello: 45 }],
+    squadra: [{ id: 286, livello: 39 }, { id: 47, livello: 39 }],
     dialogo_prima: 'Studio l\'ecosistema dei boschi tuscolani da cinque anni. I Pokémon funghi sono i miei preferiti!',
     dialogo_dopo: 'L\'equilibrio si è rotto.',
     premio: 640,
   },
   'all-bosco-11': {
     classe: 'Gitante domenicale', nome: 'Ermete',
-    squadra: [{ id: 44, livello: 44 }, { id: 162, livello: 44 }],
+    squadra: [{ id: 44, livello: 39 }, { id: 162, livello: 39 }],
     dialogo_prima: 'Ogni domenica vengo qui a passeggiare. E ogni domenica sfido chi trovo!',
     dialogo_dopo: 'Domenica storta.',
     premio: 660,
   },
   'all-bosco-12': {
     classe: 'Cercatore di funghi', nome: 'Oreste',
-    squadra: [{ id: 47, livello: 44 }, { id: 286, livello: 44 }],
+    squadra: [{ id: 47, livello: 38 }, { id: 286, livello: 38 }],
     dialogo_prima: 'I funghi più rari crescono vicino ai Pokémon. E io li trovo tutti!',
     dialogo_dopo: 'Fungo avvelenato.',
     premio: 680,
   },
   'all-bosco-13': {
     classe: 'Arrampicatrice di rovine', nome: 'Ezia',
-    squadra: [{ id: 75, livello: 44 }, { id: 15, livello: 44 }],
+    squadra: [{ id: 75, livello: 38 }, { id: 15, livello: 38 }],
     dialogo_prima: 'Salgo sulle mura del teatro romano ogni giorno. Sono il re di queste rovine!',
     dialogo_dopo: 'Sono caduto.',
     premio: 680,
   },
   'all-bosco-14': {
     classe: 'Fotografo naturalista', nome: 'Serafino',
-    squadra: [{ id: 12, livello: 44 }, { id: 267, livello: 44 }],
+    squadra: [{ id: 12, livello: 38 }, { id: 267, livello: 38 }],
     dialogo_prima: 'Fotografo i Pokémon selvatici di questo bosco. E quando non trovo soggetti, sfido gli allenatori!',
     dialogo_dopo: 'Foto mossa.',
     premio: 700,
   },
   'all-bosco-15': {
     classe: 'Professore universitario', nome: 'Viterbese',
-    squadra: [{ id: 44, livello: 44 }, { id: 189, livello: 44 }],
+    squadra: [{ id: 44, livello: 39 }, { id: 189, livello: 39 }],
     dialogo_prima: 'Faccio tesi sulle rovine del Tuscolo. Ho scoperto che alcuni Pokémon vivono nelle rovine stesse!',
     dialogo_dopo: 'La tesi si complica.',
     premio: 700,
   },
   'all-bosco-16': { ritratto: 'POKEMONRANGER_M', sprite: 'trainer_POKEMONRANGER_M',
     classe: 'Guardia del parco', nome: 'Timoteo',
-    squadra: [{ id: 75, livello: 44 }, { id: 47, livello: 44 }, { id: 15, livello: 44 }],
+    squadra: [{ id: 75, livello: 38 }, { id: 47, livello: 38 }, { id: 15, livello: 38 }],
     dialogo_prima: 'Sorvegliate! Questo bosco è protetto. E i Pokémon che vivono qui pure!',
     dialogo_dopo: 'Il parco è tuo ora.',
     premio: 720,
   },
   'all-bosco-17': {
     classe: 'Avventuriero', nome: 'Brenno',
-    squadra: [{ id: 45, livello: 46 }, { id: 12, livello: 46 }],
+    squadra: [{ id: 45, livello: 40 }, { id: 12, livello: 40 }],
     dialogo_prima: 'Esploro questi boschi in cerca di segreti. E ogni tanto trovo un allenatore valido!',
     dialogo_dopo: 'Il segreto oggi eri tu.',
     premio: 720,
   },
   'all-bosco-18': {
     classe: 'Druida', nome: 'Quirino',
-    squadra: [{ id: 47, livello: 46 }, { id: 45, livello: 46 }, { id: 286, livello: 46 }],
+    squadra: [{ id: 47, livello: 41 }, { id: 286, livello: 41 }],
     dialogo_prima: 'Questi boschi sono sacri. Sono il guardiano delle rovine del Tuscolo. Dovrai superare me!',
     dialogo_dopo: 'Le rovine ti riconoscono.',
     premio: 740,
@@ -1937,7 +1946,7 @@ const DATI_TRAINER = {
   // aveva già scritto in Tiled (proprietà "dialogo", mai letta per i trainer).
   'all-bosco-19': {
     classe: 'Coleotterista', nome: 'Tebaldo',
-    squadra: [{ id: 15, livello: 44 }, { id: 49, livello: 45 }],
+    squadra: [{ id: 15, livello: 38 }, { id: 49, livello: 39 }],
     dialogo_prima: '"Sono arrivato prima io, i Barbecue sono miei!"',
     dialogo_dopo: 'Il barbecue te lo sei guadagnato.',
     premio: 620,
@@ -1946,14 +1955,14 @@ const DATI_TRAINER = {
   // Versante est del Tuscolo (8 dic 2026, mappa nuova tuscolo_versante.tmj)
   'all-bosco-20': {
     classe: 'Escursionista', nome: 'Gaspare',
-    squadra: [{ id: 75, livello: 45 }, { id: 95, livello: 45 }],
+    squadra: [{ id: 75, livello: 39 }, { id: 95, livello: 39 }],
     dialogo_prima: 'Ho salito il versante con tre panini e due Pokémon di roccia. Dai, un incontro prima di pranzo!',
     dialogo_dopo: 'Mi hai tolto pure l\'appetito.',
     premio: 640,
   },
   'all-bosco-21': {
     classe: 'Pastorella', nome: 'Ornella',
-    squadra: [{ id: 181, livello: 45 }, { id: 184, livello: 45 }],
+    squadra: [{ id: 181, livello: 39 }, { id: 184, livello: 40 }],
     dialogo_prima: 'Qui sul prato alto le mie pecorelle stanno benissimo. Vieni a conoscerle!',
     dialogo_dopo: 'Sei forte. Come il vento del Tuscolo.',
     premio: 660,
@@ -1961,70 +1970,70 @@ const DATI_TRAINER = {
   // Sentiero del Trekking per la Croce (Rovine del Tuscolo, montagna): allenatori in salita
   'all-bosco-22': {
     classe: 'Escursionista', nome: 'Gianni',
-    squadra: [{ id: 75, livello: 44 }, { id: 95, livello: 45 }],
+    squadra: [{ id: 75, livello: 38 }, { id: 95, livello: 39 }],
     dialogo_prima: 'Il trekking per la Croce comincia qui. E finisce con una lotta!',
     dialogo_dopo: 'Va bene, passa pure.',
     premio: 700,
   },
   'all-bosco-23': {
     classe: 'Escursionista', nome: 'Sandro',
-    squadra: [{ id: 67, livello: 44 }, { id: 75, livello: 45 }],
+    squadra: [{ id: 67, livello: 38 }, { id: 75, livello: 39 }],
     dialogo_prima: 'Ho le gambe allenate da mille scale. E i miei Pokémon pure!',
     dialogo_dopo: 'Che fiato che hai.',
     premio: 700,
   },
   'all-bosco-24': { ritratto: 'HIKER', sprite: 'trainer_HIKER',
     classe: 'Boscaiolo', nome: 'Tullio',
-    squadra: [{ id: 105, livello: 45 }, { id: 111, livello: 45 }],
+    squadra: [{ id: 105, livello: 39 }, { id: 111, livello: 39 }],
     dialogo_prima: 'Taglio legna da una vita. Ora taglio anche te!',
     dialogo_dopo: 'Il mio ascia non basta.',
     premio: 720,
   },
   'all-bosco-25': {
     classe: 'Pastore', nome: 'Nando',
-    squadra: [{ id: 181, livello: 45 }, { id: 85, livello: 45 }],
+    squadra: [{ id: 181, livello: 39 }, { id: 85, livello: 39 }],
     dialogo_prima: 'Le pecore salgono fin quassù. E io con loro!',
     dialogo_dopo: 'Brava gente, questi forestieri.',
     premio: 720,
   },
   'all-bosco-26': {
     classe: 'Escursionista', nome: 'Mirko',
-    squadra: [{ id: 28, livello: 45 }, { id: 105, livello: 45 }],
+    squadra: [{ id: 28, livello: 39 }, { id: 105, livello: 39 }],
     dialogo_prima: "Mi hanno detto che in cima c'è una grotta. Ti fermo io!",
     dialogo_dopo: 'Allora sali pure.',
     premio: 740,
   },
   'all-bosco-27': {
     classe: 'Escursionista', nome: 'Fiorello',
-    squadra: [{ id: 42, livello: 45 }, { id: 42, livello: 45 }],
+    squadra: [{ id: 42, livello: 39 }, { id: 42, livello: 39 }],
     dialogo_prima: 'Il sentiero è lungo, ma ogni gradone ha il suo allenatore.',
     dialogo_dopo: 'Un gradone in meno per te.',
     premio: 740,
   },
   'all-bosco-28': {
     classe: 'Alpinista', nome: 'Bruna',
-    squadra: [{ id: 75, livello: 45 }, { id: 95, livello: 46 }],
+    squadra: [{ id: 75, livello: 39 }, { id: 95, livello: 40 }],
     dialogo_prima: 'Roccia e fatica: la mia vita. Preparati!',
     dialogo_dopo: 'Mi hai scalato in un attimo.',
     premio: 760,
   },
   'all-bosco-29': { ritratto: 'PICNICKER', sprite: 'trainer_PICNICKER',
     classe: 'Alpinista', nome: 'Greta',
-    squadra: [{ id: 75, livello: 45 }, { id: 185, livello: 46 }],
+    squadra: [{ id: 75, livello: 39 }, { id: 185, livello: 40 }],
     dialogo_prima: 'Da qui si vede tutta Roma. Ma tu guarda me!',
     dialogo_dopo: 'Quanta grinta.',
     premio: 760,
   },
   'all-bosco-30': { ritratto: 'HIKER', sprite: 'trainer_HIKER',
     classe: 'Eremita', nome: 'Fra\' Gelso',
-    squadra: [{ id: 93, livello: 46 }, { id: 97, livello: 46 }],
+    squadra: [{ id: 93, livello: 40 }, { id: 97, livello: 40 }],
     dialogo_prima: 'Medito qui da anni. Il silenzio si rompe solo con una lotta.',
     dialogo_dopo: 'Pace sia con te.',
     premio: 780,
   },
   'all-bosco-31': {
     classe: 'Custode della croce', nome: 'Alfio',
-    squadra: [{ id: 105, livello: 46 }, { id: 68, livello: 46 }],
+    squadra: [{ id: 105, livello: 40 }, { id: 68, livello: 41 }],
     dialogo_prima: 'Chi arriva alla grotta deve prima battere me!',
     dialogo_dopo: 'La croce è tua. Entra pure.',
     premio: 900,
@@ -2465,7 +2474,7 @@ const DATI_TRAINER = {
   'all-gm-3': {
     sprite: 'trainer_BUGCATCHER', ritratto: 'BUGCATCHER', vista: 4,
     classe: 'Coleotterista', nome: 'Pino',
-    squadra: [ { id: 13, livello: 39 }, { id: 11, livello: 41 } ],
+    squadra: [ { id: 15, livello: 31 }, { id: 12, livello: 32 } ],
     dialogo_prima: 'Faccio avanti e indietro tutto il giorno a cercà bachi! Tu fermati a lottà!',
     dialogo_dopo: 'Torno a cercà i miei insetti...',
     premio: 200,
@@ -2473,7 +2482,7 @@ const DATI_TRAINER = {
   'all-gm-4': {
     sprite: 'trainer_YOUNGSTER', ritratto: 'YOUNGSTER', vista: 5,
     classe: 'Pivello', nome: 'Tonino',
-    squadra: [ { id: 23, livello: 35 }, { id: 27, livello: 36 } ],
+    squadra: [ { id: 24, livello: 31 }, { id: 28, livello: 32 } ],
     dialogo_prima: 'Verso il lago ci stanno i Pokémon d\'acqua! Ma prima rispondi a me!',
     dialogo_dopo: 'Eh, c\'avevo i miei serpentelli pronti...',
     premio: 240,
@@ -2481,7 +2490,7 @@ const DATI_TRAINER = {
   'all-gm-5': {
     sprite: 'trainer_BIRDKEEPER', ritratto: 'BIRDKEEPER', vista: 5,
     classe: 'Ornitologo', nome: 'Aldo',
-    squadra: [ { id: 16, livello: 37 }, { id: 41, livello: 38 } ],
+    squadra: [ { id: 17, livello: 32 }, { id: 42, livello: 32 } ],
     dialogo_prima: 'I miei uccelli volteggiano su tutta la valle! Vediamo se li acchiappi!',
     dialogo_dopo: 'Hanno volato basso oggi, eh.',
     premio: 260,

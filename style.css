@@ -1938,6 +1938,38 @@ html, body {
   #offline-tasti button { padding: 8px 14px; font-size: 15px; }
 }
 
+/* Account della classifica mondiale (js/classifica.js). Sta in alto: sotto c'è la tastiera del telefono. */
+#overlay-account { position: fixed; inset: 0; z-index: 2010; background: rgba(0,0,0,0.75); overflow-y: auto;
+  display: flex; align-items: flex-start; justify-content: center; padding: 12px 0; box-sizing: border-box; }
+#overlay-account.nascosto { display: none; }
+#account-form { background: #1a2940; border: 3px solid #ffcb05; border-radius: 16px; padding: 18px 20px; width: 92%; max-width: 420px;
+  box-sizing: border-box; text-align: center; color: #fff; box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
+#account-titolo { margin: 0 0 12px; color: #ffcb05; font: 13px/1.6 'Press Start 2P', monospace; }
+#account-aiuto { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
+#account-nome, #account-password { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 11px 14px; font-size: 17px;
+  border-radius: 10px; border: 2px solid #5a6377; background: #10131a; color: #fff; }
+#account-nome:focus, #account-password:focus { outline: none; border-color: #ffcb05; }
+#account-riga-vedi { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; }
+#account-riga-vedi input { width: 18px; height: 18px; }
+#account-errore { min-height: 20px; margin: 4px 0 8px; font-size: 14px; color: #ffb3a8; }
+#account-tasti { display: flex; gap: 10px; }
+#account-tasti button { flex: 1; min-height: 46px; border-radius: 10px; border: 2px solid #5a6377; background: #24364f; color: #fff; font-size: 16px; }
+#account-tasti #account-ok { background: #ffcb05; border-color: #ffcb05; color: #10131a; font-weight: bold; }
+#account-altro { min-height: 44px; margin-top: 6px; background: none; border: none; color: #9fd0ff; font-size: 15px; text-decoration: underline; }
+
+@media (max-height: 400px) {
+  #overlay-account { padding: 6px 0; }
+  #account-form { max-width: 560px; padding: 10px 18px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+  #account-titolo, #account-aiuto, #account-errore, #account-tasti { grid-column: 1 / -1; }
+  #account-titolo { margin-bottom: 4px; }
+  #account-aiuto, #account-errore { margin-bottom: 6px; }
+  #account-nome[style*="none"] + #account-password { grid-column: 1 / -1; }
+  #account-tasti { grid-row: 6; }
+  #account-riga-vedi { justify-content: center; }
+  #account-altro { margin: 0; min-height: 36px; }
+  #account-errore { grid-row: 5; }
+}
+
 /* Finestra di scelta aperta: i tasti a schermo restano sopra il velo scuro,
    così A, B e le freccette la comandano (vedi _collegaScelta, js/app.js). */
 body.scelta-aperta #dpad,
