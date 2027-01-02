@@ -126,8 +126,9 @@ const TelaMenu = (function () {
     }
 
     // Testo che va a capo. Ritorna la y dopo l'ultima riga. y = centro della prima riga.
-    paragrafo(str, x, y, larg, opz = {}) {
-      const c = this.ctx, dim = opz.dim || 8, passo = opz.passo || dim * 1.7;
+    // Il testo diviso nelle righe che stanno in quella larghezza.
+    aCapo(str, larg, dim = 8) {
+      const c = this.ctx;
       c.font = `${dim}px ${FONT}`;
       let riga = '';
       const righe = [];
@@ -136,6 +137,11 @@ const TelaMenu = (function () {
         if (riga && c.measureText(prova).width > larg) { righe.push(riga); riga = p; } else riga = prova;
       });
       if (riga) righe.push(riga);
+      return righe;
+    }
+    paragrafo(str, x, y, larg, opz = {}) {
+      const dim = opz.dim || 8, passo = opz.passo || dim * 1.7;
+      const righe = this.aCapo(str, larg, dim);
       const maxRighe = opz.maxAltezza ? Math.max(1, Math.floor(opz.maxAltezza / passo)) : righe.length;
       if (righe.length > maxRighe) { righe.length = maxRighe; righe[maxRighe - 1] = righe[maxRighe - 1].replace(/.{0,3}$/, '…'); }
       righe.forEach((r, i) => this.testo(r, x, y + i * passo, { ...opz, dim }));

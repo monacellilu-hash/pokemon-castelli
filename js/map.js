@@ -12816,7 +12816,7 @@ const GameMap = (function () {
     _disegna(t) {
       const C = TelaMenu.COLORI, n = this._voci.length;
       const w = 148, x = t.w - w - 8, y = 8;
-      const hR = Math.min(t.verticale ? 40 : 42, (t.h - 30) / n), h = n * hR + 14;
+      const hR = Math.min(t.verticale ? 36 : 42, (t.h - 30) / n), h = n * hR + 14;
       t.rett(x, y, w, h, C.carta, 10, C.bordo, 3);
       this._voci.forEach((v, i) => {
         const yr = y + 7 + i * hR, yc = yr + hR / 2;
@@ -12830,14 +12830,18 @@ const GameMap = (function () {
       t.testo(`Giorno ${stato.tempo.giorno}`, xi + 10, yi + 19, { dim: 8, colore: C.chiaroDebole, max: w - 66 });
       t.testo(formatOrario(stato.tempo.minuti), xi + w - 12, yi + 19, { dim: 9, colore: C.chiaro, allinea: 'right' });
       t.testo(_prezzoIt(stato.soldi || 0), xi + w - 12, yi + 42, { dim: 11, colore: C.giallo, allinea: 'right', max: w - 24 });
-      // Obiettivo: dove andare adesso (js/obiettivi.js), il posto sopra e il punto preciso sotto.
+      // Obiettivo (js/obiettivi.js): il posto, il punto preciso e cosa fare. In verticale
+      // prende tutta la larghezza, sotto al menu; in orizzontale sta sotto ai soldi.
       const [posto, punto] = Obiettivi.attuale().split(' - ');
-      t.rett(xi, yi + 68, w, punto ? 76 : 62, C.carta, 10, C.bordo, 3);
-      t.testo('OBIETTIVO', xi + 11, yi + 83, { dim: 7, colore: C.testoDebole });
-      if (punto) {
-        t.testo(posto, xi + 11, yi + 99, { dim: 8, max: w - 22 });
-        t.paragrafo(punto, xi + 11, yi + 117, w - 22, { dim: 8, passo: 13 });
-      } else t.paragrafo(posto, xi + 11, yi + 101, w - 22, { dim: 8, passo: 14 });
+      const xo = t.verticale ? 8 : xi, wo = t.verticale ? t.w - 16 : w, lt = wo - 22;
+      const pezzi = [[posto, C.testo], [punto, C.testo], [Obiettivi.spiegazione(), C.testoDebole]]
+        .filter(([testo]) => testo).map(([testo, colore]) => ({ testo, colore, righe: t.aCapo(testo, lt, 8).length }));
+      const ho = 28 + pezzi.reduce((a, p) => a + p.righe * 13 + 4, 0);
+      let yo = yi + 68;
+      t.rett(xo, yo, wo, ho, C.carta, 10, C.bordo, 3);
+      t.testo('OBIETTIVO', xo + 11, yo + 15, { dim: 7, colore: C.testoDebole });
+      yo += 31;
+      for (const p of pezzi) yo = t.paragrafo(p.testo, xo + 11, yo, lt, { dim: 8, passo: 13, colore: p.colore }) + 4;
     }
   }
 
@@ -14906,13 +14910,17 @@ const GameMap = (function () {
       const riga = (testo, y, col) => t.paragrafo(testo, x, y, larg, { dim: 8, passo: 12, colore: col });
       let y = t.verticale ? t.testo(p.nome, x, r.y + 15, { dim: 11, max: larg }) && r.y + 34
         : t.paragrafo(p.nome, x, r.y + 15, larg, { dim: 9, passo: 13 }) + 3;
+      // [testo, colore, importanza]: se non c'è posto per tutto, salta prima chi ha il numero più alto.
       const note = [];
-      if (this._meta === p) note.push(['Obiettivo: ' + Obiettivi.attuale().split(' - ').pop(), '#b06a00']);
-      this._secondari.filter(s => s.posto === p.id).forEach(s => note.push(['! ' + s.testo.split(' - ').pop(), '#2458b8']));
+      if (this._meta === p) {
+        note.push(['Obiettivo: ' + Obiettivi.attuale().split(' - ').pop(), '#b06a00', 0], [Obiettivi.spiegazione(), C.testo, 1]);
+      }
+      note.push([p.testo, C.testoDebole, this._meta === p ? 4 : 1]);
+      this._secondari.filter(s => s.posto === p.id).forEach(s => note.push(['! ' + s.testo.split(' - ').pop(), '#2458b8', 2], [s.spiegazione, C.testo, 5]));
       const pal = p.palestra && PALESTRE.find(q => q.id === p.palestra);
       if (pal) {
         const vinta = (stato.medaglie || []).includes(pal.id);
-        note.push([vinta ? pal.medaglia + ' vinta' : `Palestra: tipo ${pal.tipo}`, vinta ? C.sale : C.testoDebole]);
+        note.push([vinta ? pal.medaglia + ' vinta' : `Palestra: tipo ${pal.tipo}`, vinta ? C.sale : C.testoDebole, 3]);
       }
       // In fondo resta sempre scritto l'obiettivo, se non è già fra le note.
       let fondo = r.y + r.h - 6;
@@ -14923,8 +14931,11 @@ const GameMap = (function () {
         t.paragrafo(Obiettivi.attuale(), x, yo + 13, larg, { dim: 8, passo: 12, colore: '#b06a00', maxAltezza: righe * 12 });
         fondo = yo - 12;
       }
-      y = riga(p.testo, y, C.testo) + 4;
-      for (const [testo, col] of note) { if (y > fondo) break; y = riga(testo, y, col) + 1; }
+      const alta = (n) => t.aCapo(n[0], larg, 8).length * 12 + 2;
+      const posti = new Set();
+      let libero = fondo - y + 6;
+      for (const n of [...note].sort((a, b) => a[2] - b[2])) if (alta(n) <= libero) { posti.add(n); libero -= alta(n); }
+      for (const n of note) if (posti.has(n)) y = riga(n[0], y, n[1]) + 2;
     }
   }
 

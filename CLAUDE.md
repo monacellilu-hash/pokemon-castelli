@@ -50,7 +50,7 @@ Sei un Senior Game Developer ed esperto GIS. Sviluppi questo gioco AL POSTO dell
   mobili (botti, colonne, petali, massi) stanno negli oggetti Tiled `enigma`/`enigma_muro`/`enigma_campo`/`piastra`: non aggiungere collisioni fisse lì sopra. Un allenatore che ti vede
   cammina fino alla casella accanto e CI RESTA: prima di spostarne uno controlla che il passaggio non si chiuda.
 - **OBIETTIVI E MAPPA** (1 gen 2027): la sequenza degli obiettivi (menu Start e Mappa) è in `js/obiettivi.js`; i posti della cartina in `dati/cartina.js`, disegnata da
-  `strumenti/cartina/disegna_cartina.py` (rilancialo se sposti un posto). Nuova missione = una riga in `obiettivi.js`; nuova mappa = controlla che un `mappe:` di `cartina.js` la riconosca.
+  `strumenti/cartina/disegna_cartina.py` (rilancialo se sposti un posto). Nuova missione = una riga in `obiettivi.js`, con la sua spiegazione (cosa fare e da dove si passa, massimo 80 lettere): controlla sul codice che sia vera e che la condizione "fatto" si possa raggiungere; nuova mappa = controlla che un `mappe:` di `cartina.js` la riconosca.
 - **BORDI DELLE MAPPE** (1 gen 2027): le mappe nei gruppi `.world` si toccano casella per casella. Se ne ridisegni una, TUTTI i passaggi con le vicine devono restare (es. Percorso 3 ha
   DUE ingressi da Grottaferrata, alto y 26-28 e basso y 36-42; quello basso porta alla casa del maestro di scherma, MT Fendifoglia, accanto al parcheggione, che resta com'è per la storia di Deoxys). Fuori dai confini `_caricaCluster` disegna bosco (`sprites/ui/bordo_bosco.png`), mai nero.
 - **ALLENATORI** (1 gen 2027): mai lo stesso id su due mappe: cambiare i livelli di uno cambia anche l'altro (successo tra Percorso 3 e Castel Gandolfo).
